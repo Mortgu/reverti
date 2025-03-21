@@ -8,7 +8,7 @@ public class Main {
 
     public static void main(String[] args) {
         map = new Map("./src/main/resources/map1_oskar.map");
-
-        System.out.println(map.getField(4, 4));
+        //System.out.println(map.getField(4, 4));
+        map.printMap();
     }
 }

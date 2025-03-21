@@ -23,6 +23,10 @@ public class Coordinate {
         return y;
     }
 
+    public void print() {
+        System.out.println("(" + x + ", " + y + ")");
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj)  return true;

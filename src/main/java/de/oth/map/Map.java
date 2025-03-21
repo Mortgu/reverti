@@ -7,10 +7,11 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class Map {
 
-    private final HashMap<Integer, Field> map;
+    private final LinkedHashMap<Integer, Field> map;
     private final HashMap<Transition, Transition> transitions;
 
     private final int playerCount;
@@ -19,7 +20,7 @@ public class Map {
     private final int height, width;
 
     public Map(String fileName) {
-        map = new HashMap<>();
+        map = new LinkedHashMap<>();
         transitions = new HashMap<>();
 
         try (FileReader fileReader = new FileReader(fileName);
@@ -37,13 +38,15 @@ public class Map {
             height = Integer.parseInt(dimension[0]);
             width = Integer.parseInt(dimension[1]);
 
-            for (int i = 0; i < height; i++) {
+            for (int y = 0; y < height; y++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
 
-                for (int j = 0; j < width; j++) {
-                    Coordinate coordinate = new Coordinate(i, j);
-                    map.put(coordinate.hashCode(), new Field(line[j].charAt(0)));
-                    //System.out.println("added: (" + i + ", " + j + ") with hashCode = " + coordinate.hashCode());
+                for (int x = 0; x < width; x++) {
+                    Coordinate coordinate = new Coordinate(x, y);
+                    Field field = new Field(line[x].charAt(0), coordinate);
+
+                    map.put(coordinate.hashCode(), field);
+                 // System.out.println("added: (" + coordinate.getX() + ", " + coordinate.getY() + ") with hashCode = " + coordinate.hashCode() + " and type = " + line[j].charAt(0));
                 }
             }
 
@@ -73,8 +76,24 @@ public class Map {
     }
 
     public char getField(int x, int y) {
-        return map.get(new Coordinate(x, y).hashCode()).getType();
+        Coordinate coordinate = new Coordinate(x, y);
+        return map.get(coordinate.hashCode()) != null ? map.get(coordinate.hashCode()).getType() : '\0';
     }
+
+    public char getField(Coordinate coordinate) {
+        //System.out.println("get Field " + coordinate.getX() + ", " + coordinate.getY());
+        return map.get(coordinate.hashCode()).getType();
+    }
+
+    public void printMap() {
+        for (int x = 0; x <= width - 1; x++) {
+            for (int y = 0; y <= height - 1; y++) {
+                //System.out.println("(" + x + ", " + y + ")");
+                System.out.print(getField(x, y));
+            }
+            System.out.println(" ");
+        }
+     }
 
     public int getPlayerCount() {
         return playerCount;
