@@ -2,16 +2,18 @@ package de.oth.map;
 
 import de.oth.utils.Coordinate;
 import de.oth.utils.Transition;
+import de.oth.utils.TransitionGraph;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 
 public class Map {
 
     private final char[][] map;
-    private final HashMap<Transition, Transition> transitions;
+    private final TransitionGraph transitionGraph;
 
     private final int playerCount;
     private final int initialOverwrites;
@@ -19,8 +21,7 @@ public class Map {
     private final int height, width;
 
     public Map(String fileName) {
-        transitions = new HashMap<>();
-
+        transitionGraph = new TransitionGraph();
 
         try (FileReader fileReader = new FileReader(fileName);
                 BufferedReader bufferedReader = new BufferedReader(fileReader)) {
@@ -39,8 +40,6 @@ public class Map {
 
             map = new char[height][width];
 
-            //System.out.println(width + ", " + height);
-
             for (int row = 0; row < height; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
                 for (int col = 0; col < width; col++) {
@@ -53,26 +52,22 @@ public class Map {
                 String[] transitions = line.trim().split(" <-> ");
 
                 String[] left = transitions[0].trim().split(" ");
-                String[] right = transitions[0].trim().split(" ");
+                String[] right = transitions[1].trim().split(" ");
 
-                Transition direction1 = new Transition(
-                        new Coordinate(Integer.parseInt(left[0]), Integer.parseInt(left[1])),
-                        Integer.parseInt(left[2]));
-                Transition direction2 = new Transition(
-                        new Coordinate(Integer.parseInt(right[0]), Integer.parseInt(right[1])),
-                        Integer.parseInt(right[2]));
+                int x1 = Integer.parseInt(left[0]);
+                int y1 = Integer.parseInt(left[1]);
+                int dir1 = Integer.parseInt(left[2]);
 
-                this.transitions.put(direction1, direction2);
-                this.transitions.put(direction2, direction1);
+                int x2 = Integer.parseInt(right[0]);
+                int y2 = Integer.parseInt(right[1]);
+                int dir2 = Integer.parseInt(right[2]);
+
+                transitionGraph.addTransition(x1, y1, dir1, x2, y2, dir2);
             }
 
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
         }
-    }
-
-    public HashMap<Transition, Transition> getTransitions() {
-        return transitions;
     }
 
     public char getField(int row, int col) {
@@ -86,6 +81,19 @@ public class Map {
             }
             System.out.println(" ");
         }
+    }
+
+    public void printTransition() {
+        System.out.println("Übergänge von (8, 14, 2): " + this.getTransitionGraph().getTransitions(8, 14, 2));
+        System.out.println("Übergänge von (1, 1, 6): " + this.getTransitionGraph().getTransitions(1, 1, 6));
+    }
+
+    public char[][] getMap() {
+        return map;
+    }
+
+    public TransitionGraph getTransitionGraph() {
+        return transitionGraph;
     }
 
     public int getPlayerCount() {

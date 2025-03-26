@@ -4,46 +4,42 @@ import java.util.*;
 
 public class Transition {
 
-    private final Coordinate coordinate;
-    private final int direction;
+    private final int x, y, direction;
 
-    public Transition(Coordinate coordinate, int direction) {
-        this.coordinate = coordinate;
+    public Transition(int x, int y, int direction) {
+        this.x = x;
+        this.y = y;
         this.direction = direction;
     }
 
     @Override
     public boolean equals(Object object) {
-        if (object instanceof Transition) {
-            Transition transition = (Transition) object;
-            return this.coordinate.getX() == 
-                transition.getCoordinates().getX() && this.coordinate.getY() == transition.getCoordinates().getY() && this.direction == transition.getDirection();
-        }
-        return false;
+        if (this == object) return true;
+        if (object == null || getClass() != object.getClass()) return false;
+        Transition that = (Transition) object;
+        return x == that.x && y == that.y && direction == that.direction;
+    }
+
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ", " + direction + ")";
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.coordinate.getX(), this.coordinate.getY(), direction);
-    }
-
-    public Coordinate getCoordinates() {
-        return coordinate;
+        return Objects.hash(x, y, direction);
     }
 
     public int getDirection() {
         return direction;
     }
-}
 
-class TransitionGraph {
-    Map<Transition, List<Transition>> transitions = new HashMap<>();
+    public int getX() {
+        return x;
+    }
 
-    void addTransition(int x1, int y1, int dir1, int x2, int y2, int dir2) {
-        Transition start = new Transition(new Coordinate(x1, y1), dir1);
-        Transition end = new Transition(new Coordinate(x2, y2), dir2);
-
-        transitions.computeIfAbsent(start, k -> new ArrayList<>()).add(end);
-        transitions.computeIfAbsent(end, k -> new ArrayList<>()).add(start);
+    public int getY() {
+        return y;
     }
 }
+
