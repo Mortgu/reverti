@@ -21,6 +21,7 @@ public class Map {
     public Map(String fileName) {
         transitions = new HashMap<>();
 
+
         try (FileReader fileReader = new FileReader(fileName);
                 BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
