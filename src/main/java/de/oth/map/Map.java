@@ -7,11 +7,10 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 
 public class Map {
 
-    private final LinkedHashMap<Integer, Field> map;
+    private final char[][] map;
     private final HashMap<Transition, Transition> transitions;
 
     private final int playerCount;
@@ -20,11 +19,10 @@ public class Map {
     private final int height, width;
 
     public Map(String fileName) {
-        map = new LinkedHashMap<>();
         transitions = new HashMap<>();
 
         try (FileReader fileReader = new FileReader(fileName);
-             BufferedReader bufferedReader = new BufferedReader(fileReader)) {
+                BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
             // Read playerCount from Line 1
             playerCount = Integer.parseInt(bufferedReader.readLine().trim());
@@ -38,15 +36,14 @@ public class Map {
             height = Integer.parseInt(dimension[0]);
             width = Integer.parseInt(dimension[1]);
 
-            for (int y = 0; y < height; y++) {
+            map = new char[height][width];
+
+            //System.out.println(width + ", " + height);
+
+            for (int row = 0; row < height; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
-
-                for (int x = 0; x < width; x++) {
-                    Coordinate coordinate = new Coordinate(x, y);
-                    Field field = new Field(line[x].charAt(0), coordinate);
-
-                    map.put(coordinate.hashCode(), field);
-                 // System.out.println("added: (" + coordinate.getX() + ", " + coordinate.getY() + ") with hashCode = " + coordinate.hashCode() + " and type = " + line[j].charAt(0));
+                for (int col = 0; col < width; col++) {
+                   map[row][col] = line[col].charAt(0);
                 }
             }
 
@@ -58,16 +55,18 @@ public class Map {
                 String[] right = transitions[0].trim().split(" ");
 
                 Transition direction1 = new Transition(
-                        new Coordinate(Integer.parseInt(left[0]), Integer.parseInt(left[1])), Integer.parseInt(left[2]));
+                        new Coordinate(Integer.parseInt(left[0]), Integer.parseInt(left[1])),
+                        Integer.parseInt(left[2]));
                 Transition direction2 = new Transition(
-                        new Coordinate(Integer.parseInt(right[0]), Integer.parseInt(right[1])), Integer.parseInt(right[2]));
+                        new Coordinate(Integer.parseInt(right[0]), Integer.parseInt(right[1])),
+                        Integer.parseInt(right[2]));
 
                 this.transitions.put(direction1, direction2);
                 this.transitions.put(direction2, direction1);
             }
 
         } catch (IOException exception) {
-           throw new Error(exception.getMessage());
+            throw new Error(exception.getMessage());
         }
     }
 
@@ -75,25 +74,18 @@ public class Map {
         return transitions;
     }
 
-    public char getField(int x, int y) {
-        Coordinate coordinate = new Coordinate(x, y);
-        return map.get(coordinate.hashCode()) != null ? map.get(coordinate.hashCode()).getType() : '\0';
-    }
-
-    public char getField(Coordinate coordinate) {
-        //System.out.println("get Field " + coordinate.getX() + ", " + coordinate.getY());
-        return map.get(coordinate.hashCode()).getType();
+    public char getField(int row, int col) {
+        return map[row][col];
     }
 
     public void printMap() {
-        for (int x = 0; x <= width - 1; x++) {
-            for (int y = 0; y <= height - 1; y++) {
-                //System.out.println("(" + x + ", " + y + ")");
-                System.out.print(getField(x, y));
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                System.out.print(getField(row, col) + " ");
             }
             System.out.println(" ");
         }
-     }
+    }
 
     public int getPlayerCount() {
         return playerCount;
