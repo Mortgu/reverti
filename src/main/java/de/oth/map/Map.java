@@ -1,8 +1,11 @@
 package de.oth.map;
 
+import de.oth.player.Player;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.HashMap;
 
 public class Map {
 
@@ -11,12 +14,18 @@ public class Map {
     private final char[][] map;
 
     private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
+    private final HashMap<Integer, Player> players;
 
     public Map(String fileName) {
         try (FileReader fileReader = new FileReader(fileName);
              BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
             this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
+            this.players = new HashMap<>();
+            for (int i = 1; i <= this.playerCount; i++) {
+                this.players.put(i, new Player(i));
+            }
+
             this.initialOverwriteStones = Integer.parseInt(bufferedReader.readLine().trim());
 
             String[] bombStats = bufferedReader.readLine().trim().split(" ");
@@ -54,6 +63,23 @@ public class Map {
         return this.map[row][column];
     }
 
+    public boolean isPlayerAt(int id, int row, int column) {
+        return Character.getNumericValue(getCharacterAt(row, column)) == id;
+    }
+
+    public boolean isEnemy(int id, int row, int column) {
+        return Character.getNumericValue(getCharacterAt(row, column)) != id;
+    }
+
+    public void printMap() {
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < columns; col++) {
+                System.out.print(getCharacterAt(row, col));
+            }
+            System.out.println("");
+        }
+    }
+
     public int getRows() {
         return rows;
     }
@@ -88,5 +114,9 @@ public class Map {
 
     public char[][] getMap() {
         return map;
+    }
+
+    public HashMap<Integer, Player> getPlayers() {
+        return players;
     }
 }
