@@ -1,68 +1,48 @@
 package de.oth.map;
 
-import de.oth.utils.Coordinate;
-import de.oth.utils.Transition;
-import de.oth.utils.TransitionGraph;
-
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
 
 public class Map {
 
+    private final int rows, columns;
+    private final int width, height;
     private final char[][] map;
-    private final TransitionGraph transitionGraph;
 
-    private final int playerCount;
-    private final int initialOverwrites;
-    private final int initialBombs, bombStrength;
-    private final int height, width;
+    private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
 
     public Map(String fileName) {
-        transitionGraph = new TransitionGraph();
-
         try (FileReader fileReader = new FileReader(fileName);
-                BufferedReader bufferedReader = new BufferedReader(fileReader)) {
+             BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
-            // Read playerCount from Line 1
-            playerCount = Integer.parseInt(bufferedReader.readLine().trim());
-            initialOverwrites = Integer.parseInt(bufferedReader.readLine().trim());
+            this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
+            this.initialOverwriteStones = Integer.parseInt(bufferedReader.readLine().trim());
 
-            String[] bombSpecs = bufferedReader.readLine().trim().split(" ");
-            initialBombs = Integer.parseInt(bombSpecs[0]);
-            bombStrength = Integer.parseInt(bombSpecs[1]);
+            String[] bombStats = bufferedReader.readLine().trim().split(" ");
+            this.initialBombs = Integer.parseInt(bombStats[0]);
+            this.bombStrength = Integer.parseInt(bombStats[1]);
 
-            String[] dimension = bufferedReader.readLine().trim().split(" ");
-            height = Integer.parseInt(dimension[0]);
-            width = Integer.parseInt(dimension[1]);
+            String[] dimensions = bufferedReader.readLine().trim().split(" ");
+            this.rows = Integer.parseInt(dimensions[0]);
+            this.columns = Integer.parseInt(dimensions[1]);
+            this.width = this.rows - 1;
+            this.height = this.columns - 1;
 
-            map = new char[height][width];
-
-            for (int row = 0; row < height; row++) {
+            /* Initialize and read map */
+            this.map = new char[rows][columns];
+            for (int row = 0; row < rows; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
-                for (int col = 0; col < width; col++) {
-                   map[row][col] = line[col].charAt(0);
+                for (int column = 0; column < columns; column++) {
+                    char character = line[column].charAt(0);
+                    this.map[row][column] = character;
                 }
             }
 
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                String[] transitions = line.trim().split(" <-> ");
-
-                String[] left = transitions[0].trim().split(" ");
-                String[] right = transitions[1].trim().split(" ");
-
-                int x1 = Integer.parseInt(left[0]);
-                int y1 = Integer.parseInt(left[1]);
-                int dir1 = Integer.parseInt(left[2]);
-
-                int x2 = Integer.parseInt(right[0]);
-                int y2 = Integer.parseInt(right[1]);
-                int dir2 = Integer.parseInt(right[2]);
-
-                transitionGraph.addTransition(x1, y1, dir1, x2, y2, dir2);
+            /* Read transitions */
+            String currentLine;
+            while ((currentLine = bufferedReader.readLine()) != null) {
+                String[] transitions = currentLine.trim().split(" <-> ");
             }
 
         } catch (IOException exception) {
@@ -70,38 +50,24 @@ public class Map {
         }
     }
 
-    public char getField(int row, int col) {
-        return map[row][col];
+    public char getCharacterAt(int row, int column) {
+        return this.map[row][column];
     }
 
-    public void printMap() {
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                System.out.print(getField(row, col) + " ");
-            }
-            System.out.println(" ");
-        }
+    public int getRows() {
+        return rows;
     }
 
-    public void printTransition() {
-        System.out.println("Übergänge von (8, 14, 2): " + this.getTransitionGraph().getTransitions(8, 14, 2));
-        System.out.println("Übergänge von (1, 1, 6): " + this.getTransitionGraph().getTransitions(1, 1, 6));
-    }
-
-    public char[][] getMap() {
-        return map;
-    }
-
-    public TransitionGraph getTransitionGraph() {
-        return transitionGraph;
+    public int getColumns() {
+        return columns;
     }
 
     public int getPlayerCount() {
         return playerCount;
     }
 
-    public int getInitialOverwrites() {
-        return initialOverwrites;
+    public int getInitialOverwriteStones() {
+        return initialOverwriteStones;
     }
 
     public int getInitialBombs() {
@@ -112,11 +78,15 @@ public class Map {
         return bombStrength;
     }
 
+    public int getWidth() {
+        return width;
+    }
+
     public int getHeight() {
         return height;
     }
 
-    public int getWidth() {
-        return width;
+    public char[][] getMap() {
+        return map;
     }
 }
