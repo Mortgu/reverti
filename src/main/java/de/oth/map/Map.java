@@ -2,17 +2,19 @@ package de.oth.map;
 
 import de.oth.utils.Coordinate;
 import de.oth.utils.Transition;
+import de.oth.utils.playerStone;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.ArrayList;
 
 public class Map {
 
     private final char[][] map;
     private final HashMap<Transition, Transition> transitions;
-
+    private ArrayList<Object> stoneList;
     private final int playerCount;
     private final int initialOverwrites;
     private final int initialBombs, bombStrength;
@@ -20,7 +22,8 @@ public class Map {
 
     public Map(String fileName) {
         transitions = new HashMap<>();
-
+        stoneList = new ArrayList<>(); // meant to keep track of all the own stones
+        // reading the map and specifications
         try (FileReader fileReader = new FileReader(fileName);
                 BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
@@ -38,15 +41,19 @@ public class Map {
 
             map = new char[height][width];
 
-            //System.out.println(width + ", " + height);
-
+            // System.out.println(width + ", " + height);
+            // filling the array with the map
             for (int row = 0; row < height; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
                 for (int col = 0; col < width; col++) {
-                   map[row][col] = line[col].charAt(0);
+                    if (line[col].charAt(0) == '1') {
+                        stoneList.add(new playerStone(row, col));
+                        System.out.println("PlayerStone hinzugefügt");
+                    }
+                    map[row][col] = line[col].charAt(0);
                 }
             }
-
+            // Transitions are getting parsed and saved
             String line;
             while ((line = bufferedReader.readLine()) != null) {
                 String[] transitions = line.trim().split(" <-> ");
@@ -68,6 +75,7 @@ public class Map {
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
         }
+
     }
 
     public HashMap<Transition, Transition> getTransitions() {
