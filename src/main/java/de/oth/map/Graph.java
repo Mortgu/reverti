@@ -28,91 +28,88 @@ public class Graph {
     private void checkSurrounding(int playerId, int row, int column) {
         // Up
         if (row > 0 && map.isEnemy(playerId, row - 1, column)) {
-            for (int y = row; y > 0; y--) {
-                if (map.isWall(y, column)) break;
-                if (map.isEmpty(y, column)) {
+            for (int y = row - 2; y > 0; y--) {
+                if (map.isWall(y, column) || map.isEmpty(y + 1, column)) break;
+                if (map.isEmpty(y, column) || map.isEnemy(playerId, y, column)) {
                     addEdge(column, row, column, y);
-                    break;
                 }
             }
         }
 
         // Down
         if (row < map.getRows() && map.isEnemy(playerId, row + 1, column)) {
-            for (int y = row; y < map.getRows(); y++) {
-                if (map.isWall(y, column)) break;
-                if (map.isEmpty(y, column)) {
+            for (int y = row + 2; y < map.getRows(); y++) {
+                if (map.isWall(y, column) || map.isEmpty(y - 1, column)) break;
+                if (map.isEmpty(y, column)  || map.isEnemy(playerId, y, column)) {
                     addEdge(column, row, column, y);
-                    break;
                 }
             }
         }
 
         // Left
-        if (column > 0 && map.isEnemy(playerId, row, column - 1)) {
-            for (int x = column; x > 0; x--) {
-                if (map.isWall(row, x)) break;
-                if (map.isEmpty(row, x)) {
+        if (column > 1 && map.isEnemy(playerId, row, column - 1)) {
+            for (int x = column - 2; x > 0; x--) {
+                if (map.isWall(row, x) || map.isEmpty(row, x + 1)) break;
+                if (map.isEmpty(row, x) || map.isEnemy(playerId, row, x)) {
                     addEdge(column, row, x, row);
-                    break;
                 }
             }
         }
 
         // Right
         if (column < map.getColumns() && map.isEnemy(playerId, row, column + 1)) {
-            for (int x = column; x <= map.getColumns(); x++) {
-                if (map.isWall(row, x)) break;
-                if (map.isEmpty(row, x)) {
+            for (int x = column + 2; x <= map.getColumns(); x++) {
+                if (map.isWall(row, x) || map.isEmpty(row, x - 1)) break;
+                if (map.isEmpty(row, x)  || map.isEnemy(playerId, row, x)) {
                     addEdge(column, row, x, row);
-                    break;
                 }
             }
         }
 
         // Up Left
         if (row > 0 && column > 0 && map.isEnemy(playerId, row - 1, column - 1)) {
-            int x = column, y = row;
+            int x = column - 2, y = row - 2;
             int steps = Math.min(row + 1, column + 1);
 
             for (int i = 0; i < steps; i++) {
-                if (map.isWall(y, x)) break;
-                if (map.isEmpty(y, x)) {
-                    addEdge(column, row, x, y);
-                    break;
+                if (map.isWall(y, x) || map.isEmpty(y + 1, x + 1)) break;
+                if (map.isEmpty(y, x) || map.isEnemy(playerId, y, x)) {
+                   addEdge(column, row, x, y);
                 }
+
                 x--;
                 y--;
             }
         }
 
         // Down Left
-        if (row < map.getRows() - 1 && column > 0 && map.isEnemy(playerId, row + 1, column - 1)) {
-            int x = column, y = row;
-            int steps = Math.min(map.getRows() - row, column + 1);
+        if (row < map.getRows() && column > 0 && map.isEnemy(playerId, row + 1, column - 1)) {
+            int x = column - 2, y = row + 2;
+            int steps = Math.min(map.getRows() - row, x);
 
             for (int i = 0; i < steps; i++) {
-                if (map.isWall(y, x)) break;
-                if (map.isEmpty(y, x)) {
+                if (map.isWall(y, x) || map.isEmpty(y - 1, x + 1)) break;
+                if (map.isEmpty(y, x) || map.isEnemy(playerId, y, x)) {
                     addEdge(column, row, x, y);
-                    break;
                 }
+
                 x--;
                 y++;
             }
         }
 
+
         // Up Right
         if (row > 0 && column < map.getColumns() - 1 && map.isEnemy(playerId, row - 1, column + 1)) {
-            int x = column, y = row;
-            int steps = Math.min(row + 1, map.getColumns() - column);
+            int x = column + 2, y = row - 2;
+            int steps = Math.min(row, map.getColumns() - column);
 
             for (int i = 0; i < steps; i++) {
-                if (map.isWall(y, x)) break;
+                if (map.isWall(y, x) || map.isEmpty(y + 1, x - 1)) break;
                 if (map.isEmpty(y, x)) {
                     addEdge(column, row, x, y);
-                    break;
                 }
+
                 x++;
                 y--;
             }
@@ -120,14 +117,13 @@ public class Graph {
 
         // Down Right
         if (row < map.getRows() - 1 && column < map.getColumns() - 1 && map.isEnemy(playerId, row + 1, column + 1)) {
-            int x = column, y = row;
+            int x = column + 2, y = row + 2;
             int steps = Math.min(map.getRows() - row, map.getColumns() - column);
 
             for (int i = 0; i < steps; i++) {
-                if (map.isWall(y, x)) break;
-                if (map.isEmpty(y, x)) {
+                if (map.isWall(y, x) || map.isEmpty(y - 1, x - 1)) break;
+                if (map.isEmpty(y, x) || map.isEnemy(playerId, y, x)) {
                     addEdge(column, row, x, y);
-                    break;
                 }
                 x++;
                 y++;
