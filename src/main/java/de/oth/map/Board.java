@@ -7,7 +7,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashMap;
 
-public class Map {
+public class Board {
 
     private final int rows, columns;
     private final int width, height;
@@ -16,7 +16,7 @@ public class Map {
     private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
     private final HashMap<Integer, Player> players;
 
-    public Map(String fileName) {
+    public Board(String fileName) {
         try (FileReader fileReader = new FileReader(fileName);
              BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
@@ -63,12 +63,21 @@ public class Map {
         return this.map[row][column];
     }
 
+    public boolean isWall(int row, int column) {
+        return this.getCharacterAt(row, column) == '-';
+    }
+
+    public boolean isEmpty(int row, int column) {
+        return this.getCharacterAt(row, column) == '0';
+    }
+
     public boolean isPlayerAt(int id, int row, int column) {
         return Character.getNumericValue(getCharacterAt(row, column)) == id;
     }
 
-    public boolean isEnemy(int id, int row, int column) {
-        return Character.getNumericValue(getCharacterAt(row, column)) != id;
+    public boolean isEnemy(int playerId, int row, int column) {
+        int number = Character.getNumericValue(getCharacterAt(row, column));
+        return number > 0 && number != playerId;
     }
 
     public void printMap() {

@@ -1,88 +1,155 @@
 package de.oth.map;
 
-import de.oth.player.Player;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 public class Graph {
 
-    private final Map map;
-    private final java.util.Map<Node, List<Node>> graph;
+    private final Board map;
+    private final Map<Node, List<Node>> graph;
 
-    public Graph(Map map, int playerId) {
+    public Graph(Board map, int playerId) {
         this.map = map;
         this.graph = new HashMap<>();
-        build(7, 7, "above");
 
-        /* initialize graph  */
-        for (int row = 0; row < map.getWidth(); row++) {
-            for (int column = 0; column < map.getHeight(); column++) {
-                char character = map.getCharacterAt(row, column);
-
+        /*
+         * @param row = y;
+         * @param column = x;
+         */
+        for (int row = 0; row < map.getRows(); row++) {
+            for (int column = 0; column < map.getColumns(); column++) {
                 if (map.isPlayerAt(playerId, row, column)) {
-
-                    // Up
-                    /*if (row > 0 && map.getCharacterAt(row - 1, column) != '-' && map.getCharacterAt(row - 1, column) != '0') {
-                       addEdge(row, column, row - 1, column);
-                    }*/
-
+                    //System.out.println("Player " + playerId + " at position (" + (column) + ", " + (row) + ")");
+                    checkSurrounding(playerId, row, column);
                 }
             }
         }
     }
 
-    public void build(int row, int column, String direction) {
-        System.out.println("init: " + map.getCharacterAt(row, column));
-
-        switch (direction) {
-            case "above":
-                if (map.getCharacterAt(row, column) == '0') {
-                    System.out.println("found free position at (" + row + ", " + column + ")");
+    private void checkSurrounding(int playerId, int row, int column) {
+        // Up
+        if (row > 0 && map.isEnemy(playerId, row - 1, column)) {
+            for (int y = row; y > 0; y--) {
+                if (map.isWall(y, column)) break;
+                if (map.isEmpty(y, column)) {
+                    addEdge(column, row, column, y);
                     break;
                 }
+            }
+        }
 
-                if (map.getCharacterAt(row, column) == '-') {
-                    System.out.println("Error Wall above!");
+        // Down
+        if (row < map.getRows() && map.isEnemy(playerId, row + 1, column)) {
+            for (int y = row; y < map.getRows(); y++) {
+                if (map.isWall(y, column)) break;
+                if (map.isEmpty(y, column)) {
+                    addEdge(column, row, column, y);
                     break;
                 }
+            }
+        }
 
-                if (map.isEnemy(1, row, column)) {
-                    System.out.println("Player " + map.getCharacterAt(row, column) + " above");
+        // Left
+        if (column > 0 && map.isEnemy(playerId, row, column - 1)) {
+            for (int x = column; x > 0; x--) {
+                if (map.isWall(row, x)) break;
+                if (map.isEmpty(row, x)) {
+                    addEdge(column, row, x, row);
+                    break;
                 }
+            }
+        }
 
-                System.out.println("checking above position (" + row + ", " + column + ") = " + map.getCharacterAt(row, column));
+        // Right
+        if (column < map.getColumns() && map.isEnemy(playerId, row, column + 1)) {
+            for (int x = column; x <= map.getColumns(); x++) {
+                if (map.isWall(row, x)) break;
+                if (map.isEmpty(row, x)) {
+                    addEdge(column, row, x, row);
+                    break;
+                }
+            }
+        }
 
-                build(row - 1, column, "above");
-                break;
-            default:
-                break;
+        // Up Left
+        if (row > 0 && column > 0 && map.isEnemy(playerId, row - 1, column - 1)) {
+            int x = column, y = row;
+            int steps = Math.min(row + 1, column + 1);
+
+            for (int i = 0; i < steps; i++) {
+                if (map.isWall(y, x)) break;
+                if (map.isEmpty(y, x)) {
+                    addEdge(column, row, x, y);
+                    break;
+                }
+                x--;
+                y--;
+            }
+        }
+
+        // Down Left
+        if (row < map.getRows() - 1 && column > 0 && map.isEnemy(playerId, row + 1, column - 1)) {
+            int x = column, y = row;
+            int steps = Math.min(map.getRows() - row, column + 1);
+
+            for (int i = 0; i < steps; i++) {
+                if (map.isWall(y, x)) break;
+                if (map.isEmpty(y, x)) {
+                    addEdge(column, row, x, y);
+                    break;
+                }
+                x--;
+                y++;
+            }
+        }
+
+        // Up Right
+        if (row > 0 && column < map.getColumns() - 1 && map.isEnemy(playerId, row - 1, column + 1)) {
+            int x = column, y = row;
+            int steps = Math.min(row + 1, map.getColumns() - column);
+
+            for (int i = 0; i < steps; i++) {
+                if (map.isWall(y, x)) break;
+                if (map.isEmpty(y, x)) {
+                    addEdge(column, row, x, y);
+                    break;
+                }
+                x++;
+                y--;
+            }
+        }
+
+        // Down Right
+        if (row < map.getRows() - 1 && column < map.getColumns() - 1 && map.isEnemy(playerId, row + 1, column + 1)) {
+            int x = column, y = row;
+            int steps = Math.min(map.getRows() - row, map.getColumns() - column);
+
+            for (int i = 0; i < steps; i++) {
+                if (map.isWall(y, x)) break;
+                if (map.isEmpty(y, x)) {
+                    addEdge(column, row, x, y);
+                    break;
+                }
+                x++;
+                y++;
+            }
         }
     }
 
     public void printGraphEdges() {
-        for (java.util.Map.Entry<Node, List<Node>> entry : this.graph.entrySet()) {
-            System.out.print("(" + entry.getKey().x + ", " + entry.getKey().y + ") -> (");
-            for (Node node : entry.getValue()) {
-                System.out.print(node.x + ", " + node.y + ") | " + map.getCharacterAt(node.x, node.y) + " -> " + map.getCharacterAt(entry.getKey().x, entry.getKey().y));
-            }
-            System.out.println(" ");
+        for (Map.Entry<Node, List<Node>> entry : graph.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + String.valueOf(entry.getValue()));
         }
     }
 
-    public void addEdge(int x1, int y1, int x2, int y2) {
+    private void addEdge(int x1, int y1, int x2, int y2) {
         Node node1 = new Node(x1, y1);
         Node node2 = new Node(x2, y2);
 
         graph.computeIfAbsent(node1, k -> new ArrayList<>()).add(node2);
-        graph.computeIfAbsent(node2, k -> new ArrayList<>()).add(node1);
+        //graph.computeIfAbsent(node2, k -> new ArrayList<>()).add(node1);
     }
 
-    public void isValidMove() { }
-
-
-    public Map getMap() {
+    public Board getMap() {
         return map;
     }
 
