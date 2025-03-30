@@ -80,6 +80,10 @@ public class Board {
         return number > 0 && number != playerId;
     }
 
+    public boolean isExpansionStone(int row, int column) {
+        return this.getCharacterAt(row, column) == 'x';
+    }
+
     public void printMap() {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
