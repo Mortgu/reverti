@@ -10,7 +10,8 @@ import java.util.HashMap;
 
 public class Map {
 
-    private final char[][] map;
+    // TODO: set this back to final once valid moves algorithm is fully tested and working
+    private char[][] map;
     private final HashMap<Transition, Transition> transitions;
 
     private final int playerCount;
@@ -76,6 +77,11 @@ public class Map {
 
     public char getField(int row, int col) {
         return map[row][col];
+    }
+
+    // TODO: remove this function once valid moves algorithm is fully tested and working
+    public void setField(int row, int col, char c) {
+        map[row][col] = c;
     }
 
     public void printMap() {
