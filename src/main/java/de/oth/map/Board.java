@@ -1,12 +1,12 @@
 package de.oth.map;
 
-import de.oth.player.Player;
 import de.oth.utils.playerStone;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 public class Board {
@@ -66,6 +66,7 @@ public class Board {
 
                 String[] left = transitions[0].trim().split(" ");
                 String[] right = transitions[1].trim().split(" ");
+
                 // preparing the values for the HashMap
                 int startX = Integer.parseInt(left[0]);
                 int startY = Integer.parseInt(left[1]);
@@ -75,12 +76,14 @@ public class Board {
                 int endY = Integer.parseInt(right[1]);
                 int endDir = Integer.parseInt(right[2]);
                 // key is start in 1D * 10 + direction, value is goal in 1D * 10
-                transitionList.put((startX + startY * width) * 10 + startDir, (endX + endY * width) * 10 + endDir);
-                transitionList.put((endX + endY * width) * 10 + endDir, (startX + startY * width) * 10 + startDir);
+                int key = (startX + startY * width) * 10 + startDir;
+                int value = (endX + endY * width) * 10 + endDir;
 
+                transitionList.put(key, value);
+                transitionList.put(value, key);
             }
-            System.out.println("Transitions: " + transitionList);
 
+            System.out.println("Transitions: " + transitionList);
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
         }
@@ -90,9 +93,28 @@ public class Board {
         return transitionList;
     }
 
-    public int isTransition(int row, int col, int dir) {
-        int key = 10 * (row * width + col) + dir;
-        return transitionList.get(key); // returns number if a transition exists otherwise returns null
+    public int[] transitionKeyToCoordinates(int key) {
+        int direction = key % 10;
+        int position = key / 10;
+        int x = position % columns;
+        int y = position / columns;
+        return new int[] { x, y, direction };
+    }
+
+    /* Using row, column and direction to generate a unique transition id */
+    public int getTransitionKey(int row, int column, int direction) {
+        return 10 * (row * width + column) + direction;
+    }
+
+    /* Checks weather or not the ArrayList contains a transition key */
+    public boolean hasTransition(int row, int column, int direction) {
+        return transitionList.containsKey(getTransitionKey(row, column, direction));
+    }
+
+    /* Returns a transition */
+    public int getTransition(int row, int column, int direction) {
+        if (!hasTransition(row, column, direction)) return -2;
+        return transitionList.get(getTransitionKey(row, column, direction));
     }
 
     public void setField(int row, int col, char c) {
@@ -117,12 +139,12 @@ public class Board {
         return Character.getNumericValue(getCharacterAt(row, column)) == id;
     }
 
-    public boolean isEnemy(int playerId, int row, int column) {
+    public boolean isEnemyOf(int playerId, int row, int column) {
         int number = Character.getNumericValue(getCharacterAt(row, column));
         return number > 0 && number != playerId;
     }
 
-    public boolean hasTransition(int row, int column) {
+    public boolean isTransitionField(int row, int column) {
         return this.getCharacterAt(row, column) == 't';
     }
 
