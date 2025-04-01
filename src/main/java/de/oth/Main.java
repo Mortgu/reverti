@@ -1,14 +1,14 @@
 package de.oth;
 
-import de.oth.map.Map;
+import de.oth.map.Graph;
+import de.oth.map.Board;
 
 public class Main {
 
-    public static Map map;
+    public static Graph graph;
 
     public static void main(String[] args) {
-        map = new Map("./src/main/resources/map2_oskar.map");
-        // System.out.println(map.getField(4, 4));
-        map.printMap();
+        graph = new Graph(new Board("./maps/initialMaps/map1_oskar.map", 1), 1);
+        graph.printGraphEdges();
     }
 }
