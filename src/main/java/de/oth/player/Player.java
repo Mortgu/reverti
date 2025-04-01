@@ -158,7 +158,6 @@ public class Player {
             int playerStoneCol = stone % map.getWidth();
 
             // go through all cardinal directions
-            // TODO: add northeast, southeast, southwest, northwest directions
 
             // check north
             // only check if stone is NOT on the upper edge of the map
@@ -174,17 +173,19 @@ public class Player {
                 }
             }
 
-            // check south
-            // only check if stone is NOT on the lower edge of the map
-            if (playerStoneRow < map.getHeight() - 1) {
-                int row = playerStoneRow + 1;
+            // check northeast
+            // only check if stone is NOT on the upper AND right edge of the map
+            if (playerStoneRow >= 1 && playerStoneCol < map.getWidth() - 1) {
+                int row = playerStoneRow - 1;
+                int col = playerStoneCol + 1;
                 MoveState moveCheck;
-                while ((moveCheck = checkMove(row, playerStoneCol, 4)) != MoveState.INVALID) {
-                    if (moveCheck == MoveState.VALID && !isValidMovePresent(row, playerStoneCol)) {
-                        addValidMove(row, playerStoneCol);
+                while ((moveCheck = checkMove(row, col, 1)) != MoveState.INVALID) {
+                    if (moveCheck == MoveState.VALID && !isValidMovePresent(row, col)) {
+                        addValidMove(row, col);
                         break;
                     }
-                    row++;
+                    row--;
+                    col++;
                 }
             }
 
@@ -202,9 +203,56 @@ public class Player {
                 }
             }
 
+            // check southeast
+            // only check if stone is NOT on the right AND lower edge of the map
+            if (playerStoneCol < map.getWidth() - 1 && playerStoneRow < map.getHeight() - 1) {
+                int row = playerStoneRow + 1;
+                int col = playerStoneCol + 1;
+                MoveState moveCheck;
+                while ((moveCheck = checkMove(row, col, 3)) != MoveState.INVALID) {
+                    if (moveCheck == MoveState.VALID && !isValidMovePresent(row, col)) {
+                        addValidMove(row, col);
+                        break;
+                    }
+                    row++;
+                    col++;
+                }
+
+            }
+
+            // check south
+            // only check if stone is NOT on the lower edge of the map
+            if (playerStoneRow < map.getHeight() - 1) {
+                int row = playerStoneRow + 1;
+                MoveState moveCheck;
+                while ((moveCheck = checkMove(row, playerStoneCol, 4)) != MoveState.INVALID) {
+                    if (moveCheck == MoveState.VALID && !isValidMovePresent(row, playerStoneCol)) {
+                        addValidMove(row, playerStoneCol);
+                        break;
+                    }
+                    row++;
+                }
+            }
+
+            // check southwest
+            // only check if stone is NOT on the lower AND left edge of the map
+            if (playerStoneRow < map.getHeight() - 1 && playerStoneCol >= 1) {
+                int row = playerStoneRow + 1;
+                int col = playerStoneCol - 1;
+                MoveState moveCheck;
+                while ((moveCheck = checkMove(row, col, 5)) != MoveState.INVALID) {
+                    if (moveCheck == MoveState.VALID && !isValidMovePresent(row, col)) {
+                        addValidMove(row, col);
+                        break;
+                    }
+                    row++;
+                    col--;
+                }
+            }
+
             // check west
             // only check if stone is NOT on the left edge of the map
-            if(playerStoneCol >= 1) {
+            if (playerStoneCol >= 1) {
                 int col = playerStoneCol - 1;
                 MoveState moveCheck;
                 while ((moveCheck = checkMove(playerStoneRow, col, 6)) != MoveState.INVALID) {
@@ -213,6 +261,24 @@ public class Player {
                         break;
                     }
                     col--;
+                }
+            }
+
+            // check northwest
+            // only check if stone is NOT on the left AND upper edge of the map
+            if (playerStoneRow >= 1 && playerStoneCol >= 1) {
+                {
+                    int row = playerStoneRow - 1;
+                    int col = playerStoneCol - 1;
+                    MoveState moveCheck;
+                    while ((moveCheck = checkMove(row, col, 7)) != MoveState.INVALID) {
+                        if (moveCheck == MoveState.VALID && !isValidMovePresent(row, col)) {
+                            addValidMove(row, col);
+                            break;
+                        }
+                        row--;
+                        col--;
+                    }
                 }
             }
 
