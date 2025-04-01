@@ -1,7 +1,5 @@
 package de.oth.map;
 
-import de.oth.utils.Coordinate;
-import de.oth.utils.Transition;
 import de.oth.utils.playerStone;
 
 import java.io.BufferedReader;
