@@ -14,7 +14,6 @@ public class Board {
     private int playerId;
 
     private final int rows, columns;
-    private final int width, height;
     private final char[][] map;
     private final HashMap<Integer, Integer> transitionList;
     private ArrayList<Object> stoneList;
@@ -42,8 +41,7 @@ public class Board {
             String[] dimensions = bufferedReader.readLine().trim().split(" ");
             this.rows = Integer.parseInt(dimensions[0]);
             this.columns = Integer.parseInt(dimensions[1]);
-            this.width = this.rows - 1;
-            this.height = this.columns - 1;
+
 
             /* Initialize and read map */
             this.map = new char[rows][columns];
@@ -76,8 +74,8 @@ public class Board {
                 int endY = Integer.parseInt(right[1]);
                 int endDir = Integer.parseInt(right[2]);
                 // key is start in 1D * 10 + direction, value is goal in 1D * 10
-                int key = (startX + startY * width) * 10 + startDir;
-                int value = (endX + endY * width) * 10 + endDir;
+                int key = (startX + startY * columns) * 10 + startDir;
+                int value = (endX + endY * columns) * 10 + endDir;
 
                 transitionList.put(key, value);
                 transitionList.put(value, key);
@@ -103,7 +101,7 @@ public class Board {
 
     /* Using row, column and direction to generate a unique transition id */
     public int getTransitionKey(int row, int column, int direction) {
-        return 10 * (row * width + column) + direction;
+        return 10 * (row * column + column) + direction;
     }
 
     /* Checks weather or not the ArrayList contains a transition key */
@@ -183,14 +181,6 @@ public class Board {
 
     public int getBombStrength() {
         return bombStrength;
-    }
-
-    public int getWidth() {
-        return width;
-    }
-
-    public int getHeight() {
-        return height;
     }
 
     public char[][] getMap() {

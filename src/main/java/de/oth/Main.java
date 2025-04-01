@@ -10,7 +10,7 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        board = new Board("./maps/initialMaps/boeseMap02.map", 1);
+        board = new Board("./maps/initialMaps/boeseMap01.map", 1);
         graph = new Graph(board);
         graph.printGraphEdges();
     }
