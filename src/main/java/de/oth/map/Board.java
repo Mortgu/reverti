@@ -95,6 +95,10 @@ public class Board {
         return transitionList.get(key); // returns number if a transition exists otherwise returns null
     }
 
+    public void setField(int row, int col, char c) {
+        map[row][col] = c;
+    }
+
     public char getCharacterAt(int row, int column) {
         return map[row][column];
     }
