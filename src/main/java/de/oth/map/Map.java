@@ -102,6 +102,11 @@ public class Map {
         return map[row][col];
     }
 
+    // TODO: remove this function once valid moves algorithm is fully tested and working
+    public void setField(int row, int col, char c) {
+        map[row][col] = c;
+    }
+
     public void printMap() {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
