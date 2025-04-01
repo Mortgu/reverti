@@ -1,31 +1,38 @@
 package de.oth.map;
 
 import de.oth.player.Player;
+import de.oth.utils.playerStone;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Board {
 
+    private int playerId;
+
     private final int rows, columns;
     private final int width, height;
     private final char[][] map;
+    private final HashMap<Integer, Integer> transitionList;
+    private ArrayList<Object> stoneList;
 
     private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
-    private final HashMap<Integer, Player> players;
 
-    public Board(String fileName) {
+    public Board(String fileName, int playerId) {
+        this.playerId = playerId;
+
+        transitionList = new HashMap<>();
+        stoneList = new ArrayList<>(); // meant to keep track of all the own stones
+
         try (FileReader fileReader = new FileReader(fileName);
              BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
+            // Read playerCount from Line 1
             this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
-            this.players = new HashMap<>();
-            for (int i = 1; i <= this.playerCount; i++) {
-                this.players.put(i, new Player(i));
-            }
-
+            // Read Overwrite Stones
             this.initialOverwriteStones = Integer.parseInt(bufferedReader.readLine().trim());
 
             String[] bombStats = bufferedReader.readLine().trim().split(" ");
@@ -43,31 +50,62 @@ public class Board {
             for (int row = 0; row < rows; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
                 for (int column = 0; column < columns; column++) {
+                    if (isPlayerAt(playerId, row, column)) {
+                        stoneList.add(new playerStone(row, column));
+                    }
+
                     char character = line[column].charAt(0);
                     this.map[row][column] = character;
                 }
             }
 
-            /* Read transitions */
-            String currentLine;
-            while ((currentLine = bufferedReader.readLine()) != null) {
-                String[] transitions = currentLine.trim().split(" <-> ");
+            // Transitions are getting parsed and saved
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                String[] transitions = line.trim().split(" <-> ");
+
+                String[] left = transitions[0].trim().split(" ");
+                String[] right = transitions[1].trim().split(" ");
+                // preparing the values for the HashMap
+                int startX = Integer.parseInt(left[0]);
+                int startY = Integer.parseInt(left[1]);
+                int startDir = Integer.parseInt(left[2]);
+
+                int endX = Integer.parseInt(right[0]);
+                int endY = Integer.parseInt(right[1]);
+                int endDir = Integer.parseInt(right[2]);
+                // key is start in 1D * 10 + direction, value is goal in 1D * 10
+                transitionList.put((startX + startY * width) * 10 + startDir, (endX + endY * width) * 10 + endDir);
+                transitionList.put((endX + endY * width) * 10 + endDir, (startX + startY * width) * 10 + startDir);
+
             }
+            System.out.println("Transitions: " + transitionList);
 
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
         }
     }
 
+    public HashMap<Integer, Integer> getTransitions() {
+        return transitionList;
+    }
+
+    public int isTransition(int row, int col, int dir) {
+        int key = 10 * (row * width + col) + dir;
+        return transitionList.get(key); // returns number if a transition exists otherwise returns null
+    }
+
     public char getCharacterAt(int row, int column) {
-        return this.map[row][column];
+        return map[row][column];
     }
 
     public boolean isWall(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return true;
         return this.getCharacterAt(row, column) == '-';
     }
 
     public boolean isEmpty(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
         return this.getCharacterAt(row, column) == '0';
     }
 
@@ -78,6 +116,10 @@ public class Board {
     public boolean isEnemy(int playerId, int row, int column) {
         int number = Character.getNumericValue(getCharacterAt(row, column));
         return number > 0 && number != playerId;
+    }
+
+    public boolean hasTransition(int row, int column) {
+        return this.getCharacterAt(row, column) == 't';
     }
 
     public boolean isExpansionStone(int row, int column) {
@@ -129,7 +171,15 @@ public class Board {
         return map;
     }
 
-    public HashMap<Integer, Player> getPlayers() {
-        return players;
+    public int getPlayerId() {
+        return playerId;
+    }
+
+    public HashMap<Integer, Integer> getTransitionList() {
+        return transitionList;
+    }
+
+    public ArrayList<Object> getStoneList() {
+        return stoneList;
     }
 }

@@ -1,50 +1,66 @@
 package de.oth.map;
 
 import java.util.*;
+import java.util.Map;
 
 public class Graph {
 
+    private final int playerId;
+
     private final Board map;
-    private final Map<Node, Set<Node>> graph;
+    private final java.util.Map<Node, Set<Node>> graph;
 
     public Graph(Board map, int playerId) {
+        this.playerId = playerId;
         this.map = map;
         this.graph = new HashMap<>();
 
+        initialize();
+    }
+
+    private void initialize() {
         for (int row = 0; row < map.getRows(); row++) {
             for (int column = 0; column < map.getColumns(); column++) {
                 if (map.isPlayerAt(playerId, row, column)) {
-                    checkSurrounding(playerId, row, column);
+                    graph.computeIfAbsent(new Node(column, row), k -> new HashSet<>());
+                    checkSurrounding(row, column);
                 }
-
-                if (map.isExpansionStone(row, column))
-                    this.addEdge(column, row, column, row);
             }
         }
     }
 
-    private void checkSurrounding(int playerId, int row, int column) {
-        checkDirection(playerId, row, column, -1, 0); // Up
-        checkDirection(playerId, row, column, 1, 0);  // Down
-        checkDirection(playerId, row, column, 0, -1); // Left
-        checkDirection(playerId, row, column, 0, 1);  // Right
-        checkDirection(playerId, row, column, -1, -1); // Up Left
-        checkDirection(playerId, row, column, 1, -1);  // Down Left
-        checkDirection(playerId, row, column, -1, 1);  // Up Right
-        checkDirection(playerId, row, column, 1, 1);   // Down Right
+    private void checkSurrounding(int row, int column) {
+        for (int i = 0; i <= 7; i++) checkDirection(playerId, row, column, directionToDelta(i));
     }
 
-    private void checkDirection(int playerId, int row, int column, int rowDelta, int columnDelta) {
-        int newRow = row + rowDelta;
-        int newColumn = column + columnDelta;
+    private int[] directionToDelta(int direction) {
+        int rowDelta = 0, columnDelta = 0;
+
+        switch (direction) {
+            case 0: rowDelta = -1; break; // UP
+            case 1: rowDelta = -1; columnDelta = 1; break; // UP RIGHT
+            case 2: columnDelta = 1; break; // RIGHT
+            case 3: rowDelta = 1; columnDelta = 1; break; // DOWN RIGHT
+            case 4: rowDelta = 1; break; // DOWN
+            case 5: rowDelta = 1; columnDelta = -1; break; // DOWN LEFT
+            case 6: columnDelta = -1; break; // LEFT
+            case 7: rowDelta = -1; columnDelta = -1; break; // UP LEFT
+        }
+
+        return new int[]{rowDelta, columnDelta};
+    }
+
+    private void checkDirection(int playerId, int row, int column, int[] direction) {
+        int newRow = row + direction[0];
+        int newColumn = column + direction[1];
 
         if (isValidPosition(newRow, newColumn) && map.isEnemy(playerId, newRow, newColumn)) {
-            while (isValidPosition(newRow + rowDelta, newColumn + columnDelta)) {
-                newRow += rowDelta;
-                newColumn += columnDelta;
+            while (isValidPosition(newRow + direction[0], newColumn + direction[1])) {
+                newRow += direction[0];
+                newColumn += direction[1];
 
-                if (map.isWall(newRow, newColumn) || map.isEmpty(newRow - rowDelta, newColumn - columnDelta)) break;
-                if (map.isEmpty(newRow, newColumn) || map.isEnemy(playerId, newRow, newColumn)) {
+                if (map.isWall(newRow, newColumn) || map.isEmpty(newRow - direction[0], newColumn - direction[1])) break;
+                if (map.isEmpty(newRow, newColumn)) {
                     addEdge(column, row, newColumn, newRow);
                 }
             }
@@ -56,7 +72,7 @@ public class Graph {
     }
 
     public void printGraphEdges() {
-        for (Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
+        for (java.util.Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
             System.out.println(entry.getKey() + " -> " + String.valueOf(entry.getValue()));
         }
     }
@@ -75,5 +91,9 @@ public class Graph {
 
     public Map<Node, Set<Node>> getGraph() {
         return graph;
+    }
+
+    public int getPlayerId() {
+        return playerId;
     }
 }

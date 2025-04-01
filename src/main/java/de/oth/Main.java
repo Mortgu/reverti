@@ -8,7 +8,7 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        graph = new Graph(new Board("/home/oskar/programming/WPM/maps/initialMaps/map1_oskar.map"), 2);
+        graph = new Graph(new Board("./maps/initialMaps/map1_oskar.map", 1), 1);
         graph.printGraphEdges();
     }
 }
