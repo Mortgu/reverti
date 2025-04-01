@@ -1,0 +1,5 @@
+Hashfunktion ist 1d-Arrayplatz (y*max x + x )
+-> eindeutiger key(?) 
+Transitions in beide Richtungen speichern, Richtung, Zielkoords als Wert in Hashmap 
+
+ 

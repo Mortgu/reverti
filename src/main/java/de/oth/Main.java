@@ -11,5 +11,4 @@ public class Main {
         graph = new Graph(new Board("/home/oskar/programming/WPM/maps/initialMaps/map1_oskar.map"), 2);
         graph.printGraphEdges();
     }
-
 }
