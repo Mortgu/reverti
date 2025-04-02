@@ -2,11 +2,11 @@ package de.oth;
 
 import de.oth.player.Player;
 import de.oth.utils.playerStone;
-import de.oth.map.Graph;
+import de.oth.board.Graph;
 
 import java.util.Scanner;
 
-import de.oth.map.Board;
+import de.oth.board.Board;
 
 public class Main {
 
@@ -19,20 +19,19 @@ public class Main {
         board = new Board("./maps/initialMaps/boeseMap01.map", playerId);
         graph = new Graph(board);
         
-        board.printMap();
-        graph.printGraphEdges();
+        board.print();
+        graph.printEdges();
 
         Scanner scanner = new Scanner(System.in);
-        System.out.print("Wo willst du hinsetzen? [x y] > "); 
+        System.out.print("Wo willst du hinsetzen? [x y] > ");
         String input = scanner.nextLine();
         String[] coordinates = input.split(" ");
         int x = Integer.parseInt(coordinates[0]);
         int y = Integer.parseInt(coordinates[1]);
 
-        graph.makeMove(y, x);
-        
-        System.out.println(graph.isAllowedMove(y, x));
-        board.printMap();
-        graph.printGraphEdges();
+        graph.makeMove(x, y);
+
+        board.print();
+        graph.printEdges();
     }
 }

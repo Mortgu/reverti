@@ -3,7 +3,8 @@ package de.oth.map;
 import java.util.Objects;
 
 public class Node {
-    int x, y;
+
+    private final int x, y;
 
     public Node(int x, int y) {
         this.x = x;
@@ -26,5 +27,13 @@ public class Node {
     @Override
     public String toString() {
         return "(" + x + "," + y + ")";
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
     }
 }

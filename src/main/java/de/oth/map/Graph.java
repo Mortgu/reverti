@@ -48,7 +48,6 @@ public class Graph {
     }
 
     private void checkDirection(int playerId, int row, int column, int[] direction) {
-        int[] newDirection = direction;
         int newRow = row + direction[0];
         int newColumn = column + direction[1];
 
@@ -144,6 +143,8 @@ public class Graph {
             int playerIWantToBe = Integer.parseInt(input[0]);
             System.out.println("Switched to player " + playerIWantToBe);
         }
+
+
 
         board.setField(row, column, (char) ('0' + board.getPlayerId()));
     }

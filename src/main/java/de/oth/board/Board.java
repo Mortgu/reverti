@@ -1,0 +1,215 @@
+package de.oth.board;
+
+import de.oth.utils.playerStone;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+public class Board {
+
+    private char[][] map;
+    private final int rows, columns;
+
+    private final HashMap<Integer, Integer> transitions;
+    private final ArrayList<Object> stones;
+
+    private int playerCount, player_identifier;
+    private int overwrite_stones;
+    private int bomb_count, bomb_strength;
+
+    public Board(String boardPath, int player_identifier) {
+        this.player_identifier = player_identifier;
+        this.transitions = new HashMap<>();
+        this.stones = new ArrayList<>();
+
+        try (FileReader fileReader = new FileReader(boardPath);
+             BufferedReader bufferedReader = new BufferedReader(fileReader)) {
+
+            this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
+
+            this.overwrite_stones = Integer.parseInt(bufferedReader.readLine().trim());
+
+            String[] bombStats = bufferedReader.readLine().trim().split(" ");
+            this.bomb_count = Integer.parseInt(bombStats[0]);
+            this.bomb_strength = Integer.parseInt(bombStats[1]);
+
+            String[] dimensions = bufferedReader.readLine().trim().split(" ");
+            this.rows = Integer.parseInt(dimensions[0]);
+            this.columns = Integer.parseInt(dimensions[1]);
+
+
+            /* Read and store map in 2D char array */
+            this.map = new char[rows][columns];
+            for (int y = 0; y < rows; y++) {
+                String[] line = bufferedReader.readLine().trim().split(" ");
+                for (int x = 0; x < columns; x++) {
+                    if (isOurStone(x, y)) stones.add(new playerStone(x, y));
+
+                    char character = line[x].charAt(0);
+                    this.map[y][x] = character;
+                }
+            }
+
+            // Transitions are getting parsed and saved
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                String[] transition = line.trim().split(" <-> ");
+
+                String[] left = transition[0].trim().split(" ");
+                String[] right = transition[1].trim().split(" ");
+
+                // preparing the values for the HashMap
+                int startX = Integer.parseInt(left[0]);
+                int startY = Integer.parseInt(left[1]);
+                int startDir = Integer.parseInt(left[2]);
+
+                int endX = Integer.parseInt(right[0]);
+                int endY = Integer.parseInt(right[1]);
+                int endDir = Integer.parseInt(right[2]);
+                // key is start in 1D * 10 + direction, value is goal in 1D * 10
+                int key = (startX + startY * columns) * 10 + startDir;
+                int value = (endX + endY * columns) * 10 + endDir;
+
+                transitions.put(key, value);
+                transitions.put(value, key);
+            }
+
+        } catch (IOException exception) {
+            throw new Error(exception.getMessage());
+        }
+    }
+
+    public void setField(int x, int y, char character) {
+        this.map[y][x] = character;
+    }
+
+    public void setField(int x, int y, int player_identifier) {
+        this.map[y][x] = (char) ('0' + player_identifier);
+    }
+
+    public boolean isOurStone(int x, int y) {
+        int numeric_value = Character.getNumericValue(map[y][x]);
+        return numeric_value == this.player_identifier;
+    }
+
+    /**  */
+    public boolean isPlayerAt(int player_identifier, int x, int y) {
+        int numeric_value = Character.getNumericValue(map[y][x]);
+        return numeric_value == player_identifier;
+    }
+
+    /**  */
+    public boolean isEnemy(int x, int y) {
+        int numeric_value = Character.getNumericValue(map[y][x]);
+        return numeric_value > 0 && numeric_value != player_identifier;
+    }
+
+    /**  */
+    public boolean isFieldType(int x, int y, char type) {
+        if (!isInsideBoard(x, y)) return false;
+        return map[y][x] == type;
+    }
+
+    public boolean isNotFieldType(int x, int y, char type) {
+        if (!isInsideBoard(x, y)) return false;
+        return map[y][x] != type;
+    }
+
+    public boolean isInsideBoard(int x, int y) {
+        return x >= 0 && x <= columns && y >= 0 && y < rows;
+    }
+
+    /* Transition functions */
+
+    /* Using row, column and direction to generate a unique transition id */
+    public int getTransitionKey(int x, int y, int direction) {
+        return 10 * (y * columns + x) + direction;
+    }
+
+    /* Checks weather or not the ArrayList contains a transition key */
+    public boolean hasTransition(int x, int y, int direction) {
+        return this.transitions.containsKey(getTransitionKey(x, y, direction));
+    }
+
+    /* Returns a transition */
+    public int getTransition(int x, int y, int direction) {
+        if (!hasTransition(x, y, direction)) return -1;
+        return this.transitions.get(getTransitionKey(x, y, direction));
+    }
+
+    public void print() {
+        for (int y = 0; y < rows; y++) {
+            for (int x = 0; x < columns; x++) {
+                System.out.print(map[y][x]);
+            }
+            System.out.println(" ");
+        }
+    }
+
+    public char[][] getMap() {
+        return map;
+    }
+
+    public void setMap(char[][] map) {
+        this.map = map;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public int getColumns() {
+        return columns;
+    }
+
+    public HashMap<Integer, Integer> getTransitions() {
+        return transitions;
+    }
+
+    public ArrayList<Object> getStones() {
+        return stones;
+    }
+
+    public int getPlayerCount() {
+        return playerCount;
+    }
+
+    public void setPlayerCount(int playerCount) {
+        this.playerCount = playerCount;
+    }
+
+    public int getPlayerIdentifier() {
+        return player_identifier;
+    }
+
+    public void setPlayer_identifier(int player_identifier) {
+        this.player_identifier = player_identifier;
+    }
+
+    public int getOverwriteStones() {
+        return overwrite_stones;
+    }
+
+    public void setOverwrite_stones(int overwrite_stones) {
+        this.overwrite_stones = overwrite_stones;
+    }
+
+    public int getBomb_count() {
+        return bomb_count;
+    }
+
+    public void setBomb_count(int bomb_count) {
+        this.bomb_count = bomb_count;
+    }
+
+    public int getBomb_strength() {
+        return bomb_strength;
+    }
+
+    public void setBomb_strength(int bomb_strength) {
+        this.bomb_strength = bomb_strength;
+    }
+}
