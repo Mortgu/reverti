@@ -16,7 +16,7 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        board = new Board("./maps/initialMaps/boeseMap03.map", playerId);
+        board = new Board("./maps/initialMaps/boeseMap01.map", playerId);
         graph = new Graph(board);
         
         board.printMap();

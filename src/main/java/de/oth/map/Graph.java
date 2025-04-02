@@ -80,10 +80,12 @@ public class Graph {
                 newColumn += direction[1];
                 //System.out.println(deltaToDirection(invertDeltaDirection(direction)));
                 if (board.hasTransition(newRow, newColumn, deltaToDirection(direction))) {
-                    if (board.isEmpty(newRow, newColumn)) {
+                    if (board.isEmpty(newRow, newColumn) || 
+                        board.isChoiceField(newRow, newColumn) || board.isInversionField(newRow, newColumn) ||
+                        board.isExpansionField(newRow, newColumn) || board.hasExpansionStones()) {
                         addEdge(column, row, newColumn, newRow);
                     }
-    
+
                     if (board.isEnemyOf(playerId, newRow, newColumn)) System.out.println("Enemy at (" + newColumn + ", " + newRow + ") ");
                     if (board.isPlayerAt(playerId, newRow, newColumn) || board.isWall(newRow, newColumn)) return;
 
