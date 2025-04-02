@@ -1,0 +1,17 @@
+Fokus auf Erkundung/ gute Position erspielen 
+f1 (S, Z, W,D, E) = x * S + x2 * Z + x3 * G + x4 * W + x5 * D
+S = Anzahl eigener Steine 
+Z = Anzahl möglicher Züge 
+G = gegnerische Steine, die eingefärbt werden 
+W = angrenzende Wände 
+D = Distanz zu Mitte/ Start 
+
+Fokus auf Angriff, einfärben, auslöschen 
+f2 (G, L, T, E ) = x1 * G + x2 * L + x3 * T + x4 * E 
+
+G = gegnerische Steine, die eingefärbt werden 
+L = Anzahl an  Linien, die eingefärbt werden 
+T = Möglichkeit Gegner zu töten 
+E = angrenzende Gegner 
+
+
