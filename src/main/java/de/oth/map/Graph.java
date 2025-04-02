@@ -55,6 +55,7 @@ public class Graph {
 
         if (isValidPosition(newRow, newColumn) && board.isEnemyOf(playerId, newRow, newColumn)) {
             while (isValidPosition(newRow , newColumn)) {
+              
 
                 System.out.println("Wir sind auf (" + newColumn + ", " + newRow + ") in richtung " + deltaToDirection(direction) + " unterwegs!");
 
@@ -67,23 +68,28 @@ public class Graph {
                 if (board.isPlayerAt(playerId, newRow, newColumn) || board.isWall(newRow, newColumn)) return;
 
                 //System.out.println(deltaToDirection(direction) + " -> " + deltaToDirection(invertDeltaDirection(direction)));
-
+                newRow += direction[0];
+                newColumn += direction[1];
                 //System.out.println(deltaToDirection(invertDeltaDirection(direction)));
                 if (board.hasTransition(newRow, newColumn, deltaToDirection(direction))) {
+                    if (board.isEmpty(newRow, newColumn)) {
+                        addEdge(column, row, newColumn, newRow);
+                    }
+    
+                    if (board.isEnemyOf(playerId, newRow, newColumn)) System.out.println("Enemy at (" + newColumn + ", " + newRow + ") ");
+                    if (board.isPlayerAt(playerId, newRow, newColumn) || board.isWall(newRow, newColumn)) return;
+
                     int transitionKey = board.getTransition(newRow, newColumn, deltaToDirection(direction));
                     int[] transitionField = board.transitionKeyToCoordinates(transitionKey);
 
                     System.out.println("Transition found from ... to " + Arrays.toString(board.transitionKeyToCoordinates(board.getTransition(newRow, newColumn, deltaToDirection(direction)))));
 
                     newRow = transitionField[1];
-                    newColumn = transitionField[0] + 1;
+                    newColumn = transitionField[0];
                     direction = invertDeltaDirection(directionToDelta(transitionField[2]));
 
                     System.out.println("jump to (" + newColumn + ", " + newRow + ") changed direction to " + Arrays.toString(direction));
                 }
-
-                newRow += direction[0];
-                newColumn += direction[1];
             }
         }
     }

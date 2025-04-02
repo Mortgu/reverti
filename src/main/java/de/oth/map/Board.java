@@ -101,7 +101,7 @@ public class Board {
 
     /* Using row, column and direction to generate a unique transition id */
     public int getTransitionKey(int row, int column, int direction) {
-        return 10 * (row * column + column) + direction;
+        return 10 * (row * columns + column) + direction;
     }
 
     /* Checks weather or not the ArrayList contains a transition key */
@@ -111,7 +111,7 @@ public class Board {
 
     /* Returns a transition */
     public int getTransition(int row, int column, int direction) {
-        if (!hasTransition(row, column, direction)) return -2;
+        if (!hasTransition(row, column, direction)) return -1;
         return transitionList.get(getTransitionKey(row, column, direction));
     }
 
