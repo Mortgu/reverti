@@ -2,6 +2,7 @@ package de.oth.board;
 
 import de.oth.map.Node;
 
+import java.beans.Visibility;
 import java.util.*;
 
 public class Graph {
@@ -21,67 +22,37 @@ public class Graph {
     private void initializeGraph() {
         for (int y = 0; y < board.getRows(); y++) {
             for (int x = 0; x < board.getColumns(); x++) {
-                if (board.isPlayerAt(board.getPlayerIdentifier(), x, y)) {
+                if (board.isPlayerAt(x, y)) {
                     graph.computeIfAbsent(new Node(x, y), k -> new HashSet<>());
                     checkSurrounding(x, y, false);
                 }
             }
         }
+
+        printEdges(this.getPaths());
     }
 
     /* Check functions */
     private void checkSurrounding(int x, int y, boolean dye) {
         for (int i = 0; i < 8; i++) {
-            List<Node> directionPath = buildGraph(x, y, directionToDelta(i));
-            if (dye) dyeAllNodes(directionPath);
-            this.paths.computeIfAbsent(new Node(x, y), k -> new HashSet<>()).addAll(directionPath);
+            if (board.isInsideBoard(x + directionToDelta(i)[0], y + directionToDelta(i)[1]) &&
+                    board.isEnemy(x + directionToDelta(i)[0], y + directionToDelta(i)[1])) {
+                buildGraph(x, y, directionToDelta(i));
+            }
         }
-        System.out.println(this.paths);
     }
 
     /* Returns a HasMap with all Nodes that were visited */
-    private List<Node> buildGraph(int x, int y, int[] direction) {
-        int next_x = x + direction[0]; // -1
-        int next_y = y + direction[1]; // 0
+    private void buildGraph(int x, int y, int[] direction) {
+        int next_x = x + direction[0];
+        int next_y = y + direction[1];
 
-        /*
-         *  Check if the next field is inside the boundaries of the board and
-         *  if there is an enemy stone.
-         */
-        List<Node> visitedPaths = new ArrayList<>();
+        ArrayList<Node> visitedNodes = new ArrayList<>();
 
-        /* To continue going in this direction the next field must be inside the borders of the map and hast to be an enemies stone! */
-        if (!board.isInsideBoard(next_x, next_y) || !board.isEnemy(next_x, next_y)) {
-            return visitedPaths; // TODO:
-        }
-
-        visitedPaths.add(new Node(next_x, next_y));
-
-        /* move to next field */
-        next_x += direction[0];
-        next_y += direction[1];
-
-        while (board.isInsideBoard(next_x, next_y)) {
-
-            /* break conditions */
-            if (board.isFieldType(next_x, next_y, '-')) break;
-
-            if (board.isOurStone(next_x, next_y)) {
-                dyeBetween(x, y, next_x, next_y);
-                break;
-            }
-
-            /* if we come across a playable field */
-            if (board.isFieldType(next_x, next_y, '0') || board.isFieldType(next_x, next_y, 'c') || board.isFieldType(next_x, next_y, 'i') || board.isFieldType(next_x, next_y, 'e') || board.getOverwriteStones() > 0) {
-                addEdgeTo(this.getGraph(), x, y, next_x, next_y);
-                visitedPaths.add(new Node(next_x, next_y));
-                break;
-            }
-
-            visitedPaths.add(new Node(next_x, next_y));
+        while (board.isEnemy(next_x, next_y) && board.isInsideBoard(next_x, next_y)) {
+            visitedNodes.add(new Node(next_x, next_y));
 
             if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
-               // System.out.println("Transition found from " + new Node(next_x, next_y) + " to " + Arrays.toString(board.transitionKeyToCoordinates(board.getTransition(next_x, next_y, deltaToDirection(direction)))));
                 int[] field = board.transitionKeyToCoordinates(board.getTransition(next_x, next_y, deltaToDirection(direction)));
 
                 next_x = field[0];
@@ -91,29 +62,19 @@ public class Graph {
                 continue;
             }
 
-            next_x += direction[0];
-            next_y += direction[1];
+            next_x = next_x + direction[0];
+            next_y = next_y + direction[1];
         }
 
-        //System.out.println(new Node(x, y) + " " + Arrays.toString(direction) + " -> " + mapDirection(direction) + " = " + temp_path);
-        //printEdges(this.getPaths());
-        //System.out.println(visitedPaths);
+        this.paths.computeIfAbsent(new Node(x, y), k -> new HashSet<>()).addAll(visitedNodes);
 
-        return visitedPaths;
-    }
-
-    private HashMap<Node, Set<Node>> swapPathMap(HashMap<Node, Set<Node>> paths) {
-        HashMap<Node, Set<Node>> swapped = new HashMap<>();
-
-        for (Map.Entry<Node, Set<Node>> path : paths.entrySet()) {
-            for (Node node : path.getValue()) {
-                if (node.getType() != ' ') {
-                    System.out.println(node);
-                }
-            }
+        if (board.isInsideBoard(next_x, next_y) && board.isFieldType(next_x, next_y, '0') && !visitedNodes.isEmpty()) {
+        //    System.out.println("dwadw");
         }
 
-        return swapped;
+        if (isValidPosition(next_x, next_y)) {
+            addEdge(x, y, next_x, next_y);
+        }
     }
 
     public void makeMove(int x, int y) {
@@ -121,15 +82,67 @@ public class Graph {
             System.out.println("Invalid move to " + new Node(x, y));
             return;
         }
-        board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
-        //printEdges(graph);
-        //printEdgesFor(paths, new Node(x, y));
 
-        // Remove all edges from graph
+        board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
+        Node node = new Node(x, y);
+
         removeEdgeTo(x, y);
 
         // If a new stone is placed we need to check every direction of that new stone.
         checkSurrounding(x, y, true);
+
+        System.out.println("paths: ");
+        printEdges(this.getPaths());
+
+        if (!getPaths().isEmpty() && getPaths().containsKey(node)) {
+            for (Node entry : this.getPaths().get(node)) {
+                board.setField(entry.getX(), entry.getY(), (char) ('0' + board.getPlayerIdentifier()));
+            }
+
+            this.getPaths().remove(node);
+        }
+
+
+
+        /* Check if field is a inversion field */
+        if (board.isFieldType(x, y, 'i')) {
+            board.setPlayerIdentifier((board.getPlayerIdentifier() % board.getPlayerCount()) + 1);
+            //System.out.println("Rotating players! New Player Id = " + board.getPlayerIdentifier());
+            return;
+        }
+
+        /* Check if field is a bonus field */
+        if (board.isFieldType(x, y, 'b')) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("Choose between +1 bomb (b) or +1 expansion stone (e) > ");
+            String input = scanner.nextLine().trim().split(" ")[0];
+
+            switch (input) {
+                case "b":
+                case "bomb":
+                    board.setBombCount(board.getBombCount() + 1);
+                    System.out.println("You gained +1 bomb!");
+                    break;
+                case "e":
+                case "expansion":
+                    board.setOverwriteStoneCount(board.getOverwriteStoneCount() + 1);
+                    System.out.println("You gained +1 overwrite stone!");
+                    break;
+                default:
+                    board.setBombCount(board.getBombCount() + 1);
+                    System.out.println("Wrong input! You gained +1 bomb!");
+                    break;
+            }
+        }
+
+        /* Check if field is a choice field */
+        if (board.isFieldType(x, y, 'c')) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("Choose a player! (1.." + board.getPlayerCount() + ") > ");
+            String[] input = scanner.nextLine().trim().split(" ");
+            int playerIWantToBe = Integer.parseInt(input[0]);
+            System.out.println("Switched to player " + playerIWantToBe);
+        }
     }
 
     public boolean isAllowedMove(int x, int y) {
@@ -141,15 +154,15 @@ public class Graph {
         return false;
     }
 
-    public Set<Node> getParentNodes(int x, int y) {
-        Set<Node> parents = new HashSet<>();
-        for (Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
-            if (entry.getValue().contains(new Node(x, y))) {
-                parents.add(entry.getKey());
-            }
-        }
+    private boolean isValidPosition(int x, int y) {
+        if (!board.isInsideBoard(x, y)) return false;
 
-        return parents;
+        return board.isFieldType(x, y, '0') ||
+                board.isFieldType(x, y, 'c') ||
+                board.isFieldType(x, y, 'i') ||
+                board.isFieldType(x, y, 'e') ||
+                board.isFieldType(x, y, 'b') ||
+                board.getOverwriteStoneCount() > 0;
     }
 
     private void dyeBetween(int x1, int y1, int x2, int y2) {
@@ -190,23 +203,18 @@ public class Graph {
         return nodesBetween;
     }
 
-    /* Edge functions */
-    private void addEdgeTo(Map<Node, Set<Node>> graph, int x1, int y1, int x2, int y2) {
-        Node n1 = new Node(x1, y1);
-        Node n2 = new Node(x2, y2);
+    private void addToPath(int x, int y) {
+        if (!board.isInsideBoard(x, y))
+            return;
 
-        graph.computeIfAbsent(n1, k -> new HashSet<>()).add(n2);
-    }
-
-    /** Adds an Edge from a Node to existing Node */
-    private void addEdge(int x1, int y1, int x2, int y2, boolean playable) {
-        Node n1 = new Node(x1, y1);
-        Node n2 = new Node(x2, y2);
-
-        graph.computeIfAbsent(n1, k -> new HashSet<>()).add(n2);
+        Node node = new Node(x, y);
+        paths.computeIfAbsent(node, k -> new HashSet<>());
     }
 
     private void addEdge(int x1, int y1, int x2, int y2) {
+        if (!board.isInsideBoard(x1, y1) || !board.isInsideBoard(x2, y2))
+            return;
+
         Node n1 = new Node(x1, y1);
         Node n2 = new Node(x2, y2);
 
@@ -230,7 +238,7 @@ public class Graph {
 
     public void printEdges(Map<Node, Set<Node>> graph) {
         for (Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
-            System.out.println("printEdges=" + entry.getKey() + " -> " + String.valueOf(entry.getValue()));
+            System.out.println(entry.getKey() + "=" + String.valueOf(entry.getValue()));
         }
     }
 

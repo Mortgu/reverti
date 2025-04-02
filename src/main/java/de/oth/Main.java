@@ -13,10 +13,10 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        Board board = new Board("./maps/initialMaps/boeseMap02.map", playerId);
+        Board board = new Board("./maps/initialMaps/boeseMap09.map", playerId);
         graph = new Graph(board);
 
-        System.out.println(board.getTransitions());
+        //System.out.println(board.getTransitions());
         board.print();
         graph.printEdges(graph.getGraph());
 
@@ -30,6 +30,8 @@ public class Main {
         graph.makeMove(x, y);
 
         board.print();
-        graph.printEdges(graph.getGraph());
+        //graph.printEdges(graph.getGraph());
+        //System.out.println("paths: ");
+        //graph.printEdges(graph.getPaths());
     }
 }

@@ -16,8 +16,8 @@ public class Board {
     private final HashMap<Integer, Integer> transitions;
     private final ArrayList<Object> stones;
 
-    private int playerCount, player_identifier;
-    private int overwrite_stones;
+    private int player_count, player_identifier;
+    private int overwrite_stone_count;
     private int bomb_count, bomb_strength;
 
     public Board(String boardPath, int player_identifier) {
@@ -28,9 +28,9 @@ public class Board {
         try (FileReader fileReader = new FileReader(boardPath);
              BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
-            this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
+            this.player_count = Integer.parseInt(bufferedReader.readLine().trim());
 
-            this.overwrite_stones = Integer.parseInt(bufferedReader.readLine().trim());
+            this.overwrite_stone_count = Integer.parseInt(bufferedReader.readLine().trim());
 
             String[] bombStats = bufferedReader.readLine().trim().split(" ");
             this.bomb_count = Integer.parseInt(bombStats[0]);
@@ -102,8 +102,15 @@ public class Board {
     }
 
     /**  */
+    public boolean isPlayerAt(int x, int y) {
+        int numeric_value = Character.getNumericValue(map[y][x]);
+        return numeric_value == player_identifier;
+    }
+
+    /**  */
     public boolean isEnemy(int x, int y) {
         if (!isInsideBoard(x, y)) return false;
+        if (!Character.isDigit(map[y][x])) return false;
         int numeric_value = Character.getNumericValue(map[y][x]);
         return numeric_value > 0 && numeric_value != player_identifier;
     }
@@ -112,6 +119,11 @@ public class Board {
     public boolean isFieldType(int x, int y, char type) {
         if (!isInsideBoard(x, y)) return false;
         return map[y][x] == type;
+    }
+
+    public char getFieldType(int x, int y) {
+        if (!isInsideBoard(x, y)) return '-';
+        return map[y][x];
     }
 
     public boolean isNotFieldType(int x, int y, char type) {
@@ -183,42 +195,42 @@ public class Board {
     }
 
     public int getPlayerCount() {
-        return playerCount;
+        return player_count;
     }
 
     public void setPlayerCount(int playerCount) {
-        this.playerCount = playerCount;
+        this.player_count = playerCount;
     }
 
     public int getPlayerIdentifier() {
         return player_identifier;
     }
 
-    public void setPlayer_identifier(int player_identifier) {
+    public void setPlayerIdentifier(int player_identifier) {
         this.player_identifier = player_identifier;
     }
 
-    public int getOverwriteStones() {
-        return overwrite_stones;
+    public int getOverwriteStoneCount() {
+        return overwrite_stone_count;
     }
 
-    public void setOverwrite_stones(int overwrite_stones) {
-        this.overwrite_stones = overwrite_stones;
+    public void setOverwriteStoneCount(int new_overwrite_stone_count) {
+        this.overwrite_stone_count = new_overwrite_stone_count;
     }
 
-    public int getBomb_count() {
+    public int getBombCount() {
         return bomb_count;
     }
 
-    public void setBomb_count(int bomb_count) {
+    public void setBombCount(int bomb_count) {
         this.bomb_count = bomb_count;
     }
 
-    public int getBomb_strength() {
+    public int getBombStrength() {
         return bomb_strength;
     }
 
-    public void setBomb_strength(int bomb_strength) {
+    public void setBombStrength(int bomb_strength) {
         this.bomb_strength = bomb_strength;
     }
 }
