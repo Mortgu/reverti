@@ -103,6 +103,7 @@ public class Board {
 
     /**  */
     public boolean isEnemy(int x, int y) {
+        if (!isInsideBoard(x, y)) return false;
         int numeric_value = Character.getNumericValue(map[y][x]);
         return numeric_value > 0 && numeric_value != player_identifier;
     }
@@ -119,7 +120,7 @@ public class Board {
     }
 
     public boolean isInsideBoard(int x, int y) {
-        return x >= 0 && x <= columns && y >= 0 && y < rows;
+        return x >= 0 && x < columns && y >= 0 && y < rows;
     }
 
     /* Transition functions */
@@ -132,6 +133,14 @@ public class Board {
     /* Checks weather or not the ArrayList contains a transition key */
     public boolean hasTransition(int x, int y, int direction) {
         return this.transitions.containsKey(getTransitionKey(x, y, direction));
+    }
+
+    public int[] transitionKeyToCoordinates(int key) {
+        int direction = key % 10;
+        int position = key / 10;
+        int x = position % columns;
+        int y = position / columns;
+        return new int[] { x, y, direction };
     }
 
     /* Returns a transition */

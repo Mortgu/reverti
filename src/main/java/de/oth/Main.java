@@ -1,7 +1,5 @@
 package de.oth;
 
-import de.oth.player.Player;
-import de.oth.utils.playerStone;
 import de.oth.board.Graph;
 
 import java.util.Scanner;
@@ -12,15 +10,15 @@ public class Main {
 
     private static final int playerId = 1;
 
-    private static Board board;
     public static Graph graph;
 
     public static void main(String[] args) {
-        board = new Board("./maps/initialMaps/boeseMap01.map", playerId);
+        Board board = new Board("./maps/initialMaps/boeseMap02.map", playerId);
         graph = new Graph(board);
-        
+
+        System.out.println(board.getTransitions());
         board.print();
-        graph.printEdges();
+        graph.printEdges(graph.getGraph());
 
         Scanner scanner = new Scanner(System.in);
         System.out.print("Wo willst du hinsetzen? [x y] > ");
@@ -32,6 +30,6 @@ public class Main {
         graph.makeMove(x, y);
 
         board.print();
-        graph.printEdges();
+        graph.printEdges(graph.getGraph());
     }
 }

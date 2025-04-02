@@ -8,10 +8,12 @@ public class Graph {
 
     private final Board board;
     private final Map<Node, Set<Node>> graph;
+    private final Map<Node, Set<Node>> paths;
 
     public Graph(Board board) {
         this.board = board;
         this.graph = new HashMap<>();
+        this.paths = new HashMap<>();
 
         initializeGraph();
     }
@@ -21,58 +23,97 @@ public class Graph {
             for (int x = 0; x < board.getColumns(); x++) {
                 if (board.isPlayerAt(board.getPlayerIdentifier(), x, y)) {
                     graph.computeIfAbsent(new Node(x, y), k -> new HashSet<>());
-                    checkSurrounding(x, y);
+                    checkSurrounding(x, y, false);
                 }
             }
         }
     }
 
     /* Check functions */
-
-    private void checkSurrounding(int x, int y) {
-        for (int i = 0; i < 7; i++)
-            buildGraph(x, y, directionToDelta(i));
+    private void checkSurrounding(int x, int y, boolean dye) {
+        for (int i = 0; i < 8; i++) {
+            List<Node> directionPath = buildGraph(x, y, directionToDelta(i));
+            if (dye) dyeAllNodes(directionPath);
+            this.paths.computeIfAbsent(new Node(x, y), k -> new HashSet<>()).addAll(directionPath);
+        }
+        System.out.println(this.paths);
     }
 
-    private void buildGraph(int x, int y, int[] direction) {
-        int next_x = x + direction[0];
-        int next_y = y + direction[1];
+    /* Returns a HasMap with all Nodes that were visited */
+    private List<Node> buildGraph(int x, int y, int[] direction) {
+        int next_x = x + direction[0]; // -1
+        int next_y = y + direction[1]; // 0
 
         /*
          *  Check if the next field is inside the boundaries of the board and
          *  if there is an enemy stone.
          */
-        if (board.isInsideBoard(next_x, next_y)
-                && board.isEnemy(next_x, next_y)) {
+        List<Node> visitedPaths = new ArrayList<>();
 
-            /*
-             * Loop as long as the next field is inside boundaries, and it's not a wall, and if it's not our own stone.
-             */
-            while (board.isInsideBoard(next_x, next_y)
-                    && board.isNotFieldType(next_x, next_y, '-')) {
-                // break if we come across one of our own stones or if we hit a wall
-                // TODO: Color stones between ours?
-                if (board.isOurStone(next_x, next_y)) {
-                    dyeBoardBetween(x, y, next_x, next_y);
-                    break;
-                }
+        /* To continue going in this direction the next field must be inside the borders of the map and hast to be an enemies stone! */
+        if (!board.isInsideBoard(next_x, next_y) || !board.isEnemy(next_x, next_y)) {
+            return visitedPaths; // TODO:
+        }
 
-                // Add an edge, if we hit a playable field after an enemy
-                // playable field = empty, overwrite fields, inversion fields, choice fields, bonus fields
-                if (board.isFieldType(next_x, next_y, '0') || board.isFieldType(next_x, next_y, 'c') ||
-                    board.isFieldType(next_x, next_y, 'i') || board.isFieldType(next_x, next_y, 'e') ||
-                board.getOverwriteStones() > 0) {
-                    addEdge(x, y, next_x, next_y);
-                }
+        visitedPaths.add(new Node(next_x, next_y));
 
-                next_x = next_x + direction[0];
-                next_y = next_y + direction[1];
+        /* move to next field */
+        next_x += direction[0];
+        next_y += direction[1];
 
-                if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
+        while (board.isInsideBoard(next_x, next_y)) {
 
+            /* break conditions */
+            if (board.isFieldType(next_x, next_y, '-')) break;
+
+            if (board.isOurStone(next_x, next_y)) {
+                dyeBetween(x, y, next_x, next_y);
+                break;
+            }
+
+            /* if we come across a playable field */
+            if (board.isFieldType(next_x, next_y, '0') || board.isFieldType(next_x, next_y, 'c') || board.isFieldType(next_x, next_y, 'i') || board.isFieldType(next_x, next_y, 'e') || board.getOverwriteStones() > 0) {
+                addEdgeTo(this.getGraph(), x, y, next_x, next_y);
+                visitedPaths.add(new Node(next_x, next_y));
+                break;
+            }
+
+            visitedPaths.add(new Node(next_x, next_y));
+
+            if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
+               // System.out.println("Transition found from " + new Node(next_x, next_y) + " to " + Arrays.toString(board.transitionKeyToCoordinates(board.getTransition(next_x, next_y, deltaToDirection(direction)))));
+                int[] field = board.transitionKeyToCoordinates(board.getTransition(next_x, next_y, deltaToDirection(direction)));
+
+                next_x = field[0];
+                next_y = field[1];
+                direction = invertDeltaDirection(directionToDelta(field[2]));
+
+                continue;
+            }
+
+            next_x += direction[0];
+            next_y += direction[1];
+        }
+
+        //System.out.println(new Node(x, y) + " " + Arrays.toString(direction) + " -> " + mapDirection(direction) + " = " + temp_path);
+        //printEdges(this.getPaths());
+        //System.out.println(visitedPaths);
+
+        return visitedPaths;
+    }
+
+    private HashMap<Node, Set<Node>> swapPathMap(HashMap<Node, Set<Node>> paths) {
+        HashMap<Node, Set<Node>> swapped = new HashMap<>();
+
+        for (Map.Entry<Node, Set<Node>> path : paths.entrySet()) {
+            for (Node node : path.getValue()) {
+                if (node.getType() != ' ') {
+                    System.out.println(node);
                 }
             }
         }
+
+        return swapped;
     }
 
     public void makeMove(int x, int y) {
@@ -81,12 +122,14 @@ public class Graph {
             return;
         }
         board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
+        //printEdges(graph);
+        //printEdgesFor(paths, new Node(x, y));
 
         // Remove all edges from graph
         removeEdgeTo(x, y);
 
         // If a new stone is placed we need to check every direction of that new stone.
-        checkSurrounding(x, y);
+        checkSurrounding(x, y, true);
     }
 
     public boolean isAllowedMove(int x, int y) {
@@ -98,7 +141,18 @@ public class Graph {
         return false;
     }
 
-    private void dyeBoardBetween(int x1, int y1, int x2, int y2) {
+    public Set<Node> getParentNodes(int x, int y) {
+        Set<Node> parents = new HashSet<>();
+        for (Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
+            if (entry.getValue().contains(new Node(x, y))) {
+                parents.add(entry.getKey());
+            }
+        }
+
+        return parents;
+    }
+
+    private void dyeBetween(int x1, int y1, int x2, int y2) {
         Node node1 = new Node(x1, y1);
         Node node2 = new Node(x2, y2);
 
@@ -108,6 +162,16 @@ public class Graph {
         for (Node node : nodesBetween) {
             board.setField(node.getX(), node.getY(), (char) ('0' + board.getPlayerIdentifier()));
         }
+    }
+
+    private void dyeAllNodes(List<Node> nodes) {
+        for (Node node : nodes) dyeNode(node);
+    }
+
+    private void dyeNode(Node node) {
+        board.setField(node.getX(), node.getY(), (char) ('0' + board.getPlayerIdentifier()));
+        removeEdgeTo(node.getX(), node.getY());
+        checkSurrounding(node.getX(), node.getY(), false);
     }
 
     private List<Node> getNodesBetween(int x1, int y1, int x2, int y2) {
@@ -127,8 +191,21 @@ public class Graph {
     }
 
     /* Edge functions */
+    private void addEdgeTo(Map<Node, Set<Node>> graph, int x1, int y1, int x2, int y2) {
+        Node n1 = new Node(x1, y1);
+        Node n2 = new Node(x2, y2);
+
+        graph.computeIfAbsent(n1, k -> new HashSet<>()).add(n2);
+    }
 
     /** Adds an Edge from a Node to existing Node */
+    private void addEdge(int x1, int y1, int x2, int y2, boolean playable) {
+        Node n1 = new Node(x1, y1);
+        Node n2 = new Node(x2, y2);
+
+        graph.computeIfAbsent(n1, k -> new HashSet<>()).add(n2);
+    }
+
     private void addEdge(int x1, int y1, int x2, int y2) {
         Node n1 = new Node(x1, y1);
         Node n2 = new Node(x2, y2);
@@ -144,9 +221,24 @@ public class Graph {
         graph.computeIfAbsent(n1, k -> new HashSet<>()).remove(n2);
     }
 
-    public void printEdges() {
+    private void removeEdge(Map<Node, Set<Node>> graph, int x1, int y1, int x2, int y2) {
+        Node n1 = new Node(x1, y1);
+        Node n2 = new Node(x2, y2);
+
+        graph.computeIfAbsent(n1, k -> new HashSet<>()).remove(n2);
+    }
+
+    public void printEdges(Map<Node, Set<Node>> graph) {
         for (Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
-            System.out.println(entry.getKey() + " -> " + String.valueOf(entry.getValue()));
+            System.out.println("printEdges=" + entry.getKey() + " -> " + String.valueOf(entry.getValue()));
+        }
+    }
+
+    public void printEdgesFor(Map<Node, Set<Node>> graph, Node node) {
+        if (!graph.containsKey(node)) return;
+
+        for (Node entry : graph.get(node)) {
+            System.out.println("printEdgesFor=" + entry);
         }
     }
 
@@ -160,21 +252,31 @@ public class Graph {
     }
 
     /* Helper functions */
+    private int[] invertDeltaDirection(int[] deltaDirection) {
+        return Arrays.stream(deltaDirection).map(e -> e * (-1)).toArray();
+    }
+
+    private int invertDeltaDirection(int direction) {
+        int[] deltaDirection = invertDeltaDirection(directionToDelta(direction));
+        return deltaToDirection(deltaDirection);
+    }
 
     /** Converts an integer {0...7} to delta direction array */
     private int[] directionToDelta(int direction) {
         int delta_x = 0, delta_y = 0;
 
         switch (direction) {
-            case 0: delta_y = -1; break; // UP
-            case 1: delta_y = -1; delta_x = 1; break; // UP RIGHT
-            case 2: delta_x = 1; break; // RIGHT
-            case 3: delta_y = 1; delta_x = 1; break; // DOWN RIGHT
-            case 4: delta_y = 1; break; // DOWN
-            case 5: delta_y = 1; delta_x = -1; break; // DOWN LEFT
-            case 6: delta_x = -1; break; // LEFT
-            case 7: delta_y = -1; delta_x = -1; break; // UP LEFT
+            case 0: delta_x = 0; delta_y = -1; break; // UP
+            case 1: delta_x = 1; delta_y = -1; break; // UP RIGHT
+            case 2: delta_x = 1; delta_y = 0; break; // RIGHT
+            case 3: delta_x = 1; delta_y = 1; break; // DOWN RIGHT
+            case 4: delta_x = 0; delta_y = 1; break; // DOWN
+            case 5: delta_x = -1; delta_y = 1; break; // DOWN LEFT
+            case 6: delta_x = -1; delta_y = 0; break; // LEFT
+            case 7: delta_x = -1; delta_y = -1; break; // UP LEFT
         }
+
+        //System.out.println("directionToDelta(" + delta_x + ", " + delta_y + ") ");
 
         return new int[] { delta_x, delta_y };
     }
@@ -183,16 +285,35 @@ public class Graph {
     private int deltaToDirection(int[] deltaDirection) {
         String deltaDirectionString = Arrays.toString(deltaDirection);
         return switch (deltaDirectionString) {
-            case "[-1, 0]" -> 0; // UP
-            case "[-1, 1]" -> 1; // UP RIGHT
-            case "[0, 1]" -> 2; // RIGHT
+            case "[0, -1]" -> 0; // UP
+            case "[1, -1]" -> 1; // UP RIGHT
+            case "[1, 0]" -> 2; // RIGHT
             case "[1, 1]" -> 3; // DOWN RIGHT
-            case "[1, 0]" -> 4; // DOWN
-            case "[1, -1]" -> 5; // DOWN LEFT
-            case "[0, -1]" -> 6; // LEFT
+            case "[0, 1]" -> 4; // DOWN
+            case "[-1, 1]" -> 5; // DOWN LEFT
+            case "[-1, 0]" -> 6; // LEFT
             case "[-1, -1]" -> 7; // UP LEFT
             default -> -1;
         };
+    }
+
+    private String mapDirection(int[] deltaDirection) {
+        String deltaDirectionString = Arrays.toString(deltaDirection);
+        return switch (deltaDirectionString) {
+            case "[0, -1]" -> "UP";
+            case "[1, -1]" -> "UP RIGHT";
+            case "[1, 0]" -> "RIGHT";
+            case "[1, 1]" -> "DOWN RIGHT";
+            case "[0, 1]" -> "DOWN";
+            case "[-1, 1]" -> "DOWN LEFT";
+            case "[-1, 0]" -> "LEFT";
+            case "[-1, -1]" -> "UP LEFT";
+            default -> "Direction not found.";
+        };
+    }
+
+    private String mapDirection(int direction) {
+        return mapDirection(directionToDelta(direction));
     }
 
     public Board getBoard() {
@@ -201,5 +322,9 @@ public class Graph {
 
     public Map<Node, Set<Node>> getGraph() {
         return graph;
+    }
+
+    public Map<Node, Set<Node>> getPaths() {
+        return paths;
     }
 }
