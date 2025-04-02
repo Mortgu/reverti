@@ -1,7 +1,6 @@
 package de.oth.map;
 
 import java.util.*;
-import java.util.Map;
 
 public class Graph {
 
@@ -53,19 +52,28 @@ public class Graph {
         int newRow = row + direction[0];
         int newColumn = column + direction[1];
 
-        if (isValidPosition(newRow, newColumn) && board.isEnemyOf(playerId, newRow, newColumn)) {
-            while (isValidPosition(newRow , newColumn)) {
-              
-
+        if (isInsideBoard(newRow, newColumn) && board.isEnemyOf(playerId, newRow, newColumn)) {
+            while (isInsideBoard(newRow , newColumn)) {
                 System.out.println("Wir sind auf (" + newColumn + ", " + newRow + ") in richtung " + deltaToDirection(direction) + " unterwegs!");
-
-                //if (board.isWall(newRow, newColumn) || board.isEmpty(newRow - direction[0], newColumn - direction[1])) break;
-                if (board.isEmpty(newRow, newColumn)) {
-                    addEdge(column, row, newColumn, newRow);
-                }
 
                 if (board.isEnemyOf(playerId, newRow, newColumn)) System.out.println("Enemy at (" + newColumn + ", " + newRow + ") ");
                 if (board.isPlayerAt(playerId, newRow, newColumn) || board.isWall(newRow, newColumn)) return;
+
+                if (board.isChoiceField(newRow, newColumn)) {
+                 //   Scanner myObj = new Scanner(System.in);  // Create a Scanner object
+                 //   System.out.println("Enter user");
+
+                //    String userName = myObj.nextLine();  // Read user input
+                 //   System.out.println("Username is: " + userName);
+                }
+
+                //if (board.isWall(newRow, newColumn) || board.isEmpty(newRow - direction[0], newColumn - direction[1])) break;
+                if (board.isEmpty(newRow, newColumn) || 
+                        board.isChoiceField(newRow, newColumn) || board.isInversionField(newRow, newColumn) ||
+                            board.isExpansionField(newRow, newColumn) || board.hasExpansionStones()) {
+                    addEdge(column, row, newColumn, newRow);
+                }
+
 
                 //System.out.println(deltaToDirection(direction) + " -> " + deltaToDirection(invertDeltaDirection(direction)));
                 newRow += direction[0];
@@ -94,6 +102,50 @@ public class Graph {
         }
     }
 
+    public boolean isAllowedMove(int row, int column) {
+        for (Map.Entry<Node, Set<Node>> entry : graph.entrySet()) {
+            if (entry.getValue().contains(new Node(column, row))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void makeMove(int row, int column) {
+        if (!isAllowedMove(row, column)) {
+            System.out.println("Move not allowed!");
+            return;
+        }
+
+        if (board.isInversionField(row, column)) {
+            board.setPlayerId((board.getPlayerId() % board.getPlayerCount()) + 1);
+            System.out.println("new Player id: " + board.getPlayerId());
+        }
+
+        if (board.isBonusField(row, column)) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("What do you want? (Bomb = b, OverwriteStone = o) > ");
+            String[] input = scanner.nextLine().split(" ");
+            System.out.println("Gained one " + input[0]);
+
+            if (input[0].equals("b") || input[0].equals("bomb"))
+                board.setBombCount(board.getInitialBombs() + 1);
+
+            if (input[0].equals("o") || input[0].equals("overwrite"))
+                board.setOverwriteStones(board.getInitialOverwriteStones() + 1);
+        }
+
+        if (board.isChoiceField(row, column)) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("Which player you want? > ");
+            String[] input = scanner.nextLine().split(" ");
+            int playerIWantToBe = Integer.parseInt(input[0]);
+            System.out.println("Switched to player " + playerIWantToBe);
+        }
+
+        board.setField(row, column, (char) ('0' + board.getPlayerId()));
+    }
+
     private int[] invertDeltaDirection(int[] deltaDirection) {
         return Arrays.stream(deltaDirection).map(e -> e * (-1)).toArray();
     }
@@ -113,7 +165,7 @@ public class Graph {
         };
     }
 
-    private boolean isValidPosition(int row, int column) {
+    private boolean isInsideBoard(int row, int column) {
         if (board.isWall(row, column)) return false;
         return row >= 0 && row < board.getRows() && column >= 0 && column < board.getColumns();
     }
