@@ -1,9 +1,6 @@
 package de.oth.board;
 
 import de.oth.map.Node;
-import jdk.swing.interop.SwingInterOpUtils;
-
-import java.beans.Visibility;
 import java.util.*;
 
 public class Graph {
@@ -35,6 +32,8 @@ public class Graph {
 
     /* Check functions */
     private void checkSurrounding(int x, int y, boolean dye) {
+        //buildGraph(x, y, directionToDelta(6));
+
         for (int i = 0; i < 8; i++) {
             buildGraph(x, y, directionToDelta(i));
             if (board.isInsideBoard(x + directionToDelta(i)[0], y + directionToDelta(i)[1]) &&
@@ -78,6 +77,8 @@ public class Graph {
         int next_x = x + direction[0];
         int next_y = y + direction[1];
 
+        //System.out.println("from " + new Node(x, y));
+
         ArrayList<Node> visitedNodes = new ArrayList<>();
 
         if (board.isInsideBoard(next_x, next_y) && board.isEnemy(next_x, next_y)) {
@@ -86,7 +87,24 @@ public class Graph {
 
                 next_x = next_x + direction[0];
                 next_y = next_y + direction[1];
+
+                if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
+                    int transition = board.getTransition(next_x, next_y, deltaToDirection(direction));
+                    int[] coordinates = board.transitionKeyToCoordinates(transition);
+
+                    //System.out.println(Arrays.toString(coordinates));
+
+                    next_x = coordinates[0];
+                    next_y = coordinates[1];
+                    direction = invertDeltaDirection(directionToDelta(coordinates[2]));
+
+                    /*checkTransitions(new int[]{next_x, next_y, deltaToDirection(direction)},
+                            coordinates);*/
+
+                    continue;
+                }
             }
+            // addEdge(x, y, next_x, next_y);
 
             if (board.isFieldType(next_x, next_y, '-'))
                 visitedNodes = new ArrayList<>();
