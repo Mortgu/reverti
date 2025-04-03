@@ -195,12 +195,14 @@ public class Board {
     }
 
     public void print() {
+        System.out.println(" ------ MAP ------ ");
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < columns; x++) {
-                System.out.print(map[y][x]);
+                System.out.print(map[y][x] + " ");
             }
             System.out.println(" ");
         }
+        System.out.println(" ---- MAP END ---- ");
     }
 
     public char[][] getMap() {

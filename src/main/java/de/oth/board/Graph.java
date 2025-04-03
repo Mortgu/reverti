@@ -32,51 +32,44 @@ public class Graph {
 
     /* Check functions */
     private void checkSurrounding(int x, int y, boolean dye) {
+        //buildGraph(x, y, directionToDelta(6));
+        //buildGraph(x, y, directionToDelta(5));
+
         for (int i = 0; i < 8; i++) {
             buildGraph(x, y, directionToDelta(i));
         }
     }
 
-    private void checkTransitions(int[] location, int[] destination) {
-        //System.out.println("---");
-        //System.out.println(Arrays.toString(location) + " " + Arrays.toString(destination));
-        //System.out.println("---");
-
-        int x = destination[0], y = destination[1];
-        int[] direction = invertDeltaDirection(directionToDelta(destination[2]));
-
-        int next_x = x + direction[0];
-        int next_y = y + direction[1];
-
-        ArrayList<Node> visitedNodes = new ArrayList<>();
-        visitedNodes.add(new Node(x, y));
-
-        while (board.isEnemy(next_x, next_y) && board.isInsideBoard(next_x, next_y)) {
-            visitedNodes.add(new Node(next_x, next_y));
-
-            next_x = next_x + direction[0];
-            next_y = next_y + direction[1];
-        }
-
-        if (board.isInsideBoard(next_x, next_y) && board.isPlayerAt(next_x, next_y)) {
-            this.paths.computeIfAbsent(new Node(location[0], location[1]), k -> new HashSet<>()).addAll(visitedNodes);
-            return;
-        }
-    }
-
     /* Returns a HasMap with all Nodes that were visited */
     private void buildGraph(int x, int y, int[] direction) {
+        ArrayList<Node> visitedNodes = new ArrayList<>();
+
         int next_x = x + direction[0];
         int next_y = y + direction[1];
 
-        if (board.isInsideBoard(next_x, next_y) && board.isEnemy(next_x, next_y)) {
-            ArrayList<Node> visitedNodes = new ArrayList<>();
+        /* Follow transition if start position has transition  */
+        if (board.hasTransition(x, y, deltaToDirection(direction))) {
+            int transition = board.getTransition(x, y, deltaToDirection(direction));
+            int[] coordinates = board.transitionKeyToCoordinates(transition);
 
+            next_x = coordinates[0];
+            next_y = coordinates[1];
+            direction = invertDeltaDirection(directionToDelta(coordinates[2]));
+        }
+
+        System.out.println(new Node(next_x, next_y));
+
+        if (board.isInsideBoard(next_x, next_y) && board.isEnemy(next_x, next_y)) {
             while (board.isEnemy(next_x, next_y) && board.isInsideBoard(next_x, next_y)) {
                 visitedNodes.add(new Node(next_x, next_y));
 
                 next_x = next_x + direction[0];
                 next_y = next_y + direction[1];
+
+                if (board.isFieldType(next_x, next_y, '0')) {
+                    continue;
+                }
+                visitedNodes.add(new Node(next_x, next_y));
 
                 if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
                     int transition = board.getTransition(next_x, next_y, deltaToDirection(direction));
@@ -93,8 +86,6 @@ public class Graph {
                     continue;
                 }
             }
-            if (board.isFieldType(next_x, next_y, '-') || !board.isInsideBoard(next_x, next_y))
-                visitedNodes.clear();
 
             if (board.isFieldType(next_x, next_y, '0'))
                 this.paths.computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
@@ -126,6 +117,14 @@ public class Graph {
         getPaths().get(new Node(x, y)).forEach(entry -> {
             board.setField(entry.getX(), entry.getY(), (char) ('0' + board.getPlayerIdentifier()));
         });
+
+        for (Map.Entry<Node, Set<Node>> entry : getGraph().entrySet()) {
+            if (entry.getValue().contains(node)) {
+                entry.getValue().forEach(k -> {
+                    board.setField(k.getX(), k.getY(), (char) ('0' + board.getPlayerIdentifier()));
+                });
+            }
+        }
 
         board.print();
     }
