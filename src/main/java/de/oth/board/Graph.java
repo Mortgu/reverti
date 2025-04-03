@@ -1,6 +1,7 @@
 package de.oth.board;
 
 import de.oth.map.Node;
+
 import java.util.*;
 
 public class Graph {
@@ -42,57 +43,64 @@ public class Graph {
 
     /* Returns a HasMap with all Nodes that were visited */
     private void buildGraph(int x, int y, int[] direction) {
-        ArrayList<Node> visitedNodes = new ArrayList<>();
+        if (!board.isEnemy(x + direction[0], y + direction[1])) return;
+        if (!board.isInsideBoard(x + direction[0], y + direction[1])) return;
 
+        Set<Node> visitedNodes = new HashSet<>();
         int next_x = x + direction[0];
         int next_y = y + direction[1];
 
-        /* Follow transition if start position has transition  */
-        if (board.hasTransition(x, y, deltaToDirection(direction))) {
-            int transition = board.getTransition(x, y, deltaToDirection(direction));
-            int[] coordinates = board.transitionKeyToCoordinates(transition);
+        while (board.isEnemy(next_x, next_y) && board.isInsideBoard(next_x, next_y)) {
+            if (board.isPlayerAt(next_x + direction[0], next_y + direction[1]) || board.isPlayerAt(next_x, next_y)) {
+                visitedNodes.remove(new Node(next_x, next_y));
+                break;
+            }
 
-            next_x = coordinates[0];
-            next_y = coordinates[1];
-            direction = invertDeltaDirection(directionToDelta(coordinates[2]));
-        }
+            if (!visitedNodes.isEmpty() && board.getOverwriteStoneCount() > 0) {
+                addEdge(x, y, next_x, next_y);
+                getPaths().computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
+            }
+            visitedNodes.add(new Node(next_x, next_y));
 
-        System.out.println(new Node(next_x, next_y));
+            if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
+                int transition = board.getTransition(next_x, next_y, deltaToDirection(direction));
+                int[] coordinates = board.transitionKeyToCoordinates(transition);
 
-        if (board.isInsideBoard(next_x, next_y) && board.isEnemy(next_x, next_y)) {
-            while (board.isEnemy(next_x, next_y) && board.isInsideBoard(next_x, next_y)) {
-                visitedNodes.add(new Node(next_x, next_y));
-
-                next_x = next_x + direction[0];
-                next_y = next_y + direction[1];
-
-                if (board.isFieldType(next_x, next_y, '0')) {
-                    continue;
-                }
-                visitedNodes.add(new Node(next_x, next_y));
-
-                if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
-                    int transition = board.getTransition(next_x, next_y, deltaToDirection(direction));
-                    int[] coordinates = board.transitionKeyToCoordinates(transition);
-                    System.out.print("Following transition from " + new Node(next_x, next_y) + " from direction " + mapDirection(direction) + " to ");
-
+                if (next_x != coordinates[0] || next_y != coordinates[1]) {
                     next_x = coordinates[0];
                     next_y = coordinates[1];
                     direction = invertDeltaDirection(directionToDelta(coordinates[2]));
-
-                    System.out.print(new Node(next_x, next_y) + " in direction " + mapDirection(direction));
-                    System.out.println(" ");
-
-                    continue;
                 }
+
+                if (board.isFieldType(x, y, '0') || board.isFieldType(next_x, next_y, 'i') ||
+                        board.isFieldType(next_x, next_y, 'c') || board.isFieldType(next_x, next_y, 'x') || board.isFieldType(next_x, next_y, 'b')) {
+                    addEdge(x, y, next_x, next_y);
+                    getPaths().computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
+                }
+
+                if (board.isEnemy(next_x, next_y)) {
+                    visitedNodes.add(new Node(next_x, next_y));
+
+                    if (board.getOverwriteStoneCount() > 0) {
+                        addEdge(x, y, next_x, next_y);
+                        getPaths().computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
+                    }
+                }
+                //visitedNodes.clear();
             }
 
-            if (board.isFieldType(next_x, next_y, '0'))
-                this.paths.computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
+            next_x += direction[0];
+            next_y += direction[1];
+        }
+        if (!board.isInsideBoard(next_x, next_y)) {
+            return;
+        }
 
-            if (isValidPosition(next_x, next_y)) {
-                addEdge(x, y, next_x, next_y);
-            }
+        /*  */
+        if (board.isFieldType(next_x, next_y, '0') || board.isFieldType(next_x, next_y, 'i') ||
+                board.isFieldType(next_x, next_y, 'c') || board.isFieldType(next_x, next_y, 'x') || board.isFieldType(next_x, next_y, 'b')) {
+            addEdge(x, y, next_x, next_y);
+            getPaths().computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
         }
     }
 
@@ -104,7 +112,7 @@ public class Graph {
 
         Field field = Field.getType(board.getFieldType(x, y));
         if (field != null) field.run(board);
-        
+
         board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
         Node node = new Node(x, y);
 
@@ -121,7 +129,7 @@ public class Graph {
         for (Map.Entry<Node, Set<Node>> entry : getGraph().entrySet()) {
             if (entry.getValue().contains(node)) {
                 entry.getValue().forEach(k -> {
-                    board.setField(k.getX(), k.getY(), (char) ('0' + board.getPlayerIdentifier()));
+                    //        board.setField(k.getX(), k.getY(), (char) ('0' + board.getPlayerIdentifier()));
                 });
             }
         }
@@ -205,7 +213,9 @@ public class Graph {
         graph.computeIfAbsent(n1, k -> new HashSet<>()).add(n2);
     }
 
-    /** Removes an Edge from a Node if it exists */
+    /**
+     * Removes an Edge from a Node if it exists
+     */
     private void removeEdge(int x1, int y1, int x2, int y2) {
         Node n1 = new Node(x1, y1);
         Node n2 = new Node(x2, y2);
@@ -234,7 +244,9 @@ public class Graph {
         }
     }
 
-    /** Removes an Edge from a Node if it exists */
+    /**
+     * Removes an Edge from a Node if it exists
+     */
     private void removeEdgeTo(int x, int y) {
         Node node = new Node(x, y);
 
@@ -253,27 +265,55 @@ public class Graph {
         return deltaToDirection(deltaDirection);
     }
 
-    /** Converts an integer {0...7} to delta direction array */
+    /**
+     * Converts an integer {0...7} to delta direction array
+     */
     private int[] directionToDelta(int direction) {
         int delta_x = 0, delta_y = 0;
 
         switch (direction) {
-            case 0: delta_x = 0; delta_y = -1; break; // UP
-            case 1: delta_x = 1; delta_y = -1; break; // UP RIGHT
-            case 2: delta_x = 1; delta_y = 0; break; // RIGHT
-            case 3: delta_x = 1; delta_y = 1; break; // DOWN RIGHT
-            case 4: delta_x = 0; delta_y = 1; break; // DOWN
-            case 5: delta_x = -1; delta_y = 1; break; // DOWN LEFT
-            case 6: delta_x = -1; delta_y = 0; break; // LEFT
-            case 7: delta_x = -1; delta_y = -1; break; // UP LEFT
+            case 0:
+                delta_x = 0;
+                delta_y = -1;
+                break; // UP
+            case 1:
+                delta_x = 1;
+                delta_y = -1;
+                break; // UP RIGHT
+            case 2:
+                delta_x = 1;
+                delta_y = 0;
+                break; // RIGHT
+            case 3:
+                delta_x = 1;
+                delta_y = 1;
+                break; // DOWN RIGHT
+            case 4:
+                delta_x = 0;
+                delta_y = 1;
+                break; // DOWN
+            case 5:
+                delta_x = -1;
+                delta_y = 1;
+                break; // DOWN LEFT
+            case 6:
+                delta_x = -1;
+                delta_y = 0;
+                break; // LEFT
+            case 7:
+                delta_x = -1;
+                delta_y = -1;
+                break; // UP LEFT
         }
 
         //System.out.println("directionToDelta(" + delta_x + ", " + delta_y + ") ");
 
-        return new int[] { delta_x, delta_y };
+        return new int[]{delta_x, delta_y};
     }
 
-    /** Converts a 2 int array [x={-1, 0, 1}, y={-1, 0, 1}] into a direction single int */
+    /**
+     * Converts a 2 int array [x={-1, 0, 1}, y={-1, 0, 1}] into a direction single int
+     */
     private int deltaToDirection(int[] deltaDirection) {
         String deltaDirectionString = Arrays.toString(deltaDirection);
         return switch (deltaDirectionString) {

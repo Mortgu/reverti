@@ -13,7 +13,7 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        Board board = new Board("./maps/initialMaps/boeseMap08.map", playerId);
+        Board board = new Board("./maps/initialMaps/boeseMap10.map", playerId);
         graph = new Graph(board);
 
         System.out.println(board.getTransitions());

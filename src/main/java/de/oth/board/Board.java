@@ -104,6 +104,8 @@ public class Board {
 
     /**  */
     public boolean isPlayerAt(int x, int y) {
+        if (!isInsideBoard(x, y)) return false;
+        if (!Character.isDigit(map[y][x])) return false;
         int numeric_value = Character.getNumericValue(map[y][x]);
         return numeric_value == player_identifier;
     }
