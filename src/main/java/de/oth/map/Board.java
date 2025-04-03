@@ -28,7 +28,7 @@ public class Board {
         stoneList = new ArrayList<>(); // meant to keep track of all the own stones
 
         try (FileReader fileReader = new FileReader(fileName);
-             BufferedReader bufferedReader = new BufferedReader(fileReader)) {
+                BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
             // Read playerCount from Line 1
             this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
@@ -80,6 +80,7 @@ public class Board {
 
             }
             System.out.println("Transitions: " + transitionList);
+            rateMap();
 
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
@@ -104,12 +105,14 @@ public class Board {
     }
 
     public boolean isWall(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return true;
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
+            return true;
         return this.getCharacterAt(row, column) == '-';
     }
 
     public boolean isEmpty(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
+            return false;
         return this.getCharacterAt(row, column) == '0';
     }
 
@@ -186,4 +189,64 @@ public class Board {
     public ArrayList<Object> getStoneList() {
         return stoneList;
     }
+
+    public int checkSurroundingFields(int row, int col) {
+        // Define offsets for all 8 directions (N, NE, E, SE, S, SW, W, NW)
+        int[][] directions = {
+                { -1, 0 },
+                { -1, 1 },
+                { 0, 1 },
+                { 1, 1 },
+                { 1, 0 },
+                { 1, -1 },
+                { 0, -1 },
+                { -1, -1 }
+        };
+
+        int wallCount = 0;
+
+        // Iterate through all directions
+        for (int[] dir : directions) {
+            int newRow = row + dir[0];
+            int newCol = col + dir[1];
+
+            // Check if the new position is within bounds
+            if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
+                if (isWall(newRow, newCol)) {
+                    wallCount++;
+                }
+            } else {
+                wallCount++;
+            }
+
+        }
+        return wallCount;
+    }
+
+    public void rateMap() {
+        int[][] mapRating = new int[rows][columns];
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                if (map[r][c] != '-') {
+                    mapRating[r][c] = checkSurroundingFields(r, c) * 30;
+                }
+            }
+        }
+
+        System.out.println("mapRating:");
+        for (int i = 0; i < columns; i++) {
+            for (int z = 0; z < rows; z++) {
+                if (map[i][z] == '-') {
+                    System.out.print(" - ");
+                } else {
+                    System.out.printf("%03d", mapRating[i][z]);
+                }
+
+                System.out.print(" ");
+            }
+            System.out.println();
+        }
+
+    }
+
 }
