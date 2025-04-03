@@ -21,27 +21,19 @@ public class Graph {
         for (int y = 0; y < board.getRows(); y++) {
             for (int x = 0; x < board.getColumns(); x++) {
                 if (board.isPlayerAt(x, y)) {
-                    graph.computeIfAbsent(new Node(x, y), k -> new HashSet<>());
+                    //graph.computeIfAbsent(new Node(x, y), k -> new HashSet<>());
                     checkSurrounding(x, y, false);
                 }
             }
         }
 
-        printEdges(this.getPaths());
+        //printEdges(this.getPaths());
     }
 
     /* Check functions */
     private void checkSurrounding(int x, int y, boolean dye) {
-        //buildGraph(x, y, directionToDelta(6));
-
         for (int i = 0; i < 8; i++) {
             buildGraph(x, y, directionToDelta(i));
-            if (board.isInsideBoard(x + directionToDelta(i)[0], y + directionToDelta(i)[1]) &&
-                    board.isEnemy(x + directionToDelta(i)[0], y + directionToDelta(i)[1])) {
-                //buildGraph(x, y, directionToDelta(i));
-            } else {
-                //checkTransitions(x, y, directionToDelta(i));
-            }
         }
     }
 
@@ -77,11 +69,9 @@ public class Graph {
         int next_x = x + direction[0];
         int next_y = y + direction[1];
 
-        //System.out.println("from " + new Node(x, y));
-
-        ArrayList<Node> visitedNodes = new ArrayList<>();
-
         if (board.isInsideBoard(next_x, next_y) && board.isEnemy(next_x, next_y)) {
+            ArrayList<Node> visitedNodes = new ArrayList<>();
+
             while (board.isEnemy(next_x, next_y) && board.isInsideBoard(next_x, next_y)) {
                 visitedNodes.add(new Node(next_x, next_y));
 
@@ -91,36 +81,28 @@ public class Graph {
                 if (board.hasTransition(next_x, next_y, deltaToDirection(direction))) {
                     int transition = board.getTransition(next_x, next_y, deltaToDirection(direction));
                     int[] coordinates = board.transitionKeyToCoordinates(transition);
-
-                    //System.out.println(Arrays.toString(coordinates));
+                    System.out.print("Following transition from " + new Node(next_x, next_y) + " from direction " + mapDirection(direction) + " to ");
 
                     next_x = coordinates[0];
                     next_y = coordinates[1];
                     direction = invertDeltaDirection(directionToDelta(coordinates[2]));
 
-                    /*checkTransitions(new int[]{next_x, next_y, deltaToDirection(direction)},
-                            coordinates);*/
+                    System.out.print(new Node(next_x, next_y) + " in direction " + mapDirection(direction));
+                    System.out.println(" ");
 
                     continue;
                 }
             }
-            // addEdge(x, y, next_x, next_y);
+            if (board.isFieldType(next_x, next_y, '-') || !board.isInsideBoard(next_x, next_y))
+                visitedNodes.clear();
 
-            if (board.isFieldType(next_x, next_y, '-'))
-                visitedNodes = new ArrayList<>();
-
-            this.paths.computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
+            if (board.isFieldType(next_x, next_y, '0'))
+                this.paths.computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(visitedNodes);
 
             if (isValidPosition(next_x, next_y)) {
                 addEdge(x, y, next_x, next_y);
             }
         }
-
-        for (Map.Entry<int[], int[]> entry : board.getAllTransitions(x, y).entrySet()) {
-            checkTransitions(entry.getKey(), entry.getValue());
-        }
-
-        //System.out.println(this.getPaths());
     }
 
     public void makeMove(int x, int y) {
@@ -129,11 +111,9 @@ public class Graph {
             return;
         }
 
-        /* run code for special stones! */
         Field field = Field.getType(board.getFieldType(x, y));
-        //System.out.println(board.getFieldType(x, y));
         if (field != null) field.run(board);
-
+        
         board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
         Node node = new Node(x, y);
 
