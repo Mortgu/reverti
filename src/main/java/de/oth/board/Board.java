@@ -7,6 +7,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 public class Board {
 
@@ -135,16 +136,34 @@ public class Board {
         return x >= 0 && x < columns && y >= 0 && y < rows;
     }
 
-    /* Transition functions */
+    /** Transition functions */
 
     /* Using row, column and direction to generate a unique transition id */
     public int getTransitionKey(int x, int y, int direction) {
         return 10 * (y * columns + x) + direction;
     }
 
-    /* Checks weather or not the ArrayList contains a transition key */
+    /* Checks if the field has a transition in the exact same direction */
     public boolean hasTransition(int x, int y, int direction) {
-        return this.transitions.containsKey(getTransitionKey(x, y, direction));
+        int key = getTransitionKey(x, y, direction);
+        return this.transitions.containsKey(key);
+    }
+
+    /* Checks if the field has at least one transition. Returns number of transition */
+    public int hasTransition(int x, int y) {
+        int number_of_transitions = 0;
+
+        for (int i = 0; i < 7; i++) {
+            if (hasTransition(x, y, i)) number_of_transitions += 1;
+        }
+
+        return number_of_transitions;
+    }
+
+    public int[] getDestinationOfTransition(int x, int y, int direction) {
+        int key = getTransitionKey(x, y, direction);
+        int transition = getTransition(x, y, direction);
+        return transitionKeyToCoordinates(transition);
     }
 
     public int[] transitionKeyToCoordinates(int key) {
@@ -159,6 +178,20 @@ public class Board {
     public int getTransition(int x, int y, int direction) {
         if (!hasTransition(x, y, direction)) return -1;
         return this.transitions.get(getTransitionKey(x, y, direction));
+    }
+
+
+    public HashMap<int[], int[]> getAllTransitions(int x, int y) {
+        HashMap<int[], int[]> transitions = new HashMap<>();
+
+        for (int i = 0; i < 7; i++) {
+            if (hasTransition(x, y, i)) {
+                int[] dest = transitionKeyToCoordinates(getTransition(x, y, i));
+                transitions.put(new int[]{ x, y, i }, dest);
+            }
+        }
+
+        return transitions;
     }
 
     public void print() {

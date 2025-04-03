@@ -1,14 +1,76 @@
 package de.oth.board;
 
+import java.util.Scanner;
+
 public enum Field {
 
-    EMPTY('0'), WALL('-'), BONUS('b'), CHOICE('c'), INVERSION('i'), EXPANSION('x');
+    EMPTY('0') {
+        @Override
+        public void run(Board board) { }
+    },
+    WALL('-') {
+        @Override
+        public void run(Board board) { }
+    },
+    BONUS('b') {
+        @Override
+        public void run(Board board) {
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("Choose between +1 bomb (b) or +1 expansion stone (e) > ");
+            String input = scanner.nextLine().trim().split(" ")[0];
+
+            switch (input) {
+                case "b":
+                case "bomb":
+                    board.setBombCount(board.getBombCount() + 1);
+                    System.out.println("You gained +1 bomb!");
+                    break;
+                case "e":
+                case "expansion":
+                    board.setOverwriteStoneCount(board.getOverwriteStoneCount() + 1);
+                    System.out.println("You gained +1 overwrite stone!");
+                    break;
+                default:
+                    board.setBombCount(board.getBombCount() + 1);
+                    System.out.println("Wrong input! You gained +1 bomb!");
+                    break;
+            }
+        }
+    },
+    CHOICE('c') {
+        @Override
+        public void run(Board board) {
+            System.out.println("Choice field!");
+        }
+    },
+    INVERSION('i') {
+        @Override
+        public void run(Board board) {
+            System.out.println("Inversion field!");
+        }
+    },
+    EXPANSION('x') {
+        @Override
+        public void run(Board board) {
+            System.out.println("Expansion field!");
+        }
+    },
+    PLAYER('p') {
+        @Override
+        public void run(Board board) {
+            System.out.println("Player/Enemy stone!");
+        }
+    };
 
     public final char id;
 
     Field(char id) {
-        this.id = id;
+        if (Character.isDigit(id) && Character.getNumericValue(id) > 0)
+            this.id = 'p';
+        else this.id = id;
     }
+
+    public abstract void run(Board board);
 
     public static Field getType(char id) {
         for (Field type : values()) {

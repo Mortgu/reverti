@@ -13,12 +13,14 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        Board board = new Board("./maps/initialMaps/boeseMap09.map", playerId);
+        Board board = new Board("./maps/initialMaps/boeseMap02.map", playerId);
         graph = new Graph(board);
 
-        //System.out.println(board.getTransitions());
+        System.out.println(board.getTransitions());
         board.print();
         graph.printEdges(graph.getGraph());
+        System.out.println("----");
+        graph.printEdges(graph.getPaths());
 
         Scanner scanner = new Scanner(System.in);
         System.out.print("Wo willst du hinsetzen? [x y] > ");
@@ -29,7 +31,8 @@ public class Main {
 
         graph.makeMove(x, y);
 
-        board.print();
+        //System.out.println(board.getTransitions());
+        //board.print();
         //graph.printEdges(graph.getGraph());
         //System.out.println("paths: ");
         //graph.printEdges(graph.getPaths());

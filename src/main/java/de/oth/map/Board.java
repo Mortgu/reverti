@@ -81,7 +81,7 @@ public class Board {
                 transitionList.put(value, key);
             }
 
-            System.out.println("Transitions: " + transitionList);
+            //System.out.println("Transitions: " + transitionList);
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
         }
