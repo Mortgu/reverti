@@ -16,6 +16,7 @@ public class Board {
     private final int rows, columns;
     private final int width, height;
     private final char[][] map;
+    private int[][] mapRating;
     private final HashMap<Integer, Integer> transitionList;
     private ArrayList<Object> stoneList;
 
@@ -80,7 +81,7 @@ public class Board {
 
             }
             System.out.println("Transitions: " + transitionList);
-            rateMap();
+            mapRating = initialMapRating();
 
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
@@ -190,56 +191,83 @@ public class Board {
         return stoneList;
     }
 
-    public int checkSurroundingFields(int row, int col) {
-        // Define offsets for all 8 directions (N, NE, E, SE, S, SW, W, NW)
-        int[][] directions = {
-                { -1, 0 },
-                { -1, 1 },
-                { 0, 1 },
-                { 1, 1 },
-                { 1, 0 },
-                { 1, -1 },
-                { 0, -1 },
-                { -1, -1 }
-        };
+    // offsets for all 8 directions (N, NE, E, SE, S, SW, W, NW)
+    private int[][] directions = {
+            { -1, 0 },
+            { -1, 1 },
+            { 0, 1 },
+            { 1, 1 },
+            { 1, 0 },
+            { 1, -1 },
+            { 0, -1 },
+            { -1, -1 }
+    };
 
-        int wallCount = 0;
+    // please change the values here
+    private int initialValue = 10;
+    private int wallValue = 30;
+    private int cornerProtectionValue = -50;
 
+    public int initialRateField(int row, int col) {
+        int score = initialValue; // every field gets a base value of 10
+        // works by checking all surrounding fields. if walls -> score gets raised
         // Iterate through all directions
         for (int[] dir : directions) {
             int newRow = row + dir[0];
             int newCol = col + dir[1];
-
             // Check if the new position is within bounds
             if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
                 if (isWall(newRow, newCol)) {
-                    wallCount++;
+                    score += wallValue;
                 }
             } else {
-                wallCount++;
+                score += wallValue;
             }
-
         }
-        return wallCount;
+
+        return score;
     }
 
-    public void rateMap() {
-        int[][] mapRating = new int[rows][columns];
+    public int[][] initialMapRating() {
+        // this method is only to fill the initial rating map! this map does not change
+        // over the course of the normal game and additional factors are added on top
+        // every time!
+        int[][] init = new int[rows][columns];
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < columns; c++) {
+                init[r][c] = 10;
                 if (map[r][c] != '-') {
-                    mapRating[r][c] = checkSurroundingFields(r, c) * 30;
+                    init[r][c] = initialRateField(r, c);
                 }
             }
         }
 
-        System.out.println("mapRating:");
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                if (init[r][c] >= initialValue + wallValue * 5) {
+                    for (int[] dir : directions) {
+                        int newRow = r + dir[0];
+                        int newCol = c + dir[1];
+                        // Check if the position is within bounds
+                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
+                            if (!isWall(newRow, newCol)) {
+                                init[newRow][newCol] += cornerProtectionValue;
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+
+        // this is only for the output, all the logic happens above
+        System.out.println("Initial Map rating (just the walls and basic value of fields): ");
         for (int i = 0; i < columns; i++) {
             for (int z = 0; z < rows; z++) {
                 if (map[i][z] == '-') {
                     System.out.print(" - ");
                 } else {
-                    System.out.printf("%03d", mapRating[i][z]);
+                    System.out.printf("%03d", init[i][z]);
                 }
 
                 System.out.print(" ");
@@ -247,6 +275,7 @@ public class Board {
             System.out.println();
         }
 
+        return init;
     }
 
 }
