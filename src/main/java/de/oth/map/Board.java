@@ -16,7 +16,8 @@ public class Board {
     private final int rows, columns;
     private final int width, height;
     private final char[][] map;
-    private int[][] mapRating;
+    private int[][] initialMapRating; // done once at the start, contains values for walls and corner protection
+    private int[][] SituationRating; // done more frequently, adds enemy positions etc to the initialMapRating
     private final HashMap<Integer, Integer> transitionList;
     private ArrayList<Object> stoneList;
 
@@ -81,7 +82,7 @@ public class Board {
 
             }
             System.out.println("Transitions: " + transitionList);
-            mapRating = initialMapRating();
+            initialMapRating = initialMapRating();
 
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
@@ -109,6 +110,13 @@ public class Board {
         if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
             return true;
         return this.getCharacterAt(row, column) == '-';
+    }
+
+    public boolean isSpecialField(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
+            return false;
+        char field = this.getCharacterAt(row, column);
+        return field == 'c' || field == 'i' || field == 'b';
     }
 
     public boolean isEmpty(int row, int column) {
@@ -207,6 +215,8 @@ public class Board {
     private int initialValue = 10;
     private int wallValue = 30;
     private int cornerProtectionValue = -50;
+    private int enemyValue = 20;
+    private int specialFieldValue = 50;
 
     public int initialRateField(int row, int col) {
         int score = initialValue; // every field gets a base value of 10
@@ -278,4 +288,35 @@ public class Board {
         return init;
     }
 
+    public int[][] situationRating() {
+        // this method cann be called to rate an acutal situation containing enemies etc
+        // TODO: update scores depending on enemies, update score depending on special
+        // fields
+
+        int[][] ratedMap = initialMapRating;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                // when enemy stone, all free fields around the enemy are considered more
+                // valuable
+                if (isEnemy(playerId, r, c)) {
+                    for (int[] dir : directions) {
+                        int newRow = r + dir[0];
+                        int newCol = c + dir[1];
+                        // Check if the position is within bounds
+                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()
+                                && isEmpty(newRow, newCol)) {
+                            ratedMap[newRow][newCol] += enemyValue;
+                        }
+                    }
+                }
+
+                // if the field is a special field, it gets a higher value
+                // TODO: protection of special fields
+                else if (isSpecialField(r, c)) {
+                    ratedMap[r][c] += specialFieldValue;
+                }
+            }
+        }
+        return ratedMap;
+    }
 }
