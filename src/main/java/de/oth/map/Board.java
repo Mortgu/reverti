@@ -81,12 +81,19 @@ public class Board {
                 transitionList.put((endX + endY * width) * 10 + endDir, (startX + startY * width) * 10 + startDir);
 
             }
-            System.out.println("Transitions: " + transitionList);
-            initialMapRating = initialMapRating();
 
         } catch (IOException exception) {
             throw new Error(exception.getMessage());
         }
+
+        initialMapRating = initialMapRating();
+
+        // printable parts:
+
+        // printMap();
+        // printInitMapRating();
+        // printTransitions();
+
     }
 
     public HashMap<Integer, Integer> getTransitions() {
@@ -140,15 +147,6 @@ public class Board {
 
     public boolean isExpansionStone(int row, int column) {
         return this.getCharacterAt(row, column) == 'x';
-    }
-
-    public void printMap() {
-        for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < columns; col++) {
-                System.out.print(getCharacterAt(row, col));
-            }
-            System.out.println("");
-        }
     }
 
     public int getRows() {
@@ -266,25 +264,8 @@ public class Board {
                         }
                     }
                 }
-
             }
         }
-
-        // this is only for the output, all the logic happens above
-        System.out.println("Initial Map rating (just the walls and basic value of fields): ");
-        for (int i = 0; i < columns; i++) {
-            for (int z = 0; z < rows; z++) {
-                if (map[i][z] == '-') {
-                    System.out.print(" - ");
-                } else {
-                    System.out.printf("%03d", init[i][z]);
-                }
-
-                System.out.print(" ");
-            }
-            System.out.println();
-        }
-
         return init;
     }
 
@@ -319,4 +300,59 @@ public class Board {
         }
         return ratedMap;
     }
+
+    /////////////////////// print methods to hopefully make the output easier
+
+    public void printInitMapRating() {
+        System.out.println("Initial Map rating (just the walls and basic value of fields): ");
+        for (int i = 0; i < columns; i++) {
+            for (int z = 0; z < rows; z++) {
+                if (map[i][z] == '-') {
+                    System.out.print(" - ");
+                } else {
+                    System.out.printf("%03d", initialMapRating[i][z]);
+                }
+
+                System.out.print(" ");
+            }
+            System.out.println();
+        }
+    }
+
+    public void printSituationRating() {
+        System.out.println("");
+        System.out.println("mapped rating of the current situation:");
+        if (SituationRating == null) {
+            SituationRating = situationRating();
+        }
+        for (int i = 0; i < columns; i++) {
+            for (int z = 0; z < rows; z++) {
+                if (map[i][z] == '-') {
+                    System.out.print(" - ");
+                } else {
+                    System.out.printf("%03d", SituationRating[i][z]);
+                }
+
+                System.out.print(" ");
+            }
+            System.out.println();
+        }
+    }
+
+    public void printMap() {
+        System.out.println("");
+        System.out.println("Map: ");
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < columns; col++) {
+                System.out.print(getCharacterAt(row, col));
+            }
+            System.out.println("");
+        }
+    }
+
+    public void printTransitions() {
+        System.out.println("");
+        System.out.println("Transitions: " + transitionList);
+    }
+
 }

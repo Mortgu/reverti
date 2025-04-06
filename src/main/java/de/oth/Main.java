@@ -14,11 +14,13 @@ public class Main {
         graph = new Graph(board, 1);
         graph.printGraphEdges();
         Player p = new Player(1, board);
-        p.findPlayerStones();
-        p.printPlayerStones();
-        p.findValidMoves();
-        p.printValidMoves();
-        //System.out.println(map.getField(4, 4));
+        // p.findPlayerStones();
+        // p.printPlayerStones();
+        // p.findValidMoves();
+        // p.printValidMoves();
+        // System.out.println(map.getField(4, 4));
         board.printMap();
+        board.printInitMapRating();
+        board.printSituationRating();
     }
 }
