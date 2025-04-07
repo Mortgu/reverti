@@ -1,5 +1,6 @@
 package de.oth.board;
 
+import de.oth.utils.BoardUtilities;
 import de.oth.utils.playerStone;
 
 import java.io.BufferedReader;
@@ -7,7 +8,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 public class Board {
 
@@ -104,7 +104,7 @@ public class Board {
 
     /**  */
     public boolean isPlayerAt(int x, int y) {
-        if (!isInsideBoard(x, y)) return false;
+        if (!inBounds(x, y)) return false;
         if (!Character.isDigit(map[y][x])) return false;
         int numeric_value = Character.getNumericValue(map[y][x]);
         return numeric_value == player_identifier;
@@ -112,29 +112,30 @@ public class Board {
 
     /**  */
     public boolean isEnemy(int x, int y) {
-        if (!isInsideBoard(x, y)) return false;
+        if (!inBounds(x, y)) return false;
         if (!Character.isDigit(map[y][x])) return false;
+        if (isFieldType(x, y, 'x')) return true;
         int numeric_value = Character.getNumericValue(map[y][x]);
         return numeric_value > 0 && numeric_value != player_identifier;
     }
 
     /**  */
     public boolean isFieldType(int x, int y, char type) {
-        if (!isInsideBoard(x, y)) return false;
+        if (!inBounds(x, y)) return false;
         return map[y][x] == type;
     }
 
     public char getFieldType(int x, int y) {
-        if (!isInsideBoard(x, y)) return '-';
+        if (!inBounds(x, y)) return '-';
         return map[y][x];
     }
 
     public boolean isNotFieldType(int x, int y, char type) {
-        if (!isInsideBoard(x, y)) return false;
+        if (!inBounds(x, y)) return false;
         return map[y][x] != type;
     }
 
-    public boolean isInsideBoard(int x, int y) {
+    public boolean inBounds(int x, int y) {
         return x >= 0 && x < columns && y >= 0 && y < rows;
     }
 
@@ -149,6 +150,11 @@ public class Board {
     public boolean hasTransition(int x, int y, int direction) {
         int key = getTransitionKey(x, y, direction);
         return this.transitions.containsKey(key);
+    }
+
+    public boolean hasTransition(int x, int y, int[] deltaDirection) {
+        int direction = BoardUtilities.deltaToDirection(deltaDirection);
+        return hasTransition(x, y, direction);
     }
 
     /* Checks if the field has at least one transition. Returns number of transition */

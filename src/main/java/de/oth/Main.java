@@ -13,13 +13,13 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        Board board = new Board("./maps/initialMaps/boeseMap10.map", playerId);
+        Board board = new Board("./maps/initialMaps/boeseMap03.map", playerId);
         graph = new Graph(board);
 
         System.out.println(board.getTransitions());
         board.print();
         System.out.println("---- Allowed Moves ----- ");
-        graph.printEdges(graph.getGraph());
+        System.out.println(graph.getAllowedMoves());
         System.out.println("---- Current Paths ----- ");
         graph.printEdges(graph.getPaths());
 
