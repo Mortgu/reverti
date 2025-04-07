@@ -19,7 +19,7 @@ public class Board {
     private int[][] initialMapRating; // done once at the start, contains values for walls and corner protection
     private int[][] SituationRating; // done more frequently, adds enemy positions etc to the initialMapRating
     private final HashMap<Integer, Integer> transitionList;
-    private ArrayList<Object> stoneList;
+    private ArrayList<playerStone> stoneList;
 
     private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
 
@@ -52,12 +52,13 @@ public class Board {
             for (int row = 0; row < rows; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
                 for (int column = 0; column < columns; column++) {
-                    if (isPlayerAt(playerId, row, column)) {
-                        stoneList.add(new playerStone(row, column));
-                    }
 
                     char character = line[column].charAt(0);
                     this.map[row][column] = character;
+
+                    if (isPlayerAt(playerId, row, column)) {
+                        stoneList.add(new playerStone(row, column));
+                    }
                 }
             }
 
@@ -194,7 +195,7 @@ public class Board {
         return transitionList;
     }
 
-    public ArrayList<Object> getStoneList() {
+    public ArrayList<playerStone> getStoneList() {
         return stoneList;
     }
 
@@ -306,13 +307,26 @@ public class Board {
         return ratedMap;
     }
 
+    public int calculateRating() {
+        if (SituationRating == null) {
+            SituationRating = situationRating();
+        }
+        int score = 0;
+        for (int i = 0; i < stoneList.size(); i++) {
+            int newX = stoneList.get(i).getX();
+            int newY = stoneList.get(i).getY();
+            score += SituationRating[newX][newY];
+        }
+
+        return score;
+    }
     /////////////////////// print methods to hopefully make the output easier
 
     public void printInitMapRating() {
         System.out.println("");
         System.out.println("Initial Map rating (just the walls and basic value of fields): ");
-        for (int i = 0; i < columns; i++) {
-            for (int z = 0; z < rows; z++) {
+        for (int i = 0; i < rows; i++) {
+            for (int z = 0; z < columns; z++) {
                 if (map[i][z] == '-') {
                     System.out.print(" - ");
                 } else {
@@ -331,8 +345,8 @@ public class Board {
         if (SituationRating == null) {
             SituationRating = situationRating();
         }
-        for (int i = 0; i < columns; i++) {
-            for (int z = 0; z < rows; z++) {
+        for (int i = 0; i < rows; i++) {
+            for (int z = 0; z < columns; z++) {
                 if (map[i][z] == '-') {
                     System.out.print(" - ");
                 } else {
@@ -359,6 +373,12 @@ public class Board {
     public void printTransitions() {
         System.out.println("");
         System.out.println("Transitions: " + transitionList);
+    }
+
+    public void printRatingScore() {
+        System.out.println("");
+        System.out.println("Rating Score based on fields: ");
+        System.out.println(calculateRating());
     }
 
 }

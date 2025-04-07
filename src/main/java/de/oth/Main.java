@@ -10,7 +10,7 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        board = new Board("./maps/initialMaps/qr.map", 1);
+        board = new Board("./maps/initialMaps/map1_oskar.map", 1);
         graph = new Graph(board, 1);
         // graph.printGraphEdges();
         Player p = new Player(1, board);
@@ -18,11 +18,11 @@ public class Main {
         // p.printPlayerStones();
         // p.findValidMoves();
         // p.printValidMoves();
-        // System.out.println(map.getField(4, 4));
         board.printMap();
-        board.printInitMapRating();
-        board.situationRating();
+        // board.printInitMapRating();
+        // board.situationRating();
         board.printSituationRating();
+        board.printRatingScore();
         ;
     }
 }
