@@ -12,7 +12,7 @@ public class Main {
     public static void main(String[] args) {
         board = new Board("./maps/initialMaps/qr.map", 1);
         graph = new Graph(board, 1);
-        graph.printGraphEdges();
+        // graph.printGraphEdges();
         Player p = new Player(1, board);
         // p.findPlayerStones();
         // p.printPlayerStones();
@@ -21,6 +21,8 @@ public class Main {
         // System.out.println(map.getField(4, 4));
         board.printMap();
         board.printInitMapRating();
+        board.situationRating();
         board.printSituationRating();
+        ;
     }
 }

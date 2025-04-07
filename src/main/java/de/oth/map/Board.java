@@ -120,8 +120,9 @@ public class Board {
     }
 
     public boolean isSpecialField(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
+        if (row < 0 || row >= getRows() || column < 0 || column >= getColumns()) {
             return false;
+        }
         char field = this.getCharacterAt(row, column);
         return field == 'c' || field == 'i' || field == 'b';
     }
@@ -138,7 +139,7 @@ public class Board {
 
     public boolean isEnemy(int playerId, int row, int column) {
         int number = Character.getNumericValue(getCharacterAt(row, column));
-        return number > 0 && number != playerId;
+        return number > 0 && number <= 8 && number != playerId;
     }
 
     public boolean hasTransition(int row, int column) {
@@ -271,15 +272,19 @@ public class Board {
 
     public int[][] situationRating() {
         // this method cann be called to rate an acutal situation containing enemies etc
-        // TODO: update scores depending on enemies, update score depending on special
-        // fields
-
-        int[][] ratedMap = initialMapRating;
+        int[][] ratedMap = new int[rows][columns];
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < columns; c++) {
+                ratedMap[r][c] = initialMapRating[r][c];
+            }
+        }
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < columns; c++) {
                 // when enemy stone, all free fields around the enemy are considered more
                 // valuable
+
                 if (isEnemy(playerId, r, c)) {
+
                     for (int[] dir : directions) {
                         int newRow = r + dir[0];
                         int newCol = c + dir[1];
@@ -290,11 +295,11 @@ public class Board {
                         }
                     }
                 }
-
                 // if the field is a special field, it gets a higher value
                 // TODO: protection of special fields
                 else if (isSpecialField(r, c)) {
                     ratedMap[r][c] += specialFieldValue;
+
                 }
             }
         }
@@ -304,6 +309,7 @@ public class Board {
     /////////////////////// print methods to hopefully make the output easier
 
     public void printInitMapRating() {
+        System.out.println("");
         System.out.println("Initial Map rating (just the walls and basic value of fields): ");
         for (int i = 0; i < columns; i++) {
             for (int z = 0; z < rows; z++) {
