@@ -40,7 +40,22 @@ public enum Field {
     CHOICE('c') {
         @Override
         public void run(Board board) {
-            System.out.println("Choice field!");
+            int oldPlayerId = board.getPlayerIdentifier();
+
+            Scanner scanner = new Scanner(System.in);
+            System.out.print("Welcher Spieler möchten Sie sein? (1..." + board.getPlayerCount() + ") > ");
+            String input = scanner.nextLine().trim().split(" ")[0];
+
+            int newPlayerId = Integer.parseInt(input);
+            board.setPlayerIdentifier(newPlayerId);
+
+            for (int y = 0; y < board.getRows(); y++) {
+                for (int x = 0; x < board.getColumns(); x++) {
+                    if (board.isPlayerAt(oldPlayerId, x, y)) {
+                        board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
+                    }
+                }
+            }
         }
     },
     INVERSION('i') {
