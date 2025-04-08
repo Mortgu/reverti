@@ -384,9 +384,12 @@ public class Board {
     }
 
     public void printRatingScore() {
+        int score = calculateRating();
         System.out.println("");
         System.out.println("Rating Score based on fields: ");
-        System.out.println(calculateRating());
+        System.out.println(score);
+        System.out.println(" ");
+        double normalizedScore = (double) score / stoneList.size();
+        System.out.printf("Normalized score: %.2f%n", normalizedScore);
     }
-
 }
