@@ -45,7 +45,6 @@ public class Graph {
             // System.out.println("path for: " + BoardUtilities.mapDirection(deltaDirection) + ": "  + path);
 
             if (path.getDestination() != null && !path.getNodes().isEmpty()) {
-                paths.computeIfAbsent(path.getDestination(), k -> new HashSet<>()).addAll(path.getNodes());
                 allowedMoves.add(path.getDestination());
             }
         }
@@ -57,7 +56,6 @@ public class Graph {
 
         if (board.hasTransition(x, y, deltaDirection)) {
             Path subPath = followTransition(x, y, direction);
-            System.out.println(subPath);
 
             path.getNodes().addAll(subPath.getNodes());
             path.setDestination(subPath.getDestination());
@@ -67,33 +65,26 @@ public class Graph {
         int next_y = y + deltaDirection[1];
 
         while (board.isEnemy(next_x, next_y) && board.inBounds(next_x, next_y)) {
-            if (board.getOverwriteStoneCount() > 0 && board.inBounds(next_x + deltaDirection[0], next_y + deltaDirection[1]) &&
-                    board.isEnemy(next_x + deltaDirection[0], next_y + deltaDirection[1])) {
-                /*allowedMoves.add(path.getDestination());
+            if (board.getOverwriteStoneCount() > 0) {
                 path.getNodes().add(new Node(next_x, next_y));
-                path.setDestination(new Node(next_x + deltaDirection[0], next_y + deltaDirection[1]));
-                paths.computeIfAbsent(path.getDestination(), k -> new HashSet<>()).addAll(path.getNodes());*/
+
+
+                if (board.inBounds(next_x + deltaDirection[0], next_y + deltaDirection[1]) &&
+                        board.isEnemy(next_x + deltaDirection[0], next_y + deltaDirection[1])) {
+
+                    allowedMoves.add(new Node(next_x + deltaDirection[0], next_y + deltaDirection[1]));
+
+
+                }
             }
 
             if (board.hasTransition(next_x, next_y, direction)) {
+                paths.computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(path.getNodes());
                 Path subPath = followTransition(next_x, next_y, direction);
 
-                if (Objects.equals(subPath.getDestination(), new Node(6, 2))) {
-                    System.out.println(subPath + " () " + path);
-                }
 
-                /*if (board.getOverwriteStoneCount() > 0 && board.isEnemy(next_x, next_y)) {
-                    subPath.getNodes().forEach(node -> {
-                        allowedMoves.add(node);
-                        paths.computeIfAbsent(node, k -> new HashSet<>()).addAll(path.getNodes());
-                        path.getNodes().add(node);
-                    });
-                }*/
+
                 path.getNodes().addAll(subPath.getNodes());
-
-                System.out.println(path);
-                System.out.println(subPath);
-
                 path.setDestination(subPath.getDestination());
             }
 
@@ -141,6 +132,68 @@ public class Graph {
         return new Path(subpath.getNodes(), subpath.getDestination());
     }
 
+
+
+    private HashSet<Node> colorIn(int x, int y) {
+        HashSet<Node> nodes = new HashSet<>();
+
+        for (int i = 0; i < 8; i++) {
+            int[] direction = directionToDelta(i);
+            int next_x = x + direction[0], next_y = y + direction[1];
+            HashSet<Node> temp = new HashSet<>();
+
+            if (board.hasTransition(x, y, direction)) {
+                int transition = board.getTransition(x, y, deltaToDirection(direction));
+                int[] destinationCoordinates = board.transitionKeyToCoordinates(transition);
+
+                int dest_x = destinationCoordinates[0];
+                int dest_y = destinationCoordinates[1];
+                int dest_direction = BoardUtilities.invertDeltaDirection(destinationCoordinates[2]);
+
+                next_x = dest_x;
+                next_y = dest_y;
+                direction = directionToDelta(dest_direction);
+            }
+
+            while (board.inBounds(next_x, next_y) && board.isEnemy(next_x, next_y) && (!new Node(next_x, next_y).equals(new Node(x, y)))) {
+                Node node = new Node(next_x, next_y);
+                temp.add(node);
+
+                if (board.hasTransition(next_x, next_y, direction)) {
+                    int transition = board.getTransition(next_x, next_y, deltaToDirection(direction));
+                    int[] destinationCoordinates = board.transitionKeyToCoordinates(transition);
+
+                    int dest_x = destinationCoordinates[0];
+                    int dest_y = destinationCoordinates[1];
+                    int dest_direction = BoardUtilities.invertDeltaDirection(destinationCoordinates[2]);
+
+                    //System.out.println("dest_x " + new Node(dest_x, dest_y) + " dire: " + dest_direction);
+
+                    next_x = dest_x;
+                    next_y = dest_y;
+                    direction = directionToDelta(dest_direction);
+                    continue;
+                }
+
+                next_x = next_x + direction[0];
+                next_y = next_y + direction[1];
+            }
+
+            // Wenn auf eine Wand getroffen wird!
+            if (board.isFieldType(next_x, next_y, '-') || board.isFieldType(next_x, next_y, '0') ) {
+                //continue;
+            }
+
+            // Ansonsten sind wir ein Spieler oder ein leeres feld
+            if (board.isPlayerAt(next_x, next_y) && (!new Node(next_x, next_y).equals(new Node(x, y)))) {
+                nodes.addAll(temp);
+            }
+        }
+
+        System.out.println("dwadwa: " + nodes);
+        return nodes;
+    }
+
     public void makeMove(int x, int y) {
         if (!isAllowedMove(x, y)) {
             System.out.println("Invalid move to " + new Node(x, y));
@@ -152,6 +205,11 @@ public class Graph {
 
         board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
         Node node = new Node(x, y);
+
+        HashSet<Node> toColor = colorIn(node.getX(), node.getY());
+        toColor.forEach(entry -> {
+            board.setField(entry.getX(), entry.getY(), (char) ('0' + board.getPlayerIdentifier()));
+        });
 
         // Remove all edges to this stone
         //removeEdgeTo(x, y);
