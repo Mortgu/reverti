@@ -217,6 +217,7 @@ public class Board {
     private int cornerProtectionValue = -50;
     private int enemyValue = 20;
     private int specialFieldValue = 50;
+    private int specialProtectionValue = -40;
 
     public int initialRateField(int row, int col) {
         int score = initialValue; // every field gets a base value of 10
@@ -300,7 +301,14 @@ public class Board {
                 // TODO: protection of special fields
                 else if (isSpecialField(r, c)) {
                     ratedMap[r][c] += specialFieldValue;
-
+                    for (int[] dir : directions) {
+                        int newRow = r + dir[0];
+                        int newCol = c + dir[1];
+                        // Check if the position is within bounds
+                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
+                            ratedMap[newRow][newCol] += specialProtectionValue;
+                        }
+                    }
                 }
             }
         }
