@@ -47,6 +47,16 @@ public enum Field {
         @Override
         public void run(Board board) {
             System.out.println("Inversion field!");
+            int oldPlayerId = board.getPlayerIdentifier();
+            board.setPlayerIdentifier((board.getPlayerIdentifier() % board.getPlayerCount()) + 1);
+
+            for (int y = 0; y < board.getRows(); y++) {
+                for (int x = 0; x < board.getColumns(); x++) {
+                    if (board.isPlayerAt(oldPlayerId, x, y)) {
+                        board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
+                    }
+                }
+            }
         }
     },
     EXPANSION('x') {

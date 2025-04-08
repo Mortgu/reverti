@@ -199,9 +199,7 @@ public class Graph {
             System.out.println("Invalid move to " + new Node(x, y));
             return;
         }
-
         Field field = Field.getType(board.getFieldType(x, y));
-        if (field != null) field.run(board);
 
         board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
         Node node = new Node(x, y);
@@ -210,6 +208,10 @@ public class Graph {
         toColor.forEach(entry -> {
             board.setField(entry.getX(), entry.getY(), (char) ('0' + board.getPlayerIdentifier()));
         });
+
+        if (field != null) field.run(board);
+        System.out.println("fieldType: " + field);
+        System.out.println(board.getPlayerIdentifier());
 
         // Remove all edges to this stone
         //removeEdgeTo(x, y);
