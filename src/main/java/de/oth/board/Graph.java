@@ -56,14 +56,9 @@ public class Graph {
         Path path = new Path(new HashSet<>(), null);
 
         if (board.hasTransition(x, y, deltaDirection)) {
-            // push to paths
-            //paths.computeIfAbsent(new Node(x, y), k -> new HashSet<>()).addAll(path.getNodes());
-
             Path subPath = followTransition(x, y, direction);
             System.out.println(subPath);
 
-            //boolean match = paths.get(new Node(x, y)).stream().anyMatch(subPath.getNodes()::contains);
-            //if (match) return path;
             path.getNodes().addAll(subPath.getNodes());
             path.setDestination(subPath.getDestination());
         }
@@ -72,38 +67,34 @@ public class Graph {
         int next_y = y + deltaDirection[1];
 
         while (board.isEnemy(next_x, next_y) && board.inBounds(next_x, next_y)) {
-            if (board.getOverwriteStoneCount() > 0) {
+            if (board.getOverwriteStoneCount() > 0 && board.inBounds(next_x + deltaDirection[0], next_y + deltaDirection[1]) &&
+                    board.isEnemy(next_x + deltaDirection[0], next_y + deltaDirection[1])) {
+                /*allowedMoves.add(path.getDestination());
                 path.getNodes().add(new Node(next_x, next_y));
-
-
-                if (board.inBounds(next_x + deltaDirection[0], next_y + deltaDirection[1]) &&
-                        board.isEnemy(next_x + deltaDirection[0], next_y + deltaDirection[1])) {
-
-                    allowedMoves.add(new Node(next_x + deltaDirection[0], next_y + deltaDirection[1]));
-                    paths.computeIfAbsent(new Node(next_x + deltaDirection[0], next_y + deltaDirection[1]), k -> new HashSet<>())
-                            .addAll(path.getNodes());
-
-                    if (board.inBounds(next_x + deltaDirection[0] + deltaDirection[0], next_y + deltaDirection[1] + deltaDirection[1]) &&
-                            board.isPlayerAt(next_x + deltaDirection[0] + deltaDirection[0], next_y + deltaDirection[1] + deltaDirection[1])) {
-                       // allowedMoves.add(new Node(next_x + deltaDirection[0], next_y + deltaDirection[1]));
-                      //  path.setDestination(new Node(next_x, next_y));
-                    }
-                }
+                path.setDestination(new Node(next_x + deltaDirection[0], next_y + deltaDirection[1]));
+                paths.computeIfAbsent(path.getDestination(), k -> new HashSet<>()).addAll(path.getNodes());*/
             }
 
             if (board.hasTransition(next_x, next_y, direction)) {
-                // push to paths
-                paths.computeIfAbsent(new Node(next_x, next_y), k -> new HashSet<>()).addAll(path.getNodes());
-
-                // Get sub-path
                 Path subPath = followTransition(next_x, next_y, direction);
 
-                // Check if sub-path contains nodes that are already in paths
-                //boolean match = paths.get(new Node(next_x, next_y)).stream().anyMatch(subPath.getNodes()::contains);
-                //if (match) return path;
+                if (Objects.equals(subPath.getDestination(), new Node(6, 2))) {
+                    System.out.println(subPath + " () " + path);
+                }
+
+                /*if (board.getOverwriteStoneCount() > 0 && board.isEnemy(next_x, next_y)) {
+                    subPath.getNodes().forEach(node -> {
+                        allowedMoves.add(node);
+                        paths.computeIfAbsent(node, k -> new HashSet<>()).addAll(path.getNodes());
+                        path.getNodes().add(node);
+                    });
+                }*/
                 path.getNodes().addAll(subPath.getNodes());
+
+                System.out.println(path);
+                System.out.println(subPath);
+
                 path.setDestination(subPath.getDestination());
-                //allowedMoves.add(new Node(next_x, next_y));
             }
 
             path.getNodes().add(new Node(next_x, next_y));
@@ -145,17 +136,7 @@ public class Graph {
         }
 
         Path subpath = buildGraph(dest_x, dest_y, BoardUtilities.directionToDelta(dest_direction));
-        subpath.getNodes().add(new Node(x, y));
         subpath.getNodes().add(new Node(dest_x, dest_y));
-
-        // Probably not needed???
-        if (board.isPlayerAt(x, y) && board.getOverwriteStoneCount() > 0) {
-            subpath.getNodes().remove(new Node(dest_x, dest_y));
-            for (Node node : subpath.getNodes()) {
-                addEdge(x, y, node.getX(), node.getY());
-            }
-            //  allowedMoves.addAll(subpath.getNodes());
-        }
 
         return new Path(subpath.getNodes(), subpath.getDestination());
     }
