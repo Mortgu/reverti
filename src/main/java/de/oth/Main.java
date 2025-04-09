@@ -3,9 +3,7 @@ package de.oth;
 import de.oth.board.Board;
 import de.oth.manager.MoveManager;
 
-import java.util.Arrays;
 import java.util.Scanner;
-import java.util.stream.Stream;
 
 public class Main {
 
@@ -13,7 +11,7 @@ public class Main {
     private static MoveManager moveManager;
 
     public static void main(String[] args) {
-        board = new Board("./maps/initialMaps/boeseMap07.map", 1);
+        board = new Board("./maps/evilMaps/boeseMap01.map", 1);
         moveManager = new MoveManager();
 
         board.print();
