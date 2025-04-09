@@ -410,7 +410,14 @@ public class Board {
         for (int i = 0; i < playerCount; i++) {
             System.out.println(" Spieler " + (i + 1) + " hat den score: ");
             System.out.println(score[i]);
-        }
 
+        }
+        int sum = 0;
+        for (int z = 0; z < playerCount; z++) {
+            sum += score[z];
+        }
+        System.out.println("Eigener Anteil der Punkte: ");
+        double share = (double) score[playerId - 1] / sum * 100;
+        System.out.printf("%.2f", share);
     }
 }
