@@ -4,35 +4,35 @@ import java.util.Set;
 
 public class Path {
 
-    private Set<Node> nodes;
-    private Node destination;
+    private Set<Stone> stones;
+    private Stone destination;
 
-    public Path(Set<Node> nodes, Node destination) {
-        this.nodes = nodes;
+    public Path(Set<Stone> stones, Stone destination) {
+        this.stones = stones;
         this.destination = destination;
     }
 
     @Override
     public String toString() {
         return "Path{" +
-                "nodes=" + nodes +
+                "stones=" + stones +
                 ", destination=" + destination +
                 '}';
     }
 
-    public Set<Node> getNodes() {
-        return nodes;
+    public Set<Stone> getStones() {
+        return stones;
     }
 
-    public void setNodes(Set<Node> nodes) {
-        this.nodes = nodes;
+    public void setStones(Set<Stone> stones) {
+        this.stones = stones;
     }
 
-    public Node getDestination() {
+    public Stone getDestination() {
         return destination;
     }
 
-    public void setDestination(Node destination) {
+    public void setDestination(Stone destination) {
         this.destination = destination;
     }
 }

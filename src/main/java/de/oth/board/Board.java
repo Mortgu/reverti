@@ -17,7 +17,7 @@ public class Board {
     private int[][] initialMapRating; // done once at the start, contains values for walls and corner protection
     private int[][] SituationRating;
 
-    private ArrayList<ArrayList<PlayerStones>> playerStones;
+    private ArrayList<ArrayList<Stone>> playerStones;
 
     private int playerCount, playerIdentifier;
     private int overwriteStoneCount;
@@ -26,10 +26,10 @@ public class Board {
     public Board(String boardPath, int player_identifier) {
         this.playerIdentifier = player_identifier;
         this.transitions = new HashMap<>();
-        playerStones = new ArrayList<ArrayList<PlayerStones>>();
+        playerStones = new ArrayList<ArrayList<Stone>>();
         
         for (int i = 0; i < 8; i++) {
-            playerStones.add(new ArrayList<PlayerStones>());
+            playerStones.add(new ArrayList<Stone>());
         }
         
         try (FileReader fileReader = new FileReader(boardPath);
@@ -56,8 +56,7 @@ public class Board {
                     this.map[row][column] = character;
 
                     if (isPlayableStoneAt(row, column)) {
-                        playerStones.get(Character.getNumericValue(character) - 1).add(new PlayerStones(row, column));
-                        // playerStones[Character.getNumericValue(character)].add(new PlayerStone());
+                        playerStones.get(Character.getNumericValue(character) - 1).add(new Stone(row, column));
                     }
                 }
             }
@@ -176,9 +175,9 @@ public class Board {
     public int[] transitionKeyToCoordinates(int key) {
         int direction = key % 10;
         int position = key / 10;
-        int x = position % columns;
-        int y = position / columns;
-        return new int[] { x, y, direction };
+        int column = position % columns;
+        int row = position / columns;
+        return new int[] { row, column, direction };
     }
 
     /* Returns a transition */
@@ -327,10 +326,10 @@ public class Board {
             SituationRating = situationRating();
         }
         int score = 0;
-        ArrayList<PlayerStones> temp = playerStones.get(playerNumber - 1);
+        ArrayList<Stone> temp = playerStones.get(playerNumber - 1);
         for (int i = 0; i < temp.size(); i++) {
             int newRow = temp.get(i).getRow();
-            int newCol = temp.get(i).getCol();
+            int newCol = temp.get(i).getColumn();
             score += SituationRating[newRow][newCol];
         }
 
@@ -440,7 +439,7 @@ public class Board {
         return SituationRating;
     }
 
-    public ArrayList<ArrayList<PlayerStones>> getPlayerStones() {
+    public ArrayList<ArrayList<Stone>> getPlayerStones() {
         return playerStones;
     }
 
