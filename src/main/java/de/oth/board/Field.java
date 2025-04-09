@@ -101,6 +101,6 @@ public enum Field {
         for (Field type : values()) {
             if (type.id == id) return type;
         }
-        return null;
+        return Field.EMPTY;
     }
 }

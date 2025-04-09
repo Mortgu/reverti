@@ -1,12 +1,14 @@
 package de.oth.board;
 
 import de.oth.utils.BoardUtilities;
-import de.oth.utils.PlayerStones;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+
+import static de.oth.utils.BoardUtilities.invertDirection;
 
 public class Board {
 
@@ -14,10 +16,11 @@ public class Board {
     private final int rows, columns;
 
     private final HashMap<Integer, Integer> transitions;
-    private int[][] initialMapRating; // done once at the start, contains values for walls and corner protection
+    // done once at the start, contains values for walls and corner protection
+    private final int[][] initialMapRating;
     private int[][] SituationRating;
 
-    private ArrayList<ArrayList<Stone>> playerStones;
+    private final ArrayList<ArrayList<Stone>> playerStones;
 
     private int playerCount, playerIdentifier;
     private int overwriteStoneCount;
@@ -49,11 +52,12 @@ public class Board {
 
             /* Read and store map in 2D char array */
             this.map = new char[rows][columns];
+
             for (int row = 0; row < rows; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
                 for (int column = 0; column < columns; column++) {
                     char character = line[column].charAt(0);
-                    this.map[row][column] = character;
+                    map[row][column] = character;
 
                     if (isPlayableStoneAt(row, column)) {
                         playerStones.get(Character.getNumericValue(character) - 1).add(new Stone(row, column));
@@ -120,10 +124,12 @@ public class Board {
         return map[row][column];
     }
 
+    // TODO: Can be improved
     public boolean isEnemy(int row, int column) {
         if (!inBounds(row, column)) return false;
-        if (!Character.isDigit(map[row][column])) return false;
         if (isFieldType(row, column, 'x')) return true;
+        if (!Character.isDigit(map[row][column])) return false;
+
         int numeric_value = Character.getNumericValue(map[row][column]);
         return numeric_value > 0 && numeric_value != playerIdentifier;
     }
@@ -143,36 +149,52 @@ public class Board {
         return column >= 0 && column < columns && row >= 0 && row < rows;
     }
 
-    /** Transition functions */
+    /**
+     * @param row = y coordinate of the transition field
+     * @param column = x coordinate of the transition field
+     * @param direction = direction of transition field
+     * @return int[] = returns an int array which contains the row, column and direction of a transition
+     */
+    public int[] getTransitionDestination(int row, int column, int direction) {
+        int transition = getTransition(row, column, direction);
+        int[] dest_coordinates = calculateTransitionDestination(transition);
 
-    /* Using row, column and direction to generate a unique transition id */
-    public int getTransitionKey(int row, int column, int direction) {
-        return 10 * (row * columns + column) + direction;
+        int dest_row = dest_coordinates[0];
+        int dest_column = dest_coordinates[1];
+        int dest_dir = BoardUtilities.invertDirection(dest_coordinates[2]);
+
+        return new int[]{ dest_row, dest_column, dest_dir };
     }
 
-    /* Checks if the field has a transition in the exact same direction */
+    public int[] getTransitionDestination(int row, int column, int[] deltaDirection) {
+        return getTransitionDestination(row, column, BoardUtilities.deltaToDirection(deltaDirection));
+    }
+
+    /**
+     * @param row = y coordinate of the transition field
+     * @param column = x coordinate of the transition field
+     * @param direction = direction to check
+     * @return boolean = returns true there is a transition located on row, column in direction
+     */
     public boolean hasTransition(int row, int column, int direction) {
-        int key = getTransitionKey(row, column, direction);
-        return this.transitions.containsKey(key);
+        return transitions.containsKey(getTransitionKey(row, column, direction));
     }
 
     public boolean hasTransition(int row, int column, int[] deltaDirection) {
-        int direction = BoardUtilities.deltaToDirection(deltaDirection);
-        return hasTransition(row, column, direction);
+        return hasTransition(row, column, BoardUtilities.deltaToDirection(deltaDirection));
     }
 
-    /* Checks if the field has at least one transition. Returns number of transition */
-    public int hasTransition(int row, int column) {
-        int number_of_transitions = 0;
-
-        for (int i = 0; i < 7; i++) {
-            if (hasTransition(row, column, i)) number_of_transitions += 1;
-        }
-
-        return number_of_transitions;
+    private int getTransition(int row, int column, int direction) {
+        if (!hasTransition(row, column, direction)) return -1;
+        return this.transitions.get(getTransitionKey(row, column, direction));
     }
 
-    public int[] transitionKeyToCoordinates(int key) {
+    // Used to calculate the unique transition key used for storing. Based on row, column and direction to ensure uniqueness.
+    private int getTransitionKey(int row, int column, int direction) {
+        return 10 * (row * columns + column) + direction;
+    }
+
+    private int[] calculateTransitionDestination(int key) {
         int direction = key % 10;
         int position = key / 10;
         int column = position % columns;
@@ -180,12 +202,6 @@ public class Board {
         return new int[] { row, column, direction };
     }
 
-    /* Returns a transition */
-    public int getTransition(int row, int column, int direction) {
-        if (!hasTransition(row, column, direction)) return -1;
-        return this.transitions.get(getTransitionKey(row, column, direction));
-    }
-    
     /** Rating functions */
     // offsets for all 8 directions (N, NE, E, SE, S, SW, W, NW)
     private int[][] directions = {
@@ -344,11 +360,7 @@ public class Board {
         return scores;
     }
     /////////////////////// print methods to hopefully make the output easier
-
-    
     public void printInitMapRating() {
-        System.out.println("");
-        System.out.println("Initial Map rating (just the walls and basic value of fields): ");
         for (int i = 0; i < rows; i++) {
             for (int z = 0; z < columns; z++) {
                 if (map[i][z] == '-') {
@@ -384,8 +396,8 @@ public class Board {
     }
     
     public void printRatingScore() {
+        int[] score = calculateAllRatings();
 
-        int score[] = calculateAllRatings();
         for (int i = 0; i < playerCount; i++) {
             System.out.println(" Spieler " + (i + 1) + " hat den score: ");
             System.out.println(score[i]);
@@ -401,14 +413,14 @@ public class Board {
     }
 
     public void print() {
-        System.out.println(" ------ MAP ------ ");
+        System.out.println("Board -------------------");
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < columns; x++) {
                 System.out.print(map[y][x] + " ");
             }
             System.out.println(" ");
         }
-        System.out.println(" ---- MAP END ---- ");
+        System.out.println("-------------------------");
     }
 
     public char[][] getMap() {
