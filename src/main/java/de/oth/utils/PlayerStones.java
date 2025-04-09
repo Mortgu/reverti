@@ -1,10 +1,10 @@
 package de.oth.utils;
 
-public class playerStone {
+public class PlayerStones {
 
     private final int row, col;
 
-    public playerStone(int row, int col) {
+    public PlayerStones(int row, int col) {
         this.row = row;
         this.col = col;
     }

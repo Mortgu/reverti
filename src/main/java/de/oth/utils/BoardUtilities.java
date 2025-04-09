@@ -4,10 +4,6 @@ import java.util.Arrays;
 
 public class BoardUtilities {
 
-    public boolean inBounds(int x, int y, int width, int height) {
-        return x >= 0 && x < width && y >= 0 && y < height;
-    }
-
     public static int[] directionToDelta(int direction) {
         int delta_x = 0, delta_y = 0;
 

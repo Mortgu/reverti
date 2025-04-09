@@ -49,10 +49,10 @@ public enum Field {
             int newPlayerId = Integer.parseInt(input);
             board.setPlayerIdentifier(newPlayerId);
 
-            for (int y = 0; y < board.getRows(); y++) {
-                for (int x = 0; x < board.getColumns(); x++) {
-                    if (board.isPlayerAt(oldPlayerId, x, y)) {
-                        board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
+            for (int row = 0; row < board.getRows(); row++) {
+                for (int column = 0; column < board.getColumns(); column++) {
+                    if (board.isPlayerAt(oldPlayerId, row, column)) {
+                        board.setField(row, column, (char) ('0' + board.getPlayerIdentifier()));
                     }
                 }
             }
@@ -65,10 +65,10 @@ public enum Field {
             int oldPlayerId = board.getPlayerIdentifier();
             board.setPlayerIdentifier((board.getPlayerIdentifier() % board.getPlayerCount()) + 1);
 
-            for (int y = 0; y < board.getRows(); y++) {
-                for (int x = 0; x < board.getColumns(); x++) {
-                    if (board.isPlayerAt(oldPlayerId, x, y)) {
-                        board.setField(x, y, (char) ('0' + board.getPlayerIdentifier()));
+            for (int row = 0; row < board.getRows(); row++) {
+                for (int column = 0; column < board.getColumns(); column++) {
+                    if (board.isPlayerAt(oldPlayerId, row, column)) {
+                        board.setField(row, column, board.getPlayerIdentifier());
                     }
                 }
             }
