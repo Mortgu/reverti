@@ -10,7 +10,7 @@ public class Main {
     public static Graph graph;
 
     public static void main(String[] args) {
-        board = new Board("./maps/initialMaps/map1_oskar.map", 1);
+        board = new Board("./maps/testingMaps/map2_oskar_situation.map", 1);
         graph = new Graph(board, 1);
         // graph.printGraphEdges();
         Player p = new Player(1, board);
@@ -19,7 +19,7 @@ public class Main {
         // p.findValidMoves();
         // p.printValidMoves();
         board.printMap();
-        // board.printInitMapRating();
+        board.printInitMapRating();
         // board.situationRating();
         board.printSituationRating();
         board.printRatingScore();

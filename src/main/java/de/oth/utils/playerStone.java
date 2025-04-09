@@ -2,18 +2,18 @@ package de.oth.utils;
 
 public class playerStone {
 
-    private final int x, y;
+    private final int row, col;
 
-    public playerStone(int x, int y) {
-        this.x = x;
-        this.y = y;
+    public playerStone(int row, int col) {
+        this.row = row;
+        this.col = col;
     }
 
-    public int getX() {
-        return x;
+    public int getRow() {
+        return row;
     }
 
-    public int getY() {
-        return y;
+    public int getCol() {
+        return col;
     }
 }

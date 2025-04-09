@@ -19,7 +19,8 @@ public class Board {
     private int[][] initialMapRating; // done once at the start, contains values for walls and corner protection
     private int[][] SituationRating; // done more frequently, adds enemy positions etc to the initialMapRating
     private final HashMap<Integer, Integer> transitionList;
-    private ArrayList<playerStone> stoneList;
+    private ArrayList<ArrayList<playerStone>> playerStones;
+    // private ArrayList<playerStone> stoneList;
 
     private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
 
@@ -27,7 +28,10 @@ public class Board {
         this.playerId = playerId;
 
         transitionList = new HashMap<>();
-        stoneList = new ArrayList<>(); // meant to keep track of all the own stones
+        playerStones = new ArrayList<ArrayList<playerStone>>();
+        for (int i = 0; i < 8; i++) {
+            playerStones.add(new ArrayList<playerStone>());
+        }
 
         try (FileReader fileReader = new FileReader(fileName);
                 BufferedReader bufferedReader = new BufferedReader(fileReader)) {
@@ -56,8 +60,9 @@ public class Board {
                     char character = line[column].charAt(0);
                     this.map[row][column] = character;
 
-                    if (isPlayerAt(playerId, row, column)) {
-                        stoneList.add(new playerStone(row, column));
+                    if (isPlayableStoneAt(row, column)) {
+                        playerStones.get(Character.getNumericValue(character) - 1).add(new playerStone(row, column));
+                        // playerStones[Character.getNumericValue(character)].add(new PlayerStone());
                     }
                 }
             }
@@ -138,6 +143,11 @@ public class Board {
         return Character.getNumericValue(getCharacterAt(row, column)) == id;
     }
 
+    public boolean isPlayableStoneAt(int row, int column) {
+        int value = Character.getNumericValue(getCharacterAt(row, column));
+        return value >= 1 && value <= 8;
+    }
+
     public boolean isEnemy(int playerId, int row, int column) {
         int number = Character.getNumericValue(getCharacterAt(row, column));
         return number > 0 && number <= 8 && number != playerId;
@@ -196,7 +206,7 @@ public class Board {
     }
 
     public ArrayList<playerStone> getStoneList() {
-        return stoneList;
+        return playerStones.get(playerId - 1);
     }
 
     // offsets for all 8 directions (N, NE, E, SE, S, SW, W, NW)
@@ -305,7 +315,8 @@ public class Board {
                         int newRow = r + dir[0];
                         int newCol = c + dir[1];
                         // Check if the position is within bounds
-                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
+                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()
+                                && !isSpecialField(newRow, newCol)) {
                             ratedMap[newRow][newCol] += specialProtectionValue;
                         }
                     }
@@ -315,18 +326,27 @@ public class Board {
         return ratedMap;
     }
 
-    public int calculateRating() {
+    public int calculateRating(int playerNumber) {
         if (SituationRating == null) {
             SituationRating = situationRating();
         }
         int score = 0;
-        for (int i = 0; i < stoneList.size(); i++) {
-            int newX = stoneList.get(i).getX();
-            int newY = stoneList.get(i).getY();
-            score += SituationRating[newX][newY];
+        ArrayList<playerStone> temp = playerStones.get(playerNumber - 1);
+        for (int i = 0; i < temp.size(); i++) {
+            int newRow = temp.get(i).getRow();
+            int newCol = temp.get(i).getCol();
+            score += SituationRating[newRow][newCol];
         }
 
         return score;
+    }
+
+    public int[] calculateAllRatings() {
+        int[] scores = new int[playerCount];
+        for (int i = 1; i <= playerCount; i++) {
+            scores[i - 1] = calculateRating(i);
+        }
+        return scores;
     }
     /////////////////////// print methods to hopefully make the output easier
 
@@ -373,6 +393,7 @@ public class Board {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
                 System.out.print(getCharacterAt(row, col));
+                System.out.print(" ");
             }
             System.out.println("");
         }
@@ -384,12 +405,12 @@ public class Board {
     }
 
     public void printRatingScore() {
-        int score = calculateRating();
-        System.out.println("");
-        System.out.println("Rating Score based on fields: ");
-        System.out.println(score);
-        System.out.println(" ");
-        double normalizedScore = (double) score / stoneList.size();
-        System.out.printf("Normalized score: %.2f%n", normalizedScore);
+
+        int score[] = calculateAllRatings();
+        for (int i = 0; i < playerCount; i++) {
+            System.out.println(" Spieler " + (i + 1) + " hat den score: ");
+            System.out.println(score[i]);
+        }
+
     }
 }
