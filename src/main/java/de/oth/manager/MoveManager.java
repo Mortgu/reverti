@@ -90,12 +90,12 @@ public class MoveManager {
     }
 
     public void move(int row, int column) {
-        Stone stone = new Stone(row, column, Main.getBoard());
-
-        if (!validPositions.contains(stone)) {
+        if (!Main.getBoard().inBounds(row, column) || !validPositions.contains(new Stone(row, column))) {
             System.out.println("Invalid position!");
             return;
         }
+        
+        Stone stone = new Stone(row, column, Main.getBoard());
 
         // Set Field to players id
         Main.getBoard().setField(row, column, Main.getBoard().getPlayerIdentifier());
