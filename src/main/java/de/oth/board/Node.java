@@ -1,4 +1,4 @@
-package de.oth.map;
+package de.oth.board;
 
 import java.util.Objects;
 

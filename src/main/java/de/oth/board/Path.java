@@ -1,7 +1,5 @@
 package de.oth.board;
 
-import de.oth.map.Node;
-
 import java.util.Set;
 
 public class Path {

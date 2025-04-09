@@ -8,7 +8,7 @@ import de.oth.board.Board;
 
 public class Main {
 
-    private static final int playerId = 1;
+    public static final int playerId = 1;
 
     public static Graph graph;
 
@@ -34,4 +34,6 @@ public class Main {
 
         graph.makeMove(x, y);
     }
+
+
 }
