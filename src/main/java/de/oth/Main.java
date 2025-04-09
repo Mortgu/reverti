@@ -1,28 +1,37 @@
 package de.oth;
 
-import de.oth.player.Player;
-import de.oth.map.Graph;
-import de.oth.map.Board;
+import de.oth.board.Graph;
+
+import java.util.Scanner;
+
+import de.oth.board.Board;
 
 public class Main {
 
-    private static Board board;
+    private static final int playerId = 1;
+
     public static Graph graph;
 
     public static void main(String[] args) {
-        board = new Board("./maps/testingMaps/map2_oskar_situation.map", 1);
-        graph = new Graph(board, 1);
-        // graph.printGraphEdges();
-        Player p = new Player(1, board);
-        // p.findPlayerStones();
-        // p.printPlayerStones();
-        // p.findValidMoves();
-        // p.printValidMoves();
-        board.printMap();
+        Board board = new Board("./maps/initialMaps/boeseMap09.map", playerId);
+        graph = new Graph(board);
+
+        System.out.println(board.getTransitions());
+        board.print();
         board.printInitMapRating();
         // board.situationRating();
         board.printSituationRating();
         board.printRatingScore();
-        ;
+        System.out.println("---- Allowed Moves ----- ");
+        System.out.println(graph.getAllowedMoves());
+
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Wo willst du hinsetzen? [x y] > ");
+        String input = scanner.nextLine();
+        String[] coordinates = input.split(" ");
+        int x = Integer.parseInt(coordinates[0]);
+        int y = Integer.parseInt(coordinates[1]);
+
+        graph.makeMove(x, y);
     }
 }

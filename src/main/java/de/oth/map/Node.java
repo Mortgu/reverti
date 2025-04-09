@@ -3,11 +3,19 @@ package de.oth.map;
 import java.util.Objects;
 
 public class Node {
-    int x, y;
+
+    private final int x, y;
+    private char type = ' ';
 
     public Node(int x, int y) {
         this.x = x;
         this.y = y;
+    }
+
+    public Node(int x, int y, char type) {
+        this.x = x;
+        this.y = y;
+        this.type = type;
     }
 
     @Override
@@ -26,5 +34,21 @@ public class Node {
     @Override
     public String toString() {
         return "(" + x + "," + y + ")";
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public char getType() {
+        return type;
+    }
+
+    public void setType(char type) {
+        this.type = type;
     }
 }

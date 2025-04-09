@@ -1,0 +1,6 @@
+
+/** Vergleich unserere Anzahl an möglichen Zügen mit der Gegnerischen Anzahl */
+Mobilität = 100 * (["Anzahl möglicher Züge"] - ["Züge Gegner"]) / (["Anzahl möglicher Züge"] + ["Züge Gegner"] + 1)
+
+/* Steine in Ecken und Kanten sind wertvoller, da sie nicht/schwierig überschrieben werden können. */
+Stabilität = 100 * (["Anzahl unserer Ecksteine" - "Anzahl gegnerischer Ecksteine"]

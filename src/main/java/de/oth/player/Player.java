@@ -40,12 +40,12 @@ public class Player {
     }
 
     public void addPlayerStone(int row, int col) {
-        this.playerStones.add(row * board.getWidth() + col);
+        this.playerStones.add(row * board.getColumns() + col);
     }
 
     public void findPlayerStones() {
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int col = 0; col < board.getWidth(); col++) {
+        for (int row = 0; row < board.getRows(); row++) {
+            for (int col = 0; col < board.getColumns(); col++) {
                 if (board.getCharacterAt(row, col) == (char) playerNumber + '0') {
                     addPlayerStone(row, col);
                 }
@@ -56,8 +56,8 @@ public class Player {
     public void printPlayerStones() {
         System.out.println("### playerStones ###");
         for (int stone : this.playerStones) {
-            int row = stone / board.getWidth();
-            int col = stone % board.getWidth();
+            int row = stone / board.getColumns();
+            int col = stone % board.getColumns();
 
             System.out.println("stone at [" + row + ", " + col + "]");
         }
@@ -68,12 +68,12 @@ public class Player {
     }
 
     public void addValidMove(int row, int col) {
-        this.validMoves.add(row * board.getWidth() + col);
+        this.validMoves.add(row * board.getColumns() + col);
     }
 
     public boolean isValidMovePresent(int row, int col) {
         for (int num : validMoves) {
-            if (num == row * board.getWidth() + col) {
+            if (num == row * board.getColumns() + col) {
                 return true;
             }
         }
@@ -83,8 +83,8 @@ public class Player {
     public void printValidMoves() {
         System.out.println("### validMoves ###");
         for (int move : this.validMoves) {
-            int row = move / board.getWidth();
-            int col = move % board.getWidth();
+            int row = move / board.getColumns();
+            int col = move % board.getColumns();
             board.setField(row, col, '+');
 
             System.out.println("valid move at [" + row + ", " + col + "]");
@@ -94,7 +94,7 @@ public class Player {
     // a reversi move is valid if the tile is free its previous tile is occupied by
     // another player
     public MoveState checkMove(int row, int col, int direction) {
-        if (row <= -1 || row >= board.getHeight() || col <= -1 || col >= board.getWidth()) {
+        if (row <= -1 || row >= board.getRows() || col <= -1 || col >= board.getColumns()) {
             return MoveState.INVALID;
         }
 
@@ -155,8 +155,8 @@ public class Player {
     // this function fills the validMoves list using the flood fill algorithm
     public void findValidMoves() {
         for (int stone : this.playerStones) {
-            int playerStoneRow = stone / board.getWidth();
-            int playerStoneCol = stone % board.getWidth();
+            int playerStoneRow = stone / board.getColumns();
+            int playerStoneCol = stone % board.getColumns();
 
             // go through all cardinal directions
 
@@ -176,7 +176,7 @@ public class Player {
 
             // check northeast
             // only check if stone is NOT on the upper AND right edge of the board
-            if (playerStoneRow >= 1 && playerStoneCol < board.getWidth() - 1) {
+            if (playerStoneRow >= 1 && playerStoneCol < board.getColumns() - 1) {
                 int row = playerStoneRow - 1;
                 int col = playerStoneCol + 1;
                 MoveState moveCheck;
@@ -192,7 +192,7 @@ public class Player {
 
             // check east
             // only check if stone is NOT on the right edge of the board
-            if (playerStoneCol < board.getWidth() - 1) {
+            if (playerStoneCol < board.getColumns() - 1) {
                 int col = playerStoneCol + 1;
                 MoveState moveCheck;
                 while ((moveCheck = checkMove(playerStoneRow, col, 2)) != MoveState.INVALID) {
@@ -206,7 +206,7 @@ public class Player {
 
             // check southeast
             // only check if stone is NOT on the right AND lower edge of the board
-            if (playerStoneCol < board.getWidth() - 1 && playerStoneRow < board.getHeight() - 1) {
+            if (playerStoneCol < board.getColumns() - 1 && playerStoneRow < board.getRows() - 1) {
                 int row = playerStoneRow + 1;
                 int col = playerStoneCol + 1;
                 MoveState moveCheck;
@@ -223,7 +223,7 @@ public class Player {
 
             // check south
             // only check if stone is NOT on the lower edge of the board
-            if (playerStoneRow < board.getHeight() - 1) {
+            if (playerStoneRow < board.getRows() - 1) {
                 int row = playerStoneRow + 1;
                 MoveState moveCheck;
                 while ((moveCheck = checkMove(row, playerStoneCol, 4)) != MoveState.INVALID) {
@@ -237,7 +237,7 @@ public class Player {
 
             // check southwest
             // only check if stone is NOT on the lower AND left edge of the board
-            if (playerStoneRow < board.getHeight() - 1 && playerStoneCol >= 1) {
+            if (playerStoneRow < board.getRows() - 1 && playerStoneCol >= 1) {
                 int row = playerStoneRow + 1;
                 int col = playerStoneCol - 1;
                 MoveState moveCheck;

@@ -1,12 +1,12 @@
 package de.oth.map;
 
-import de.oth.player.Player;
 import de.oth.utils.playerStone;
-
+import de.oth.player.Player;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 public class Board {
@@ -22,7 +22,7 @@ public class Board {
     private ArrayList<ArrayList<playerStone>> playerStones;
     // private ArrayList<playerStone> stoneList;
 
-    private final int playerCount, initialOverwriteStones, initialBombs, bombStrength;
+    private int playerCount, initialOverwriteStones, initialBombs, bombStrength;
 
     public Board(String fileName, int playerId) {
         this.playerId = playerId;
@@ -34,7 +34,7 @@ public class Board {
         }
 
         try (FileReader fileReader = new FileReader(fileName);
-                BufferedReader bufferedReader = new BufferedReader(fileReader)) {
+             BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
             // Read playerCount from Line 1
             this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
@@ -83,9 +83,11 @@ public class Board {
                 int endY = Integer.parseInt(right[1]);
                 int endDir = Integer.parseInt(right[2]);
                 // key is start in 1D * 10 + direction, value is goal in 1D * 10
-                transitionList.put((startX + startY * width) * 10 + startDir, (endX + endY * width) * 10 + endDir);
-                transitionList.put((endX + endY * width) * 10 + endDir, (startX + startY * width) * 10 + startDir);
+                int key = (startX + startY * columns) * 10 + startDir;
+                int value = (endX + endY * columns) * 10 + endDir;
 
+                transitionList.put(key, value);
+                transitionList.put(value, key);
             }
 
         } catch (IOException exception) {
@@ -93,17 +95,34 @@ public class Board {
         }
 
         initialMapRating = initialMapRating();
-
-        // printable parts:
-
-        // printMap();
-        // printInitMapRating();
-        // printTransitions();
-
     }
 
     public HashMap<Integer, Integer> getTransitions() {
         return transitionList;
+    }
+
+    public int[] transitionKeyToCoordinates(int key) {
+        int direction = key % 10;
+        int position = key / 10;
+        int x = position % columns;
+        int y = position / columns;
+        return new int[] { x, y, direction };
+    }
+
+    /* Using row, column and direction to generate a unique transition id */
+    public int getTransitionKey(int row, int column, int direction) {
+        return 10 * (row * columns + column) + direction;
+    }
+
+    /* Checks weather or not the ArrayList contains a transition key */
+    public boolean hasTransition(int row, int column, int direction) {
+        return transitionList.containsKey(getTransitionKey(row, column, direction));
+    }
+
+    /* Returns a transition */
+    public int getTransition(int row, int column, int direction) {
+        if (!hasTransition(row, column, direction)) return -1;
+        return transitionList.get(getTransitionKey(row, column, direction));
     }
 
     public int isTransition(int row, int col, int dir) {
@@ -120,8 +139,7 @@ public class Board {
     }
 
     public boolean isWall(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
-            return true;
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return true;
         return this.getCharacterAt(row, column) == '-';
     }
 
@@ -133,10 +151,33 @@ public class Board {
         return field == 'c' || field == 'i' || field == 'b';
     }
 
+    public boolean isInversionField(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return true;
+        return this.getCharacterAt(row, column) == 'i';
+    }
+
     public boolean isEmpty(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
-            return false;
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
         return this.getCharacterAt(row, column) == '0';
+    }
+
+    public boolean isChoiceField(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
+        return this.getCharacterAt(row, column) == 'c';
+    }
+
+    public boolean isBonusField(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
+        return this.getCharacterAt(row, column) == 'b';
+    }
+
+    public boolean isExpansionField(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
+        return this.getCharacterAt(row, column) == 'x';
+    }
+
+    public boolean hasExpansionStones() {
+        return initialOverwriteStones > 0;
     }
 
     public boolean isPlayerAt(int id, int row, int column) {
@@ -153,12 +194,30 @@ public class Board {
         return number > 0 && number <= 8 && number != playerId;
     }
 
+    public boolean isEnemyOf(int playerId, int row, int column) {
+        int number = Character.getNumericValue(getCharacterAt(row, column));
+        return number > 0 && number != playerId;
+    }
+
     public boolean hasTransition(int row, int column) {
+        return this.getCharacterAt(row, column) == 't';
+    }
+
+    public boolean isTransitionField(int row, int column) {
         return this.getCharacterAt(row, column) == 't';
     }
 
     public boolean isExpansionStone(int row, int column) {
         return this.getCharacterAt(row, column) == 'x';
+    }
+
+    public void printMap() {
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < columns; col++) {
+                System.out.print(getCharacterAt(row, col));
+            }
+            System.out.println("");
+        }
     }
 
     public int getRows() {
@@ -177,8 +236,16 @@ public class Board {
         return initialOverwriteStones;
     }
 
+    public void setOverwriteStones(int newOverwriteStoneCount) {
+        this.initialOverwriteStones = newOverwriteStoneCount;
+    }
+
     public int getInitialBombs() {
         return initialBombs;
+    }
+
+    public void setBombCount(int newCount) {
+        initialBombs = newCount;
     }
 
     public int getBombStrength() {
@@ -199,6 +266,10 @@ public class Board {
 
     public int getPlayerId() {
         return playerId;
+    }
+
+    public void setPlayerId(int newPlayerid) {
+        playerId = newPlayerid;
     }
 
     public HashMap<Integer, Integer> getTransitionList() {

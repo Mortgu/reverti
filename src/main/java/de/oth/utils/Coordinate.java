@@ -5,14 +5,10 @@ import java.util.Objects;
 public class Coordinate {
 
     private final int x, y;
-    private final int hashCode;
 
     public Coordinate(int x, int y) {
         this.x = x;
         this.y = y;
-
-        // This is needed to make the HashMap work.
-        this.hashCode = Objects.hash(x, y);
     }
 
     public int getX() {
@@ -38,6 +34,6 @@ public class Coordinate {
 
     @Override
     public int hashCode() {
-        return this.hashCode;
+        return Objects.hash(x, y);
     }
 }
