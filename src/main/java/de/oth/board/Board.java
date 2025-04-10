@@ -5,10 +5,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
-
-import static de.oth.utils.BoardUtilities.invertDirection;
 
 public class Board {
 
@@ -30,11 +27,11 @@ public class Board {
         this.playerIdentifier = player_identifier;
         this.transitions = new HashMap<>();
         playerStones = new ArrayList<ArrayList<Stone>>();
-        
+
         for (int i = 0; i < 8; i++) {
             playerStones.add(new ArrayList<Stone>());
         }
-        
+
         try (FileReader fileReader = new FileReader(boardPath);
              BufferedReader bufferedReader = new BufferedReader(fileReader)) {
 
@@ -202,39 +199,27 @@ public class Board {
         return new int[] { row, column, direction };
     }
 
-    /** Rating functions */
-    // offsets for all 8 directions (N, NE, E, SE, S, SW, W, NW)
-    private int[][] directions = {
-            { -1, 0 },
-            { -1, 1 },
-            { 0, 1 },
-            { 1, 1 },
-            { 1, 0 },
-            { 1, -1 },
-            { 0, -1 },
-            { -1, -1 }
-    };
-    
     // please change the values here
-    private int initialValue = 10;
-    private int wallValue = 30;
-    private int cornerProtectionValue = -50;
-    private int enemyValue = 20;
-    private int specialFieldValue = 50;
-    private int specialProtectionValue = -40;
-    
-    public int initialRateField(int row, int col) {
-        int score = initialValue; // every field gets a base value of 10
+    private final int initialValue = 10;
+    private final int wallValue = 30;
+    private final int cornerProtectionValue = -50;
+    private final int enemyValue = 20;
+    private final int specialFieldValue = 50;
+    private final int specialProtectionValue = -40;
+
+    public int initialRateField(int row, int column) {
+        // every field gets a base value of 10
+        int score = initialValue;
+
         // works by checking all surrounding fields. if walls -> score gets raised
         // Iterate through all directions
-        for (int[] dir : directions) {
-            int newRow = row + dir[0];
-            int newCol = col + dir[1];
-            // Check if the new position is within bounds
-            if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
-                if (isWall(newRow, newCol)) {
-                    score += wallValue;
-                }
+        for (int i = 0; i < 8; i++) {
+            int[] directionDelta = BoardUtilities.directionToDelta(i);
+            int next_row = row + directionDelta[0];
+            int next_column = column + directionDelta[1];
+
+            if (inBounds(next_row, next_column)) {
+                if (isWall(next_row, next_column)) score += wallValue;
             } else {
                 score += wallValue;
             }
@@ -242,41 +227,46 @@ public class Board {
 
         return score;
     }
+
     public boolean isWall(int row, int column) {
         if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return true;
         return this.getCharacterAt(row, column) == '-';
     }
-    
+
     public int[][] initialMapRating() {
         // this method is only to fill the initial rating map! this map does not change
         // over the course of the normal game and additional factors are added on top
         // every time!
         int[][] init = new int[rows][columns];
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
-                init[r][c] = 10;
-                if (map[r][c] != '-') {
-                    init[r][c] = initialRateField(r, c);
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                init[row][column] = 10;
+
+                if (map[row][column] != '-') {
+                    init[row][column] = initialRateField(row, column);
                 }
             }
         }
 
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
-                if (init[r][c] >= initialValue + wallValue * 5) {
-                    for (int[] dir : directions) {
-                        int newRow = r + dir[0];
-                        int newCol = c + dir[1];
-                        // Check if the position is within bounds
-                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
-                            if (!isWall(newRow, newCol)) {
-                                init[newRow][newCol] += cornerProtectionValue;
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                if (init[row][column] >= initialValue + wallValue * 5) {
+                    for (int i = 0; i < 8; i++) {
+                        int[] deltaDirection = BoardUtilities.directionToDelta(i);
+
+                        int next_row = row + deltaDirection[0];
+                        int next_column = column + deltaDirection[1];
+
+                        if (inBounds(next_row, next_column)) {
+                            if (!isWall(next_row, next_column)) {
+                                init[next_row][next_column] += cornerProtectionValue;
                             }
                         }
                     }
                 }
             }
         }
+
         return init;
     }
 
@@ -284,59 +274,65 @@ public class Board {
         if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) return false;
         return this.getCharacterAt(row, column) == '0';
     }
-    
+
     public int[][] situationRating() {
-        // this method cann be called to rate an acutal situation containing enemies etc
+        // this method can be called to rate an actual situation containing enemies etc
         int[][] ratedMap = new int[rows][columns];
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
-                ratedMap[r][c] = initialMapRating[r][c];
+
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                ratedMap[row][column] = initialMapRating[row][column];
             }
         }
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
+
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
                 // when enemy stone, all free fields around the enemy are considered more
                 // valuable
 
-                if (isEnemy(r, c)) {
+                if (isEnemy(row, column)) {
+                    for (int i = 0; i < 8; i++) {
+                        int[] deltaDirections = BoardUtilities.directionToDelta(i);
 
-                    for (int[] dir : directions) {
-                        int newRow = r + dir[0];
-                        int newCol = c + dir[1];
-                        // Check if the position is within bounds
-                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()
-                                && isEmpty(newRow, newCol)) {
-                            ratedMap[newRow][newCol] += enemyValue;
+                        int next_row = row + deltaDirections[0];
+                        int next_column = column + deltaDirections[1];
+
+                        if (next_row >= 0 && next_row < getRows() && next_column >= 0 && next_column < getColumns()
+                                && isEmpty(next_row, next_column)) {
+                            ratedMap[next_row][next_column] += enemyValue;
                         }
                     }
                 }
                 // if the field is a special field, it gets a higher value
                 // TODO: protection of special fields
-                else if (isSpecialField(r, c)) {
-                    ratedMap[r][c] += specialFieldValue;
-                    for (int[] dir : directions) {
-                        int newRow = r + dir[0];
-                        int newCol = c + dir[1];
+                else if (isSpecialField(row, column)) {
+                    ratedMap[row][column] += specialFieldValue;
+
+                    for (int i = 0; i < 8; i++) {
+                        int[] deltaDirections = BoardUtilities.directionToDelta(i);
+
+                        int next_row = row + deltaDirections[0];
+                        int next_column = column + deltaDirections[1];
+
                         // Check if the position is within bounds
-                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()
-                                && !isSpecialField(newRow, newCol)) {
-                            ratedMap[newRow][newCol] += specialProtectionValue;
+                        if (next_row >= 0 && next_row < getRows() && next_column >= 0 && next_column < getColumns()
+                                && !isSpecialField(next_row, next_column)) {
+                            ratedMap[next_row][next_column] += specialProtectionValue;
                         }
                     }
                 }
             }
         }
+
         return ratedMap;
     }
 
     public boolean isSpecialField(int row, int column) {
-        if (row < 0 || row >= getRows() || column < 0 || column >= getColumns()) {
-            return false;
-        }
+        if (!inBounds(row, column)) return false;
         char field = this.getCharacterAt(row, column);
         return field == 'c' || field == 'i' || field == 'b';
     }
-    
+
     public int calculateRating(int playerNumber) {
         if (SituationRating == null) {
             SituationRating = situationRating();
@@ -351,7 +347,7 @@ public class Board {
 
         return score;
     }
-    
+
     public int[] calculateAllRatings() {
         int[] scores = new int[playerCount];
         for (int i = 1; i <= playerCount; i++) {
@@ -374,7 +370,7 @@ public class Board {
             System.out.println();
         }
     }
-    
+
     public void printSituationRating() {
         System.out.println("");
         System.out.println("mapped rating of the current situation:");
@@ -394,7 +390,7 @@ public class Board {
             System.out.println();
         }
     }
-    
+
     public void printRatingScore() {
         int[] score = calculateAllRatings();
 
@@ -412,7 +408,7 @@ public class Board {
         System.out.printf("%.2f", share);
     }
 
-    public void print() {
+    public void printBoard() {
         System.out.println("Board -------------------");
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < columns; x++) {
@@ -453,10 +449,6 @@ public class Board {
 
     public ArrayList<ArrayList<Stone>> getPlayerStones() {
         return playerStones;
-    }
-
-    public int[][] getDirections() {
-        return directions;
     }
 
     public int getInitialValue() {
