@@ -1,0 +1,25 @@
+<project name="revxt-ss25-g03" default="run">
+
+    <target name="clean">
+        <delete dir="bin"/>
+    </target>
+
+    <target name="compile">
+        <mkdir dir="bin/classes"/>
+        <javac srcdir="src" destdir="bin/classes"/>
+    </target>
+
+    <target name="jar">
+        <mkdir dir="bin"/>
+        <jar destfile="bin/client.jar" basedir="bin/classes">
+            <manifest>
+                <attribute name="Main-Class" value="de.oth.Main"/>
+            </manifest>
+        </jar>
+    </target>
+
+    <target name="run">
+        <java jar="bin/client.jar" fork="true"/>
+    </target>
+
+</project>
