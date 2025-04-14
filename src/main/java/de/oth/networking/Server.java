@@ -1,23 +1,19 @@
 package de.oth.networking;
 
-import java.io.IOException;
-import java.net.Socket;
-import java.util.Scanner;
 import java.net.ServerSocket;
+import java.net.Socket;
 
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
+import java.io.OutputStream;
+import java.io.InputStream;
+
+import java.io.IOException;
 
 public class Server {
     private ServerSocket serverSocket;
     private Socket clientSocket;
 
-    private InputStreamReader inputStreamReader;
-    private OutputStreamWriter outputStreamWriter;
-    private BufferedReader bufferedReader;
-    private BufferedWriter bufferedWriter;
+    private OutputStream output;
+    private InputStream input;
 
     public void start(int port) {
         try {
@@ -28,57 +24,31 @@ public class Server {
             clientSocket = serverSocket.accept();
             System.out.println("server: client connected succesfully!");
 
-            inputStreamReader = new InputStreamReader(clientSocket.getInputStream());
-            outputStreamWriter = new OutputStreamWriter(clientSocket.getOutputStream());
-
-            bufferedReader = new BufferedReader(inputStreamReader);
-            bufferedWriter = new BufferedWriter(outputStreamWriter);
-
-            // String msgFromClient = bufferedReader.readLine();
-
-            // System.out.println("server: client sent message: " + msgFromClient);
-
-            // if (msgFromClient.equals("hello server")) {
-            // sendMessage("hello client");
-            // } else {
-            // sendMessage("unrecognised command");
-            // }
+            output = clientSocket.getOutputStream();
+            input = clientSocket.getInputStream();
 
         } catch (IOException e) {
             System.out.println("server: Failed to start server with error message: " + e);
         }
     }
 
-    public String sendMessage(String msg) {
-        String response = "";
+    public byte[] sendMessage(byte[] msg) {
+        byte[] response = { 0x00 };
         try {
-            bufferedWriter.write(msg);
-            bufferedWriter.newLine();
-            bufferedWriter.flush();
-            response = bufferedReader.readLine();
+            output.write(msg);
+            input.read(response);
         } catch (IOException e) {
-            System.out.println("server: failed to send message to client with error: " + e);
+            System.out.println("client: failed to send message to server with error: " + e);
         }
         return response;
-    }
-
-    public void sendScannerMessage() {
-        try {
-            Scanner sc = new Scanner(System.in);
-            bufferedWriter.write(sc.nextLine());
-            bufferedWriter.newLine();
-            bufferedWriter.flush();
-        } catch (IOException e) {
-            System.out.println("server: failed to send message to client with error: " + e);
-        }
     }
 
     public void stop() {
         try {
             serverSocket.close();
             clientSocket.close();
-            inputStreamReader.close();
-            outputStreamWriter.close();
+            output.close();
+            input.close();
         } catch (IOException e) {
             System.out.println("server: failed to stop server with error message: " + e);
         }
@@ -87,12 +57,24 @@ public class Server {
     public static void main(String[] args) {
         Server server = new Server();
         server.start(7777);
-        // server.sendMessage("010000000117");
-        // server.sendMessage("02000000AB11111111");
-        while(true) {
-            server.sendScannerMessage();
-        }
-        // server.stop();
+        // group number message
+        // byte[] msg = { (byte) 0x01, (byte) 0x00, (byte) 0x00, (byte) 0xab, (byte)
+        // 0x64, (byte) 0x03 };
+        // move prompt message
+        // byte[] msg = { (byte) 0x04, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte)
+        // 0x05, (byte) 0x00, (byte) 0x00, (byte) 0xea, (byte) 0x60, (byte) 0x00};
+
+        // move message
+        // byte[] msg = { (byte) 0x06, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte)
+        // 0x05, (byte) 0x01, (byte) 0xf4,
+        // (byte) 0x01, (byte) 0xab, (byte) 0x04 };
+
+        // map message
+        // 2*2 map with 2 line feeds
+        byte[] msg = { (byte) 0x02, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x06, (byte) 0x61, (byte) 0x62,
+                (byte) 0x0A, (byte) 0x63, (byte) 0x64, (byte) 0x0A };
+        server.sendMessage(msg);
+        server.stop();
     }
 
 }
