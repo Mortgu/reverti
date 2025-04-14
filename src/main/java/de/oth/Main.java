@@ -14,7 +14,7 @@ public class Main {
         board = new Board("./maps/evilMaps/boeseMap01.map", 1);
         moveManager = new MoveManager();
 
-        board.print();
+        board.printBoard();
 
         System.out.println("Rating ------------------");
         board.printRatingScore();
@@ -26,7 +26,7 @@ public class Main {
 
         System.out.println("Make Moves --------------");
         Scanner scanner = new Scanner(System.in);
-        System.out.print("Set to? (x,y) => ");
+        System.out.print("Set to? x y => ");
 
         String[] coordinates = scanner.nextLine().split(" ");
         int row = Integer.parseInt(coordinates[1]);
@@ -36,7 +36,9 @@ public class Main {
 
         System.out.println("-------------------------");
 
-        board.print();
+        board.printBoard();
+
+        scanner.close();
 
     }
 
