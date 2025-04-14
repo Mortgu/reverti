@@ -2,6 +2,7 @@ package de.oth.networking;
 
 import java.io.IOException;
 import java.net.Socket;
+import java.util.Scanner;
 import java.net.ServerSocket;
 
 import java.io.InputStreamReader;
@@ -33,33 +34,44 @@ public class Server {
             bufferedReader = new BufferedReader(inputStreamReader);
             bufferedWriter = new BufferedWriter(outputStreamWriter);
 
-            String msgFromClient = bufferedReader.readLine();
+            // String msgFromClient = bufferedReader.readLine();
 
-            System.out.println("server: client sent message: " + msgFromClient);
+            // System.out.println("server: client sent message: " + msgFromClient);
 
-            if (msgFromClient.equals("hello server")) {
-                sendMessage("hello client");
-            } else {
-                sendMessage("unrecognised command");
-            }
+            // if (msgFromClient.equals("hello server")) {
+            // sendMessage("hello client");
+            // } else {
+            // sendMessage("unrecognised command");
+            // }
 
         } catch (IOException e) {
             System.out.println("server: Failed to start server with error message: " + e);
         }
     }
 
-   public void sendMessage(String msg) {
-      String response = "";
-      try {
-         bufferedWriter.write(msg);
-         bufferedWriter.newLine();
-         bufferedWriter.flush();
-         response = bufferedReader.readLine();
-         System.out.println("server: client responded with message: " + response);
-      } catch (IOException e) {
-         System.out.println("server: failed to send message to client with error: " + e);
-      }
-   }
+    public String sendMessage(String msg) {
+        String response = "";
+        try {
+            bufferedWriter.write(msg);
+            bufferedWriter.newLine();
+            bufferedWriter.flush();
+            response = bufferedReader.readLine();
+        } catch (IOException e) {
+            System.out.println("server: failed to send message to client with error: " + e);
+        }
+        return response;
+    }
+
+    public void sendScannerMessage() {
+        try {
+            Scanner sc = new Scanner(System.in);
+            bufferedWriter.write(sc.nextLine());
+            bufferedWriter.newLine();
+            bufferedWriter.flush();
+        } catch (IOException e) {
+            System.out.println("server: failed to send message to client with error: " + e);
+        }
+    }
 
     public void stop() {
         try {
@@ -75,7 +87,12 @@ public class Server {
     public static void main(String[] args) {
         Server server = new Server();
         server.start(7777);
-        server.stop();
+        // server.sendMessage("010000000117");
+        // server.sendMessage("02000000AB11111111");
+        while(true) {
+            server.sendScannerMessage();
+        }
+        // server.stop();
     }
 
 }

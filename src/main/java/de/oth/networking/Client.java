@@ -38,19 +38,6 @@ public class Client {
       }
    }
 
-   public void sendMessage(String msg) {
-      String response = "";
-      try {
-         bufferedWriter.write(msg);
-         bufferedWriter.newLine();
-         bufferedWriter.flush();
-         response = bufferedReader.readLine();
-         System.out.println("client: server responded with message: " + response);
-      } catch (IOException e) {
-         System.out.println("client: failed to send message to server with error: " + e);
-      }
-   }
-
    public void stop() {
       try {
          clientSocket.close();
@@ -61,10 +48,43 @@ public class Client {
       }
    }
 
+   public String sendMessage(String msg) {
+      String response = "";
+      try {
+         bufferedWriter.write(msg);
+         bufferedWriter.newLine();
+         bufferedWriter.flush();
+         response = bufferedReader.readLine();
+      } catch (IOException e) {
+         System.out.println("client: failed to send message to server with error: " + e);
+      }
+      return response;
+   }
+
+
+   public void decodeBytes() {
+      try {
+         String bytes = bufferedReader.readLine();
+         if (bytes != null) {
+            System.out.println("client: server sent following bytes: " + bytes);
+
+            MessageParser.MessageType type = MessageParser.getMessageType(bytes);
+            System.out.println("type enum: " + type);
+
+            int messageLength = MessageParser.getMessageLength(bytes);
+            System.out.println("message length: " + messageLength);
+         }
+      } catch (IOException e) {
+         System.out.println("client: failed to receive bytes from server with error: " + e);
+      }
+   }
+
    public static void main(String[] args) {
       Client client = new Client();
       client.connect("localhost", 7777);
-      client.sendMessage("hello server");
-      client.stop();
+      while (true) {
+         client.decodeBytes();
+      }
+      // client.stop();
    }
 }
