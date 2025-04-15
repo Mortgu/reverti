@@ -10,7 +10,29 @@ public class MessageParser {
         MOVE,
         DISQUALIFY,
         END_FIRST_PHASE,
-        END_SECOND_PHASE;
+        END_SECOND_PHASE,
+        START;
+    }
+
+    public static enum SpecialStoneType {
+        NORMAL(0),
+        CHOICE(1),
+        BONUS_BOMB(20),
+        BONUS_OVERWRITE(21);
+
+        int val;
+
+        SpecialStoneType(int val) {
+            this.val = val;
+        }
+
+        public int getValue() {
+            return val;
+        }
+
+        public void setValue(int newVal) {
+            val = newVal;
+        }
     }
 
     public static int byteToUnsigned(byte b) {
@@ -121,13 +143,26 @@ public class MessageParser {
         return result;
     }
 
+    // this is used for the move message
+    // the player id comes comes after the special stone and the 2 byte x and y
+    // coordinates
     public static int getMovePlayerID(byte[] input) {
-        return byteToUnsigned(input[4 + getMessageLength(input)]);
+        return byteToUnsigned(input[10]);
     }
 
-    // TODO: IMPLEMENT THIS FUNCTION
-    // public int getSpecialStones(String input) {
-    // int messageLength = getMessageLength(input);
-    // return 7;
-    // }
+    public static SpecialStoneType getSpecialStone(byte[] input) {
+        int specialStone = byteToUnsigned(input[9]);
+        switch (specialStone) {
+            case 0:
+                return SpecialStoneType.NORMAL;
+            case 20:
+                return SpecialStoneType.BONUS_BOMB;
+            case 21:
+                return SpecialStoneType.BONUS_OVERWRITE;
+            default:
+                // returns the player number to swap with
+                SpecialStoneType.CHOICE.setValue(specialStone);
+                return SpecialStoneType.CHOICE;
+        }
+    }
 }
