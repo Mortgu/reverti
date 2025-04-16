@@ -41,8 +41,8 @@
                         </goals>
                         <configuration>
                             <target>
-                                <mkdir dir="output" />
-                                <copy file="target/${project.build.finalName}.jar" tofile="output/${project.build.finalName}.jar" />
+                                <mkdir dir="bin" />
+                                <copy file="target/${project.build.finalName}.jar" tofile="output/client03.jar" />
                             </target>
                         </configuration>
                     </execution>
