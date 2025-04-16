@@ -42,7 +42,7 @@
                         <configuration>
                             <target>
                                 <mkdir dir="bin" />
-                                <copy file="target/${project.build.finalName}.jar" tofile="output/client03.jar" />
+                                <copy file="target/${project.build.finalName}.jar" tofile="bin/client03.jar" />
                             </target>
                         </configuration>
                     </execution>
