@@ -32,7 +32,7 @@ public class Main {
         int row = Integer.parseInt(coordinates[1]);
         int column = Integer.parseInt(coordinates[0]);
 
-        moveManager.move(row, column);
+        moveManager.move(row, column, board.getPlayerIdentifier());
 
         System.out.println("-------------------------");
 

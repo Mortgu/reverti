@@ -29,7 +29,8 @@ public class MoveManager {
             for (int i = 0; i < 8; i++) {
                 int[] deltaDirection = directionToDelta(i);
                 Stone valid = runPath(position.getRow(), position.getColumn(), deltaDirection);
-                if (valid != null) validPositions.add(valid);
+                if (valid != null)
+                    validPositions.add(valid);
             }
         }
     }
@@ -63,7 +64,8 @@ public class MoveManager {
             if (Main.getBoard().hasTransition(next_row, next_column, deltaDirection)) {
                 int[] transition = Main.getBoard().getTransitionDestination(next_row, next_column, deltaDirection);
                 if (new Stone(transition[0], transition[1]).equals(new Stone(next_row, next_column)) &&
-                        BoardUtilities.invertDirection(transition[2]) == BoardUtilities.deltaToDirection(deltaDirection))
+                        BoardUtilities.invertDirection(transition[2]) == BoardUtilities
+                                .deltaToDirection(deltaDirection))
                     return null;
 
                 next_row = transition[0];
@@ -78,7 +80,8 @@ public class MoveManager {
             stoneCount += 1;
         }
 
-        if (Main.getBoard().isWall(next_row, next_column) || stoneCount <= 0 || Main.getBoard().isCurrentPlayerAt(next_row, next_column))
+        if (Main.getBoard().isWall(next_row, next_column) || stoneCount <= 0
+                || Main.getBoard().isCurrentPlayerAt(next_row, next_column))
             return null;
 
         return new Stone(next_row, next_column);
@@ -89,27 +92,27 @@ public class MoveManager {
 
     }
 
-    public void move(int row, int column) {
+    public void move(int row, int column, int playerID) {
         if (!Main.getBoard().inBounds(row, column) || !validPositions.contains(new Stone(row, column))) {
             System.out.println("Invalid position!");
             return;
         }
-        
+
         Stone stone = new Stone(row, column, Main.getBoard());
 
         // Set Field to players id
         Main.getBoard().setField(row, column, Main.getBoard().getPlayerIdentifier());
 
         // Paint the Board!
-        paint(enclose(row, column));
+        paint(enclose(row, column), playerID);
 
         // Run special code
         stone.getType().run(Main.getBoard());
     }
 
-    private void paint(HashSet<Stone> stones) {
+    private void paint(HashSet<Stone> stones, int playerID) {
         stones.forEach(stone -> {
-            Main.getBoard().setField(stone.getRow(), stone.getColumn(), Main.getBoard().getPlayerIdentifier());
+            Main.getBoard().setField(stone.getRow(), stone.getColumn(), playerID);
         });
     }
 
@@ -129,15 +132,18 @@ public class MoveManager {
                 direction = directionToDelta(transition[2]);
             }
 
-            while (Main.getBoard().inBounds(next_row, next_column) && Main.getBoard().isEnemy(next_row, next_column) && (!new Stone(next_row, next_column).equals(new Stone(row, column)))) {
+            while (Main.getBoard().inBounds(next_row, next_column) && Main.getBoard().isEnemy(next_row, next_column)
+                    && (!new Stone(next_row, next_column).equals(new Stone(row, column)))) {
                 Stone Stone = new Stone(next_row, next_column);
                 temp.add(Stone);
 
                 if (Main.getBoard().hasTransition(next_row, next_column, direction)) {
                     int[] transition = Main.getBoard().getTransitionDestination(next_row, next_column, direction);
 
-                    next_row = transition[0];;
-                    next_column = transition[1];;
+                    next_row = transition[0];
+                    ;
+                    next_column = transition[1];
+                    ;
                     direction = directionToDelta(transition[2]);
 
                     continue;
@@ -147,7 +153,8 @@ public class MoveManager {
                 next_column = next_column + direction[1];
             }
 
-            if (Main.getBoard().isCurrentPlayerAt(next_row, next_column) && (!new Stone(next_row, next_column).equals(new Stone(row, column)))) {
+            if (Main.getBoard().isCurrentPlayerAt(next_row, next_column)
+                    && (!new Stone(next_row, next_column).equals(new Stone(row, column)))) {
                 Stones.addAll(temp);
             }
         }
