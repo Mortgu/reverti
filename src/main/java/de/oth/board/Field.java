@@ -6,11 +6,13 @@ public enum Field {
 
     EMPTY('0') {
         @Override
-        public void run(Board board) { }
+        public void run(Board board) {
+        }
     },
     WALL('-') {
         @Override
-        public void run(Board board) { }
+        public void run(Board board) {
+        }
     },
     BONUS('b') {
         @Override
@@ -35,6 +37,7 @@ public enum Field {
                     System.out.println("Wrong input! You gained +1 bomb!");
                     break;
             }
+            scanner.close();
         }
     },
     CHOICE('c') {
@@ -45,7 +48,7 @@ public enum Field {
             Scanner scanner = new Scanner(System.in);
             System.out.print("Welcher Spieler möchten Sie sein? (1..." + board.getPlayerCount() + ") > ");
             String input = scanner.nextLine().trim().split(" ")[0];
-
+            scanner.close();
             int newPlayerId = Integer.parseInt(input);
             board.setPlayerIdentifier(newPlayerId);
 
@@ -92,14 +95,16 @@ public enum Field {
     Field(char id) {
         if (Character.isDigit(id) && Character.getNumericValue(id) > 0)
             this.id = 'p';
-        else this.id = id;
+        else
+            this.id = id;
     }
 
     public abstract void run(Board board);
 
     public static Field getType(char id) {
         for (Field type : values()) {
-            if (type.id == id) return type;
+            if (type.id == id)
+                return type;
         }
         return Field.EMPTY;
     }
