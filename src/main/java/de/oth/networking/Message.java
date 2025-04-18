@@ -1,9 +1,9 @@
 package de.oth.networking;
-import de.oth.networking.Move;
+
 import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
-    public enum MessageType {
+    public static enum MessageType {
         GROUP_NUMBER,
         PLAYING_BOARD,
         PLAYER_NUMBER,
@@ -35,9 +35,15 @@ public class Message {
         return result;
     }
 
+    private void writeIntToByteArr(byte[] arr, int num, int pos) {
+        for (int i = pos; i < pos + 4; i++) {
+            arr[i] = (byte) (num & (0xFF000000 >> (8 * (i - pos))));
+        }
+    }
+
     private MessageType getMessageType(byte[] input) {
         // subtract 1 because enums start at index 0
-        return MessageType.values()[input[0] - 1]; // converts int to MessageType enum
+        return MessageType.values()[byteToUnsigned(input[0]) - 1]; // converts int to MessageType enum
     }
 
     // 01 23 45 67 89 AB
@@ -57,12 +63,15 @@ public class Message {
     }
 
     // client decodes message from the server
-    public Message(byte[] input) {
-        messageType = getMessageType(input);
-        contentLength = getMessageLength(input);
+    public Message(byte[] header) {
+        messageType = getMessageType(header);
+        contentLength = getMessageLength(header);
         content = new byte[contentLength];
+    }
+
+    public void setMessageContent(byte[] messageContent) {
         for (int i = 0; i < contentLength; i++) {
-            content[i] = input[i + 5];
+            content[i] = messageContent[i];
         }
     }
 
@@ -75,31 +84,28 @@ public class Message {
         return this.contentLength;
     }
 
+    public byte[] toByteArray() {
+        byte[] output = new byte[contentLength + 5];
+        output[0] = intToByte(messageType.ordinal() + 1);
+        for (int i = 1; i < 5; i++) {
+            output[i] = (byte) ((contentLength & (0xFF000000 >> 8 * (4 - 1))) >> (8 * (4 - i)));
+        }
+        // writeIntToByteArr(output, 1, contentLength);
+        for (int i = 0; i < contentLength; i++) {
+            output[i + 5] = content[i];
+        }
+        return output;
+    }
+
     // NOTE:
     // Linux line endings are line feeds LF (0x0A)
     // Windows line endings are carriage returns + line feeds CRLF (0x0D0A)
     // TODO: implement windows line endings
-    // TODO: curerntly only parsing the board itself; still need to implement all of the stuff around the map (transitions, bomb count etc.)
-    public char[][] getBoard() {
-        int width = 0;
-        // determine the width of the board by searching for the first line feed
-        while (byteToUnsigned(content[width]) != (byte) 0x0A) {
-            width++;
-        }
-        int height = contentLength / (width + 1);
-        char[][] board = new char[height][width];
-        int row = 0;
-        int col = 0;
-        for (int i = 0; i < contentLength; i++) {
-            int currentByte = byteToUnsigned(content[i]);
-            // go to the next row of the matrix when reaching a line feed
-            if (currentByte == (byte) 0x0A) {
-                row++;
-                col = 0;
-            } else {
-                board[row][col] = (char) currentByte;
-                col++;
-            }
+    public String getBoard() {
+        String board = "";
+
+        for (byte b : content) {
+            board += (char) b;
         }
         return board;
     }
@@ -117,16 +123,29 @@ public class Message {
         return byteToUnsigned(content[4]);
     }
 
-    public int getDisqualifiedPlayerID() {
-        return byteToUnsigned(content[0]);
-    }
-
     public Move getMove() {
         int x = readIntFromBytes(content, 0, 2);
         int y = readIntFromBytes(content, 2, 2);
-        SpecialStoneType specialStone = SpecialStoneType.values()[byteToUnsigned(content[4])];
+        SpecialStoneType specialStone;
+        switch (byteToUnsigned(content[4])) {
+            case 0:
+                specialStone = SpecialStoneType.NORMAL;
+                break;
+            case 20:
+                specialStone = SpecialStoneType.BONUS_BOMB;
+                break;
+            case 21:
+                specialStone = SpecialStoneType.BONUS_OVERWRITE;
+                break;
+            default:
+                specialStone = SpecialStoneType.CHOICE;
+        }
         int playerID = byteToUnsigned(content[5]);
         return new Move(x, y, specialStone, playerID);
+    }
+
+    public int getDisqualifiedPlayerID() {
+        return byteToUnsigned(content[0]);
     }
 
     // setters
@@ -137,9 +156,9 @@ public class Message {
     public void setMoveAnswer(Move move) {
         int x = move.getX();
         int y = move.getY();
-        content[0] = (byte) (x & ( 0x0000FF00 >> 8));
+        content[0] = (byte) ((x & 0x0000FF00) >> 8);
         content[1] = (byte) (x & 0x000000FF);
-        content[2] = (byte) (y & ( 0x0000FF00 >> 8));
+        content[2] = (byte) ((y & 0x0000FF00) >> 8);
         content[3] = (byte) (y & 0x000000FF);
 
         content[4] = intToByte(move.geSpecialStoneType().getValue());
