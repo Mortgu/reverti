@@ -118,16 +118,6 @@ public class MoveManager {
         stone.getType().run(Main.getBoard());
     }
 
-    public void updateBoard(int row, int col, int playerID) {
-        Main.getBoard().setField(row, col, playerID);
-
-        // Paint the Board!
-        paint(enclose(row, col), playerID);
-
-        // Set Field to players id
-        Main.getBoard().setField(row, col, playerID);
-    }
-
     private void paint(HashSet<Stone> stones, int playerID) {
         stones.forEach(stone -> {
             Main.getBoard().setField(stone.getRow(), stone.getColumn(), playerID);
