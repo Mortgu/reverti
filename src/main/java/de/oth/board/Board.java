@@ -4,6 +4,7 @@ import de.oth.utils.BoardUtilities;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -23,7 +24,7 @@ public class Board {
     private int overwriteStoneCount;
     private int bombCount, bombStrength;
 
-    public Board(String boardPath, int player_identifier) {
+    public Board(String boardString, int player_identifier) {
         this.playerIdentifier = player_identifier;
         this.transitions = new HashMap<>();
         playerStones = new ArrayList<ArrayList<Stone>>();
@@ -32,8 +33,8 @@ public class Board {
             playerStones.add(new ArrayList<Stone>());
         }
 
-        try (FileReader fileReader = new FileReader(boardPath);
-             BufferedReader bufferedReader = new BufferedReader(fileReader)) {
+        try (StringReader stringReader = new StringReader(boardString);
+             BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
             this.playerCount = Integer.parseInt(bufferedReader.readLine().trim());
 

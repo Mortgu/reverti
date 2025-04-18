@@ -43,6 +43,17 @@ public class Server {
         return response;
     }
 
+    public void decodeMessage() {
+        try {
+            byte[] clientMessage = new byte[2650];
+            input.read(clientMessage);
+            System.out
+                    .println("server: client sent following bytes: " + MessageParser.byteArrayToString(clientMessage));
+        } catch (IOException e) {
+            System.out.println("client: failed to receive bytes from server with error: " + e);
+        }
+    }
+
     public void stop() {
         try {
             serverSocket.close();
@@ -65,15 +76,18 @@ public class Server {
         // 0x05, (byte) 0x00, (byte) 0x00, (byte) 0xea, (byte) 0x60, (byte) 0x00};
 
         // move message
-        // byte[] msg = { (byte) 0x06, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte)
-        // 0x05, (byte) 0x01, (byte) 0xf4,
-        // (byte) 0x01, (byte) 0xab, (byte) 0x04 };
+        // player 2 sets stone on bomb field x,y = 2,0
+        byte[] msg = { (byte) 0x06, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x06, (byte) 0x00, (byte) 0x02,
+                (byte) 0x00, (byte) 0x00, (byte) 0x14, (byte) 0x02 };
 
         // map message
         // 2*2 map with 2 line feeds
-        byte[] msg = { (byte) 0x02, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x06, (byte) 0x61, (byte) 0x62,
-                (byte) 0x0A, (byte) 0x63, (byte) 0x64, (byte) 0x0A };
-        server.sendMessage(msg);
+        // byte[] msg = { (byte) 0x02, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte)
+        // 0x06, (byte) 0x61, (byte) 0x62,
+        // (byte) 0x0A, (byte) 0x63, (byte) 0x64, (byte) 0x0A };
+
+        // server.sendMessage(msg);
+        server.decodeMessage();
         server.stop();
     }
 

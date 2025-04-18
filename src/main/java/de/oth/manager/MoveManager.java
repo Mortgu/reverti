@@ -7,15 +7,18 @@ import de.oth.utils.BoardUtilities;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Random;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
 
 public class MoveManager {
 
     private final Set<Stone> validPositions;
+    Random random;
 
     public MoveManager() {
         this.validPositions = new HashSet<>();
+        random = new Random();
 
         run();
     }
@@ -93,15 +96,20 @@ public class MoveManager {
     }
 
     public void move(int row, int column, int playerID) {
-        if (!Main.getBoard().inBounds(row, column) || !validPositions.contains(new Stone(row, column))) {
-            System.out.println("Invalid position!");
-            return;
+        System.out.println("valid moves for player " + playerID + ":");
+        System.out.println(validPositions);
+        System.out.println("moving to x,y = " + column + "," + row);
+        if (playerID == Main.getBoard().getPlayerIdentifier()) {
+            if (!Main.getBoard().inBounds(row, column) || !validPositions.contains(new Stone(row, column))) {
+                System.out.println("Invalid position!");
+                return;
+            }
         }
 
         Stone stone = new Stone(row, column, Main.getBoard());
 
         // Set Field to players id
-        Main.getBoard().setField(row, column, Main.getBoard().getPlayerIdentifier());
+        Main.getBoard().setField(row, column, playerID);
 
         // Paint the Board!
         paint(enclose(row, column), playerID);
@@ -165,4 +173,22 @@ public class MoveManager {
     public Set<Stone> getValidPositions() {
         return validPositions;
     }
+
+    public Stone randomStone() {
+        System.out.println("valid move set: " + validPositions);
+        Stone randomStone = new Stone(-1, -1); // no valid moves
+        int size = validPositions.size();
+        int randomNumber = random.nextInt(size);
+        int i = 0;
+
+        for (Stone s : validPositions) {
+            if (i == randomNumber) {
+                randomStone = s;
+            }
+            i++;
+        }
+        return randomStone;
+
+    }
+
 }
