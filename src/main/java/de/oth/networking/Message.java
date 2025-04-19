@@ -4,28 +4,66 @@ import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
     public static enum MessageType {
-        GROUP_NUMBER,
-        PLAYING_BOARD,
-        PLAYER_NUMBER,
-        MOVE_PROMPT,
-        MOVE_ANSWER,
-        MOVE,
-        DISQUALIFY,
-        END_FIRST_PHASE,
-        END_SECOND_PHASE,
-        START; // initial message type; throw-away type
+        GROUP_NUMBER(1),
+        PLAYING_BOARD(777), // arbitrary value because never used
+        PLAYER_NUMBER(1),
+        MOVE_PROMPT(5),
+        MOVE_ANSWER(5),
+        MOVE(6),
+        DISQUALIFY(1),
+        END_FIRST_PHASE(0),
+        END_SECOND_PHASE(0);
+        // START(777); // initial message type; throw-away type
+
+        private int contentLength;
+
+        MessageType(int contentLength) {
+            this.contentLength = contentLength;
+        }
+
+        public int getContentLength() {
+            return this.contentLength;
+        }
+    }
+
+    private MessageType messageType;
+    private int contentLength; // n bytes
+    private byte[] content;
+
+    /**
+     * Client constructs a message for the sever with full header
+     * and empty placeholder content
+     * 
+     * @param messageType enum with type of message
+     */
+    public Message(MessageType messageType) {
+        this.messageType = messageType;
+        this.contentLength = messageType.getContentLength();
+        content = new byte[contentLength];
+    }
+
+    /**
+     * Client decodes a message from the server with full header and empty placeholder content
+     * @param header byte array that holds the header of the server message (type, contentLength)
+     */
+    public Message(byte[] header) {
+        messageType = getMessageType(header);
+        contentLength = getMessageLength(header);
+        content = new byte[contentLength];
     }
 
     // ### HELPER FUNCTIONS ###
 
     /**
      * Converts a given byte to an unsigned byte.
-     * Extends the 8-bit byte to an 32-bit integer and cuts off the 24 bits at the top.
+     * Extends the 8-bit byte to an 32-bit integer and cuts off the 24 bits at the
+     * top.
      * 
-     * Reason: If the byte is signed (i.e starts with a 1 bit), Java extends the number with 1 bits, which as a result makes the int signed again. 
+     * Reason: If the byte is signed (i.e starts with a 1 bit), Java extends the
+     * number with 1 bits, which as a result makes the int signed again.
      * 
      * @param b the byte to convert to an unsigned byte
-     * @return  an integer containing the unsigned byte
+     * @return an integer containing the unsigned byte
      */
     private int byteToUnsigned(byte b) {
         // convert signed byte to unsigned int by extending byte to 4 byte int
@@ -36,11 +74,12 @@ public class Message {
 
     /**
      * Returns a byte from a given 4-byte integer at a specified position.
-     * Works by shifting the needed byte to the right most position and extracting it with a logical AND operation.
+     * Works by shifting the needed byte to the right most position and extracting
+     * it with a logical AND operation.
      * 
-     * @param num   any 4-byte integer
-     * @param pos   the position of the byte that is extracted (0 for MSB, 3 for LSB)
-     * @return      the extracted byte from 'num' at the specified position 'pos'
+     * @param num any 4-byte integer
+     * @param pos the position of the byte that is extracted (0 for MSB, 3 for LSB)
+     * @return the extracted byte from 'num' at the specified position 'pos'
      */
     private byte extractByteFromInt(int num, int pos) {
         return (byte) ((num >> 8 * (3 - pos)) & 0x000000FF);
@@ -63,24 +102,6 @@ public class Message {
         return readIntFromBytes(input, 1, 4);
     }
 
-    private MessageType messageType;
-    private int contentLength; // n bytes
-    private byte[] content;
-
-    // client constructs a message for the server
-    public Message(MessageType messageType, int contentLength) {
-        this.messageType = messageType;
-        this.contentLength = contentLength;
-        content = new byte[contentLength];
-    }
-
-    // client decodes message from the server
-    public Message(byte[] header) {
-        messageType = getMessageType(header);
-        contentLength = getMessageLength(header);
-        content = new byte[contentLength];
-    }
-
     public void setMessageContent(byte[] messageContent) {
         for (int i = 0; i < contentLength; i++) {
             content[i] = messageContent[i];
@@ -95,7 +116,6 @@ public class Message {
     public int getLength() {
         return this.contentLength;
     }
-
 
     public byte[] toByteArray() {
         byte[] output = new byte[contentLength + 5];
