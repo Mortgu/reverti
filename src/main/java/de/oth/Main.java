@@ -13,9 +13,39 @@ public class Main {
     private static Board board;
     private static MoveManager moveManager;
 
+    public static void printHelp() {
+        System.out.println("--- Available parameters ---\n");
+        System.out.println("-i\tThe IP address of the server that the client connects to (default: localhost)");
+        System.out.println("-p\tThe port of the server that the client connects to (default: 7777)");
+    }
+
     public static void main(String[] args) {
+        // handle command line arguments
+        String IP = "localhost";
+        int port = 7777;
+        if (args.length > 0) {
+            for (int i = 0; i < args.length; i++) {
+                String currentArg = args[i];
+                if (currentArg.startsWith("-")) {
+                    switch (currentArg) {
+                        case "-i":
+                            IP = args[i + 1];
+                            break;
+                        case "-p":
+                            port = Integer.parseInt(args[i + 1]);
+                            break;
+                        default:
+                            System.out.println("Not a valid parameter!");
+                            printHelp();
+                            break;
+                    }
+                }
+            }
+        }
+        System.out.println("IP: " + IP);
+        System.out.println("port: " + port);
         Client client = new Client();
-        client.connect("localhost", 7777);
+        client.connect(IP, port);
         // client.decodeMessage();
         Message myMessage = new Message(Message.MessageType.GROUP_NUMBER);
         myMessage.setGroupNumber(4);
@@ -63,12 +93,12 @@ public class Main {
 
                         if (randomMove.getX() != -1 && randomMove.getY() != -1) {
                             Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-                            System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
-                                    + "," + randomValidStone.getRow());
                             moveAnswer.setMoveAnswer(randomMove);
                             client.sendMessage(moveAnswer);
                             moveManager.move(randomMove.getY(), randomMove.getX(),
                                     randomMove.getPlayerID());
+                            System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
+                                    + "," + randomValidStone.getRow());
                             System.out.println("board after adding valid random stone:");
                             board.printBoard();
 
