@@ -42,7 +42,6 @@ public class Main {
                     case MOVE_PROMPT:
                         System.out.println("receiving move prompt");
                         // send move message with random valid position
-                        Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
 
                         Stone randomValidStone = moveManager.randomStone();
                         Field fieldType = randomValidStone.getType();
@@ -63,7 +62,9 @@ public class Main {
                                 specialStoneType, playerID);
 
                         if (randomMove.getX() != -1 && randomMove.getY() != -1) {
-                            System.out.println("player " + playerID +  " moving to x,y = " + randomValidStone.getColumn() + "," + randomValidStone.getRow());
+                            Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+                            System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
+                                    + "," + randomValidStone.getRow());
                             moveAnswer.setMoveAnswer(randomMove);
                             client.sendMessage(moveAnswer);
                             moveManager.move(randomMove.getY(), randomMove.getX(),
@@ -79,7 +80,8 @@ public class Main {
                         // check that sent playerID is NOT OUR OWN playerID
                         Move otherPlayerMove = serverMessage.getMove();
                         if (otherPlayerMove.getPlayerID() != playerID) {
-                            System.out.println("player " + otherPlayerMove.getPlayerID() +  " moving to x,y = " + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
+                            System.out.println("player " + otherPlayerMove.getPlayerID() + " moving to x,y = "
+                                    + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
                             System.out.println("client: updating map with move...");
                             moveManager.move(otherPlayerMove.getY(), otherPlayerMove.getX(),
                                     otherPlayerMove.getPlayerID());
