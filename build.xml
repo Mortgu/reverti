@@ -1,25 +1,36 @@
-<project name="revxt-ss25-g03" default="run">
+<project name="revxt-ss25-g03" default="dist" basedir=".">
+    <description>
+        AI client that plays an extended version of the Reversi board game.
+    </description>
+	
+  <!-- set global properties for this build -->
+  <property name="projectName" value="ProjectName"/>
+  <property name="src" location="src"/>
+  <property name="bin" location="bin"/>
+  <property name="build" location="bin/build"/>
 
-    <target name="clean">
-        <delete dir="bin"/>
-    </target>
+  <target name="init">
+    	<mkdir dir="${bin}"/>
+    	<mkdir dir="${build}"/>
+  </target>
 
-    <target name="compile">
-        <mkdir dir="bin/classes"/>
-        <javac srcdir="src" destdir="bin/classes"/>
-    </target>
+  <target name="compile" depends="init"
+  	description="compile the source " >
+   	<javac srcdir="${src}" destdir="${build}"/>
+  </target>
 
-    <target name="jar">
-        <mkdir dir="bin"/>
-        <jar destfile="bin/client.jar" basedir="bin/classes">
+  <target name="jar" depends="compile"
+  	description="generate the jar executable" >
+    	<jar jarfile="${bin}/client03.jar" basedir="${build}">
             <manifest>
                 <attribute name="Main-Class" value="de.oth.Main"/>
             </manifest>
         </jar>
-    </target>
+  </target>
 
-    <target name="run">
-        <java jar="bin/client.jar" fork="true"/>
-    </target>
-
+  <target name="clean"
+    	description="clean up" >
+    	<delete dir="${bin}"/>
+    	<delete dir="${build}"/>
+  </target>
 </project>
