@@ -1,7 +1,5 @@
 package de.oth.board;
 
-import java.util.Scanner;
-
 public enum Field {
 
     EMPTY('0') {

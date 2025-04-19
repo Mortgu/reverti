@@ -73,9 +73,9 @@ public class BoardUtilities {
         };
     }
 
-    private String mapDirection(int direction) {
-        return mapDirection(directionToDelta(direction));
-    }
+    // private String mapDirection(int direction) {
+    //     return mapDirection(directionToDelta(direction));
+    // }
 
     public static int[] invertDeltaDirection(int[] deltaDirection) {
         return Arrays.stream(deltaDirection).map(e -> e * (-1)).toArray();

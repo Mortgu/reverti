@@ -7,9 +7,6 @@ import de.oth.manager.MoveManager;
 import de.oth.networking.Client;
 import de.oth.networking.Message;
 import de.oth.networking.Move;
-import de.oth.networking.Message.MessageType;
-
-import java.util.Scanner;
 
 public class Main {
 
@@ -20,7 +17,7 @@ public class Main {
         Client client = new Client();
         client.connect("localhost", 7777);
         // client.decodeMessage();
-        Message myMessage = new Message(Message.MessageType.GROUP_NUMBER, 1);
+        Message myMessage = new Message(Message.MessageType.GROUP_NUMBER);
         myMessage.setGroupNumber(4);
         client.sendMessage(myMessage);
 
@@ -45,7 +42,7 @@ public class Main {
                     case MOVE_PROMPT:
                         System.out.println("receiving move prompt");
                         // send move message with random valid position
-                        Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER, 5);
+                        Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
 
                         Stone randomValidStone = moveManager.randomStone();
                         Field fieldType = randomValidStone.getType();

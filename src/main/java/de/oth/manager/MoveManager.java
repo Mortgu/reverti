@@ -40,7 +40,7 @@ public class MoveManager {
 
     // Checks for valid positions in specific direction
     private Stone runPath(int row, int column, int[] deltaDirection) {
-        String directionName = BoardUtilities.mapDirection(deltaDirection);
+        // String directionName = BoardUtilities.mapDirection(deltaDirection);
 
         // Counter which counts how many stones we already visited.
         int stoneCount = 0;

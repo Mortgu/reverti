@@ -56,7 +56,6 @@ public class Client {
       // return response;
    }
 
-   // TODO: check that message has been received completely
    public Message decodeMessage() {
       byte[] messageHeaderBytes = new byte[5];
       byte[] messageContentBytes;
@@ -85,14 +84,14 @@ public class Client {
       return serverMessage;
    }
 
-   public static void main(String[] args) {
-      Client client = new Client();
-      client.connect("localhost", 7777);
-      // client.decodeMessage();
-      Message myMessage = new Message(Message.MessageType.GROUP_NUMBER, 50);
-      myMessage.setGroupNumber(3);
-      client.sendMessage(myMessage);
+   // public static void main(String[] args) {
+   //    Client client = new Client();
+   //    client.connect("localhost", 7777);
+   //    // client.decodeMessage();
+   //    Message myMessage = new Message(Message.MessageType.GROUP_NUMBER, 50);
+   //    myMessage.setGroupNumber(3);
+   //    client.sendMessage(myMessage);
 
-      // client.stop();
-   }
+   //    // client.stop();
+   // }
 }

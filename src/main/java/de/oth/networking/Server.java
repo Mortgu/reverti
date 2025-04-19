@@ -77,8 +77,8 @@ public class Server {
 
         // move message
         // player 2 sets stone on bomb field x,y = 2,0
-        byte[] msg = { (byte) 0x06, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x06, (byte) 0x00, (byte) 0x02,
-                (byte) 0x00, (byte) 0x00, (byte) 0x14, (byte) 0x02 };
+        // byte[] msg = { (byte) 0x06, (byte) 0x00, (byte) 0x00, (byte) 0x00, (byte) 0x06, (byte) 0x00, (byte) 0x02,
+        //         (byte) 0x00, (byte) 0x00, (byte) 0x14, (byte) 0x02 };
 
         // map message
         // 2*2 map with 2 line feeds

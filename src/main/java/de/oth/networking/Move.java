@@ -17,8 +17,8 @@ public class Move {
             return val;
         }
 
-        public void setValue(int newVal) {
-            val = newVal;
+        public void setValue(int val) {
+            this.val = val;
         }
     }
 

@@ -2,7 +2,6 @@ package de.oth.board;
 
 import de.oth.utils.BoardUtilities;
 import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -24,8 +23,8 @@ public class Board {
     private int overwriteStoneCount;
     private int bombCount, bombStrength;
 
-    public Board(String boardString, int player_identifier) {
-        this.playerIdentifier = player_identifier;
+    public Board(String boardString, int playerID) {
+        this.playerIdentifier = playerID;
         this.transitions = new HashMap<>();
         playerStones = new ArrayList<ArrayList<Stone>>();
 
@@ -96,13 +95,13 @@ public class Board {
         this.map[row][column] = character;
     }
 
-    public void setField(int row, int column, int player_identifier) {
-        this.map[row][column] = (char) ('0' + player_identifier);
+    public void setField(int row, int column, int playerID) {
+        this.map[row][column] = (char) ('0' + playerID);
     }
 
-    public boolean isPlayerAt(int player_identifier, int row, int column) {
+    public boolean isPlayerAt(int playerID, int row, int column) {
         int numeric_value = Character.getNumericValue(map[row][column]);
-        return numeric_value == player_identifier;
+        return numeric_value == playerID;
     }
 
     // Checks if position is one of our stone.
@@ -488,8 +487,8 @@ public class Board {
         return playerIdentifier;
     }
 
-    public void setPlayerIdentifier(int player_identifier) {
-        this.playerIdentifier = player_identifier;
+    public void setPlayerIdentifier(int playerID) {
+        this.playerIdentifier = playerID;
     }
 
     public int getOverwriteStoneCount() {
