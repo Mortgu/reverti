@@ -48,9 +48,9 @@ public class Main {
                         Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER, 5);
 
                         Stone randomValidStone = moveManager.randomStone();
-                        Field stoneType = randomValidStone.getType();
+                        Field fieldType = randomValidStone.getType();
                         Move.SpecialStoneType specialStoneType;
-                        switch (stoneType) {
+                        switch (fieldType) {
                             case BONUS:
                                 specialStoneType = Move.SpecialStoneType.BONUS_BOMB;
                                 break;
@@ -66,6 +66,7 @@ public class Main {
                                 specialStoneType, playerID);
 
                         if (randomMove.getX() != -1 && randomMove.getY() != -1) {
+                            System.out.println("player " + playerID +  " moving to x,y = " + randomValidStone.getColumn() + "," + randomValidStone.getRow());
                             moveAnswer.setMoveAnswer(randomMove);
                             client.sendMessage(moveAnswer);
                             moveManager.move(randomMove.getY(), randomMove.getX(),
@@ -81,11 +82,8 @@ public class Main {
                         // check that sent playerID is NOT OUR OWN playerID
                         Move otherPlayerMove = serverMessage.getMove();
                         if (otherPlayerMove.getPlayerID() != playerID) {
+                            System.out.println("player " + otherPlayerMove.getPlayerID() +  " moving to x,y = " + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
                             System.out.println("client: updating map with move...");
-                            // System.out.println("valid moves for player " + otherPlayerMove.getPlayerID() + ":");
-                            // System.out.println(moveManager.getValidPositions());
-                            // System.out.println("client: player " + otherPlayerMove.getPlayerID()
-                            //         + " puts stone at x,y = " + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
                             moveManager.move(otherPlayerMove.getY(), otherPlayerMove.getX(),
                                     otherPlayerMove.getPlayerID());
                             System.out.println("board after adding move:");
@@ -106,31 +104,6 @@ public class Main {
         }
 
         client.stop();
-
-        // board.printBoard();
-
-        // System.out.println("Rating ------------------");
-        // board.printRatingScore();
-        // System.out.println("-------------------------");
-
-        // System.out.println("Valid Moves -------------");
-        // System.out.println("(x,y)=" + moveManager.getValidPositions());
-        // System.out.println("-------------------------");
-
-        // System.out.println("Make Moves --------------");
-        // Scanner scanner = new Scanner(System.in);
-        // System.out.print("Set to? x y => ");
-
-        // String[] coordinates = scanner.nextLine().split(" ");
-        // int row = Integer.parseInt(coordinates[1]);
-        // int column = Integer.parseInt(coordinates[0]);
-
-        // System.out.println("-------------------------");
-
-        // board.printBoard();
-
-        // scanner.close();
-
     }
 
     public static Board getBoard() {

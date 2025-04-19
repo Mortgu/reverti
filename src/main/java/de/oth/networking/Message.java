@@ -17,14 +17,33 @@ public class Message {
     }
 
     // ### HELPER FUNCTIONS ###
+
+    /**
+     * Converts a given byte to an unsigned byte.
+     * Extends the 8-bit byte to an 32-bit integer and cuts off the 24 bits at the top.
+     * 
+     * Reason: If the byte is signed (i.e starts with a 1 bit), Java extends the number with 1 bits, which as a result makes the int signed again. 
+     * 
+     * @param b the byte to convert to an unsigned byte
+     * @return  an integer containing the unsigned byte
+     */
     private int byteToUnsigned(byte b) {
         // convert signed byte to unsigned int by extending byte to 4 byte int
         // but cutting off all digits except for the 8 relevant bits
+
         return b & 0xFF;
     }
 
-    private byte intToByte(int i) {
-        return (byte) (i & 0xFF);
+    /**
+     * Returns a byte from a given 4-byte integer at a specified position.
+     * Works by shifting the needed byte to the right most position and extracting it with a logical AND operation.
+     * 
+     * @param num   any 4-byte integer
+     * @param pos   the position of the byte that is extracted (0 for MSB, 3 for LSB)
+     * @return      the extracted byte from 'num' at the specified position 'pos'
+     */
+    private byte extractByteFromInt(int num, int pos) {
+        return (byte) ((num >> 8 * (3 - pos)) & 0x000000FF);
     }
 
     private int readIntFromBytes(byte[] input, int pos, int nBytes) {
@@ -35,18 +54,11 @@ public class Message {
         return result;
     }
 
-    private void writeIntToByteArr(byte[] arr, int num, int pos) {
-        for (int i = pos; i < pos + 4; i++) {
-            arr[i] = (byte) (num & (0xFF000000 >> (8 * (i - pos))));
-        }
-    }
-
     private MessageType getMessageType(byte[] input) {
         // subtract 1 because enums start at index 0
         return MessageType.values()[byteToUnsigned(input[0]) - 1]; // converts int to MessageType enum
     }
 
-    // 01 23 45 67 89 AB
     private int getMessageLength(byte[] input) {
         return readIntFromBytes(input, 1, 4);
     }
@@ -84,13 +96,13 @@ public class Message {
         return this.contentLength;
     }
 
+
     public byte[] toByteArray() {
         byte[] output = new byte[contentLength + 5];
-        output[0] = intToByte(messageType.ordinal() + 1);
-        for (int i = 1; i < 5; i++) {
-            output[i] = (byte) ((contentLength & (0xFF000000 >> 8 * (4 - 1))) >> (8 * (4 - i)));
+        output[0] = extractByteFromInt(messageType.ordinal() + 1, 3);
+        for (int i = 0; i < 4; i++) {
+            output[i + 1] = extractByteFromInt(contentLength, i);
         }
-        // writeIntToByteArr(output, 1, contentLength);
         for (int i = 0; i < contentLength; i++) {
             output[i + 5] = content[i];
         }
@@ -150,18 +162,23 @@ public class Message {
 
     // setters
     public void setGroupNumber(int groupNumber) {
-        content[0] = intToByte(groupNumber);
+        content[0] = extractByteFromInt(groupNumber, 3);
     }
 
     public void setMoveAnswer(Move move) {
         int x = move.getX();
         int y = move.getY();
-        content[0] = (byte) ((x & 0x0000FF00) >> 8);
-        content[1] = (byte) (x & 0x000000FF);
-        content[2] = (byte) ((y & 0x0000FF00) >> 8);
-        content[3] = (byte) (y & 0x000000FF);
+        extractByteFromInt(x, 2);
+        // content[0] = (byte) ((x & 0x0000FF00) >> 8);
+        // content[1] = (byte) (x & 0x000000FF);
+        // content[2] = (byte) ((y & 0x0000FF00) >> 8);
+        // content[3] = (byte) (y & 0x000000FF);
+        content[0] = extractByteFromInt(x, 2);
+        content[1] = extractByteFromInt(x, 3);
+        content[2] = extractByteFromInt(y, 2);
+        content[3] = extractByteFromInt(y, 3);
 
-        content[4] = intToByte(move.geSpecialStoneType().getValue());
+        content[4] = extractByteFromInt(move.geSpecialStoneType().getValue(), 3);
     }
 
 }

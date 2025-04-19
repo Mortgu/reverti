@@ -58,7 +58,8 @@ public class MoveManager {
         int next_row = row + deltaDirection[0];
         int next_column = column + deltaDirection[1];
 
-        while (Main.getBoard().inBounds(next_row, next_column) && Main.getBoard().isEnemy(next_row, next_column)) {
+        while (Main.getBoard().inBounds(next_row, next_column)
+                && Main.getBoard().isEnemy(next_row, next_column, Main.getBoard().getPlayerIdentifier())) {
             if (Main.getBoard().getOverwriteStoneCount() > 0 && stoneCount > 0) {
                 validPositions.add(new Stone(next_row, next_column));
             }
@@ -84,7 +85,7 @@ public class MoveManager {
         }
 
         if (Main.getBoard().isWall(next_row, next_column) || stoneCount <= 0
-                || Main.getBoard().isCurrentPlayerAt(next_row, next_column))
+                || Main.getBoard().isCurrentPlayerAt(next_row, next_column, Main.getBoard().getPlayerIdentifier()))
             return null;
 
         return new Stone(next_row, next_column);
@@ -96,15 +97,15 @@ public class MoveManager {
     }
 
     public void move(int row, int column, int playerID) {
-        System.out.println("valid moves for player " + playerID + ":");
-        System.out.println(validPositions);
-        System.out.println("moving to x,y = " + column + "," + row);
         if (playerID == Main.getBoard().getPlayerIdentifier()) {
+            System.out.println("valid moves for player " + playerID + ":");
+            System.out.println(validPositions);
             if (!Main.getBoard().inBounds(row, column) || !validPositions.contains(new Stone(row, column))) {
                 System.out.println("Invalid position!");
                 return;
             }
         }
+
 
         Stone stone = new Stone(row, column, Main.getBoard());
 
@@ -112,7 +113,7 @@ public class MoveManager {
         Main.getBoard().setField(row, column, playerID);
 
         // Paint the Board!
-        paint(enclose(row, column), playerID);
+        paint(enclose(row, column, playerID), playerID);
 
         // Run special code
         stone.getType().run(Main.getBoard());
@@ -124,7 +125,7 @@ public class MoveManager {
         });
     }
 
-    private HashSet<Stone> enclose(int row, int column) {
+    private HashSet<Stone> enclose(int row, int column, int playerID) {
         HashSet<Stone> Stones = new HashSet<>();
 
         for (int i = 0; i < 8; i++) {
@@ -140,7 +141,8 @@ public class MoveManager {
                 direction = directionToDelta(transition[2]);
             }
 
-            while (Main.getBoard().inBounds(next_row, next_column) && Main.getBoard().isEnemy(next_row, next_column)
+            while (Main.getBoard().inBounds(next_row, next_column)
+                    && Main.getBoard().isEnemy(next_row, next_column, playerID)
                     && (!new Stone(next_row, next_column).equals(new Stone(row, column)))) {
                 Stone Stone = new Stone(next_row, next_column);
                 temp.add(Stone);
@@ -161,7 +163,7 @@ public class MoveManager {
                 next_column = next_column + direction[1];
             }
 
-            if (Main.getBoard().isCurrentPlayerAt(next_row, next_column)
+            if (Main.getBoard().isCurrentPlayerAt(next_row, next_column, playerID)
                     && (!new Stone(next_row, next_column).equals(new Stone(row, column)))) {
                 Stones.addAll(temp);
             }
@@ -175,7 +177,6 @@ public class MoveManager {
     }
 
     public Stone randomStone() {
-        System.out.println("valid move set: " + validPositions);
         Stone randomStone = new Stone(-1, -1); // no valid moves
         int size = validPositions.size();
         int randomNumber = random.nextInt(size);
