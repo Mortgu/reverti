@@ -106,11 +106,11 @@ public class Board {
     }
 
     // Checks if position is one of our stone.
-    public boolean isCurrentPlayerAt(int row, int column) {
+    public boolean isCurrentPlayerAt(int row, int column, int playerID) {
         if (!inBounds(row, column)) return false;
         if (!Character.isDigit(map[row][column])) return false;
         int numeric_value = Character.getNumericValue(map[row][column]);
-        return numeric_value == playerIdentifier;
+        return numeric_value == playerID;
     }
 
     public boolean isPlayableStoneAt(int row, int column) {
@@ -123,13 +123,13 @@ public class Board {
     }
 
     // TODO: Can be improved
-    public boolean isEnemy(int row, int column) {
+    public boolean isEnemy(int row, int column, int playerID) {
         if (!inBounds(row, column)) return false;
         if (isFieldType(row, column, 'x')) return true;
         if (!Character.isDigit(map[row][column])) return false;
 
         int numeric_value = Character.getNumericValue(map[row][column]);
-        return numeric_value > 0 && numeric_value != playerIdentifier;
+        return numeric_value > 0 && numeric_value != playerID;
     }
 
     /**  */
@@ -276,7 +276,7 @@ public class Board {
         return this.getCharacterAt(row, column) == '0';
     }
 
-    public int[][] situationRating() {
+    public int[][] situationRating(int playerID) {
         // this method can be called to rate an actual situation containing enemies etc
         int[][] ratedMap = new int[rows][columns];
 
@@ -291,7 +291,7 @@ public class Board {
                 // when enemy stone, all free fields around the enemy are considered more
                 // valuable
 
-                if (isEnemy(row, column)) {
+                if (isEnemy(row, column, playerID)) {
                     for (int i = 0; i < 8; i++) {
                         int[] deltaDirections = BoardUtilities.directionToDelta(i);
 
@@ -334,12 +334,12 @@ public class Board {
         return field == 'c' || field == 'i' || field == 'b';
     }
 
-    public int calculateRating(int playerNumber) {
+    public int calculateRating(int playerID) {
         if (SituationRating == null) {
-            SituationRating = situationRating();
+            SituationRating = situationRating(playerID);
         }
         int score = 0;
-        ArrayList<Stone> temp = playerStones.get(playerNumber - 1);
+        ArrayList<Stone> temp = playerStones.get(playerID - 1);
         for (int i = 0; i < temp.size(); i++) {
             int newRow = temp.get(i).getRow();
             int newCol = temp.get(i).getColumn();
@@ -372,11 +372,11 @@ public class Board {
         }
     }
 
-    public void printSituationRating() {
+    public void printSituationRating(int playerID) {
         System.out.println("");
         System.out.println("mapped rating of the current situation:");
         if (SituationRating == null) {
-            SituationRating = situationRating();
+            SituationRating = situationRating(playerID);
         }
         for (int i = 0; i < rows; i++) {
             for (int z = 0; z < columns; z++) {
