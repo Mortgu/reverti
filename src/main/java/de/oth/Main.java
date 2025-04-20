@@ -10,9 +10,6 @@ import de.oth.networking.Move;
 
 public class Main {
 
-    private static Board board;
-    private static MoveManager moveManager;
-
     public static void printHelp() {
         System.out.println("--- Available parameters ---\n");
         System.out.println("-i\tThe IP address of the server that the client connects to (default: localhost)");
@@ -51,6 +48,8 @@ public class Main {
         myMessage.setGroupNumber(4);
         client.sendMessage(myMessage);
 
+        Board board = null;
+        MoveManager moveManager = null;
         int playerID = 0;
         String boardString = "";
 
@@ -59,28 +58,32 @@ public class Main {
         while (!clientDisqualified) {
             Message serverMessage = client.decodeMessage();
             if (serverMessage != null) {
-                Message.MessageType messageType = serverMessage.getType();
-                switch (messageType) {
+                // Message.MessageType messageType = serverMessage.getType();
+                switch (serverMessage.getType()) {
                     case PLAYING_BOARD:
                         boardString = serverMessage.getBoard();
                         break;
                     case PLAYER_NUMBER:
                         playerID = serverMessage.getPlayerID();
                         board = new Board(boardString, playerID);
-                        moveManager = new MoveManager();
+                        moveManager = new MoveManager(board);
                         break;
                     case MOVE_PROMPT:
                         System.out.println("receiving move prompt");
                         // send move message with random valid position
 
+                        moveManager.calculateValidPositions();
                         Stone randomValidStone = moveManager.randomStone();
                         Field fieldType = randomValidStone.getType();
+                        System.out.println("fieldType: " + fieldType);
                         Move.SpecialStoneType specialStoneType;
                         switch (fieldType) {
                             case BONUS:
+                                System.out.println("encountered bonus field!");
                                 specialStoneType = Move.SpecialStoneType.BONUS_BOMB;
                                 break;
                             case CHOICE:
+                                System.out.println("encountered choice field!");
                                 specialStoneType = Move.SpecialStoneType.CHOICE;
                                 break;
                             default:
@@ -91,18 +94,16 @@ public class Main {
                         Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
                                 specialStoneType, playerID);
 
-                        if (randomMove.getX() != -1 && randomMove.getY() != -1) {
-                            Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-                            moveAnswer.setMoveAnswer(randomMove);
-                            client.sendMessage(moveAnswer);
-                            moveManager.move(randomMove.getY(), randomMove.getX(),
-                                    randomMove.getPlayerID());
-                            System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
-                                    + "," + randomValidStone.getRow());
-                            System.out.println("board after adding valid random stone:");
-                            board.printBoard();
+                        Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+                        moveAnswer.setMoveAnswer(randomMove);
+                        client.sendMessage(moveAnswer);
+                        moveManager.move(randomMove.getY(), randomMove.getX(),
+                                randomMove.getPlayerID());
+                        System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
+                                + "," + randomValidStone.getRow());
+                        System.out.println("board after adding valid random stone:");
+                        board.printBoard();
 
-                        }
                         break;
                     case MOVE:
                         System.out.println("client: received move");
@@ -120,6 +121,7 @@ public class Main {
                         }
                         break;
                     case DISQUALIFY:
+                        System.out.println("you are disqualified you idiot :)");
                         clientDisqualified = true;
                         break;
                     case END_FIRST_PHASE:
@@ -135,11 +137,11 @@ public class Main {
         client.stop();
     }
 
-    public static Board getBoard() {
-        return board;
-    }
+    // public static Board getBoard() {
+    // return board;
+    // }
 
-    public static MoveManager getMoveManager() {
-        return moveManager;
-    }
+    // public static MoveManager getMoveManager() {
+    // return moveManager;
+    // }
 }
