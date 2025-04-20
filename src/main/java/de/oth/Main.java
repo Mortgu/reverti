@@ -31,6 +31,9 @@ public class Main {
                         case "-p":
                             port = Integer.parseInt(args[i + 1]);
                             break;
+                        case "-h":
+                            printHelp();
+                            return;
                         default:
                             System.out.println("Not a valid parameter!");
                             printHelp();
@@ -79,11 +82,9 @@ public class Main {
                         Move.SpecialStoneType specialStoneType;
                         switch (fieldType) {
                             case BONUS:
-                                System.out.println("encountered bonus field!");
                                 specialStoneType = Move.SpecialStoneType.BONUS_BOMB;
                                 break;
                             case CHOICE:
-                                System.out.println("encountered choice field!");
                                 specialStoneType = Move.SpecialStoneType.CHOICE;
                                 break;
                             default:
