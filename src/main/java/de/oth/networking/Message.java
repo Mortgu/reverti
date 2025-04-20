@@ -3,7 +3,7 @@ package de.oth.networking;
 import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
-    public static enum MessageType {
+    public enum MessageType {
         GROUP_NUMBER(1),
         PLAYING_BOARD(777), // arbitrary value because never used
         PLAYER_NUMBER(1),

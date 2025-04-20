@@ -1,7 +1,5 @@
 package de.oth.board;
 
-import de.oth.Main;
-
 import java.util.Objects;
 
 public class Stone {
@@ -14,7 +12,7 @@ public class Stone {
 
     public Stone(int row, int column, Board board) {
         this(row, column);
-        this.type = Field.getType(Main.getBoard().getCharacterAt(row, column));
+        this.type = Field.getType(board.getCharacterAt(row, column));
     }
 
     public Stone(int row, int column, char character) {
