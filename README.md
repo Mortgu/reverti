@@ -10,7 +10,7 @@
 Ant commands for compiling the client to a jar file `bin/client03.jar`:
 ```bash
 ant clean
-ant compile
+ant jar
 ```
 
 ## Running
