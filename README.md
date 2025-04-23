@@ -1,7 +1,9 @@
 # RevXT-SS25-g03
 
 ## TASKS
-- [ ] Add choice and inversion logic when receiving move from other player
+- [ ] Add client inversion logic
+- [ ] Add 2 phases to main function (PLAYING_PHASE, BOMB_PHASE)
+- [ ] Add bomb handling (currently bomb strength 0 is sufficient)
 - [ ] Check whether map files with windows line endings work or not
 - [ ] randomize choice of bonus field (currently bomb + 1 is hardcoded)
 - [ ] implement proper logic for special fields (currently only temporary calculations for testing)
