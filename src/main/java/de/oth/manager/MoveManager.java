@@ -2,6 +2,7 @@ package de.oth.manager;
 
 import de.oth.board.Board;
 import de.oth.board.Stone;
+import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
 import java.util.ArrayList;
@@ -99,27 +100,27 @@ public class MoveManager {
 
     }
 
-    public void move(int row, int column, int playerID) {
-        if (playerID == board.getPlayerIdentifier()) {
+    public void move(Move m) {
+        if (m.getPlayerID() == board.getPlayerIdentifier()) {
             // calculateValidPositions();
-            System.out.println("valid moves for player " + playerID + ":");
+            System.out.println("valid moves for player " + m.getPlayerID() + ":");
             System.out.println(validPositions);
-            if (!board.inBounds(row, column) || !validPositions.contains(new Stone(row, column))) {
+            if (!board.inBounds(m.getY(), m.getX()) || !validPositions.contains(new Stone(m.getY(), m.getX()))) {
                 System.out.println("Invalid position!");
                 return;
             }
         }
 
-        Stone stone = new Stone(row, column, board);
+        Stone stone = new Stone(m.getY(), m.getX(), board);
 
         // Set Field to players id
-        board.setField(row, column, playerID);
+        board.setField(m.getY(), m.getX(), m.getPlayerID());
 
         // Paint the Board!
-        paint(enclose(row, column, playerID), playerID);
+        paint(enclose(m.getY(), m.getX(), m.getPlayerID()), m.getPlayerID());
 
         // Run special code
-        stone.getType().run(board);
+        stone.getType().run(board, m);
     }
 
     private void paint(HashSet<Stone> stones, int playerID) {

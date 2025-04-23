@@ -97,7 +97,7 @@ public class Board {
             for (int col = 0; col < width; col++) {
                 int currentTile = Character.getNumericValue(map[row][col]);
                 if (currentTile == playerIdentifier) {
-                    playerStones.get(currentTile - 1).add(new Stone(row, col));
+                    playerStones.get(playerIdentifier - 1).add(new Stone(row, col));
                 }
             }
         }
@@ -105,6 +105,10 @@ public class Board {
 
     public void setField(int row, int column, char character) {
         this.map[row][column] = character;
+    }
+
+    public char getField(int row, int column) {
+        return this.map[row][column];
     }
 
     public void setField(int row, int column, int playerID) {
@@ -253,7 +257,7 @@ public class Board {
     }
 
     public boolean isWall(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
+        if (row >= getHeight() || column >= getWidth() || row < 0 || column < 0)
             return true;
         return this.getCharacterAt(row, column) == '-';
     }
@@ -296,7 +300,7 @@ public class Board {
     }
 
     public boolean isEmpty(int row, int column) {
-        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0)
+        if (row >= getHeight() || column >= getWidth() || row < 0 || column < 0)
             return false;
         return this.getCharacterAt(row, column) == '0';
     }
@@ -323,7 +327,7 @@ public class Board {
                         int next_row = row + deltaDirections[0];
                         int next_column = column + deltaDirections[1];
 
-                        if (next_row >= 0 && next_row < getRows() && next_column >= 0 && next_column < getColumns()
+                        if (next_row >= 0 && next_row < getHeight() && next_column >= 0 && next_column < getWidth()
                                 && isEmpty(next_row, next_column)) {
                             ratedMap[next_row][next_column] += enemyValue;
                         }
@@ -341,7 +345,7 @@ public class Board {
                         int next_column = column + deltaDirections[1];
 
                         // Check if the position is within bounds
-                        if (next_row >= 0 && next_row < getRows() && next_column >= 0 && next_column < getColumns()
+                        if (next_row >= 0 && next_row < getHeight() && next_column >= 0 && next_column < getWidth()
                                 && !isSpecialField(next_row, next_column)) {
                             ratedMap[next_row][next_column] += specialProtectionValue;
                         }
@@ -455,11 +459,11 @@ public class Board {
         this.map = map;
     }
 
-    public int getRows() {
+    public int getHeight() {
         return height;
     }
 
-    public int getColumns() {
+    public int getWidth() {
         return width;
     }
 

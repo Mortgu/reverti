@@ -86,6 +86,7 @@ public class Main {
                                 break;
                             case CHOICE:
                                 specialStoneType = Move.SpecialStoneType.CHOICE;
+                                specialStoneType.setValue(2); // always swap with p2
                                 break;
                             default:
                                 specialStoneType = Move.SpecialStoneType.NORMAL;
@@ -98,8 +99,7 @@ public class Main {
                         Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
                         moveAnswer.setMoveAnswer(randomMove);
                         client.sendMessage(moveAnswer);
-                        moveManager.move(randomMove.getY(), randomMove.getX(),
-                                randomMove.getPlayerID());
+                        moveManager.move(randomMove);
                         System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
                                 + "," + randomValidStone.getRow());
                         System.out.println("board after adding valid random stone:");
@@ -115,19 +115,21 @@ public class Main {
                             System.out.println("player " + otherPlayerMove.getPlayerID() + " moving to x,y = "
                                     + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
                             System.out.println("client: updating map with move...");
-                            moveManager.move(otherPlayerMove.getY(), otherPlayerMove.getX(),
-                                    otherPlayerMove.getPlayerID());
+                            moveManager.move(otherPlayerMove);
                             System.out.println("board after adding move:");
                             board.printBoard();
                         }
                         break;
                     case DISQUALIFY:
-                        System.out.println("you are disqualified you idiot :)");
+                        if (playerID == serverMessage.getDisqualifiedPlayerID()) {
+                            System.out.println("you are disqualified you idiot :)");
+                        }
                         clientDisqualified = true;
                         break;
                     case END_FIRST_PHASE:
                         break;
                     case END_SECOND_PHASE:
+                        clientDisqualified = true;
                         break;
                     default:
                         break;

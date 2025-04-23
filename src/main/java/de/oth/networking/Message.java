@@ -171,6 +171,7 @@ public class Message {
                 break;
             default:
                 specialStone = SpecialStoneType.CHOICE;
+                specialStone.setValue(byteToUnsigned(content[4]));
         }
         int playerID = byteToUnsigned(content[5]);
         return new Move(x, y, specialStone, playerID);
@@ -188,7 +189,6 @@ public class Message {
     public void setMoveAnswer(Move move) {
         int x = move.getX();
         int y = move.getY();
-        extractByteFromInt(x, 2);
         // content[0] = (byte) ((x & 0x0000FF00) >> 8);
         // content[1] = (byte) (x & 0x000000FF);
         // content[2] = (byte) ((y & 0x0000FF00) >> 8);
