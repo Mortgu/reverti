@@ -12,6 +12,13 @@ public class Client {
    private OutputStream output;
    private InputStream input;
 
+   public enum GamePhase {
+      BUILDING,    // Phase 1
+      ELIMINATION, // Phase 2
+   }
+
+   public GamePhase currentPhase;
+
    public void connect(String ip, int port) {
       // String formattedIP;
       // if (ip.equals("localhost")) {
@@ -27,6 +34,7 @@ public class Client {
 
          output = socket.getOutputStream();
          input = socket.getInputStream();
+         currentPhase = GamePhase.BUILDING;
 
       } catch (IOException e) {
          System.out.println("client: failed to connect to server with error: " + e);
