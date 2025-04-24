@@ -7,8 +7,13 @@ import de.oth.manager.MoveManager;
 import de.oth.networking.Client;
 import de.oth.networking.Message;
 import de.oth.networking.Move;
+import de.oth.utils.BoardUtilities;
+
+import java.util.HashSet;
 
 public class Main {
+
+    private static Board board;
 
     public static void printHelp() {
         System.out.println("--- Available parameters ---\n");
@@ -51,7 +56,6 @@ public class Main {
         myMessage.setGroupNumber(4);
         client.sendMessage(myMessage);
 
-        Board board = null;
         MoveManager moveManager = null;
         int playerID = 0;
         String boardString = "";
@@ -69,14 +73,20 @@ public class Main {
                     case PLAYER_NUMBER:
                         playerID = serverMessage.getPlayerID();
                         board = new Board(boardString, playerID);
+                        getBoard().setPlayerIdentifier(serverMessage.getPlayerID());
                         moveManager = new MoveManager(board);
                         break;
                     case MOVE_PROMPT:
                         System.out.println("receiving move prompt");
                         // send move message with random valid position
 
-                        moveManager.calculateValidPositions();
-                        Stone randomValidStone = moveManager.randomStone();
+                        int playerIdentifier = getBoard().getPlayerIdentifier();
+                        System.out.println("playerIdentifier: " + playerIdentifier);
+
+                        HashSet<Stone> allowedMoves = moveManager.calculate(playerIdentifier,
+                                BoardUtilities.getPlayerPositions(playerIdentifier, board.getMap()));
+                        Stone randomValidStone = BoardUtilities.getRandomStone(allowedMoves);
+
                         Field fieldType = randomValidStone.getType();
                         System.out.println("fieldType: " + fieldType);
                         Move.SpecialStoneType specialStoneType;
@@ -140,11 +150,11 @@ public class Main {
         client.stop();
     }
 
-    // public static Board getBoard() {
-    // return board;
-    // }
+    public static Board getBoard() {
+        return board;
+    }
 
-    // public static MoveManager getMoveManager() {
-    // return moveManager;
-    // }
+    public static void setBoard(Board board) {
+        Main.board = board;
+    }
 }

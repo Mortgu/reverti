@@ -1,6 +1,10 @@
 package de.oth.utils;
 
+import de.oth.board.Stone;
+
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Random;
 
 public class BoardUtilities {
 
@@ -86,4 +90,31 @@ public class BoardUtilities {
         return deltaToDirection(invertDeltaDirection(deltaDirection));
     }
 
+    public static HashSet<Stone> getPlayerPositions(int playerIdentifier, char[][] map) {
+        HashSet<Stone> positions = new HashSet<>();
+
+        for (int row = 0; row < map.length; row++) {
+            for (int column = 0; column < map[0].length; column++) {
+                if (Character.isDigit(map[row][column]) && Character.getNumericValue(map[row][column]) == playerIdentifier) {
+                    positions.add(new Stone(row, column));
+                }
+            }
+        }
+
+        return positions;
+    }
+
+    public static Stone getRandomStone(HashSet<Stone> stones) {
+        if (stones == null || stones.isEmpty()) return null;
+
+        int randomIndex = new Random().nextInt(stones.size());
+        int i = 0;
+        for (Stone stone : stones) {
+            if (i == randomIndex) {
+                return stone;
+            }
+            i++;
+        }
+        return null;
+    }
 }

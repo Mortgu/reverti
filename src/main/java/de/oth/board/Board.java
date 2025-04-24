@@ -157,6 +157,7 @@ public class Board {
     }
 
     public char getCharacterAt(int row, int column) {
+        if (!inBounds(row, column)) return '-';
         return map[row][column];
     }
 

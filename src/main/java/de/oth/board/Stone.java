@@ -1,30 +1,38 @@
 package de.oth.board;
 
+import de.oth.Main;
+
 import java.util.Objects;
 
 public class Stone {
     
     private final int row, column;
     private char character;
-
-    private boolean isExpansionStone = false;
     private Field type;
 
-    public Stone(int row, int column, Board board) {
-        this(row, column);
-        this.type = Field.getType(board.getCharacterAt(row, column));
-    }
+    private final Board board;
 
-    public Stone(int row, int column, char character) {
-        this(row, column);
-        this.character = character;
+    public Stone(int row, int column, Board board) {
+        this.row = row;
+        this.column = column;
+        this.board = board;
+
+        this.character = board.getCharacterAt(row, column);
+        this.type = Field.getType(character);
     }
 
     public Stone(int row, int column) {
         this.row = row;
         this.column = column;
-        this.character = ' ';
-        this.type = Field.EMPTY;
+        this.board = null;
+    }
+
+    public boolean inBounds() {
+        return board.inBounds(row, column);
+    }
+
+    public boolean settable() {
+        return type == Field.EMPTY || type == Field.BONUS || type == Field.INVERSION || type == Field.CHOICE;
     }
 
     @Override
@@ -57,12 +65,9 @@ public class Stone {
         return character;
     }
 
-    public boolean isExpansionStone() {
-        return isExpansionStone;
-    }
-
-    public void setExpansionStone(boolean expansionStone) {
-        isExpansionStone = expansionStone;
+    public void setCharacter(char character) {
+        this.character = character;
+        this.type = Field.getType(character);
     }
 
     public Field getType() {
