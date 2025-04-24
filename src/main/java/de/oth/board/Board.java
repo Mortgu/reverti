@@ -91,16 +91,37 @@ public class Board {
         }
     }
 
-    public void calculatePlayerStones() {
-        playerStones.get(playerIdentifier - 1).clear();
+    public void calculatePlayerStones(int player) {
+        playerStones.get(player - 1).clear();
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
                 int currentTile = Character.getNumericValue(map[row][col]);
-                if (currentTile == playerIdentifier) {
-                    playerStones.get(playerIdentifier - 1).add(new Stone(row, col));
+                if (currentTile == player) {
+                    playerStones.get(player - 1).add(new Stone(row, col));
                 }
             }
         }
+    }
+
+    public void setPlayerStones(int player, ArrayList<Stone> stones) {
+        playerStones.set(player - 1, stones);
+    }
+
+    public void placePlayerStonesOnBoard(int player) {
+        for (Stone s : playerStones.get(player - 1)) {
+            setField(s.getRow(), s.getColumn(), player);
+        }
+    }
+
+    public void switch2Players(int player1, int player2) {
+        if (player1 == player2)
+            return;
+
+        calculatePlayerStones(player1);
+        calculatePlayerStones(player2);
+        ArrayList<Stone> temp = playerStones.get(player1 - 1);
+        setPlayerStones(player1, playerStones.get(player2 - 1));
+        setPlayerStones(player2, temp);
     }
 
     public void setField(int row, int column, char character) {
@@ -479,8 +500,8 @@ public class Board {
         return SituationRating;
     }
 
-    public ArrayList<ArrayList<Stone>> getPlayerStones() {
-        return playerStones;
+    public ArrayList<Stone> getPlayerStones(int player) {
+        return playerStones.get(player - 1);
     }
 
     public int getInitialValue() {

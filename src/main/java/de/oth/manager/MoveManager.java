@@ -26,8 +26,8 @@ public class MoveManager {
 
     // Checks for valid positions in given board array in class Board
     public void calculateValidPositions() {
-        board.calculatePlayerStones();
-        ArrayList<Stone> playerPositions = board.getPlayerStones().get(board.getPlayerIdentifier() - 1);
+        board.calculatePlayerStones(board.getPlayerIdentifier());
+        ArrayList<Stone> playerPositions = board.getPlayerStones(board.getPlayerIdentifier());
         System.out.println("player " + board.getPlayerIdentifier() + " has " + playerPositions.size() + " positions");
 
         validPositions.clear();
@@ -40,6 +40,8 @@ public class MoveManager {
                     validPositions.add(valid);
             }
         }
+        System.out.println("valid moves for player " + board.getPlayerIdentifier() + ":");
+        System.out.println(validPositions);
     }
 
     // Checks for valid positions in specific direction
@@ -103,8 +105,6 @@ public class MoveManager {
     public void move(Move m) {
         if (m.getPlayerID() == board.getPlayerIdentifier()) {
             // calculateValidPositions();
-            System.out.println("valid moves for player " + m.getPlayerID() + ":");
-            System.out.println(validPositions);
             if (!board.inBounds(m.getY(), m.getX()) || !validPositions.contains(new Stone(m.getY(), m.getX()))) {
                 System.out.println("Invalid position!");
                 return;

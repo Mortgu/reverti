@@ -1,5 +1,7 @@
 package de.oth.board;
 
+import java.util.ArrayList;
+
 import de.oth.networking.Move;
 
 public enum Field {
@@ -24,47 +26,12 @@ public enum Field {
         @Override
         public void run(Board board, Move m) {
             int currentPlayer, playerToSwap;
-            // when sending a message the move player number is equal to the board player
-            // number
-            // when receiving a message the move player number is equal to the other player
             currentPlayer = m.getPlayerID();
             playerToSwap = m.geSpecialStoneType().getValue();
             System.out.println("player " + currentPlayer + " swaps with player " + playerToSwap);
-            // if (m.getPlayerID() == board.getPlayerIdentifier()) {
-            // currentPlayer = board.getPlayerIdentifier();
-            // playerToSwap = m.geSpecialStoneType().getValue();
-            // System.out.println("sending: player " + currentPlayer + " swaps with player "
-            // + playerToSwap);
-            // } else {
-            // currentPlayer = m.getPlayerID();
-            // playerToSwap = m.geSpecialStoneType().getValue();
-            // System.out.println("receiving: player " + currentPlayer + " swaps with player
-            // " + playerToSwap);
-            // }
-
-            // dont swap anything if not wanting to swap anything :)
-            if (currentPlayer == playerToSwap)
-                return;
-
-            for (int row = 0; row < board.getHeight(); row++) {
-                for (int col = 0; col < board.getWidth(); col++) {
-                    if (board.getField(row, col) == (char) (currentPlayer + '0')) {
-                        // use a temporary value for the currentPlayer so that it does not
-                        // get overridden in the next step
-                        board.setField(row, col, 'm');
-                    } else if (board.getField(row, col) == (char) (playerToSwap + '0')) {
-                        board.setField(row, col, currentPlayer);
-                    }
-                }
-            }
-
-            for (int row = 0; row < board.getHeight(); row++) {
-                for (int col = 0; col < board.getWidth(); col++) {
-                    if (board.getField(row, col) == 'm') {
-                        board.setField(row, col, playerToSwap);
-                    }
-                }
-            }
+            board.switch2Players(currentPlayer, playerToSwap);
+            board.placePlayerStonesOnBoard(currentPlayer);
+            board.placePlayerStonesOnBoard(playerToSwap);
         }
     },
 
@@ -73,15 +40,21 @@ public enum Field {
         @Override
         public void run(Board board, Move m) {
             System.out.println("Inversion field!");
-            int oldPlayerId = board.getPlayerIdentifier();
-            board.setPlayerIdentifier((board.getPlayerIdentifier() % board.getPlayerCount()) + 1);
+            int playerCount = board.getPlayerCount();
+            for (int player = 1; player <= playerCount; player++) {
+                board.calculatePlayerStones(player);
+            }
+            // save the stones of the first player as they get overridden by the second one
+            // but are needed by the last player
+            ArrayList<Stone> temp = board.getPlayerStones(1);
 
-            for (int row = 0; row < board.getHeight(); row++) {
-                for (int column = 0; column < board.getWidth(); column++) {
-                    if (board.isPlayerAt(oldPlayerId, row, column)) {
-                        board.setField(row, column, board.getPlayerIdentifier());
-                    }
-                }
+            // leave out the last player in the for loop as they get set extra at the end
+            for (int player = 1; player < playerCount; player++) {
+                board.setPlayerStones(player, board.getPlayerStones((player % playerCount) + 1));
+            }
+            board.setPlayerStones(playerCount, temp);
+            for (int player = 1; player <= playerCount; player++) {
+                board.placePlayerStonesOnBoard(player);
             }
         }
     },
