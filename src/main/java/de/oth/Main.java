@@ -21,8 +21,8 @@ public class Main {
         board.printMap();
         board.printInitMapRating();
         // board.situationRating();
-        board.printSituationRating();
-        board.printRatingScore();
+        // board.printSituationRating();
+        // board.printRatingScore();
         ;
     }
 }

@@ -222,28 +222,42 @@ public class Board {
     };
 
     // please change the values here
-    private int initialValue = 10;
-    private int wallValue = 30;
-    private int cornerProtectionValue = -50;
-    private int enemyValue = 20;
-    private int specialFieldValue = 50;
-    private int specialProtectionValue = -40;
+    /*
+     * private final int initialValue = 10;
+     * private final int wallValue = 30;
+     * private final int cornerProtectionValue = -50;
+     * private final int enemyValue = 20;
+     * private final int specialFieldValue = 50;
+     * private final int specialProtectionValue = -40;
+     */
 
-    public int initialRateField(int row, int col) {
-        int score = initialValue; // every field gets a base value of 10
-        // works by checking all surrounding fields. if walls -> score gets raised
-        // Iterate through all directions
-        for (int[] dir : directions) {
-            int newRow = row + dir[0];
-            int newCol = col + dir[1];
-            // Check if the new position is within bounds
-            if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
-                if (isWall(newRow, newCol)) {
-                    score += wallValue;
-                }
-            } else {
-                score += wallValue;
-            }
+    private final int initialValue = 10;
+    private final int wallValue = 30;
+    private final int cornerProtectionValue = 0;
+    private final int enemyValue = 0;
+    private final int specialFieldValue = 0;
+    private final int specialProtectionValue = 0;
+
+    public int upgradedRating(int row, int col) {
+        int score = initialValue;
+
+        if ((isWall(row + 1, col + 1) && !isWall(row - 1, col - 1))// up left to bottom right
+                || (!isWall(row + 1, col + 1) && isWall(row - 1, col - 1))) {
+            score += wallValue;
+        }
+        if ((isWall(row + 1, col) && !isWall(row - 1, col))// up to bottom
+                || (!isWall(row + 1, col) && isWall(row - 1, col))) {
+            score += wallValue;
+        }
+
+        if ((isWall(row - 1, col + 1) && !isWall(row + 1, col - 1))// up right to bottom left
+                || (!isWall(row - 1, col + 1) && isWall(row + 1, col - 1))) {
+            score += wallValue;
+        }
+
+        if ((isWall(row, col + 1) && !isWall(row, col - 1))// up left to bottom right
+                || (!isWall(row, col + 1) && isWall(row, col - 1))) {
+            score += wallValue;
         }
 
         return score;
@@ -258,7 +272,7 @@ public class Board {
             for (int c = 0; c < columns; c++) {
                 init[r][c] = 10;
                 if (map[r][c] != '-') {
-                    init[r][c] = initialRateField(r, c);
+                    init[r][c] = upgradedRating(r, c);
                 }
             }
         }
