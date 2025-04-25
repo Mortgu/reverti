@@ -75,7 +75,7 @@ public class Main {
                     case PLAYER_NUMBER:
                         playerID = serverMessage.getPlayerID();
                         board = new Board(boardString, playerID);
-                        getBoard().setPlayerIdentifier(serverMessage.getPlayerID());
+                        board.setPlayerIdentifier(playerID);
                         moveManager = new MoveManager(board);
                         break;
                     case MOVE_PROMPT:
@@ -83,10 +83,11 @@ public class Main {
                         switch (client.currentPhase) {
                             case BUILDING:
                                 System.out.println("sending building move");
-                                int playerIdentifier = getBoard().getPlayerIdentifier();
-                                HashSet<Stone> allowedMoves = moveManager.calculate(playerIdentifier,
-                                        BoardUtilities.getPlayerPositions(playerIdentifier, board.getMap()));
-                                Stone randomValidStone = BoardUtilities.getRandomStone(allowedMoves);
+                                moveManager.calculateValidPositions();
+
+                                System.out.println("dwadwad: " + moveManager.getValidPositions());
+
+                                Stone randomValidStone = moveManager.randomStone();
                                 Field fieldType = randomValidStone.getType();
 
                                 System.out.println("fieldType: " + fieldType);
@@ -104,8 +105,6 @@ public class Main {
                                         break;
                                 }
 
-
-
                                 Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
                                         specialStoneType, playerID);
 
@@ -113,6 +112,7 @@ public class Main {
                                 moveAnswer.setMoveAnswer(randomMove);
                                 client.sendMessage(moveAnswer);
                                 moveManager.move(randomMove);
+
                                 System.out.println(
                                         "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
                                                 + "," + randomValidStone.getRow());

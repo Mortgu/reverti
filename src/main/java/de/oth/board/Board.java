@@ -137,6 +137,7 @@ public class Board {
     }
 
     public boolean isPlayerAt(int playerID, int row, int column) {
+        if (!inBounds(row, column)) return false;
         int numeric_value = Character.getNumericValue(map[row][column]);
         return numeric_value == playerID;
     }

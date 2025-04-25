@@ -4,8 +4,10 @@ import de.oth.board.Board;
 import de.oth.board.Field;
 import de.oth.board.Stone;
 import de.oth.networking.Move;
+import de.oth.utils.BoardUtilities;
 
 import de.oth.board.Field;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -16,96 +18,104 @@ import static de.oth.utils.BoardUtilities.getPlayerPositions;
 
 public class MoveManager {
 
+    private final HashSet<Stone> validPositions;
     Random random;
-    private final Board board;
+    private Board board;
 
     public MoveManager(Board board) {
+        this.validPositions = new HashSet<>();
         random = new Random();
         this.board = board;
     }
 
     // Checks for valid positions in given board array in class Board
-    public HashSet<Stone> calculate(int playerIdentifier, HashSet<Stone> positions) {
-        HashSet<Stone> validMoves = new HashSet<>();
+    public void calculateValidPositions() {
+        board.calculatePlayerStones(board.getPlayerIdentifier());
+        ArrayList<Stone> playerPositions = board.getPlayerStones(board.getPlayerIdentifier());
+        System.out.println("player " + board.getPlayerIdentifier() + " has " + playerPositions.size() + " positions");
 
-        for (Stone position : positions) {
+        validPositions.clear();
+
+        for (Stone position : playerPositions) {
             for (int i = 0; i < 8; i++) {
                 int[] deltaDirection = directionToDelta(i);
-
-                HashSet<Stone> directionMoves = calculateDirection(position.getRow(), position.getColumn(), deltaDirection, playerIdentifier, 0);
-                validMoves.addAll(directionMoves);
+                Stone valid = runPath(position.getRow(), position.getColumn(), deltaDirection);
+                if (valid != null)
+                    validPositions.add(valid);
             }
         }
-        System.out.println("valid moves for player " + playerIdentifier + ":");
-
-        return validMoves;
+        System.out.println("valid moves for player " + board.getPlayerIdentifier() + ":");
+        System.out.println(validPositions);
     }
 
-    private HashSet<Stone> calculateDirection(int row, int column, int[] deltaDirection, int playerId, int visitedStones) {
-        HashSet<Stone> result = new HashSet<>();
+    // Checks for valid positions in specific direction
+    private Stone runPath(int row, int column, int[] deltaDirection) {
+        // String directionName = BoardUtilities.mapDirection(deltaDirection);
 
-        Stone currentStone = new Stone(row, column, board);
+        // Counter which counts how many stones we already visited.
+        int stoneCount = 0;
 
-        /* Check if we are already on a transition stone */
+        // Check weather we are need to follow a transition right away.
         if (board.hasTransition(row, column, deltaDirection)) {
-            int[] dest = board.getTransitionDestination(row, column, deltaDirection);
-            Stone destStone = new Stone(dest[0], dest[1]);
+            int[] transition = board.getTransitionDestination(row, column, deltaDirection);
 
-            if (visitedStones > 0 && destStone.inBounds() && destStone.settable()) {
-                result.add(currentStone);
-                return result;
+            if (!board.inBounds(transition[0], transition[1]) || !board.isEnemy(transition[0], transition[1], board.getPlayerIdentifier())) {
+                return null;
             }
 
-            row = dest[0];
-            column = dest[1];
-            deltaDirection = directionToDelta(dest[2]);
-        }
-        currentStone = new Stone(row, column, board);
-
-        if ((visitedStones > 0 && currentStone.settable()) || (visitedStones > 0 && board.getOverwriteStoneCount() > 0)) {
-            result.add(currentStone);
-            return result;
+            row = transition[0];
+            column = transition[1];
+            deltaDirection = directionToDelta(transition[2]);
+            stoneCount++;
         }
 
-        int next_r = row + deltaDirection[0];
-        int next_c = column + deltaDirection[1];
+        int next_row = row + deltaDirection[0];
+        int next_column = column + deltaDirection[1];
 
-        while (board.inBounds(next_r, next_c) && board.isEnemy(next_r, next_c, playerId)) {
-            visitedStones++;
-
-            /* Check if we hit another transition */
-            if (board.hasTransition(next_r, next_c, deltaDirection)) {
-                int[] dest = board.getTransitionDestination(next_r, next_c, deltaDirection);
-                Stone destStone = new Stone(dest[0], dest[1]);
-
-                if (visitedStones > 0 && destStone.getType() == Field.EMPTY) {
-                    result.add(destStone);
-                    return result;
-                }
-
-                result.addAll(calculateDirection(dest[0], dest[1], directionToDelta(dest[2]), playerId, visitedStones));
-                return result;
+        while (board.inBounds(next_row, next_column)
+                && board.isEnemy(next_row, next_column, board.getPlayerIdentifier())) {
+            if (board.getOverwriteStoneCount() > 0 && stoneCount > 0) {
+                validPositions.add(new Stone(next_row, next_column));
             }
 
-            next_r += deltaDirection[0];
-            next_c += deltaDirection[1];
+            // Check weather we are need to follow a transition
+            if (board.hasTransition(next_row, next_column, deltaDirection)) {
+                int[] transition = board.getTransitionDestination(next_row, next_column, deltaDirection);
+                if (new Stone(transition[0], transition[1]).equals(new Stone(next_row, next_column)) &&
+                        BoardUtilities.invertDirection(transition[2]) == BoardUtilities
+                                .deltaToDirection(deltaDirection))
+                    return null;
+
+                next_row = transition[0];
+                next_column = transition[1];
+                deltaDirection = directionToDelta(transition[2]);
+                stoneCount += 1;
+
+                continue;
+            }
+
+            next_row += deltaDirection[0];
+            next_column += deltaDirection[1];
+
+            stoneCount += 1;
         }
 
-        Stone stone = new Stone(next_r, next_c, board);
+        if (board.isWall(next_row, next_column) || stoneCount <= 0
+                || board.isCurrentPlayerAt(next_row, next_column, board.getPlayerIdentifier()))
+            return null;
 
-        if (!stone.inBounds() || visitedStones == 0 || stone.getType() == Field.WALL)
-            return new HashSet<>();
 
-        if (board.getOverwriteStoneCount() > 0 || stone.getType() == Field.EMPTY)
-            result.add(stone);
-
-        return result;
+        return new Stone(next_row, next_column);
     }
 
     public void move(Move m) {
-        if (m.getPlayerID() != board.getPlayerIdentifier()) return;
-
-        HashSet<Stone> moves = calculate(m.getPlayerID(), getPlayerPositions(m.getPlayerID(), board.getMap()));
+        if (m.getPlayerID() == board.getPlayerIdentifier()) {
+            // calculateValidPositions();
+            if (!board.inBounds(m.getY(), m.getX()) || !validPositions.contains(new Stone(m.getY(), m.getX()))) {
+                System.out.println("Invalid position!");
+                return;
+            }
+        }
 
         Stone stone = new Stone(m.getY(), m.getX(), board);
 
@@ -148,7 +158,7 @@ public class MoveManager {
                 temp.add(Stone);
 
                 if (board.hasTransition(next_row, next_column, direction)) {
-                    int[] transition = board.getTransitionDestination(next_row, next_column,
+                    int[] transition =board.getTransitionDestination(next_row, next_column,
                             direction);
 
                     next_row = transition[0];
@@ -169,8 +179,28 @@ public class MoveManager {
         return visited;
     }
 
-    // bombs can be placed on any field of the map
-    // as long as it is not out of bounds
+
+    public HashSet<Stone> getValidPositions() {
+        return validPositions;
+    }
+
+    public Stone randomStone() {
+        Stone randomStone = null; // no valid moves
+        int size = validPositions.size();
+        System.out.println("random bound: " + size);
+        int randomNumber = random.nextInt(size);
+        int i = 0;
+
+        for (Stone s : validPositions) {
+            if (i == randomNumber) {
+                randomStone = new Stone(s.getRow(), s.getColumn(), board);
+            }
+            i++;
+        }
+        return randomStone;
+
+    }
+
     public Stone randomBomb() {
         Stone bomb = null;
         int randomRow = random.nextInt(board.getHeight());
