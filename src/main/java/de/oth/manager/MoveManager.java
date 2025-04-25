@@ -5,6 +5,7 @@ import de.oth.board.Field;
 import de.oth.board.Stone;
 import de.oth.networking.Move;
 
+import de.oth.board.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -166,5 +167,18 @@ public class MoveManager {
             }
         }
         return visited;
+    }
+
+    // bombs can be placed on any field of the map
+    // as long as it is not out of bounds
+    public Stone randomBomb() {
+        Stone bomb = null;
+        int randomRow = random.nextInt(board.getHeight());
+        int randomCol = random.nextInt(board.getWidth());
+        while ((bomb = new Stone(randomRow, randomCol, board)).getType() == Field.WALL) {
+            randomRow = random.nextInt(board.getHeight());
+            randomCol = random.nextInt(board.getWidth());
+        }
+        return bomb;
     }
 }

@@ -7,6 +7,7 @@ import de.oth.manager.MoveManager;
 import de.oth.networking.Client;
 import de.oth.networking.Message;
 import de.oth.networking.Move;
+import de.oth.networking.Client.GamePhase;
 import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
@@ -56,16 +57,17 @@ public class Main {
         myMessage.setGroupNumber(4);
         client.sendMessage(myMessage);
 
+        Board board = null;
         MoveManager moveManager = null;
         int playerID = 0;
         String boardString = "";
 
         boolean clientDisqualified = false;
+        boolean gameEnded = false;
 
-        while (!clientDisqualified) {
+        while (!clientDisqualified && !gameEnded) {
             Message serverMessage = client.decodeMessage();
             if (serverMessage != null) {
-                // Message.MessageType messageType = serverMessage.getType();
                 switch (serverMessage.getType()) {
                     case PLAYING_BOARD:
                         boardString = serverMessage.getBoard();
@@ -78,56 +80,90 @@ public class Main {
                         break;
                     case MOVE_PROMPT:
                         System.out.println("receiving move prompt");
+                        switch (client.currentPhase) {
+                            case BUILDING:
+                                System.out.println("sending building move");
+                                int playerIdentifier = getBoard().getPlayerIdentifier();
+                                HashSet<Stone> allowedMoves = moveManager.calculate(playerIdentifier,
+                                        BoardUtilities.getPlayerPositions(playerIdentifier, board.getMap()));
+                                Stone randomValidStone = BoardUtilities.getRandomStone(allowedMoves);
+                                Field fieldType = randomValidStone.getType();
+
+                                System.out.println("fieldType: " + fieldType);
+                                Move.SpecialStoneType specialStoneType;
+                                switch (fieldType) {
+                                    case BONUS:
+                                        specialStoneType = Move.SpecialStoneType.BONUS_BOMB;
+                                        break;
+                                    case CHOICE:
+                                        specialStoneType = Move.SpecialStoneType.CHOICE;
+                                        specialStoneType.setValue(2); // always swap with p2
+                                        break;
+                                    default:
+                                        specialStoneType = Move.SpecialStoneType.NORMAL;
+                                        break;
+                                }
+
+
+
+                                Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
+                                        specialStoneType, playerID);
+
+                                Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+                                moveAnswer.setMoveAnswer(randomMove);
+                                client.sendMessage(moveAnswer);
+                                moveManager.move(randomMove);
+                                System.out.println(
+                                        "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
+                                                + "," + randomValidStone.getRow());
+                                System.out.println("board after adding valid random stone:");
+
+                                break;
+                            case ELIMINATION:
+                                System.out.println("sending elimination move");
+                                if (board.getBombCount() > 0) {
+                                    Stone randomBomb = moveManager.randomBomb();
+                                    Move bombMove = new Move(randomBomb.getColumn(), randomBomb.getRow(),
+                                            Move.SpecialStoneType.NORMAL, playerID);
+                                    Message bombMessageAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+                                    bombMessageAnswer.setMoveAnswer(bombMove);
+                                    System.out.println(
+                                            "player " + playerID + " throwing bomb on x,y = " + randomBomb.getColumn()
+                                                    + "," + randomBomb.getRow());
+                                    client.sendMessage(bombMessageAnswer);
+                                } else {
+                                    System.out.println("no bombs left to throw!");
+                                }
+                                break;
+
+                        }
                         // send move message with random valid position
 
-                        int playerIdentifier = getBoard().getPlayerIdentifier();
-                        System.out.println("playerIdentifier: " + playerIdentifier);
-
-                        HashSet<Stone> allowedMoves = moveManager.calculate(playerIdentifier,
-                                BoardUtilities.getPlayerPositions(playerIdentifier, board.getMap()));
-                        Stone randomValidStone = BoardUtilities.getRandomStone(allowedMoves);
-
-                        Field fieldType = randomValidStone.getType();
-                        System.out.println("fieldType: " + fieldType);
-                        Move.SpecialStoneType specialStoneType;
-                        switch (fieldType) {
-                            case BONUS:
-                                specialStoneType = Move.SpecialStoneType.BONUS_BOMB;
-                                break;
-                            case CHOICE:
-                                specialStoneType = Move.SpecialStoneType.CHOICE;
-                                specialStoneType.setValue(2); // always swap with p2
-                                break;
-                            default:
-                                specialStoneType = Move.SpecialStoneType.NORMAL;
-                                break;
-                        }
-
-                        Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
-                                specialStoneType, playerID);
-
-                        Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-                        moveAnswer.setMoveAnswer(randomMove);
-                        client.sendMessage(moveAnswer);
-                        moveManager.move(randomMove);
-                        System.out.println("player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
-                                + "," + randomValidStone.getRow());
-                        System.out.println("board after adding valid random stone:");
                         board.printBoard();
 
                         break;
                     case MOVE:
                         System.out.println("client: received move");
-                        // update playing board with new stone
-                        // check that sent playerID is NOT OUR OWN playerID
                         Move otherPlayerMove = serverMessage.getMove();
-                        if (otherPlayerMove.getPlayerID() != playerID) {
-                            System.out.println("player " + otherPlayerMove.getPlayerID() + " moving to x,y = "
-                                    + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
-                            System.out.println("client: updating map with move...");
-                            moveManager.move(otherPlayerMove);
-                            System.out.println("board after adding move:");
-                            board.printBoard();
+                        switch (client.currentPhase) {
+                            case BUILDING:
+                                // update playing board with new stone
+                                // check that sent playerID is NOT OUR OWN playerID
+                                if (otherPlayerMove.getPlayerID() != playerID) {
+                                    System.out.println("player " + otherPlayerMove.getPlayerID() + " moving to x,y = "
+                                            + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
+                                    System.out.println("client: updating map with move...");
+                                    moveManager.move(otherPlayerMove);
+                                    System.out.println("board after adding move:");
+                                    board.printBoard();
+                                }
+                                break;
+
+                            case ELIMINATION:
+                                System.out
+                                        .println("player " + otherPlayerMove.getPlayerID() + " throwing bomb on x,y = "
+                                                + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
+                                break;
                         }
                         break;
                     case DISQUALIFY:
@@ -137,9 +173,10 @@ public class Main {
                         clientDisqualified = true;
                         break;
                     case END_FIRST_PHASE:
+                        client.currentPhase = GamePhase.ELIMINATION;
                         break;
                     case END_SECOND_PHASE:
-                        clientDisqualified = true;
+                        gameEnded = true;
                         break;
                     default:
                         break;
