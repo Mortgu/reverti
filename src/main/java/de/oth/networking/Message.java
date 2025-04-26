@@ -189,10 +189,6 @@ public class Message {
     public void setMoveAnswer(Move move) {
         int x = move.getX();
         int y = move.getY();
-        // content[0] = (byte) ((x & 0x0000FF00) >> 8);
-        // content[1] = (byte) (x & 0x000000FF);
-        // content[2] = (byte) ((y & 0x0000FF00) >> 8);
-        // content[3] = (byte) (y & 0x000000FF);
         content[0] = extractByteFromInt(x, 2);
         content[1] = extractByteFromInt(x, 3);
         content[2] = extractByteFromInt(y, 2);

@@ -57,6 +57,29 @@ public class Client {
       }
    }
 
+   public void destroyYourEnemies() {
+      while (running) {
+         handleMessage();
+      }
+      stop();
+   }
+
+   // normal game loop
+   public void handleMessage() {
+      Message serverMessage = decodeMessage();
+      switch (serverMessage.getType()) {
+         case PLAYING_BOARD -> receiveBoard(serverMessage);
+         case PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
+         case MOVE_PROMPT -> sendMoveAnswer();
+         case MOVE -> receiveMove(serverMessage);
+         case DISQUALIFY -> receiveDisqualify(serverMessage);
+         case END_FIRST_PHASE -> receiveFirstPhaseEnding();
+         case END_SECOND_PHASE -> receiveSecondPhaseEnding();
+         default -> {
+         }
+      }
+   }
+
    public void sendMessage(Message message) {
       // construct header
       // header consists of 1 byte for type and 4 bytes of length
@@ -68,6 +91,10 @@ public class Client {
       }
    }
 
+   /**
+    * Reads in the bytes sent from the server and converts it into an object of type <code> Message </code>.
+    * @return The <code> Message </code> object
+    */
    public Message decodeMessage() {
       byte[] messageHeaderBytes = new byte[5];
       byte[] messageContentBytes;
@@ -96,28 +123,9 @@ public class Client {
       return serverMessage;
    }
 
-   public void destroyYourEnemies() {
-      while (running) {
-         handleMessage();
-      }
-      stop();
-   }
-
-   // normal game loop
-   public void handleMessage() {
-      Message serverMessage = decodeMessage();
-      switch (serverMessage.getType()) {
-         case PLAYING_BOARD -> receiveBoard(serverMessage);
-         case PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
-         case MOVE_PROMPT -> sendMoveAnswer();
-         case MOVE -> receiveMove(serverMessage);
-         case DISQUALIFY -> receiveDisqualify(serverMessage);
-         case END_FIRST_PHASE -> receiveFirstPhaseEnding();
-         case END_SECOND_PHASE -> receiveSecondPhaseEnding();
-         default -> {
-         }
-      }
-   }
+   /*
+    * MESSAGE-RECEIVING FUNCTIONS
+    */
 
    public void receiveBoard(Message m) {
       boardString = m.getBoard();
@@ -173,6 +181,10 @@ public class Client {
       running = false;
    }
 
+   /*
+    * MESSAGE-SENDING FUNCTIONS
+    */
+
    public void sendMoveAnswer() {
       switch (currentPhase) {
          case BUILDING -> sendNormalMove();
@@ -181,6 +193,9 @@ public class Client {
       board.printBoard();
    }
 
+   /**
+    * Selects a random valid move (for now), sends it to the server and paints the board
+    */
    public void sendNormalMove() {
       System.out.println("sending building move");
       moveManager.calculateValidPositions();
@@ -206,6 +221,9 @@ public class Client {
 
    }
 
+   /**
+    * Selects a random valid bomb (for now), sends it to the server and paints the board
+    */
    public void sendBombMove() {
       System.out.println("sending elimination move");
       if (board.getBombCount() > 0) {
@@ -225,6 +243,12 @@ public class Client {
 
    }
 
+/**
+ * Takes the <code> Field </code> type of the <code> Stone </code> object and converts it into a value that the server can interpret
+ * Example: Stone is of type <code> BONUS </code> -> server expects either a 20 for an extra bomb or 21 for extra overwrite stone
+ * @param stone   the stone which contains the type of field it is on
+ * @return
+ */
    public Move.SpecialStoneType getSpecialStoneType(Stone stone) {
       Move.SpecialStoneType result;
       switch (stone.getType()) {
@@ -241,15 +265,4 @@ public class Client {
       }
       return result;
    }
-
-   // public static void main(String[] args) {
-   // Client client = new Client();
-   // client.connect("localhost", 7777);
-   // // client.decodeMessage();
-   // Message myMessage = new Message(Message.MessageType.GROUP_NUMBER, 50);
-   // myMessage.setGroupNumber(3);
-   // client.sendMessage(myMessage);
-
-   // // client.stop();
-   // }
 }
