@@ -1,7 +1,5 @@
 package de.oth.board;
 
-import de.oth.Main;
-
 import java.util.Objects;
 
 public class Stone {
