@@ -103,6 +103,20 @@ public class Board {
         }
     }
 
+    public void calculateAllPlayerStones() {
+        for (int player = 1; player <= playerCount; player++) {
+            playerStones.get(player - 1).clear();
+        }
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                if (isPlayableStoneAt(row, col)) {
+                    int player = Character.getNumericValue(map[row][col]);
+                    playerStones.get(player - 1).add(new Stone(row, col));
+                }
+            }
+        }
+    }
+
     public void setPlayerStones(int player, ArrayList<Stone> stones) {
         playerStones.set(player - 1, stones);
     }

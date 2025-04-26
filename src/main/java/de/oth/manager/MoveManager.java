@@ -121,6 +121,15 @@ public class MoveManager {
             }
             visitedStones++;
 
+    public void throwBomb(Move bombMove) {
+        board.setField(bombMove.getY(), bombMove.getX(), '-');
+    }
+
+    private void paint(HashSet<Stone> stones, int playerID) {
+        stones.forEach(stone -> {
+            board.setField(stone.getRow(), stone.getColumn(), playerID);
+        });
+    }
             if (board.hasTransition(row, column, deltaDirection)) {
                 int[] dest = board.getTransitionDestination(row, column, deltaDirection);
                 HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), playerIdentifier, board, visitedStones);
