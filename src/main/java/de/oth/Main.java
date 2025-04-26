@@ -136,7 +136,7 @@ public class Main {
                                             "player " + playerID + " throwing bomb on x,y = " + randomBomb.getColumn()
                                                     + "," + randomBomb.getRow());
                                     client.sendMessage(bombMessageAnswer);
-                                    moveManager.throwBomb(bombMove);
+                                    MoveManager.throwBomb(bombMove, board);
                                 } else {
                                     System.out.println("no bombs left to throw!");
                                 }
@@ -174,7 +174,7 @@ public class Main {
                                 System.out
                                         .println("player " + otherPlayerMove.getPlayerID() + " throwing bomb on x,y = "
                                                 + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
-                                moveManager.throwBomb(otherPlayerMove);
+                                MoveManager.throwBomb(otherPlayerMove, board);
                                 break;
                         }
                         break;

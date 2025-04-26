@@ -3,6 +3,7 @@ package de.oth.manager;
 import de.oth.board.Board;
 import de.oth.board.Field;
 import de.oth.board.Stone;
+import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
@@ -71,65 +72,17 @@ public class MoveManager {
         return validMoves;
     }
 
-    private static HashSet<Stone> traverseDirection(int row, int column, int[] deltaDirection, int playerIdentifier, Board board, boolean enemyFound) {
-        HashSet<Stone> result = new HashSet<>();
-        int next_r = row + deltaDirection[0], next_c = column + deltaDirection[1];
-
-        while (board.inBounds(next_r, next_c) && (
-                board.isEnemy(next_r, next_c, playerIdentifier) || board.getCharacterAt(next_r, next_c) == 'x')) {
-            if (new Stone(next_r, next_c, board).settable() && enemyFound) {
-                result.add(new Stone(next_r, next_c, board));
-                return result;
-            }
-
-            if (board.isEnemy(next_r, next_c, playerIdentifier))
-                enemyFound = true;
-
-            next_r += deltaDirection[0];
-            next_c += deltaDirection[1];
-        }
-
-
-        if (!board.inBounds(next_r, next_c))
-            return new HashSet<>();
-
-        if (board.isPlayerAt(playerIdentifier, next_r, next_c) && board.getOverwriteStoneCount() <= 0) {
-            return new HashSet<>();
-        }
-
-        Stone stone = new Stone(next_r, next_c, board);
-
-        if (board.isPlayerAt(playerIdentifier, next_r, next_c) && board.getOverwriteStoneCount() > 0) {
-            stone.setNeedOverwriteStone(true);
-            result.add(stone);
-        }
-
-        if (stone.settable()) {
-            result.add(stone);
-            //return result;
-        }
-
-        return result;
-    }
-
     private static HashSet<Stone> followTransition(int row, int column, int[] deltaDirection, int playerIdentifier, Board board, int visitedStones) {
         HashSet<Stone> result = new HashSet<>();
 
         while (board.inBounds(row, column) && (board.isEnemy(row, column, playerIdentifier) || board.getCharacterAt(row, column) == 'x')) {
             if ((visitedStones > 0 || board.getCharacterAt(row, column) == 'x') && board.getOverwriteStoneCount() > 0) {
-                result.add(new Stone(row, column, board));
+                Stone stone = new Stone(row, column, board);
+                stone.setNeedOverwriteStone(true);
+                result.add(stone);
             }
             visitedStones++;
 
-    public void throwBomb(Move bombMove) {
-        board.setField(bombMove.getY(), bombMove.getX(), '-');
-    }
-
-    private void paint(HashSet<Stone> stones, int playerID) {
-        stones.forEach(stone -> {
-            board.setField(stone.getRow(), stone.getColumn(), playerID);
-        });
-    }
             if (board.hasTransition(row, column, deltaDirection)) {
                 int[] dest = board.getTransitionDestination(row, column, deltaDirection);
                 HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), playerIdentifier, board, visitedStones);
@@ -147,7 +100,9 @@ public class MoveManager {
         }
 
         if (board.getOverwriteStoneCount() > 0 && board.isPlayerAt(playerIdentifier, row, column)) {
-            result.add(new Stone(row, column, board));
+            Stone stone = new Stone(row, column, board);
+            stone.setNeedOverwriteStone(true);
+            result.add(stone);
         }
 
         return result;
@@ -221,6 +176,15 @@ public class MoveManager {
         return new HashSet<>();
     }
 
+    public static void throwBomb(Move bombMove, Board board) {
+        board.setField(bombMove.getY(), bombMove.getX(), '-');
+    }
+
+    private static void paint(HashSet<Stone> stones, int playerID, Board board) {
+        stones.forEach(stone -> {
+            board.setField(stone.getRow(), stone.getColumn(), playerID);
+        });
+    }
 
     public static Stone randomBomb(Board board) {
         Random random = new Random();
