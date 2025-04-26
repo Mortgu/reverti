@@ -88,6 +88,6 @@ public enum Field {
             if (type.id == id)
                 return type;
         }
-        return Field.EMPTY;
+        return Field.WALL;
     }
 }
