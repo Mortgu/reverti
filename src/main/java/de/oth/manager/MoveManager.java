@@ -6,8 +6,11 @@ import de.oth.board.Stone;
 import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Random;
+
+import static de.oth.utils.BoardUtilities.directionToDelta;
 
 public class MoveManager {
 

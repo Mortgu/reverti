@@ -1,16 +1,7 @@
 package de.oth;
 
 import de.oth.board.Board;
-import de.oth.board.Stone;
-import de.oth.board.Field;
-import de.oth.manager.MoveManager;
 import de.oth.networking.Client;
-import de.oth.networking.Message;
-import de.oth.networking.Move;
-import de.oth.networking.Client.GamePhase;
-import de.oth.utils.BoardUtilities;
-
-import java.util.HashSet;
 
 public class Main {
 
