@@ -166,8 +166,8 @@ public class Board {
     public boolean isEnemy(int row, int column, int playerID) {
         if (!inBounds(row, column))
             return false;
-        if (isFieldType(row, column, 'x'))
-            return true;
+        /*if (isFieldType(row, column, 'x'))
+            return true;*/
         if (!Character.isDigit(map[row][column]))
             return false;
 

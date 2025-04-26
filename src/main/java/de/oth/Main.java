@@ -58,7 +58,6 @@ public class Main {
         client.sendMessage(myMessage);
 
         Board board = null;
-        MoveManager moveManager = null;
         int playerID = 0;
         String boardString = "";
 
@@ -76,23 +75,31 @@ public class Main {
                         playerID = serverMessage.getPlayerID();
                         board = new Board(boardString, playerID);
                         board.setPlayerIdentifier(playerID);
-                        moveManager = new MoveManager(board);
                         break;
                     case MOVE_PROMPT:
                         System.out.println("receiving move prompt");
                         switch (client.currentPhase) {
                             case BUILDING:
-                                System.out.println("sending building move");
-                                moveManager.calculateValidPositions();
+                                HashSet<Stone> validMoves = MoveManager.calculateValidMoves(playerID, board);
+                                System.out.println(validMoves);
+                                Stone random = BoardUtilities.getRandomStone(validMoves);
+                                //Stone random = new Stone(0, 1);
+                                System.out.println(random);
 
-                                System.out.println("dwadwad: " + moveManager.getValidPositions());
+                                if (random.isNeedOverwriteStone()) {
+                                    board.setOverwriteStoneCount(board.getOverwriteStoneCount() - 1);
+                                }
 
-                                Stone randomValidStone = moveManager.randomStone();
-                                Field fieldType = randomValidStone.getType();
+                                board.setField(random.getRow(), random.getColumn(), playerID);
+                                HashSet<Stone> toFlip = MoveManager.enclose(random.getRow(), random.getColumn(), playerID, board);
+                                for (Stone flip : toFlip) {
+                                    board.setField(flip.getRow(), flip.getColumn(), playerID);
+                                }
 
-                                System.out.println("fieldType: " + fieldType);
+                                Field type = random.getType();
+
                                 Move.SpecialStoneType specialStoneType;
-                                switch (fieldType) {
+                                switch (type) {
                                     case BONUS:
                                         specialStoneType = Move.SpecialStoneType.BONUS_BOMB;
                                         break;
@@ -105,24 +112,22 @@ public class Main {
                                         break;
                                 }
 
-                                Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
+                                Move randomMove = new Move(random.getColumn(), random.getRow(),
                                         specialStoneType, playerID);
 
                                 Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
                                 moveAnswer.setMoveAnswer(randomMove);
                                 client.sendMessage(moveAnswer);
-                                moveManager.move(randomMove);
 
-                                System.out.println(
-                                        "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
-                                                + "," + randomValidStone.getRow());
+                                System.out.println("player " + playerID + " moving to x,y = " + random.getColumn()
+                                                + "," + random.getRow());
                                 System.out.println("board after adding valid random stone:");
 
                                 break;
                             case ELIMINATION:
                                 System.out.println("sending elimination move");
                                 if (board.getBombCount() > 0) {
-                                    Stone randomBomb = moveManager.randomBomb();
+                                    Stone randomBomb = MoveManager.randomBomb(board);
                                     Move bombMove = new Move(randomBomb.getColumn(), randomBomb.getRow(),
                                             Move.SpecialStoneType.NORMAL, playerID);
                                     Message bombMessageAnswer = new Message(Message.MessageType.MOVE_ANSWER);
@@ -153,7 +158,12 @@ public class Main {
                                     System.out.println("player " + otherPlayerMove.getPlayerID() + " moving to x,y = "
                                             + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
                                     System.out.println("client: updating map with move...");
-                                    moveManager.move(otherPlayerMove);
+                                    HashSet<Stone> toFlip = MoveManager.enclose(otherPlayerMove.getY(), otherPlayerMove.getX(), otherPlayerMove.getPlayerID(), board);
+                                    for (Stone stone : toFlip) {
+                                        board.setField(stone.getRow(), stone.getColumn(), otherPlayerMove.getPlayerID());
+                                    }
+                                    board.setField(otherPlayerMove.getY(), otherPlayerMove.getX(), otherPlayerMove.getPlayerID());
+
                                     System.out.println("board after adding move:");
                                     board.printBoard();
                                 }
