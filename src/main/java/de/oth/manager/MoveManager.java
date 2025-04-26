@@ -129,6 +129,10 @@ public class MoveManager {
         stone.getType().run(board, m);
     }
 
+    public void throwBomb(Move bombMove) {
+        board.setField(bombMove.getY(), bombMove.getX(), '-');
+    }
+
     private void paint(HashSet<Stone> stones, int playerID) {
         stones.forEach(stone -> {
             board.setField(stone.getRow(), stone.getColumn(), playerID);

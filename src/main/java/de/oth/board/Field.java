@@ -39,20 +39,21 @@ public enum Field {
 
         @Override
         public void run(Board board, Move m) {
+            // shift all player numbers to the right by 1
             System.out.println("Inversion field!");
             int playerCount = board.getPlayerCount();
-            for (int player = 1; player <= playerCount; player++) {
-                board.calculatePlayerStones(player);
-            }
-            // save the stones of the first player as they get overridden by the second one
-            // but are needed by the last player
+            board.calculateAllPlayerStones();
+
+            // save the stones of the first player as they get overridden by the last one
+            // but are needed by the second player
             ArrayList<Stone> temp = board.getPlayerStones(1);
 
-            // leave out the last player in the for loop as they get set extra at the end
-            for (int player = 1; player < playerCount; player++) {
-                board.setPlayerStones(player, board.getPlayerStones((player % playerCount) + 1));
+            // leave out the second player in the for loop as they get set extra at the end
+            for (int player = playerCount; player >= 2; player--) {
+                System.out.println("setting for player " + player);
+                board.setPlayerStones((player % playerCount) + 1, board.getPlayerStones(player));
             }
-            board.setPlayerStones(playerCount, temp);
+            board.setPlayerStones(2, temp);
             for (int player = 1; player <= playerCount; player++) {
                 board.placePlayerStonesOnBoard(player);
             }

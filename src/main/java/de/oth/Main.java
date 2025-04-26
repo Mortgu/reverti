@@ -54,7 +54,7 @@ public class Main {
         client.connect(IP, port);
         // client.decodeMessage();
         Message myMessage = new Message(Message.MessageType.GROUP_NUMBER);
-        myMessage.setGroupNumber(4);
+        myMessage.setGroupNumber(3);
         client.sendMessage(myMessage);
 
         Board board = null;
@@ -131,6 +131,7 @@ public class Main {
                                             "player " + playerID + " throwing bomb on x,y = " + randomBomb.getColumn()
                                                     + "," + randomBomb.getRow());
                                     client.sendMessage(bombMessageAnswer);
+                                    moveManager.throwBomb(bombMove);
                                 } else {
                                     System.out.println("no bombs left to throw!");
                                 }
@@ -163,6 +164,7 @@ public class Main {
                                 System.out
                                         .println("player " + otherPlayerMove.getPlayerID() + " throwing bomb on x,y = "
                                                 + otherPlayerMove.getX() + "," + otherPlayerMove.getY());
+                                moveManager.throwBomb(otherPlayerMove);
                                 break;
                         }
                         break;
