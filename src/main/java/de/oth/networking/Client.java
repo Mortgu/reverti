@@ -1,11 +1,13 @@
 package de.oth.networking;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.Socket;
 
-import java.io.OutputStream;
-import java.io.InputStream;
-
-import java.io.IOException;
+import de.oth.board.Board;
+import de.oth.board.Stone;
+import de.oth.manager.MoveManager;
 
 public class Client {
    private Socket socket;
@@ -13,28 +15,32 @@ public class Client {
    private InputStream input;
 
    public enum GamePhase {
-      BUILDING,    // Phase 1
+      BUILDING, // Phase 1
       ELIMINATION, // Phase 2
    }
 
    public GamePhase currentPhase;
 
-   public void connect(String ip, int port) {
-      // String formattedIP;
-      // if (ip.equals("localhost")) {
-      // formattedIP = "127.0.0.1";
-      // } else {
-      // formattedIP = ip;
-      // }
+   Board board;
+   String boardString;
 
+   int playerID;
+   boolean running;
+   MoveManager moveManager;
+
+   public void connect(String ip, int port) {
       try {
-         // socket = new Socket(formattedIP, port);
          socket = new Socket(ip, port);
          System.out.println("client: client connected succesfully");
 
          output = socket.getOutputStream();
          input = socket.getInputStream();
          currentPhase = GamePhase.BUILDING;
+         running = true;
+
+         Message myMessage = new Message(Message.MessageType.GROUP_NUMBER);
+         myMessage.setGroupNumber(3);
+         sendMessage(myMessage);
 
       } catch (IOException e) {
          System.out.println("client: failed to connect to server with error: " + e);
@@ -57,11 +63,9 @@ public class Client {
 
       try {
          output.write(message.toByteArray());
-         // input.read(response);
       } catch (IOException e) {
          System.out.println("client: failed to send message to server with error: " + e);
       }
-      // return response;
    }
 
    public Message decodeMessage() {
@@ -92,14 +96,160 @@ public class Client {
       return serverMessage;
    }
 
-   // public static void main(String[] args) {
-   //    Client client = new Client();
-   //    client.connect("localhost", 7777);
-   //    // client.decodeMessage();
-   //    Message myMessage = new Message(Message.MessageType.GROUP_NUMBER, 50);
-   //    myMessage.setGroupNumber(3);
-   //    client.sendMessage(myMessage);
+   public void destroyYourEnemies() {
+      while (running) {
+         handleMessage();
+      }
+      stop();
+   }
 
-   //    // client.stop();
+   // normal game loop
+   public void handleMessage() {
+      Message serverMessage = decodeMessage();
+      switch (serverMessage.getType()) {
+         case PLAYING_BOARD -> receiveBoard(serverMessage);
+         case PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
+         case MOVE_PROMPT -> sendMoveAnswer();
+         case MOVE -> receiveMove(serverMessage);
+         case DISQUALIFY -> receiveDisqualify(serverMessage);
+         case END_FIRST_PHASE -> receiveFirstPhaseEnding();
+         case END_SECOND_PHASE -> receiveSecondPhaseEnding();
+         default -> {
+         }
+      }
+   }
+
+   public void receiveBoard(Message m) {
+      boardString = m.getBoard();
+   }
+
+   public void receivePlayerNumber(Message m) {
+      playerID = m.getPlayerID();
+      board = new Board(boardString, playerID);
+      board.setPlayerIdentifier(playerID);
+      moveManager = new MoveManager(board);
+   }
+
+   public void receiveMove(Message m) {
+      Move otherPlayerMove = m.getMove();
+      switch (currentPhase) {
+         case BUILDING -> receiveNormalMove(otherPlayerMove);
+         case ELIMINATION -> receiveBombMove(otherPlayerMove);
+      }
+      board.printBoard();
+   }
+
+   public void receiveNormalMove(Move move) {
+      // update playing board with new stone
+      // check that sent playerID is NOT OUR OWN playerID
+      if (move.getPlayerID() != playerID) {
+         System.out.println("player " + move.getPlayerID() + " moving to x,y = "
+               + move.getX() + "," + move.getY());
+         System.out.println("client: updating map with move...");
+         moveManager.move(move);
+         System.out.println("board after adding move:");
+      }
+   }
+
+   public void receiveBombMove(Move move) {
+      System.out
+            .println("player " + move.getPlayerID() + " throwing bomb on x,y = "
+                  + move.getX() + "," + move.getY());
+      moveManager.throwBomb(move);
+   }
+
+   public void receiveDisqualify(Message m) {
+      System.out.println("player " + m.getPlayerID() + " has been disqualified!");
+      running = false;
+   }
+
+   public void receiveFirstPhaseEnding() {
+      System.out.println("Building phase has ended! Bomb phase starts now!");
+      currentPhase = GamePhase.ELIMINATION;
+   }
+
+   public void receiveSecondPhaseEnding() {
+      System.out.println("Elimination phase has ended! Game is over now!");
+      running = false;
+   }
+
+   public void sendMoveAnswer() {
+      switch (currentPhase) {
+         case BUILDING -> sendNormalMove();
+         case ELIMINATION -> sendBombMove();
+      }
+      board.printBoard();
+   }
+
+   public void sendNormalMove() {
+      System.out.println("sending building move");
+      moveManager.calculateValidPositions();
+
+      System.out.println("dwadwad: " + moveManager.getValidPositions());
+
+      Stone randomValidStone = moveManager.randomStone();
+      Move.SpecialStoneType specialStoneType = getSpecialStoneType(randomValidStone);
+
+      Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
+            specialStoneType, playerID);
+
+      Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+      moveAnswer.setMoveAnswer(randomMove);
+
+      sendMessage(moveAnswer);
+      moveManager.move(randomMove);
+
+      System.out.println(
+            "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
+                  + "," + randomValidStone.getRow());
+      System.out.println("board after adding valid random stone:");
+
+   }
+
+   public void sendBombMove() {
+      System.out.println("sending elimination move");
+      if (board.getBombCount() > 0) {
+         Stone randomBomb = moveManager.randomBomb();
+         Move bombMove = new Move(randomBomb.getColumn(), randomBomb.getRow(),
+               Move.SpecialStoneType.NORMAL, playerID);
+         Message bombMessageAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+         bombMessageAnswer.setMoveAnswer(bombMove);
+         System.out.println(
+               "player " + playerID + " throwing bomb on x,y = " + randomBomb.getColumn()
+                     + "," + randomBomb.getRow());
+         sendMessage(bombMessageAnswer);
+         moveManager.throwBomb(bombMove);
+      } else {
+         System.out.println("no bombs left to throw!");
+      }
+
+   }
+
+   public Move.SpecialStoneType getSpecialStoneType(Stone stone) {
+      Move.SpecialStoneType result;
+      switch (stone.getType()) {
+         case BONUS:
+            result = Move.SpecialStoneType.BONUS_BOMB;
+            break;
+         case CHOICE:
+            result = Move.SpecialStoneType.CHOICE;
+            result.setValue(2); // always swap with p2
+            break;
+         default:
+            result = Move.SpecialStoneType.NORMAL;
+            break;
+      }
+      return result;
+   }
+
+   // public static void main(String[] args) {
+   // Client client = new Client();
+   // client.connect("localhost", 7777);
+   // // client.decodeMessage();
+   // Message myMessage = new Message(Message.MessageType.GROUP_NUMBER, 50);
+   // myMessage.setGroupNumber(3);
+   // client.sendMessage(myMessage);
+
+   // // client.stop();
    // }
 }
