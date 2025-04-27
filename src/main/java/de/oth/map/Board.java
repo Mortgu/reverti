@@ -108,6 +108,7 @@ public class Board {
 
     public int isTransition(int row, int col, int dir) {
         int key = 10 * (row * width + col) + dir;
+
         return transitionList.get(key); // returns number if a transition exists otherwise returns null
     }
 
@@ -154,6 +155,9 @@ public class Board {
     }
 
     public boolean hasTransition(int row, int column) {
+        if (row >= getRows() || column >= getColumns() || row < 0 || column < 0) {
+            return false;
+        }
         return this.getCharacterAt(row, column) == 't';
     }
 
@@ -232,34 +236,64 @@ public class Board {
      */
 
     private final int initialValue = 10;
-    private final int wallValue = 30;
-    private final int cornerProtectionValue = 0;
-    private final int enemyValue = 0;
-    private final int specialFieldValue = 0;
-    private final int specialProtectionValue = 0;
+    private final int enemyValue = 20;
+    private final int specialFieldValue = 40;
+    private final int specialProtectionValue = -20;
 
-    public int upgradedRating(int row, int col) {
+    public int initialRating(int row, int col) {
         int score = initialValue;
+        int smallReward = 20;
+        int bigReward = 50;
 
-        if ((isWall(row + 1, col + 1) && !isWall(row - 1, col - 1))// up left to bottom right
-                || (!isWall(row + 1, col + 1) && isWall(row - 1, col - 1))) {
-            score += wallValue;
+        // up left to bottom right
+        if (isWall(row + 1, col + 1) && !hasTransition(row + 1, col + 1)) {
+            if (isWall(row - 1, col - 1) && !hasTransition(row - 1, col - 1)) {
+                score += smallReward; // two walls
+            } else {
+                score += bigReward; // one open
+            }
+        } else {
+            if (isWall(row - 1, col - 1) && !hasTransition(row - 1, col - 1)) {
+                score += bigReward; // one open
+            }
         }
-        if ((isWall(row + 1, col) && !isWall(row - 1, col))// up to bottom
-                || (!isWall(row + 1, col) && isWall(row - 1, col))) {
-            score += wallValue;
+        // up to bottom
+        if (isWall(row + 1, col) && !hasTransition(row + 1, col)) {
+            if (isWall(row - 1, col) && !hasTransition(row - 1, col)) {
+                score += smallReward; // two walls
+            } else {
+                score += bigReward; // one open
+            }
+        } else {
+            if (isWall(row - 1, col) && !hasTransition(row - 1, col)) {
+                score += bigReward; // one open
+            }
         }
 
-        if ((isWall(row - 1, col + 1) && !isWall(row + 1, col - 1))// up right to bottom left
-                || (!isWall(row - 1, col + 1) && isWall(row + 1, col - 1))) {
-            score += wallValue;
+        // up right to bottom left
+        if (isWall(row - 1, col + 1) && !hasTransition(row - 1, col + 1)) {
+            if (isWall(row + 1, col - 1) && !hasTransition(row + 1, col - 1)) {
+                score += smallReward; // two walls
+            } else {
+                score += bigReward; // one open
+            }
+        } else {
+            if (isWall(row + 1, col - 1) && !hasTransition(row + 1, col - 1)) {
+                score += bigReward; // one open
+            }
         }
-
-        if ((isWall(row, col + 1) && !isWall(row, col - 1))// up left to bottom right
-                || (!isWall(row, col + 1) && isWall(row, col - 1))) {
-            score += wallValue;
+        // right to left
+        if (isWall(row, col + 1) && !hasTransition(row, col + 1)) {
+            if (isWall(row, col - 1) && !hasTransition(row, col - 1)) {
+                score += smallReward; // two walls
+            } else {
+                score += bigReward; // one open
+            }
+        } else {
+            if (isWall(row, col - 1) && !hasTransition(row, col - 1)) {
+                score += bigReward; // one open
+            }
         }
-
         return score;
     }
 
@@ -272,27 +306,11 @@ public class Board {
             for (int c = 0; c < columns; c++) {
                 init[r][c] = 10;
                 if (map[r][c] != '-') {
-                    init[r][c] = upgradedRating(r, c);
+                    init[r][c] = initialRating(r, c);
                 }
             }
         }
 
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < columns; c++) {
-                if (init[r][c] >= initialValue + wallValue * 5) {
-                    for (int[] dir : directions) {
-                        int newRow = r + dir[0];
-                        int newCol = c + dir[1];
-                        // Check if the position is within bounds
-                        if (newRow >= 0 && newRow < getRows() && newCol >= 0 && newCol < getColumns()) {
-                            if (!isWall(newRow, newCol)) {
-                                init[newRow][newCol] += cornerProtectionValue;
-                            }
-                        }
-                    }
-                }
-            }
-        }
         return init;
     }
 
@@ -337,6 +355,7 @@ public class Board {
                 }
             }
         }
+        SituationRating = ratedMap;
         return ratedMap;
     }
 
