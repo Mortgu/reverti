@@ -205,7 +205,7 @@ public class Client {
    public void sendNormalMove() {
       System.out.println("sending building move");
       HashSet<Stone> validMoves = moveManager.calculateValidMoves(playerID, board);
-      System.out.println(validMoves);
+      System.out.println("valid moves: " + validMoves);
 
       Stone randomValidStone = BoardUtilities.getRandomStone(validMoves);
       System.out.println("you have " + board.getOverwriteStoneCount() + " overwrite stone for this move!");
