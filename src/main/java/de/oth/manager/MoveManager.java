@@ -9,7 +9,6 @@ import de.oth.utils.BoardUtilities;
 import java.util.HashSet;
 import java.util.Random;
 
-
 public class MoveManager {
 
     Board board;
@@ -59,7 +58,7 @@ public class MoveManager {
                     int[] dest = board.getTransitionDestination(row, column, deltaDirection);
 
                     HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
-                            player,  0);
+                            player, 0);
                     validMoves.addAll(path);
 
                     continue;
@@ -138,7 +137,7 @@ public class MoveManager {
             int[] deltaDirection = BoardUtilities.directionToDelta(i);
 
             if (!board.inBounds(row + deltaDirection[0], column + deltaDirection[1]))
-                continue;
+            continue;
 
             if (board.hasTransition(row, column, deltaDirection)) {
                 int[] dest = board.getTransitionDestination(row, column, deltaDirection);
@@ -191,7 +190,8 @@ public class MoveManager {
                 HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
                         playerIdentifier);
                 result.addAll(path);
-                break;
+                if (path.isEmpty()) return new HashSet<>();
+                return result;
             }
 
             row += deltaDirection[0];
@@ -211,9 +211,9 @@ public class MoveManager {
     }
 
     // private void paint(HashSet<Stone> stones, int playerID) {
-    //     stones.forEach(stone -> {
-    //         board.setField(stone.getRow(), stone.getColumn(), playerID);
-    //     });
+    // stones.forEach(stone -> {
+    // board.setField(stone.getRow(), stone.getColumn(), playerID);
+    // });
     // }
 
     public Stone randomBomb() {
@@ -221,10 +221,13 @@ public class MoveManager {
         Stone bomb = null;
         int randomRow = random.nextInt(board.getHeight());
         int randomCol = random.nextInt(board.getWidth());
-        while ((bomb = new Stone(randomRow, randomCol, board)).getType() == Field.WALL) {
+        System.out.println("calculating initial random bomb value");
+        while (board.getField(randomRow, randomCol) == '-') {
+            System.out.println("trying to throw bomb on wall! Recalculating...");
             randomRow = random.nextInt(board.getHeight());
             randomCol = random.nextInt(board.getWidth());
         }
+        bomb = new Stone(randomRow, randomCol, board);
         return bomb;
     }
 }

@@ -128,9 +128,6 @@ public class Board {
     }
 
     public void switch2Players(int player1, int player2) {
-        if (player1 == player2)
-            return;
-
         calculatePlayerStones(player1);
         calculatePlayerStones(player2);
         ArrayList<Stone> temp = playerStones.get(player1 - 1);
@@ -180,8 +177,8 @@ public class Board {
     public boolean isEnemy(int row, int column, int playerID) {
         if (!inBounds(row, column))
             return false;
-        /*if (isFieldType(row, column, 'x'))
-            return true;*/
+        if (isFieldType(row, column, 'x'))
+            return true;
         if (!Character.isDigit(map[row][column]))
             return false;
 

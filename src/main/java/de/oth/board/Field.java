@@ -28,6 +28,9 @@ public enum Field {
             int currentPlayer, playerToSwap;
             currentPlayer = m.getPlayerID();
             playerToSwap = m.geSpecialStoneType().getValue();
+            if(currentPlayer == playerToSwap) {
+                return;
+            }
             System.out.println("player " + currentPlayer + " swaps with player " + playerToSwap);
             board.switch2Players(currentPlayer, playerToSwap);
             board.placePlayerStonesOnBoard(currentPlayer);
