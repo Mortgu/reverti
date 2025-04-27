@@ -6,16 +6,31 @@ import de.oth.board.Stone;
 import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Random;
 
-import static de.oth.utils.BoardUtilities.directionToDelta;
 
 public class MoveManager {
 
+    Board board;
 
-    public static HashSet<Stone> calculateValidMoves(int player, Board board) {
+    public MoveManager(Board board) {
+        this.board = board;
+    }
+
+    public void Move(Move m) {
+        Stone s = new Stone(m.getY(), m.getX(), board);
+
+        board.setField(m.getY(), m.getX(), m.getPlayerID());
+        HashSet<Stone> toFlip = enclose(s.getRow(), s.getColumn(), m.getPlayerID());
+        for (Stone flip : toFlip) {
+            board.setField(flip.getRow(), flip.getColumn(), m.getPlayerID());
+        }
+
+        s.getType().run(board, m);
+    }
+
+    public HashSet<Stone> calculateValidMoves(int player, Board board) {
         HashSet<Stone> validMoves = new HashSet<>();
         HashSet<Stone> positions = BoardUtilities.getPlayerPositions(player, board.getMap());
 
@@ -43,7 +58,8 @@ public class MoveManager {
                 if (board.hasTransition(row, column, deltaDirection)) {
                     int[] dest = board.getTransitionDestination(row, column, deltaDirection);
 
-                    HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), player, board, 0);
+                    HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
+                            player,  0);
                     validMoves.addAll(path);
 
                     continue;
@@ -56,14 +72,15 @@ public class MoveManager {
                     if (board.hasTransition(next_row, next_column, deltaDirection)) {
                         int[] dest = board.getTransitionDestination(next_row, next_column, deltaDirection);
 
-                        HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), player, board, 1);
+                        HashSet<Stone> path = followTransition(dest[0], dest[1],
+                                BoardUtilities.directionToDelta(dest[2]), player, 1);
                         validMoves.addAll(path);
 
                         continue;
                     }
 
-                    //validMoves.add(new Stone(next_row, next_column, board));
-                    HashSet<Stone> traverse = followTransition(next_row, next_column, deltaDirection, player, board, 0);
+                    // validMoves.add(new Stone(next_row, next_column, board));
+                    HashSet<Stone> traverse = followTransition(next_row, next_column, deltaDirection, player, 0);
                     validMoves.addAll(traverse);
 
                     next_row += deltaDirection[0];
@@ -75,10 +92,12 @@ public class MoveManager {
         return validMoves;
     }
 
-    private static HashSet<Stone> followTransition(int row, int column, int[] deltaDirection, int playerIdentifier, Board board, int visitedStones) {
+    private HashSet<Stone> followTransition(int row, int column, int[] deltaDirection, int playerIdentifier,
+            int visitedStones) {
         HashSet<Stone> result = new HashSet<>();
 
-        while (board.inBounds(row, column) && (board.isEnemy(row, column, playerIdentifier) || board.getCharacterAt(row, column) == 'x')) {
+        while (board.inBounds(row, column)
+                && (board.isEnemy(row, column, playerIdentifier) || board.getCharacterAt(row, column) == 'x')) {
             if ((visitedStones > 0 || board.getCharacterAt(row, column) == 'x') && board.getOverwriteStoneCount() > 0) {
                 Stone stone = new Stone(row, column, board);
                 stone.setNeedOverwriteStone(true);
@@ -88,7 +107,8 @@ public class MoveManager {
 
             if (board.hasTransition(row, column, deltaDirection)) {
                 int[] dest = board.getTransitionDestination(row, column, deltaDirection);
-                HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), playerIdentifier, board, visitedStones);
+                HashSet<Stone> path = followTransition(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
+                        playerIdentifier, visitedStones);
                 result.addAll(path);
                 break;
             }
@@ -111,7 +131,7 @@ public class MoveManager {
         return result;
     }
 
-    public static HashSet<Stone> enclose(int row, int column, int playerIdentifier, Board board) {
+    public HashSet<Stone> enclose(int row, int column, int playerIdentifier) {
         HashSet<Stone> result = new HashSet<>();
 
         for (int i = 0; i < 8; i++) {
@@ -123,7 +143,8 @@ public class MoveManager {
             if (board.hasTransition(row, column, deltaDirection)) {
                 int[] dest = board.getTransitionDestination(row, column, deltaDirection);
 
-                HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), playerIdentifier, board);
+                HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
+                        playerIdentifier);
                 result.addAll(path);
 
                 continue;
@@ -132,19 +153,23 @@ public class MoveManager {
             int next_row = row + deltaDirection[0];
             int next_column = column + deltaDirection[1];
 
-            if ((board.isEnemy(next_row, next_column, playerIdentifier) || (board.getCharacterAt(next_row, next_column) == 'x' && board.getOverwriteStoneCount() > 0)) && board.inBounds(next_row, next_column)) {
+            if ((board.isEnemy(next_row, next_column, playerIdentifier)
+                    || (board.getCharacterAt(next_row, next_column) == 'x' && board.getOverwriteStoneCount() > 0))
+                    && board.inBounds(next_row, next_column)) {
                 if (board.hasTransition(next_row, next_column, deltaDirection)) {
                     int[] dest = board.getTransitionDestination(next_row, next_column, deltaDirection);
 
-                    HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), playerIdentifier, board);
+                    HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
+                            playerIdentifier);
                     result.addAll(path);
-                    if (!path.isEmpty()) result.add(new Stone(next_row, next_column, board));
+                    if (!path.isEmpty())
+                        result.add(new Stone(next_row, next_column, board));
 
                     continue;
                 }
 
-                //validMoves.add(new Stone(next_row, next_column, board));
-                HashSet<Stone> traverse = encloseDirection(next_row, next_column, deltaDirection, playerIdentifier, board);
+                // validMoves.add(new Stone(next_row, next_column, board));
+                HashSet<Stone> traverse = encloseDirection(next_row, next_column, deltaDirection, playerIdentifier);
                 result.addAll(traverse);
                 if (!traverse.isEmpty())
                     result.add(new Stone(next_row, next_column, board));
@@ -154,15 +179,17 @@ public class MoveManager {
         return result;
     }
 
-    private static HashSet<Stone> encloseDirection(int row, int column, int[] deltaDirection, int playerIdentifier, Board board) {
+    private HashSet<Stone> encloseDirection(int row, int column, int[] deltaDirection, int playerIdentifier) {
         HashSet<Stone> result = new HashSet<>();
 
-        while (board.inBounds(row, column) && (board.isEnemy(row, column, playerIdentifier) || board.getCharacterAt(row, column) == 'x')) {
+        while (board.inBounds(row, column)
+                && (board.isEnemy(row, column, playerIdentifier) || board.getCharacterAt(row, column) == 'x')) {
             result.add(new Stone(row, column, board));
 
             if (board.hasTransition(row, column, deltaDirection)) {
                 int[] dest = board.getTransitionDestination(row, column, deltaDirection);
-                HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]), playerIdentifier, board);
+                HashSet<Stone> path = encloseDirection(dest[0], dest[1], BoardUtilities.directionToDelta(dest[2]),
+                        playerIdentifier);
                 result.addAll(path);
                 break;
             }
@@ -179,17 +206,17 @@ public class MoveManager {
         return new HashSet<>();
     }
 
-    public static void throwBomb(Move bombMove, Board board) {
+    public void throwBomb(Move bombMove) {
         board.setField(bombMove.getY(), bombMove.getX(), '-');
     }
 
-    private static void paint(HashSet<Stone> stones, int playerID, Board board) {
-        stones.forEach(stone -> {
-            board.setField(stone.getRow(), stone.getColumn(), playerID);
-        });
-    }
+    // private void paint(HashSet<Stone> stones, int playerID) {
+    //     stones.forEach(stone -> {
+    //         board.setField(stone.getRow(), stone.getColumn(), playerID);
+    //     });
+    // }
 
-    public static Stone randomBomb(Board board) {
+    public Stone randomBomb() {
         Random random = new Random();
         Stone bomb = null;
         int randomRow = random.nextInt(board.getHeight());

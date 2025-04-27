@@ -8,6 +8,9 @@ import java.net.Socket;
 import de.oth.board.Board;
 import de.oth.board.Stone;
 import de.oth.manager.MoveManager;
+import de.oth.utils.BoardUtilities;
+
+import java.util.HashSet;
 
 public class Client {
    private Socket socket;
@@ -92,7 +95,9 @@ public class Client {
    }
 
    /**
-    * Reads in the bytes sent from the server and converts it into an object of type <code> Message </code>.
+    * Reads in the bytes sent from the server and converts it into an object of
+    * type <code> Message </code>.
+    * 
     * @return The <code> Message </code> object
     */
    public Message decodeMessage() {
@@ -154,7 +159,7 @@ public class Client {
          System.out.println("player " + move.getPlayerID() + " moving to x,y = "
                + move.getX() + "," + move.getY());
          System.out.println("client: updating map with move...");
-         moveManager.move(move);
+         moveManager.Move(move);
          System.out.println("board after adding move:");
       }
    }
@@ -194,17 +199,21 @@ public class Client {
    }
 
    /**
-    * Selects a random valid move (for now), sends it to the server and paints the board
+    * Selects a random valid move (for now), sends it to the server and paints the
+    * board
     */
    public void sendNormalMove() {
       System.out.println("sending building move");
-      moveManager.calculateValidPositions();
+      HashSet<Stone> validMoves = moveManager.calculateValidMoves(playerID, board);
+      System.out.println(validMoves);
 
-      System.out.println("dwadwad: " + moveManager.getValidPositions());
+      Stone randomValidStone = BoardUtilities.getRandomStone(validMoves);
+      System.out.println("you have " + board.getOverwriteStoneCount() + " overwrite stone for this move!");
+      if (randomValidStone.isNeedOverwriteStone()) {
+         board.setOverwriteStoneCount(board.getOverwriteStoneCount() - 1);
+      }
 
-      Stone randomValidStone = moveManager.randomStone();
       Move.SpecialStoneType specialStoneType = getSpecialStoneType(randomValidStone);
-
       Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
             specialStoneType, playerID);
 
@@ -212,7 +221,7 @@ public class Client {
       moveAnswer.setMoveAnswer(randomMove);
 
       sendMessage(moveAnswer);
-      moveManager.move(randomMove);
+      moveManager.Move(randomMove);
 
       System.out.println(
             "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
@@ -222,7 +231,8 @@ public class Client {
    }
 
    /**
-    * Selects a random valid bomb (for now), sends it to the server and paints the board
+    * Selects a random valid bomb (for now), sends it to the server and paints the
+    * board
     */
    public void sendBombMove() {
       System.out.println("sending elimination move");
@@ -243,12 +253,15 @@ public class Client {
 
    }
 
-/**
- * Takes the <code> Field </code> type of the <code> Stone </code> object and converts it into a value that the server can interpret
- * Example: Stone is of type <code> BONUS </code> -> server expects either a 20 for an extra bomb or 21 for extra overwrite stone
- * @param stone   the stone which contains the type of field it is on
- * @return
- */
+   /**
+    * Takes the <code> Field </code> type of the <code> Stone </code> object and
+    * converts it into a value that the server can interpret
+    * Example: Stone is of type <code> BONUS </code> -> server expects either a 20
+    * for an extra bomb or 21 for extra overwrite stone
+    * 
+    * @param stone the stone which contains the type of field it is on
+    * @return
+    */
    public Move.SpecialStoneType getSpecialStoneType(Stone stone) {
       Move.SpecialStoneType result;
       switch (stone.getType()) {
