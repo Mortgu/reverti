@@ -2,46 +2,66 @@ package de.oth.board;
 
 import java.util.ArrayList;
 
-import de.oth.networking.Move;
-
 public enum Field {
 
     EMPTY('0') {
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) { }
+        
+        @Override
+        public int getByte() {
+            return 0;
         }
     },
     WALL('-') {
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) { }
+
+        @Override
+        public int getByte() {
+            return 0;
         }
     },
     BONUS('b') {
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) {
             board.setBombCount(board.getBombCount() + 1);
+        }
+
+        @Override
+        public int getByte() {
+            return 20;
         }
     },
     CHOICE('c') {
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) {
             int currentPlayer, playerToSwap;
-            currentPlayer = m.getPlayerID();
-            playerToSwap = m.geSpecialStoneType().getValue();
+            currentPlayer = board.getPlayerIdentifier();
+
+            // We always switch with the next player;
+            playerToSwap = (board.getPlayerIdentifier() % board.getPlayerCount()) + 1;
+
             if(currentPlayer == playerToSwap) {
                 return;
             }
+
             System.out.println("player " + currentPlayer + " swaps with player " + playerToSwap);
             board.switch2Players(currentPlayer, playerToSwap);
             board.placePlayerStonesOnBoard(currentPlayer);
             board.placePlayerStonesOnBoard(playerToSwap);
+        }
+
+        @Override
+        public int getByte() {
+            return 1;
         }
     },
 
     INVERSION('i') {
 
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) {
             // shift all player numbers to the right by 1
             System.out.println("Inversion field!");
             int playerCount = board.getPlayerCount();
@@ -61,17 +81,32 @@ public enum Field {
                 board.placePlayerStonesOnBoard(player);
             }
         }
+
+        @Override
+        public int getByte() {
+            return 0;
+        }
     },
     EXPANSION('x') {
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) {
             System.out.println("Expansion field!");
+        }
+
+        @Override
+        public int getByte() {
+            return 0;
         }
     },
     PLAYER('p') {
         @Override
-        public void run(Board board, Move m) {
+        public void run(Board board) {
             System.out.println("Player/Enemy stone!");
+        }
+
+        @Override
+        public int getByte() {
+            return 0;
         }
     };
 
@@ -84,7 +119,8 @@ public enum Field {
             this.id = id;
     }
 
-    public abstract void run(Board board, Move m);
+    public abstract void run(Board board);
+    public abstract int getByte();
 
     public static Field getType(char id) {
         for (Field type : values()) {

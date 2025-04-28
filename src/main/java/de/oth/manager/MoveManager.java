@@ -6,7 +6,10 @@ import de.oth.board.Stone;
 import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 
 public class MoveManager {
@@ -17,25 +20,24 @@ public class MoveManager {
         this.board = board;
     }
 
-    public void Move(Move m) {
-        Stone s = new Stone(m.getY(), m.getX(), board);
+    public void move(Stone stone, int player, char[][] map) {
+        map[stone.getRow()][stone.getColumn()] = (char) ('0' + player);
 
-        board.setField(m.getY(), m.getX(), m.getPlayerID());
-        HashSet<Stone> toFlip = enclose(s.getRow(), s.getColumn(), m.getPlayerID());
+        HashSet<Stone> toFlip = enclose(stone.getRow(), stone.getColumn(), player);
         for (Stone flip : toFlip) {
-            board.setField(flip.getRow(), flip.getColumn(), m.getPlayerID());
+            map[flip.getRow()][flip.getColumn()] = (char) ('0' + player);
         }
 
-        s.getType().run(board, m);
+        stone.getType().run(board);
     }
 
-    public HashSet<Stone> calculateValidMoves(int player, Board board) {
+    public HashSet<Stone> calculateValidMoves(int player, Board board, char[][] map) {
         HashSet<Stone> validMoves = new HashSet<>();
         HashSet<Stone> positions = BoardUtilities.getPlayerPositions(player, board.getMap());
 
         if (board.getOverwriteStoneCount() >= 1) {
-            for (int row = 0; row < board.getMap().length; row++) {
-                for (int column = 0; column < board.getMap()[0].length; column++) {
+            for (int row = 0; row < map.length; row++) {
+                for (int column = 0; column < map[0].length; column++) {
                     if (board.getCharacterAt(row, column) == 'x') {
                         Stone stone = new Stone(row, column, board);
                         stone.setNeedOverwriteStone(true);
@@ -215,6 +217,69 @@ public class MoveManager {
     // board.setField(stone.getRow(), stone.getColumn(), playerID);
     // });
     // }
+
+
+
+    /**
+     * 
+     * @param depth
+     * @param player
+     * @return
+     */
+    public ArrayList<TreeResult> minimax(int depth, int player, char[][] map) {
+        System.out.println("----------------------------------");
+        System.out.println("depth=" + depth + ", player=" + player);
+    
+        if (depth == 0) {
+            ArrayList<TreeResult> result = new ArrayList<>();
+            int score = board.calculateRating(player);
+            TreeResult subResult = new TreeResult(null, score);
+            result.add(subResult);
+            return result;
+        }
+    
+        HashSet<Stone> validMoves = calculateValidMoves(player, board, map);
+        System.out.println("Alle Validen Züge: " + validMoves);
+    
+        TreeResult bestResult = null;
+    
+        if (player == board.getPlayerIdentifier()) {
+            int maxEval = Integer.MIN_VALUE;
+            for (Stone stone : validMoves) {
+                char[][] newMap = Arrays.stream(map).map(char[]::clone).toArray(char[][]::new);
+                move(stone, player, newMap);
+                board.printBoard(newMap);
+    
+                List<TreeResult> eval = minimax(depth - 1, (player % board.getPlayerCount()) + 1, newMap);
+                TreeResult result = eval.getLast();
+                int score = result.getScore();
+    
+                if (score > maxEval || bestResult == null) {
+                    maxEval = score;
+                    bestResult = new TreeResult(stone, score);
+                }
+            }
+        } else {
+            int minEval = Integer.MAX_VALUE;
+            for (Stone stone : validMoves) {
+                char[][] newMap = Arrays.stream(map).map(char[]::clone).toArray(char[][]::new);
+                move(stone, player, newMap);
+    
+                List<TreeResult> eval = minimax(depth - 1, (player % board.getPlayerCount()) + 1, newMap);
+                TreeResult result = eval.getLast();
+                int score = result.getScore();
+    
+                if (score < minEval || bestResult == null) {
+                    minEval = score;
+                    bestResult = new TreeResult(stone, score);
+                }
+            }
+        }
+    
+        ArrayList<TreeResult> result = new ArrayList<>();
+        result.add(bestResult != null ? bestResult : new TreeResult(null, 0)); // Fallback if no moves
+        return result;
+    }
 
     public Stone randomBomb() {
         Random random = new Random();

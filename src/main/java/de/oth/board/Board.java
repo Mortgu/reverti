@@ -18,6 +18,7 @@ public class Board {
     private int[][] SituationRating;
 
     private final ArrayList<ArrayList<Stone>> playerStones;
+    private final HashMap<Integer, Player> players;
 
     private int playerCount, playerIdentifier;
     private int overwriteStoneCount;
@@ -26,6 +27,8 @@ public class Board {
     public Board(String boardString, int playerID) {
         this.playerIdentifier = playerID;
         this.transitions = new HashMap<>();
+
+        this.players = new HashMap<>();
         playerStones = new ArrayList<ArrayList<Stone>>();
 
         for (int i = 0; i < 8; i++) {
@@ -55,8 +58,13 @@ public class Board {
                 for (int column = 0; column < width; column++) {
                     char character = line[column].charAt(0);
                     map[row][column] = character;
-
                     if (isPlayableStoneAt(row, column)) {
+                        int playerIdentifier = Character.getNumericValue(character);
+                        players.computeIfAbsent(playerIdentifier, k -> new Player(playerIdentifier));
+                        players.get(playerIdentifier).addPosition(new Stone(row, column));
+
+                        System.out.println(players.get(playerIdentifier));
+
                         playerStones.get(Character.getNumericValue(character) - 1).add(new Stone(row, column));
                     }
                 }
@@ -134,17 +142,25 @@ public class Board {
         setPlayerStones(player1, playerStones.get(player2 - 1));
         setPlayerStones(player2, temp);
     }
+    
+    public char getField(int row, int column) {
+        return this.map[row][column];
+    }
 
     public void setField(int row, int column, char character) {
         this.map[row][column] = character;
     }
 
-    public char getField(int row, int column) {
-        return this.map[row][column];
+    public void setField(int row, int column, int player) {
+        setField(row, column, (char) ('0' + player));
     }
 
-    public void setField(int row, int column, int playerID) {
-        this.map[row][column] = (char) ('0' + playerID);
+    public void setField(int row, int column, char[][] map, char character) {
+        map[row][column] = character;
+    }
+
+    public void setField(int row, int column, char[][] map, int player) {
+        setField(row, column, map, (char) ('0' + player));
     }
 
     public boolean isPlayerAt(int playerID, int row, int column) {
@@ -475,6 +491,17 @@ public class Board {
     }
 
     public void printBoard() {
+        System.out.println("Board -------------------");
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                System.out.print(map[y][x] + " ");
+            }
+            System.out.println(" ");
+        }
+        System.out.println("-------------------------");
+    }
+
+    public void printBoard(char[][] map) {
         System.out.println("Board -------------------");
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {

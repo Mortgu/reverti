@@ -158,7 +158,9 @@ public class Message {
     public Move getMove() {
         int x = readIntFromBytes(content, 0, 2);
         int y = readIntFromBytes(content, 2, 2);
+        
         SpecialStoneType specialStone;
+
         switch (byteToUnsigned(content[4])) {
             case 0:
                 specialStone = SpecialStoneType.NORMAL;
