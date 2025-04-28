@@ -6,7 +6,7 @@ public class Stone {
     
     private final int row, column;
     private char character;
-    private Field type;
+    private StoneType type;
 
     private final Board board;
     private boolean needOverwriteStone;
@@ -16,8 +16,8 @@ public class Stone {
         this.column = column;
         this.board = board;
 
-        this.character = board.getCharacterAt(row, column);
-        this.type = Field.getType(character);
+        this.character = board.get(row, column).getCharacter();
+        this.type = StoneType.getType(character);
     }
 
     public Stone(int row, int column) {
@@ -38,11 +38,11 @@ public class Stone {
     }
 
     public boolean settable() {
-        return type == Field.EMPTY || type == Field.BONUS || type == Field.INVERSION || type == Field.CHOICE;
+        return type == StoneType.EMPTY || type == StoneType.BONUS || type == StoneType.INVERSION || type == StoneType.CHOICE;
     }
 
     public boolean isEmpty() {
-        return character == '0' || type == Field.EMPTY;
+        return character == '0' || type == StoneType.EMPTY;
     }
 
     @Override
@@ -77,19 +77,15 @@ public class Stone {
 
     public void setCharacter(char character) {
         this.character = character;
-        this.type = Field.getType(character);
+        this.type = StoneType.getType(character);
     }
 
-    public Field getType() {
+    public StoneType getType() {
         return type;
     }
 
-    public void setType(Field type) {
+    public void setType(StoneType type) {
         this.type = type;
-    }
-
-    public Board getBoard() {
-        return board;
     }
 
     public boolean isNeedOverwriteStone() {

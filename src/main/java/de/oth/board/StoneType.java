@@ -1,16 +1,22 @@
 package de.oth.board;
 
-import java.util.ArrayList;
+import java.util.*;
 
-public enum Field {
+public enum StoneType {
 
     EMPTY('0') {
+        private int id = 0;
+
         @Override
         public void run(Board board) { }
         
         @Override
         public int getByte() {
-            return 0;
+            return id;
+        }
+
+        public void setByte(int id) {
+            this.id = id;
         }
     },
     WALL('-') {
@@ -25,7 +31,7 @@ public enum Field {
     BONUS('b') {
         @Override
         public void run(Board board) {
-            board.setBombCount(board.getBombCount() + 1);
+            //boardManager.increaseBombCount();
         }
 
         @Override
@@ -36,20 +42,20 @@ public enum Field {
     CHOICE('c') {
         @Override
         public void run(Board board) {
-            int currentPlayer, playerToSwap;
-            currentPlayer = board.getPlayerIdentifier();
+            /*int currentPlayer, playerToSwap;
+            currentPlayer = boardManager.getPlayerIdentifier();
 
             // We always switch with the next player;
-            playerToSwap = (board.getPlayerIdentifier() % board.getPlayerCount()) + 1;
+            playerToSwap = (boardManager.getPlayerIdentifier() % boardManager.getPlayerCount()) + 1;
 
             if(currentPlayer == playerToSwap) {
                 return;
             }
 
             System.out.println("player " + currentPlayer + " swaps with player " + playerToSwap);
-            board.switch2Players(currentPlayer, playerToSwap);
-            board.placePlayerStonesOnBoard(currentPlayer);
-            board.placePlayerStonesOnBoard(playerToSwap);
+            /*boardManager.switch2Players(currentPlayer, playerToSwap);
+            boardManager.placePlayerStonesOnBoard(currentPlayer);
+            boardManager.placePlayerStonesOnBoard(playerToSwap);*/
         }
 
         @Override
@@ -63,23 +69,26 @@ public enum Field {
         @Override
         public void run(Board board) {
             // shift all player numbers to the right by 1
-            System.out.println("Inversion field!");
-            int playerCount = board.getPlayerCount();
-            board.calculateAllPlayerStones();
+            //System.out.println("Inversion field!");
+            //int playerCount = boardManager.getPlayerCount();
 
             // save the stones of the first player as they get overridden by the last one
             // but are needed by the second player
-            ArrayList<Stone> temp = board.getPlayerStones(1);
+            //HashSet<Stone> temp = boardManager.getPlayerPositions().get(1);
+            //HashMap<Integer, HashSet<Stone>> positions = boardManager.getPlayerPositions();
+            //List<Integer> keys = new ArrayList<>(positions.keySet());
+            //Collections.rotate(keys, 1);
 
-            // leave out the second player in the for loop as they get set extra at the end
+            /*// leave out the second player in the for loop as they get set extra at the end
             for (int player = playerCount; player >= 2; player--) {
                 System.out.println("setting for player " + player);
-                board.setPlayerStones((player % playerCount) + 1, board.getPlayerStones(player));
+                boardManager.setPlayerStones((player % playerCount) + 1, boardManager.getPlayerStones(player));
+                boardManager.getPlayerPositions().put()
             }
-            board.setPlayerStones(2, temp);
+            boardManager.setPlayerStones(2, temp);
             for (int player = 1; player <= playerCount; player++) {
-                board.placePlayerStonesOnBoard(player);
-            }
+                boardManager.placePlayerStonesOnBoard(player);
+            }*/
         }
 
         @Override
@@ -112,7 +121,7 @@ public enum Field {
 
     public final char id;
 
-    Field(char id) {
+    StoneType(char id) {
         if (Character.isDigit(id) && Character.getNumericValue(id) > 0)
             this.id = 'p';
         else
@@ -122,11 +131,11 @@ public enum Field {
     public abstract void run(Board board);
     public abstract int getByte();
 
-    public static Field getType(char id) {
-        for (Field type : values()) {
+    public static StoneType getType(char id) {
+        for (StoneType type : values()) {
             if (type.id == id)
                 return type;
         }
-        return Field.WALL;
+        return StoneType.WALL;
     }
 }

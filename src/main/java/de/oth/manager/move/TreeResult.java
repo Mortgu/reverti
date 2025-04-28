@@ -1,4 +1,4 @@
-package de.oth.manager;
+package de.oth.manager.move;
 
 import de.oth.board.Stone;
 

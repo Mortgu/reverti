@@ -104,6 +104,15 @@ public class BoardUtilities {
         return positions;
     }
 
+    public static void printMap(char[][] map) {
+        for (int row = 0; row < map.length; row++) {
+            for (int column = 0; column < map[0].length; column++) {
+                System.out.print(map[row][column] + " ");
+            }
+            System.out.println(" ");
+        }
+    }
+
     public static Stone getRandomStone(HashSet<Stone> stones) {
         if (stones == null || stones.isEmpty()) return null;
 

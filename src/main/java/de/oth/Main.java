@@ -1,27 +1,75 @@
 package de.oth;
 
-import de.oth.networking.Client;
+import de.oth.board.BoardField;
+import de.oth.board.BoardManager;
+import de.oth.manager.move.MoveManager;
 import de.oth.utils.ArgumentUtilities;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 
 public class Main {
 
     // Key = argument id (-p, -h, ...), Value = value
     private static HashMap<String, String> arguments;
 
+    private static BoardManager boardManager;
+
     public static void main(String[] args) {
         // handle command line arguments
         arguments = ArgumentUtilities.parseProgrammOption(args);
 
-        String IP = arguments.getOrDefault("-h", "localhost");
+        /*String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
         System.out.println("IP: " + IP);
         System.out.println("port: " + port);
         Client client = new Client();
         client.connect(IP, port);
-        client.destroyYourEnemies();
+        client.destroyYourEnemies();*/
+
+        String mapString = "2\n" +
+                "1\n" +
+                "1 4\n" +
+                "21 21\n" +
+                "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
+                "- b b 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 c - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
+                "- 0 0 c 0 0 - 0 0 0 0 0 0 0 - 0 0 x 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 2 0 0 0 - i 0 0 0 0 - \n" +
+                "- - - - - - - 0 0 0 0 2 0 0 - - - - - - - \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 \n" +
+                "0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 2 0 0 0 0 0 0 1 2 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 2 0 0 0 0 0 0 1 2 0 0 0 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 2 0 1 0 0 0 2 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 \n" +
+                "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - - - - - \n" +
+                "- 0 0 x 0 0 - 0 0 0 0 0 0 1 0 0 - 0 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
+                "- i 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
+                "- - - - - - - 0 0 0 0 0 0 0 0 1 - - - - - \n" +
+                "5 1 2 <-> 15 20 2\n" +
+                "19 10 5 <-> 5 18 3\n" +
+                "19 5 4 <-> 19 17 0\n" +
+                "1 1 6 <-> 1 17 6";
+
+        boardManager = new BoardManager(mapString, 1);
+        HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
+
+        MoveManager moveManager = new MoveManager(boardManager.getBoard());
+
+        boardManager.getBoard().print();
+        moveManager.calculateValidMoves(boardManager.getPlayerIdentifier(), positions);
+
+        //BoardField boardField = (BoardField) boardManager.getPlayerPositions().get(1).toArray()[0];
+        //System.out.println(boardField.getNeighbours().get(0).getNeighbours().get(0).isEmpty());
+        //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));
     }
 
     public static String getProgramArgument(String key) {
@@ -30,5 +78,9 @@ public class Main {
 
     public static HashMap<String, String> getArguments() {
         return arguments;
+    }
+
+    public static BoardManager getBoardManager() {
+        return boardManager;
     }
 }

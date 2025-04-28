@@ -5,29 +5,28 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 
-import de.oth.board.Board;
+import de.oth.board.BoardManager;
 import de.oth.board.Stone;
-import de.oth.manager.MoveManager;
-import de.oth.manager.TreeResult;
+import de.oth.manager.move.MoveManager;
+import de.oth.manager.move.TreeResult;
 import de.oth.utils.BoardUtilities;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 
 public class Client {
    private Socket socket;
    private OutputStream output;
    private InputStream input;
 
-   public enum GamePhase {
+
+    public enum GamePhase {
       BUILDING, // Phase 1
       ELIMINATION, // Phase 2
    }
 
    public GamePhase currentPhase;
 
-   Board board;
+   private BoardManager boardManager;
    String boardString;
 
    int playerID;
@@ -140,10 +139,9 @@ public class Client {
 
    public void receivePlayerNumber(Message m) {
       playerID = m.getPlayerID();
-      board = new Board(boardString, playerID);
-      board.setPlayerIdentifier(playerID);
-      moveManager = new MoveManager(board);
-      ArrayList<TreeResult> result =  moveManager.minimax(3, playerID, board.getMap());
+      boardManager = new BoardManager(boardString, playerID);
+      moveManager = new MoveManager(boardManager.getBoard());
+      TreeResult result =  moveManager.minimax(3, playerID);
       System.out.println(result);
    }
 
@@ -153,7 +151,9 @@ public class Client {
          case BUILDING -> receiveNormalMove(otherPlayerMove);
          case ELIMINATION -> receiveBombMove(otherPlayerMove);
       }
-      board.printBoard();
+
+      // TODO: When client is called without a flag. Map should not be printed!
+      //BoardUtilities.printMap(boardManager.getMap());
    }
 
    public void receiveNormalMove(Move move) {
@@ -163,8 +163,8 @@ public class Client {
          System.out.println("player " + move.getPlayerID() + " moving to x,y = "
                + move.getX() + "," + move.getY());
          System.out.println("client: updating map with move...");
-         Stone stone = new Stone(move.getY(), move.getX(), board);
-         moveManager.move(stone, playerID, board.getMap());
+        // Stone stone = new Stone(move.getY(), move.getX(), boardManager);
+         //moveManager.move(stone, playerID, boardManager.getMap());
          System.out.println("board after adding move:");
       }
    }
@@ -200,7 +200,8 @@ public class Client {
          case BUILDING -> sendNormalMove();
          case ELIMINATION -> sendBombMove();
       }
-      board.printBoard();
+
+      //BoardUtilities.printMap(boardManager.getMap());
    }
 
    /**
@@ -209,13 +210,15 @@ public class Client {
     */
    public void sendNormalMove() {
       System.out.println("sending building move");
-      HashSet<Stone> validMoves = moveManager.calculateValidMoves(playerID, board, board.getMap());
+      HashSet<Stone> validMoves = moveManager.calculateValidMoves(playerID,
+              boardManager.getCurrentPlayerPositions());
       System.out.println("valid moves: " + validMoves);
 
       Stone randomValidStone = BoardUtilities.getRandomStone(validMoves);
-      System.out.println("you have " + board.getOverwriteStoneCount() + " overwrite stone for this move!");
+      System.out.println("you have " + boardManager.getOverwriteStoneCount() + " overwrite stone for this move!");
+
       if (randomValidStone.isNeedOverwriteStone()) {
-         board.setOverwriteStoneCount(board.getOverwriteStoneCount() - 1);
+         boardManager.decreaseOverwriteStoneCount();
       }
 
       Move.SpecialStoneType specialStoneType = getSpecialStoneType(randomValidStone);
@@ -227,8 +230,8 @@ public class Client {
 
       sendMessage(moveAnswer);
 
-      Stone stone = new Stone(randomMove.getY(), randomMove.getX(), board);
-      moveManager.move(stone, playerID, board.getMap());
+     // Stone stone = new Stone(randomMove.getY(), randomMove.getX(), boardManager);
+      //moveManager.move(stone, playerID, boardManager.getMap());
 
       System.out.println(
             "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
@@ -243,7 +246,7 @@ public class Client {
     */
    public void sendBombMove() {
       System.out.println("sending elimination move");
-      if (board.getBombCount() > 0) {
+      if (boardManager.getBombCount() > 0) {
          Stone randomBomb = moveManager.randomBomb();
          Move bombMove = new Move(randomBomb.getColumn(), randomBomb.getRow(),
                Move.SpecialStoneType.NORMAL, playerID);
@@ -277,7 +280,7 @@ public class Client {
             break;
          case CHOICE:
             result = Move.SpecialStoneType.CHOICE;
-            result.setValue((board.getPlayerIdentifier() % board.getPlayerCount()) + 1); // always swap with p2
+            result.setValue((boardManager.getPlayerIdentifier() % boardManager.getPlayerCount()) + 1); // always swap with p2
             break;
          default:
             result = Move.SpecialStoneType.NORMAL;
