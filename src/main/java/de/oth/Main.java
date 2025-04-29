@@ -26,15 +26,15 @@ public class Main {
         // handle command line arguments
         arguments = ArgumentUtilities.parseProgrammOption(args);
 
-        /*String IP = arguments.getOrDefault("-h", "localhost");
+        String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
         System.out.println("IP: " + IP);
         System.out.println("port: " + port);
         Client client = new Client();
         client.connect(IP, port);
-        client.destroyYourEnemies();*/
-
+        client.destroyYourEnemies();
+/*
         String mapString = "2\n" +
                 "0\n" +
                 "1 4\n" +
@@ -50,7 +50,7 @@ public class Main {
                 "0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "0 0 2 0 0 0 0 0 0 1 2 1 0 0 0 0 0 0 0 0 0 \n" +
                 "0 0 0 2 0 0 0 0 0 0 1 2 0 0 0 0 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 2 0 1 0 0 0 2 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 2 1 1 0 0 0 2 0 0 - 0 0 \n" +
                 "0 0 0 0 0 0 0 0 0 0 0 1 0 0 2 0 0 0 - 0 0 \n" +
                 "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 \n" +
                 "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
@@ -65,7 +65,7 @@ public class Main {
                 "19 5 4 <-> 19 17 0\n" +
                 "1 1 6 <-> 1 17 6";
 
-        boardManager = new BoardManager(mapString, 1);
+        boardManager = new BoardManager(mapString, 2);
         evaluationManager = new EvaluationManager(boardManager.getBoard());
 
         // EVALUATION
@@ -83,7 +83,7 @@ public class Main {
         boardManager.getBoard().print();
         HashSet<BoardField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
         System.out.println(validMoves);
-        moveManager.move(boardManager.getBoard().get(1, 2), 1, boardManager.getBoard());
+        moveManager.move(boardManager.getBoard().get(12, 10), 2, boardManager.getBoard());
         boardManager.getBoard().print();
 
         //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap());
@@ -93,7 +93,7 @@ public class Main {
         //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("SituationMap"));
         //BoardField boardField = (BoardField) boardManager.getPlayerPositions().get(1).toArray()[0];
         //System.out.println(boardManager.getBoard().get(9, 10).getCharacter());
-        //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));
+        //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));*/
     }
 
     public static String getProgramArgument(String key) {

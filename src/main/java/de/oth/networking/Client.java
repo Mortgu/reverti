@@ -5,6 +5,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import de.oth.Main;
+import de.oth.board.Board;
+import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.Stone;
 import de.oth.manager.move.MoveManager;
@@ -160,12 +162,15 @@ public class Client {
       // update playing board with new stone
       // check that sent playerID is NOT OUR OWN playerID
       if (move.getPlayerID() != playerID) {
+         int row = move.getY(), column = move.getX();
+
          System.out.println("player " + move.getPlayerID() + " moving to x,y = "
                + move.getX() + "," + move.getY());
          System.out.println("client: updating map with move..");
-        // Stone stone = new Stone(move.getY(), move.getX(), Main.getBoardManager().);
-         //Main.getMoveManager().move(stone, playerID, Main.getBoardManager().getMap());
+         BoardField field = Main.getBoardManager().getBoard().get(row, column);
+         Main.getMoveManager().move(field, move.getPlayerID(), Main.getBoardManager().getBoard());
          System.out.println("board after adding move:");
+         Main.getBoardManager().getBoard().print();
       }
    }
 
@@ -209,22 +214,19 @@ public class Client {
     * board
     */
    public void sendNormalMove() {
-      System.out.println("sending building move");
-      //HashSet<Stone> validMoves = Main.getMoveManager().calculateValidMoves(playerID, Main.getBoardManager().getCurrentPlayerPositions());
-      /*System.out.println("valid moves: " + validMoves);
+      HashSet<BoardField> playerPositions = Main.getBoardManager().getCurrentPlayerPositions();
+      System.out.println("positions: " + playerPositions);
 
-      Stone randomValidStone = BoardUtilities.getRandomStone(validMoves);
-      System.out.println("you have " + Main.getBoardManager().getOverwriteStoneCount() + " overwrite stone for this move!");
-      if (randomValidStone.isNeedOverwriteStone()) {
-         Main.getBoardManager().decreaseOverwriteStoneCount();
-      }
+      HashSet<BoardField> validMoves = Main.getMoveManager().calculateMoves(playerID, playerPositions);
+      System.out.println("valid moves: " + validMoves);
 
-      Move.SpecialStoneType specialStoneType = getSpecialStoneType(randomValidStone);
-      Move randomMove = new Move(randomValidStone.getColumn(), randomValidStone.getRow(),
-            specialStoneType, playerID);
+      BoardField randomField = BoardUtilities.getRandomStone(validMoves);
+      // randomField.getCharacterType().getServerByte()
 
       Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-      moveAnswer.setMoveAnswer(randomMove);
+      moveAnswer.setMoveAnswer(randomField);
+
+      Main.getMoveManager().move(randomField, playerID, Main.getBoardManager().getBoard());
 
       sendMessage(moveAnswer);
 
@@ -232,11 +234,11 @@ public class Client {
       //Main.getMoveManager().move(stone, playerID, Main.getBoardManager().getMap());
 
       System.out.println(
-            "player " + playerID + " moving to x,y = " + randomValidStone.getColumn()
-                  + "," + randomValidStone.getRow());
-*/
-      System.out.println("board after adding valid random stone:");
+            "player " + playerID + " moving to x,y = " + randomField.getColumn()
+                  + "," + randomField.getRow());
 
+      System.out.println("board after adding valid random stone:");
+      Main.getBoardManager().getBoard().print();
    }
 
    /**

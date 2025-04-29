@@ -6,20 +6,22 @@ package de.oth.board.types;
  * appear on the board and their corresponding field types.
  */
 public enum CharacterType {
-    EMPTY(FieldState.FREE, '0'),
-    WALL(FieldState.BLOCKED, '-'),
-    INVERSION(FieldState.FREE, 'i'),
-    CHOICE(FieldState.FREE, 'c'),
-    EXPANSION(FieldState.BLOCKED, 'x'),
-    BONUS(FieldState.FREE, 'b'),
-    PLAYER(FieldState.BLOCKED, 'd');
+    EMPTY(FieldState.FREE, '0', 0),
+    WALL(FieldState.BLOCKED, '-', 0),
+    INVERSION(FieldState.FREE, 'i', 0),
+    CHOICE(FieldState.FREE, 'c', 1),
+    EXPANSION(FieldState.BLOCKED, 'x', 0),
+    BONUS(FieldState.FREE, 'b', 20),
+    PLAYER(FieldState.BLOCKED, 'd', 0);
 
     private final FieldState fieldState;
     private char symbol;
+    private int serverByte;
 
-    CharacterType(FieldState fieldState, char symbol) {
+    CharacterType(FieldState fieldState, char symbol, int serverByte) {
         this.fieldState = fieldState;
         this.symbol = symbol;
+        this.serverByte = serverByte;
     }
 
     public static CharacterType getType(char character) {
@@ -46,5 +48,13 @@ public enum CharacterType {
 
     public char getSymbol() {
         return symbol;
+    }
+
+    public int getServerByte() {
+        return serverByte;
+    }
+
+    public void setServerByte(int serverByte) {
+        this.serverByte = serverByte;
     }
 }

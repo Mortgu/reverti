@@ -9,6 +9,7 @@ import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 
 public class MoveManager {
 
@@ -107,47 +108,71 @@ public class MoveManager {
         HashSet<BoardField> result = new HashSet<>();
 
         for (int direction = 0; direction < 8; direction++) {
-            HashSet<BoardField> fields = find(boardField, player, direction);
+            Set<BoardField> fields = find(boardField, player, direction);
             result.addAll(fields);
         }
 
         return result;
     }
 
-    private HashSet<BoardField> find(BoardField position, int player, int direction) {
-        HashSet<BoardField> result = new HashSet<>();
+    private Set<BoardField> find(BoardField position, int player, int direction) {
+        Set<BoardField> enclosedFields = new HashSet<>();
         BoardManager boardManager = Main.getBoardManager();
 
-        BoardField neighbour = position.getNeighbour(direction);
+        int rows = board.getHeight();
+        int columns = board.getWidth();
+
+        BoardField current = position, next = null;
 
         // Handle transitions at the starting position
-        if (boardManager.hasTransition(position.getRow(), position.getColumn(), direction)) {
-            if (neighbour.getDirectionPair(position) != null) {
-                direction = neighbour.getDirectionPair(position).getInDir();
+        if (current != null && boardManager.hasTransition(current.getRow(), current.getColumn(), direction)) {
+            // Get the transition destination
+            int[] dest = boardManager.getTransitionDestination(current.getRow(), current.getColumn(), direction);
+            if (dest != null) {
+                int newRow = dest[0];
+                int newCol = dest[1];
+                if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < columns) {
+                    next = board.get(newRow, newCol); // Use board here
+                }
             }
+        } else {
+            next = current.getNeighbour(direction);
         }
 
         // Check for jumps over enemy pieces
-        while (neighbour != null && !neighbour.equals(position) && neighbour.isEnemyOf(player)) {
-            result.add(neighbour);
+        while (next != null && next != position && next.isEnemyOf(player)) {
+            enclosedFields.add(next);
 
-            if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                int[] dest = boardManager.getTransitionDestination(neighbour.getRow(), neighbour.getColumn(), direction);
-                BoardField target = board.get(dest[0], dest[1]);
-                if (target != null && neighbour.getDirectionPair(target) != null) {
-                    direction = neighbour.getDirectionPair(target).getInDir();
-                    neighbour = neighbour.getNeighbour(neighbour.getDirectionPair(target).getOutDir());
-                    continue;
+            // Check for transitions.
+            if (boardManager.hasTransition(next.getRow(), next.getColumn(), direction)) {
+                int[] dest = boardManager.getTransitionDestination(next.getRow(), next.getColumn(), direction);
+                if (dest != null) {
+                    int newRow = dest[0];
+                    int newCol = dest[1];
+                    if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < columns) {
+                        next = board.get(newRow, newCol);
+                    }
+                    else {
+                        next = null; //stop the loop, since we are out of bounds
+                    }
+                }
+                else{
+                    next = null; //stop the loop, since we do not have a valid destination
                 }
             }
-
-            // Goto next neighbour in direction
-            neighbour = neighbour.getNeighbour(direction);
+            else {
+                next = next.getNeighbour(direction);
+            }
         }
 
-        return result;
+        // The enclosing piece must belong to the player
+        if (next != null && next.isPlayer(player)) {
+            return enclosedFields;
+        }
+        else{
+            return new HashSet<>();
+        }
     }
-
 
     public void move(BoardField field, int player, Board board) {
         field.setCharacter((char) ('0' + player));
@@ -157,11 +182,13 @@ public class MoveManager {
 
         for (BoardField flip : toFlip) {
             int row = flip.getRow(), column = flip.getColumn();
-            board.get(row, column).setCharacter((char) ('0' + player));
 
             // Remove position from previous owner of stone.
-            //int previous_owner = Character.getNumericValue(flip.getCharacter());
+            int previousPlayer = Character.getNumericValue(flip.getCharacter());
+            Main.getBoardManager().getPlayerPosition(previousPlayer).remove(flip);
 
+            board.get(row, column).setCharacter((char) ('0' + player));
+            Main.getBoardManager().getPlayerPosition(player).add(flip);
         }
 
         //field.getType().run(board);

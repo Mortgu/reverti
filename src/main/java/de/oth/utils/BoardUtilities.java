@@ -1,5 +1,6 @@
 package de.oth.utils;
 
+import de.oth.board.BoardField;
 import de.oth.board.Stone;
 
 import java.util.Arrays;
@@ -113,14 +114,14 @@ public class BoardUtilities {
         }
     }
 
-    public static Stone getRandomStone(HashSet<Stone> stones) {
-        if (stones == null || stones.isEmpty()) return null;
+    public static BoardField getRandomStone(HashSet<BoardField> fields) {
+        if (fields == null || fields.isEmpty()) return null;
 
-        int randomIndex = new Random().nextInt(stones.size());
+        int randomIndex = new Random().nextInt(fields.size());
         int i = 0;
-        for (Stone stone : stones) {
+        for (BoardField field : fields) {
             if (i == randomIndex) {
-                return stone;
+                return field;
             }
             i++;
         }
