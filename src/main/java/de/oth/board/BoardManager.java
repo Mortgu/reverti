@@ -77,8 +77,7 @@ public class BoardManager {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        // && board.get(next_row, next_column).getCharacterType().isFieldState(FieldState.FREE)
-                        if (board.inBounds(next_row, next_column) ) {
+                        if (board.inBounds(next_row, next_column)) {
                             currentField.setNeighbour(direction, board.get(next_row, next_column));
                         }
                     }
@@ -107,16 +106,21 @@ public class BoardManager {
             for (int transition : transitions.keySet()) {
                 // First field and direction of transition
                 int[] position_1 = calculateTransitionDestination(transition);
+
+                if (position_1[0] == 1 && position_1[1] == 1) {
+                    System.out.println(" ");
+                }
+
                 // Second field and direction of transition
                 int[] position_2 = calculateTransitionDestination(transitions.get(transition));
 
                 BoardField field_1 = board.get(position_1[0], position_1[1]);
-                field_1.setTransitioned(invertDirection(position_2[2]));
-                field_1.setNeighbour(position_1[2], board.get(position_2[0], position_2[1]));
+                field_1.setNeighbour(new DirectionPair(position_1[2], invertDirection(position_2[2])), board.get(position_2[0], position_2[1]));
 
                 BoardField field_2 = board.get(position_2[0], position_2[1]);
-                field_2.setTransitioned(invertDirection(position_1[2]));
-                field_2.setNeighbour(position_2[2], board.get(position_1[0], position_1[1]));
+                field_2.setNeighbour(new DirectionPair(position_2[2], invertDirection(position_1[2])), board.get(position_1[0], position_1[1]));
+
+                System.out.println(field_2);
             }
 
             // TODO: MAP RATING??
@@ -160,8 +164,10 @@ public class BoardManager {
     }
 
     private int[] calculateTransitionDestination(int key) {
-        int direction = key % 10, position = key / 10;
-        int column = position % width, row = position / width;
+        int direction = key % 10;
+        int position = key / 10;
+        int column = position % width;
+        int row = position / width;
         return new int[]{row, column, direction};
     }
 

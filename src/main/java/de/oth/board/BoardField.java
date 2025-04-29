@@ -1,6 +1,7 @@
 package de.oth.board;
 
 import java.util.HashMap;
+import java.util.Map;
 
 public class BoardField {
 
@@ -9,11 +10,11 @@ public class BoardField {
     private CharacterType characterType;
 
     /* Empty decides if a field is playable, meaning that a player can place on it  */
-    private boolean empty = true;
-    private int transitioned = -1;
+    private boolean empty = true, reachable = false;
 
     // Pointer to neighbour fields!
-    private final HashMap<Integer, BoardField> neighbours;
+    // key = {output_dir_1, output_dir_2}
+    private final NeighbourMap neighbours;
 
     public BoardField(int row, int column, char character) {
         this.row = row;
@@ -21,7 +22,7 @@ public class BoardField {
         this.character = character;
 
         this.characterType = CharacterType.getType(character);
-        this.neighbours = new HashMap<>();
+        this.neighbours = new NeighbourMap();
 
         // Set empty to true if it is a placeable, free field type
         setEmpty(this.characterType.isFieldState(FieldState.FREE));
@@ -37,15 +38,35 @@ public class BoardField {
     }
 
     public void setNeighbour(int direction, BoardField boardField) {
-        this.neighbours.put(direction, boardField);
+        this.neighbours.put(new DirectionPair(direction, direction), boardField);
+        boardField.setReachable(true);
     }
 
-    public HashMap<Integer, BoardField> getNeighbours() {
+    public void setNeighbour(DirectionPair direction, BoardField boardField) {
+        this.neighbours.put(direction, boardField);
+        boardField.setReachable(true);
+    }
+
+    public HashMap<DirectionPair, BoardField> getNeighbours() {
         return neighbours;
     }
 
     public BoardField getNeighbour(int direction) {
-        return getNeighbours().getOrDefault(direction, null);
+        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
+            if (entry.getKey().getOutDir() == direction) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    public BoardField getNeighbour2(int direction) {
+        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
+            if (entry.getKey().getInDir() == direction) {
+                return entry.getValue();
+            }
+        }
+        return null;
     }
 
     public boolean isEmpty() {
@@ -86,11 +107,11 @@ public class BoardField {
         return column;
     }
 
-    public int getTransitioned() {
-        return transitioned;
+    public boolean isReachable() {
+        return reachable;
     }
 
-    public void setTransitioned(int transitioned) {
-        this.transitioned = transitioned;
+    public void setReachable(boolean reachable) {
+        this.reachable = reachable;
     }
 }

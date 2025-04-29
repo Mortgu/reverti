@@ -37,13 +37,17 @@ public class MoveManager {
         }*/
 
         for (BoardField field : positions) {
+            if (field.getRow() == 20 && field.getColumn() == 15);
+
             System.out.print(field + "={");
             for (int direction = 0; direction < 8; direction++) {
                 System.out.print(direction + "=[");
                 BoardField next = field.getNeighbour(direction);
+                //direction = next.getNeighbours().
 
                 if (next != null && boardManager.hasTransition(field.getRow(), field.getColumn(), direction)) {
                     int[] dest = boardManager.getTransitionDestination(field.getRow(), field.getColumn(), direction);
+                    next = field.getNeighbour2(dest[2]);
                     direction = dest[2];
                 }
 
@@ -52,7 +56,7 @@ public class MoveManager {
 
                     if (boardManager.hasTransition(next.getRow(), next.getColumn(), direction)) {
                         int[] dest = boardManager.getTransitionDestination(next.getRow(), next.getColumn(), direction);
-                        next = next.getNeighbour(direction);
+                        next = next.getNeighbour2(dest[2]);
                         direction = dest[2];
                         continue;
                     }

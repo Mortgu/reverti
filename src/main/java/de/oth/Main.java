@@ -68,7 +68,7 @@ public class Main {
         moveManager.calculateValidMoves(boardManager.getPlayerIdentifier(), positions);
 
         //BoardField boardField = (BoardField) boardManager.getPlayerPositions().get(1).toArray()[0];
-        //System.out.println(boardField.getNeighbours().get(0).getNeighbours().get(0).isEmpty());
+        System.out.println(boardManager.getBoard().get(1, 1).getNeighbours().get(6));
         //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));
     }
 
