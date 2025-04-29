@@ -1,4 +1,4 @@
-package de.oth.board;
+package de.oth.board.utils;
 
 import java.util.Objects;
 

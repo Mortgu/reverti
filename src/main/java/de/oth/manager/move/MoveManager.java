@@ -2,9 +2,11 @@ package de.oth.manager.move;
 
 import de.oth.Main;
 import de.oth.board.*;
+import de.oth.board.types.CharacterType;
+import de.oth.board.types.FieldState;
 import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
-import java.util.Arrays;
+
 import java.util.HashSet;
 import java.util.Random;
 

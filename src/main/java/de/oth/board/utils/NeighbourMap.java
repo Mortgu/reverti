@@ -1,4 +1,6 @@
-package de.oth.board;
+package de.oth.board.utils;
+
+import de.oth.board.BoardField;
 
 import java.util.HashMap;
 

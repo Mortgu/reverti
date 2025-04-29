@@ -1,4 +1,4 @@
-package de.oth.board;
+package de.oth.board.types;
 
 /**
  * Represents the type of character on a game board.

@@ -1,11 +1,12 @@
 package de.oth.board;
 
+import de.oth.board.types.CharacterType;
+import de.oth.board.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 

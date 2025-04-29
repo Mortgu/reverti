@@ -2,6 +2,9 @@ package de.oth;
 
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.EvaluationManager;
+import de.oth.board.evaluation.InitialEvaluation;
+import de.oth.board.evaluation.SituationEvaluation;
 import de.oth.manager.move.MoveManager;
 import de.oth.utils.ArgumentUtilities;
 
@@ -14,7 +17,8 @@ public class Main {
     // Key = argument id (-p, -h, ...), Value = value
     private static HashMap<String, String> arguments;
 
-    private static BoardManager boardManager;
+    public static BoardManager boardManager;
+    public static EvaluationManager evaluationManager;
 
     public static void main(String[] args) {
         // handle command line arguments
@@ -60,6 +64,15 @@ public class Main {
                 "1 1 6 <-> 1 17 6";
 
         boardManager = new BoardManager(mapString, 1);
+        evaluationManager = new EvaluationManager(boardManager.getBoard());
+
+        // EVALUATION
+        evaluationManager.evaluate(new InitialEvaluation());
+        evaluationManager.evaluate(new SituationEvaluation());
+
+        System.out.println("Player score: " + evaluationManager.calculateRating(1));
+        System.out.println("Player score: " + evaluationManager.calculateRating(2));
+
         HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
         System.out.println(positions);
 
@@ -69,6 +82,11 @@ public class Main {
         HashSet<BoardField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
         System.out.println(validMoves);
 
+        evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap());
+        System.out.println("--------------------------------------------------------------------------------");
+        evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("InitialMap"));
+        System.out.println("--------------------------------------------------------------------------------");
+        evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("SituationMap"));
         //BoardField boardField = (BoardField) boardManager.getPlayerPositions().get(1).toArray()[0];
         //System.out.println(boardManager.getBoard().get(9, 10).getCharacter());
         //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));
@@ -84,5 +102,9 @@ public class Main {
 
     public static BoardManager getBoardManager() {
         return boardManager;
+    }
+
+    public static EvaluationManager getEvaluationManager() {
+        return evaluationManager;
     }
 }

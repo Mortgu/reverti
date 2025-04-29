@@ -1,5 +1,10 @@
 package de.oth.board;
 
+import de.oth.board.types.CharacterType;
+import de.oth.board.types.FieldState;
+import de.oth.board.utils.DirectionPair;
+import de.oth.board.utils.NeighbourMap;
+
 import java.util.HashMap;
 import java.util.Map;
 
