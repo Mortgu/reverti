@@ -16,7 +16,7 @@ import static java.lang.Integer.parseInt;
 public class BoardManager {
 
     private int playerCount;
-    private int overwriteStoneCount;
+    private int overrideStoneCount;
     private int bombCount, bombStrength;
     private int width, height;
 
@@ -42,7 +42,7 @@ public class BoardManager {
              BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
             playerCount = parseInt(bufferedReader.readLine().trim());
-            overwriteStoneCount = parseInt(bufferedReader.readLine().trim());
+            overrideStoneCount = parseInt(bufferedReader.readLine().trim());
 
             String[] bomb = bufferedReader.readLine().trim().split(" ");
             bombCount = parseInt(bomb[0]);
@@ -113,21 +113,17 @@ public class BoardManager {
 
             // Linking fields over transitions!
             for (int transition : transitions.keySet()) {
-                // First field and direction of transition
-                int[] position_1 = calculateTransitionDestination(transition);
+                int[] src = calculateTransitionCoordinates(transition);
+                int[] dest = calculateTransitionCoordinates(transitions.get(transition));
 
-                if (position_1[0] == 1 && position_1[1] == 1) {
-                    System.out.println(" ");
-                }
+                int src_row = src[0], src_column = src[1], src_dir = src[2];
+                int dest_row = dest[0], dest_column = dest[1], dest_dir = dest[2];
 
-                // Second field and direction of transition
-                int[] position_2 = calculateTransitionDestination(transitions.get(transition));
+                BoardField srcField = board.get(src_row, src_column);
+                BoardField destField = board.get(dest_row, dest_column);
 
-                BoardField field_1 = board.get(position_1[0], position_1[1]);
-                field_1.setNeighbour(new DirectionPair(position_1[2], invertDirection(position_2[2])), board.get(position_2[0], position_2[1]));
-
-                BoardField field_2 = board.get(position_2[0], position_2[1]);
-                field_2.setNeighbour(new DirectionPair(position_2[2], invertDirection(position_1[2])), board.get(position_1[0], position_1[1]));
+                srcField.setNeighbour(new DirectionPair(src_dir, invertDirection(dest_dir)), destField);
+                destField.setNeighbour(new DirectionPair(dest_dir, invertDirection(src_dir)), srcField);
             }
 
             // TODO: MAP RATING??
@@ -153,7 +149,7 @@ public class BoardManager {
     }
 
     public int[] getTransitionDestination(int row, int column, int direction) {
-        int[] dest = calculateTransitionDestination(getTransition(row, column, direction));
+        int[] dest = calculateTransitionCoordinates(getTransition(row, column, direction));
         return new int[]{dest[0], dest[1], invertDirection(dest[2])};
     }
 
@@ -170,7 +166,7 @@ public class BoardManager {
         return 10 * (row * width + column) + direction;
     }
 
-    private int[] calculateTransitionDestination(int key) {
+    private int[] calculateTransitionCoordinates(int key) {
         int direction = key % 10;
         int position = key / 10;
         int column = position % width;
@@ -180,13 +176,13 @@ public class BoardManager {
 
 
     // This functions decreases the overwriteStoneCount by 1
-    public void decreaseOverwriteStoneCount() {
-        overwriteStoneCount--;
+    public void decreaseOverrideStoneCount() {
+        overrideStoneCount--;
     }
 
     // This functions increases the overwriteStoneCount by 1
-    public void increaseOverwriteStoneCount() {
-        overwriteStoneCount++;
+    public void increaseOverrideStoneCount() {
+        overrideStoneCount++;
     }
 
     // This functions increases the bombCount by 1
@@ -202,8 +198,8 @@ public class BoardManager {
         return playerCount;
     }
 
-    public int getOverwriteStoneCount() {
-        return overwriteStoneCount;
+    public int getOverrideStoneCount() {
+        return overrideStoneCount;
     }
 
     public int getBombCount() {
@@ -231,11 +227,26 @@ public class BoardManager {
     }
 
     public HashSet<BoardField> getPlayerPosition(int player) {
-        return getPlayerPositions().get(player);
+        return playerPositions.get(player);
+    }
+
+    // Removes or adds a BoardField
+    public void updatePlayerPosition(int player, BoardField field) {
+        if (playerPositions.get(player).contains(field))
+            playerPositions.get(player).remove(field);
+        else playerPositions.get(player).add(field);
+    }
+
+    public void removePlayerPosition(int player, BoardField field) {
+        playerPositions.get(player).remove(field);
+    }
+
+    public void addPlayerPosition(int player, BoardField field) {
+        playerPositions.get(player).add(field);
     }
 
     public HashSet<BoardField> getCurrentPlayerPositions() {
-        return getPlayerPositions().get(getPlayerIdentifier());
+        return playerPositions.get(playerIdentifier);
     }
 
     public Board getBoard() {

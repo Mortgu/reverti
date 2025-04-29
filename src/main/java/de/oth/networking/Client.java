@@ -9,10 +9,14 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.Stone;
+import de.oth.board.types.CharacterType;
+import de.oth.board.utils.MoveField;
 import de.oth.manager.move.MoveManager;
 import de.oth.utils.BoardUtilities;
 
+import java.security.PrivilegedExceptionAction;
 import java.util.HashSet;
+import java.util.Set;
 
 public class Client {
    private Socket socket;
@@ -35,7 +39,7 @@ public class Client {
    public void connect(String ip, int port) {
       try {
          socket = new Socket(ip, port);
-         System.out.println("client: client connected succesfully");
+         //System.out.println("client: client connected succesfully");
 
          output = socket.getOutputStream();
          input = socket.getInputStream();
@@ -47,7 +51,7 @@ public class Client {
          sendMessage(myMessage);
 
       } catch (IOException e) {
-         System.out.println("client: failed to connect to server with error: " + e);
+        // System.out.println("client: failed to connect to server with error: " + e);
       }
    }
 
@@ -57,7 +61,7 @@ public class Client {
          output.close();
          input.close();
       } catch (IOException e) {
-         System.out.println("client: failed to stop client with error: " + e);
+        // System.out.println("client: failed to stop client with error: " + e);
       }
    }
 
@@ -90,14 +94,14 @@ public class Client {
       try {
          output.write(message.toByteArray());
       } catch (IOException e) {
-         System.out.println("client: failed to send message to server with error: " + e);
+         //System.out.println("client: failed to send message to server with error: " + e);
       }
    }
 
    /**
     * Reads in the bytes sent from the server and converts it into an object of
     * type <code> Message </code>.
-    * 
+    *
     * @return The <code> Message </code> object
     */
    public Message decodeMessage() {
@@ -107,22 +111,19 @@ public class Client {
       try {
          input.readNBytes(messageHeaderBytes, 0, 5);
          serverMessage = new Message(messageHeaderBytes);
-         System.out.println(
-               "client: server sent following message header: "
-                     + MessageParser.byteArrayToString(serverMessage.toByteArray()));
+         //System.out.println("client: server sent following message header: "
+         //            + MessageParser.byteArrayToString(serverMessage.toByteArray()));
          int messageLength = serverMessage.getLength();
-         System.out.println("client: content length is: " + messageLength);
+         //System.out.println("client: content length is: " + messageLength);
 
          messageContentBytes = new byte[messageLength];
          input.readNBytes(messageContentBytes, 0, messageLength);
-         System.out.println("client: OK. successfully read " + messageLength + " bytes");
+         //System.out.println("client: OK. successfully read " + messageLength + " bytes");
          serverMessage.setMessageContent(messageContentBytes);
-         System.out
-               .println(
-                     "client: server sent following bytes fully: "
-                           + MessageParser.byteArrayToString(serverMessage.toByteArray()));
+         //System.out.println("client: server sent following bytes fully: "
+           //                + MessageParser.byteArrayToString(serverMessage.toByteArray()));
       } catch (IOException e) {
-         System.out.println("client: failed to receive bytes from server with error: " + e);
+         //System.out.println("client: failed to receive bytes from server with error: " + e);
       }
 
       return serverMessage;
@@ -162,37 +163,38 @@ public class Client {
       // update playing board with new stone
       // check that sent playerID is NOT OUR OWN playerID
       if (move.getPlayerID() != playerID) {
+         BoardManager bm = Main.getBoardManager();
+         Board board = bm.getBoard();
          int row = move.getY(), column = move.getX();
 
-         System.out.println("player " + move.getPlayerID() + " moving to x,y = "
-               + move.getX() + "," + move.getY());
-         System.out.println("client: updating map with move..");
-         BoardField field = Main.getBoardManager().getBoard().get(row, column);
-         Main.getMoveManager().move(field, move.getPlayerID(), Main.getBoardManager().getBoard());
-         System.out.println("board after adding move:");
-         Main.getBoardManager().getBoard().print();
+         //System.out.printf("player %d moving to x,y = %d,%d\n", move.getPlayerID(), column, row);
+         //System.out.println("client: updating map with move..");
+
+         BoardField field = board.get(row, column);
+         Main.getMoveManager().move(new MoveField(field, false), move.getPlayerID(), board);
+
+         //System.out.println("board after adding move:");
+         board.print();
       }
    }
 
    public void receiveBombMove(Move move) {
-      System.out
-            .println("player " + move.getPlayerID() + " throwing bomb on x,y = "
-                  + move.getX() + "," + move.getY());
-      Main.getMoveManager().throwBomb(move);
+      //System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
+      Main.getMoveManager().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
    }
 
    public void receiveDisqualify(Message m) {
-      System.out.println("player " + m.getPlayerID() + " has been disqualified!");
+      //System.out.println("player " + m.getPlayerID() + " has been disqualified!");
       running = false;
    }
 
    public void receiveFirstPhaseEnding() {
-      System.out.println("Building phase has ended! Bomb phase starts now!");
+      //System.out.println("Building phase has ended! Bomb phase starts now!");
       currentPhase = GamePhase.ELIMINATION;
    }
 
    public void receiveSecondPhaseEnding() {
-      System.out.println("Elimination phase has ended! Game is over now!");
+      //System.out.println("Elimination phase has ended! Game is over now!");
       running = false;
    }
 
@@ -215,30 +217,38 @@ public class Client {
     */
    public void sendNormalMove() {
       HashSet<BoardField> playerPositions = Main.getBoardManager().getCurrentPlayerPositions();
-      System.out.println("positions: " + playerPositions);
+      System.out.println("player " + playerID + " positions: " + playerPositions.size());
+      System.out.println(playerPositions);
 
-      HashSet<BoardField> validMoves = Main.getMoveManager().calculateMoves(playerID, playerPositions);
-      System.out.println("valid moves: " + validMoves);
+      Set<MoveField> validMoves = Main.getMoveManager().calculateMoves(playerID, playerPositions);
+      System.out.println("valid positions: " + validMoves.size());
+      System.out.println(validMoves);
 
-      BoardField randomField = BoardUtilities.getRandomStone(validMoves);
+      MoveField randomMoveField = BoardUtilities.getRandomStone(validMoves);
+      BoardField randomField = randomMoveField.getBoardField();
       // randomField.getCharacterType().getServerByte()
 
       Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
       moveAnswer.setMoveAnswer(randomField);
-
-      Main.getMoveManager().move(randomField, playerID, Main.getBoardManager().getBoard());
-
       sendMessage(moveAnswer);
+
+      Main.getMoveManager().move(randomMoveField, playerID, Main.getBoardManager().getBoard());
 
      // Stone stone = new Stone(randomMove.getY(), randomMove.getX(), Main.getBoardManager().);
       //Main.getMoveManager().move(stone, playerID, Main.getBoardManager().getMap());
 
-      System.out.println(
-            "player " + playerID + " moving to x,y = " + randomField.getColumn()
-                  + "," + randomField.getRow());
+      //System.out.println(
+       //     "player " + playerID + " moving to x,y = " + randomField.getColumn()
+      //            + "," + randomField.getRow());
 
-      System.out.println("board after adding valid random stone:");
+      //System.out.println("board after adding valid random stone:");
       Main.getBoardManager().getBoard().print();
+
+      for (BoardField position : Main.getBoardManager().getPlayerPosition(playerID)) {
+         if (!position.isCharacterType(CharacterType.PLAYER)) {
+            System.err.println("Kein Spielstein an der Position: " + position);
+         }
+      }
    }
 
    /**
@@ -246,20 +256,23 @@ public class Client {
     * board
     */
    public void sendBombMove() {
-      System.out.println("sending elimination move");
+      //System.out.println("sending elimination move");
       if (Main.getBoardManager().getBombCount() > 0) {
-         Stone randomBomb = Main.getMoveManager().randomBomb();
-         Move bombMove = new Move(randomBomb.getColumn(), randomBomb.getRow(),
-               Move.SpecialStoneType.NORMAL, playerID);
+         BoardField randomBombPosition = Main.getMoveManager().getRandomBombPosition();
+
+         //Move bombMove = new Move(randomBombPosition.getColumn(), randomBombPosition.getRow(), Move.SpecialStoneType.NORMAL, playerID);
+
          Message bombMessageAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-         bombMessageAnswer.setMoveAnswer(bombMove);
-         System.out.println(
-               "player " + playerID + " throwing bomb on x,y = " + randomBomb.getColumn()
-                     + "," + randomBomb.getRow());
+         bombMessageAnswer.setMoveAnswer(randomBombPosition);
+
+         //System.out.println("player " + playerID + " throwing bomb on x,y = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
+
          sendMessage(bombMessageAnswer);
-         Main.getMoveManager().throwBomb(bombMove);
+
+         Main.getMoveManager().throwBomb(randomBombPosition);
+
       } else {
-         System.out.println("no bombs left to throw!");
+         //System.out.println("no bombs left to throw!");
       }
 
    }
@@ -269,7 +282,7 @@ public class Client {
     * converts it into a value that the server can interpret
     * Example: Stone is of type <code> BONUS </code> -> server expects either a 20
     * for an extra bomb or 21 for extra overwrite stone
-    * 
+    *
     * @param stone the stone which contains the type of field it is on
     * @return
     */

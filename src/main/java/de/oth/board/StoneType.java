@@ -99,7 +99,6 @@ public enum StoneType {
     EXPANSION('x') {
         @Override
         public void run(Board board) {
-            System.out.println("Expansion field!");
         }
 
         @Override
@@ -110,7 +109,6 @@ public enum StoneType {
     PLAYER('p') {
         @Override
         public void run(Board board) {
-            System.out.println("Player/Enemy stone!");
         }
 
         @Override

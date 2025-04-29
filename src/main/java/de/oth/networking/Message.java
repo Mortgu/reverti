@@ -209,9 +209,7 @@ public class Message {
         content[2] = extractByteFromInt(y, 2);
         content[3] = extractByteFromInt(y, 3);
 
-        CharacterType type = field.getCharacterType();
-        int test = type.getServerByte();
-        content[4] = extractByteFromInt(test, 3);
+        content[4] = extractByteFromInt(field.getCharacterType().getServerByte(), 3);
     }
 
 }

@@ -5,13 +5,12 @@ import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
 import de.oth.board.evaluation.InitialEvaluation;
 import de.oth.board.evaluation.SituationEvaluation;
+import de.oth.board.utils.MoveField;
 import de.oth.manager.move.MoveManager;
 import de.oth.networking.Client;
 import de.oth.utils.ArgumentUtilities;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.*;
 
 public class Main {
 
@@ -29,43 +28,41 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        System.out.println("IP: " + IP);
-        System.out.println("port: " + port);
-        Client client = new Client();
+   /*     Client client = new Client();
         client.connect(IP, port);
-        client.destroyYourEnemies();
-/*
-        String mapString = "2\n" +
+        client.destroyYourEnemies();//*/
+
+       String mapString = "2\n" +
                 "0\n" +
-                "1 4\n" +
+                "1 0\n" +
                 "21 21\n" +
                 "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
-                "- b b 2 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 c - \n" +
+                "- b 1 1 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 c - \n" +
                 "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                "- 0 0 c 0 0 - 0 0 0 0 0 0 0 - 0 0 x 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 2 0 0 0 - i 0 0 0 0 - \n" +
-                "- - - - - - - 0 0 0 0 2 0 0 - - - - - - - \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 \n" +
-                "0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 2 0 0 0 0 0 0 1 2 1 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 2 0 0 0 0 0 0 1 2 0 0 0 0 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 2 1 1 0 0 0 2 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 1 0 0 2 0 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 \n" +
+                "- 0 0 c 0 0 - 0 0 0 0 0 0 0 - 0 0 1 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 1 0 0 0 0 - 0 0 0 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 1 0 0 0 - 0 0 0 0 0 - \n" +
+                "- - - - - - - 0 0 0 0 1 0 2 - - - - - - - \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 2 2 2 2 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 2 2 2 0 0 0 0 1 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 2 0 2 0 0 0 1 0 0 - 2 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 2 0 0 1 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - - - - - \n" +
                 "- 0 0 x 0 0 - 0 0 0 0 0 0 1 0 0 - 0 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
-                "- i 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
+                "- 0 0 0 0 1 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
                 "- - - - - - - 0 0 0 0 0 0 0 0 1 - - - - - \n" +
                 "5 1 2 <-> 15 20 2\n" +
                 "19 10 5 <-> 5 18 3\n" +
                 "19 5 4 <-> 19 17 0\n" +
                 "1 1 6 <-> 1 17 6";
 
-        boardManager = new BoardManager(mapString, 2);
+        boardManager = new BoardManager(mapString, 1);
         evaluationManager = new EvaluationManager(boardManager.getBoard());
 
         // EVALUATION
@@ -81,10 +78,11 @@ public class Main {
         MoveManager moveManager = new MoveManager(boardManager.getBoard());
 
         boardManager.getBoard().print();
-        HashSet<BoardField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
-        System.out.println(validMoves);
-        moveManager.move(boardManager.getBoard().get(12, 10), 2, boardManager.getBoard());
-        boardManager.getBoard().print();
+        Set<MoveField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
+        System.out.println("validMoves: " + validMoves);
+        //System.out.println(moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions));
+        //moveManager.move(new MoveField(boardManager.getBoard().get(17, 4)), 2, boardManager.getBoard());
+       // boardManager.getBoard().print();
 
         //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap());
         //System.out.println("--------------------------------------------------------------------------------");

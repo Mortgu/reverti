@@ -7,6 +7,7 @@ import de.oth.board.utils.NeighbourMap;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class BoardField {
 
@@ -38,6 +39,19 @@ public class BoardField {
         return "(" + column + ", " + row + ')';
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        BoardField field = (BoardField) obj;
+        return column == field.column && row == field.row;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(row, column);
+    }
+
     public BoardField(int row, int column) {
         this(row, column, '0');
     }
@@ -52,7 +66,15 @@ public class BoardField {
         boardField.setReachable(true);
     }
 
-    public boolean isPlayer(int player) {
+    public boolean isAFieldOfAPlayer() {
+        if (!Character.isDigit(character)) return false;
+        if (Character.getNumericValue(character) > 8 || Character.getNumericValue(character) < 1)
+            return false;
+        if (isCharacterType(CharacterType.EXPANSION)) return true;
+        return true;
+    }
+
+    public boolean isFieldOfPlayer(int player) {
         if (isCharacterType(CharacterType.EXPANSION)) return true;
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
             return false;
