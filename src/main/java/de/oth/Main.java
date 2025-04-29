@@ -6,6 +6,7 @@ import de.oth.board.EvaluationManager;
 import de.oth.board.evaluation.InitialEvaluation;
 import de.oth.board.evaluation.SituationEvaluation;
 import de.oth.manager.move.MoveManager;
+import de.oth.networking.Client;
 import de.oth.utils.ArgumentUtilities;
 
 import java.util.Arrays;
@@ -19,6 +20,7 @@ public class Main {
 
     public static BoardManager boardManager;
     public static EvaluationManager evaluationManager;
+    public static MoveManager moveManager;
 
     public static void main(String[] args) {
         // handle command line arguments
@@ -38,7 +40,7 @@ public class Main {
                 "1 4\n" +
                 "21 21\n" +
                 "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
-                "- b b 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 c - \n" +
+                "- b b 2 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 c - \n" +
                 "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
                 "- 0 0 c 0 0 - 0 0 0 0 0 0 0 - 0 0 x 0 0 - \n" +
                 "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
@@ -70,23 +72,25 @@ public class Main {
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
 
-        System.out.println("Player score: " + evaluationManager.calculateRating(1));
-        System.out.println("Player score: " + evaluationManager.calculateRating(2));
+        //System.out.println("Player score: " + evaluationManager.calculateRating(1));
+       // System.out.println("Player score: " + evaluationManager.calculateRating(2));
 
         HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
-        System.out.println(positions);
+        //System.out.println(positions);
 
         MoveManager moveManager = new MoveManager(boardManager.getBoard());
 
         boardManager.getBoard().print();
         HashSet<BoardField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
         System.out.println(validMoves);
+        moveManager.move(boardManager.getBoard().get(1, 2), 1, boardManager.getBoard());
+        boardManager.getBoard().print();
 
-        evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap());
-        System.out.println("--------------------------------------------------------------------------------");
-        evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("InitialMap"));
-        System.out.println("--------------------------------------------------------------------------------");
-        evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("SituationMap"));
+        //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap());
+        //System.out.println("--------------------------------------------------------------------------------");
+        //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("InitialMap"));
+        //System.out.println("--------------------------------------------------------------------------------");
+        //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap("SituationMap"));
         //BoardField boardField = (BoardField) boardManager.getPlayerPositions().get(1).toArray()[0];
         //System.out.println(boardManager.getBoard().get(9, 10).getCharacter());
         //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));
@@ -106,5 +110,21 @@ public class Main {
 
     public static EvaluationManager getEvaluationManager() {
         return evaluationManager;
+    }
+
+    public static void setBoardManager(BoardManager boardManager) {
+        Main.boardManager = boardManager;
+    }
+
+    public static void setEvaluationManager(EvaluationManager evaluationManager) {
+        Main.evaluationManager = evaluationManager;
+    }
+
+    public static MoveManager getMoveManager() {
+        return moveManager;
+    }
+
+    public static void setMoveManager(MoveManager moveManager) {
+        Main.moveManager = moveManager;
     }
 }

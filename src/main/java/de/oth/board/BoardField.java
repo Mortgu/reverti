@@ -52,6 +52,14 @@ public class BoardField {
         boardField.setReachable(true);
     }
 
+    public boolean isPlayer(int player) {
+        if (isCharacterType(CharacterType.EXPANSION)) return true;
+        if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
+            return false;
+        int numericValue = Character.getNumericValue(character);
+        return numericValue == player;
+    }
+
     public boolean isEnemyOf(int player) {
         if (isCharacterType(CharacterType.EXPANSION)) return true;
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
