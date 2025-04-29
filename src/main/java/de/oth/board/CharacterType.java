@@ -15,7 +15,7 @@ public enum CharacterType {
     PLAYER(FieldState.BLOCKED, 'd');
 
     private final FieldState fieldState;
-    private final char symbol;
+    private char symbol;
 
     CharacterType(FieldState fieldState, char symbol) {
         this.fieldState = fieldState;
@@ -38,5 +38,13 @@ public enum CharacterType {
 
     public FieldState getFieldState() {
         return fieldState;
+    }
+
+    public void setSymbol(char symbol) {
+        this.symbol = symbol;
+    }
+
+    public char getSymbol() {
+        return symbol;
     }
 }

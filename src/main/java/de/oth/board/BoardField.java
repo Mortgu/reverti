@@ -47,6 +47,14 @@ public class BoardField {
         boardField.setReachable(true);
     }
 
+    public boolean isEnemyOf(int player) {
+        if (isCharacterType(CharacterType.EXPANSION)) return true;
+        if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
+            return false;
+        int numericValue = Character.getNumericValue(character);
+        return numericValue != player;
+    }
+
     public HashMap<DirectionPair, BoardField> getNeighbours() {
         return neighbours;
     }
@@ -59,6 +67,25 @@ public class BoardField {
         }
         return null;
     }
+
+    public DirectionPair getDirectionPair(BoardField boardField) {
+        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
+            if (entry.getValue().equals(boardField)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    public DirectionPair getDirectionPair() {
+        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
+            if (entry.getValue().equals(this)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
 
     public BoardField getNeighbour2(int direction) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {

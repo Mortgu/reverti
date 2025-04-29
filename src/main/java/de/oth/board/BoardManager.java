@@ -67,9 +67,17 @@ public class BoardManager {
                     if (Character.isDigit(currentCharacter)) {
                         int numericValue = Character.getNumericValue(currentCharacter);
                         if (numericValue > 0) {
+                            //System.out.println("numericValue : " + numericValue + " " + (char) ('0' + numericValue) + " " + currentField);
+                            currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
                             playerPositions.computeIfAbsent(numericValue, k -> new HashSet<>());
                             playerPositions.get(numericValue).add(currentField);
                         }
+                    }
+
+                    // Store positions of expansion stones in player HashMap as the 9th player!
+                    if (currentField.isCharacterType(CharacterType.EXPANSION)) {
+                        playerPositions.computeIfAbsent(9, k -> new HashSet<>());
+                        playerPositions.get(9).add(currentField);
                     }
 
                     // Linking every field to every next field!
@@ -119,8 +127,6 @@ public class BoardManager {
 
                 BoardField field_2 = board.get(position_2[0], position_2[1]);
                 field_2.setNeighbour(new DirectionPair(position_2[2], invertDirection(position_1[2])), board.get(position_1[0], position_1[1]));
-
-                System.out.println(field_2);
             }
 
             // TODO: MAP RATING??
@@ -221,6 +227,10 @@ public class BoardManager {
 
     public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
         return playerPositions;
+    }
+
+    public HashSet<BoardField> getPlayerPosition(int player) {
+        return getPlayerPositions().get(player);
     }
 
     public HashSet<BoardField> getCurrentPlayerPositions() {

@@ -16,56 +16,118 @@ public class MoveManager {
         this.board = board;
     }
 
+    public HashSet<BoardField> calculateMoves(int player, HashSet<BoardField> positions) {
+        HashSet<BoardField> moves = new HashSet<>();
+        BoardManager boardManager = Main.getBoardManager();
+
+        for (BoardField boardField : positions) {
+            if (boardField.getRow() == 9 && boardField.getColumn() == 11) {
+                System.out.println(" ");
+            }
+            // if (boardManager.getOverwriteStoneCount() > 0) { }
+            for (int direction = 0; direction < 8; direction++) {
+                HashSet<BoardField> res = calculate(boardField, player, direction);
+                moves.addAll(res);
+            }
+        }
+
+        // Add all expansion stone positions to moves list.
+        if (boardManager.getOverwriteStoneCount() > 0) {
+            moves.addAll(boardManager.getPlayerPosition(9));
+        }
+
+        return moves;
+    }
+
+    /**
+     *
+     * @param position = A BoardField Object with coordinates to one of our stones
+     * @param player
+     * @param direction
+     * @return
+     */
+    private HashSet<BoardField> calculate(BoardField position, int player, int direction) {
+        HashSet<BoardField> result = new HashSet<>();
+        BoardManager boardManager = Main.getBoardManager();
+
+        BoardField neighbour = position.getNeighbour(direction);
+
+
+
+        // Handle transitions at the starting position
+        if (boardManager.hasTransition(position.getRow(), position.getColumn(), direction)) {
+            if (neighbour.getDirectionPair(position) != null) {
+                direction = neighbour.getDirectionPair(position).getInDir();
+            }
+        }
+
+        boolean enclosedEnemy = false;
+
+        // Check for jumps over enemy pieces
+        while (neighbour != null && !neighbour.equals(position) && neighbour.isEnemyOf(player)) {
+            if (enclosedEnemy && boardManager.getOverwriteStoneCount() > 0) {
+                result.add(neighbour);
+            }
+
+            enclosedEnemy = true;
+
+            if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                int[] dest = boardManager.getTransitionDestination(neighbour.getRow(), neighbour.getColumn(), direction);
+                BoardField target = board.get(dest[0], dest[1]);
+                if (target != null && neighbour.getDirectionPair(target) != null) {
+                    direction = neighbour.getDirectionPair(target).getInDir();
+                    neighbour = neighbour.getNeighbour(neighbour.getDirectionPair(target).getOutDir());
+                    continue;
+                }
+            }
+
+            // Goto next neighbour in direction
+            neighbour = neighbour.getNeighbour(direction);
+        }
+
+        if (neighbour != null && boardManager.getOverwriteStoneCount() > 0 && neighbour.isCharacterType(CharacterType.PLAYER) && enclosedEnemy) {
+            int id = Character.getNumericValue(neighbour.getCharacter());
+            if (player == id) {
+                result.add(neighbour);
+            }
+        }
+
+        // Check for a valid move (free field after jumping enemies)
+        if (neighbour != null && neighbour.getCharacterType().isFieldState(FieldState.FREE) && enclosedEnemy) {
+            result.add(neighbour);
+        }
+
+        return result;
+    }
+
     public HashSet<Stone> calculateValidMoves(int player, HashSet<BoardField> positions) {
         HashSet<Stone> validMoves = new HashSet<>();
         BoardManager boardManager = Main.getBoardManager();
-/*
-        if (boardManager.getOverwriteStoneCount() >= 1) {
-            for (int row = 0; row < map.length; row++) {
-                for (int column = 0; column < map[0].length; column++) {
-                    if (boardManager.getBoard().get(row, column).getCharacterType() == CharacterType.EXPANSION) {
-                        Stone stone = new Stone(row, column, boardManager.getBoard());
-                        stone.setNeedOverwriteStone(true);
-                        validMoves.add(stone);
-                    }
-
-                    if (boardManager.getBoard().get(row, column).getCharacter() == 'x') {
-
-                    }
-                }
-            }
-        }*/
 
         for (BoardField field : positions) {
-            if (field.getRow() == 20 && field.getColumn() == 15);
-
-            System.out.print(field + "={");
             for (int direction = 0; direction < 8; direction++) {
-                System.out.print(direction + "=[");
                 BoardField next = field.getNeighbour(direction);
-                //direction = next.getNeighbours().
 
-                if (next != null && boardManager.hasTransition(field.getRow(), field.getColumn(), direction)) {
-                    int[] dest = boardManager.getTransitionDestination(field.getRow(), field.getColumn(), direction);
-                    next = field.getNeighbour2(dest[2]);
-                    direction = dest[2];
+                if (boardManager.hasTransition(field.getRow(), field.getColumn(), direction)) {
+                    if (next.getDirectionPair(field) != null) {
+                        direction = next.getDirectionPair(field).getInDir();
+                    }
                 }
 
                 while (next != null) {
-                    System.out.print(next + ", ");
-
                     if (boardManager.hasTransition(next.getRow(), next.getColumn(), direction)) {
                         int[] dest = boardManager.getTransitionDestination(next.getRow(), next.getColumn(), direction);
-                        next = next.getNeighbour2(dest[2]);
-                        direction = dest[2];
-                        continue;
+                        BoardField target = board.get(dest[0], dest[1]);
+                        if (next.getDirectionPair(target) != null) {
+                            direction = next.getDirectionPair(target).getInDir();
+                            next = next.getNeighbour(next.getDirectionPair(target).getOutDir());
+                            continue;
+                        }
                     }
 
                     next = next.getNeighbour(direction);
                 }
-                System.out.print("]");
             }
-            System.out.print("}\n");
         }
 
         for (BoardField position : positions) {

@@ -30,7 +30,7 @@ public class Main {
         client.destroyYourEnemies();*/
 
         String mapString = "2\n" +
-                "1\n" +
+                "0\n" +
                 "1 4\n" +
                 "21 21\n" +
                 "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
@@ -42,10 +42,10 @@ public class Main {
                 "- - - - - - - 0 0 0 0 2 0 0 - - - - - - - \n" +
                 "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 \n" +
                 "0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 2 0 0 0 0 0 0 1 2 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 2 0 0 0 0 0 0 1 2 1 0 0 0 0 0 0 0 0 0 \n" +
                 "0 0 0 2 0 0 0 0 0 0 1 2 0 0 0 0 0 0 - 0 0 \n" +
                 "0 0 0 0 0 0 0 0 0 2 0 1 0 0 0 2 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 1 0 0 2 0 0 0 - 0 0 \n" +
                 "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 \n" +
                 "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
@@ -61,14 +61,16 @@ public class Main {
 
         boardManager = new BoardManager(mapString, 1);
         HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
+        System.out.println(positions);
 
         MoveManager moveManager = new MoveManager(boardManager.getBoard());
 
         boardManager.getBoard().print();
-        moveManager.calculateValidMoves(boardManager.getPlayerIdentifier(), positions);
+        HashSet<BoardField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
+        System.out.println(validMoves);
 
         //BoardField boardField = (BoardField) boardManager.getPlayerPositions().get(1).toArray()[0];
-        System.out.println(boardManager.getBoard().get(1, 1).getNeighbours().get(6));
+        //System.out.println(boardManager.getBoard().get(9, 10).getCharacter());
         //System.out.println(boardManager.getBoard().get(1, 5).getNeighbour(2).getNeighbour(2));
     }
 
