@@ -46,7 +46,8 @@ public class Client {
          sendMessage(myMessage);
 
       } catch (IOException e) {
-         System.out.println("client: failed to connect to server with error: " + e);
+         System.out.println("client: failed to connect to server! Check if the server is running first!");
+         System.exit(0);
       }
    }
 
