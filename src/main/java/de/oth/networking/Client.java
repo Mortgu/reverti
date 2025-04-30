@@ -244,7 +244,7 @@ public class Client {
       //System.out.println("board after adding valid random stone:");
       Main.getBoardManager().getBoard().print();
 
-      for (BoardField position : Main.getBoardManager().getPlayerPosition(playerID)) {
+      for (BoardField position : Main.getBoardManager().getBoard().getPositionsOf(playerID)) {
          if (!position.isCharacterType(CharacterType.PLAYER)) {
             System.err.println("Kein Spielstein an der Position: " + position);
          }

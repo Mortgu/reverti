@@ -1,11 +1,18 @@
 package de.oth.board;
 
+import java.util.HashMap;
+import java.util.HashSet;
+
 public class Board {
 
     private final int width, height;
     private final BoardField[][] map;
 
+    private final HashMap<Integer, HashSet<BoardField>> playerPositions;
+
     public Board(int width, int height) {
+        this.playerPositions = new HashMap<>();
+
         this.width = width;
         this.height = height;
         this.map = new BoardField[height][width];
@@ -17,18 +24,40 @@ public class Board {
         }
     }
 
+    /// DEEP COPY CONSTRUCTOR
     public Board(Board board) {
+        this.playerPositions = new HashMap<>();
+        for (var entry : board.getPlayerPositions().entrySet()) {
+            HashSet<BoardField> newSet = new HashSet<>();
+            for (BoardField field : entry.getValue()) {
+                newSet.add(new BoardField(field)); // <-- tiefe Kopie!
+            }
+            this.playerPositions.put(entry.getKey(), newSet);
+        }
+
         this.width = board.getWidth();
         this.height = board.getHeight();
 
         // Deep copy of map
         this.map = new BoardField[height][width];
-
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
-                this.map[row][column] = board.get(row, column);
+                this.map[row][column] = new BoardField(board.get(row, column));
             }
         }
+    }
+
+    public void addPlayerPosition(int player, BoardField position) {
+        this.playerPositions.computeIfAbsent(player, k -> new HashSet<>())
+                .add(position);
+    }
+
+    public void removePlayerPosition(int player, BoardField position) {
+        this.getPlayerPositions().get(player).remove(position);
+    }
+
+    public HashSet<BoardField> getPositionsOf(int player) {
+        return getPlayerPositions().get(player);
     }
 
     public void print() {
@@ -55,6 +84,10 @@ public class Board {
 
     public boolean inBounds(int row, int column) {
         return column >= 0 && column < width && row >= 0 && row < height;
+    }
+
+    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
+        return playerPositions;
     }
 
     public BoardField[][] getMap() {

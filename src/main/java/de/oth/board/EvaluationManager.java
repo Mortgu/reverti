@@ -3,7 +3,6 @@ package de.oth.board;
 import java.util.HashMap;
 import java.util.HashSet;
 
-import de.oth.Main;
 import de.oth.board.evaluation.EvaluationMethod;
 
 public class EvaluationManager {
@@ -30,7 +29,7 @@ public class EvaluationManager {
     public int calculateRating(int player) {
         int score = 0;
 
-        HashSet<BoardField> positions = Main.getBoardManager().getPlayerPosition(player);
+        HashSet<BoardField> positions = board.getPositionsOf(player);
 
         for (BoardField field : positions) {
             int row = field.getRow(), column = field.getColumn();

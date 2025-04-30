@@ -13,6 +13,7 @@ public class BoardField {
 
     private final int row, column;
     private char character;
+    private int score = 0;
     private CharacterType characterType;
 
     /* Empty decides if a field is playable, meaning that a player can place on it  */
@@ -32,6 +33,18 @@ public class BoardField {
 
         // Set empty to true if it is a placeable, free field type
         setEmpty(this.characterType.isFieldState(FieldState.FREE));
+    }
+
+    public BoardField(BoardField other) {
+        this.row = other.row;
+        this.column = other.column;
+        this.character = other.character;
+        this.score = other.score;
+        this.characterType = other.characterType;
+        this.empty = other.empty;
+        this.reachable = other.reachable;
+
+        this.neighbours = new NeighbourMap(); // wichtig: KEINE Referenzübernahme
     }
 
     @Override
@@ -175,5 +188,13 @@ public class BoardField {
 
     public void setReachable(boolean reachable) {
         this.reachable = reachable;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
     }
 }

@@ -20,10 +20,9 @@ public class BoardManager {
     private int bombCount, bombStrength;
     private int width, height;
 
-    private Board board;
+    private final Board board;
 
     private HashMap<Integer, Integer> transitions;
-    private final HashMap<Integer, HashSet<BoardField>> playerPositions;
 
     private final int playerIdentifier;
 
@@ -35,7 +34,6 @@ public class BoardManager {
      */
     public BoardManager(String mapString, int playerIdentifier) {
         this.playerIdentifier = playerIdentifier;
-        this.playerPositions = new HashMap<>();
         this.transitions = new HashMap<>();
 
         try (StringReader stringReader = new StringReader(mapString);
@@ -70,15 +68,17 @@ public class BoardManager {
                         if (numericValue > 0) {
                             //System.out.println("numericValue : " + numericValue + " " + (char) ('0' + numericValue) + " " + currentField);
                             currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
-                            playerPositions.computeIfAbsent(numericValue, k -> new HashSet<>());
-                            playerPositions.get(numericValue).add(currentField);
+                            //playerPositions.computeIfAbsent(numericValue, k -> new HashSet<>());
+                            //playerPositions.get(numericValue).add(currentField);
+                            board.addPlayerPosition(numericValue, currentField);
                         }
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
                     if (currentField.isCharacterType(CharacterType.EXPANSION)) {
-                        playerPositions.computeIfAbsent(9, k -> new HashSet<>());
-                        playerPositions.get(9).add(currentField);
+                        //playerPositions.computeIfAbsent(9, k -> new HashSet<>());
+                        //playerPositions.get(9).add(currentField);
+                        board.addPlayerPosition(9, currentField);
                     }
 
                     // Linking every field to every next field!
@@ -136,7 +136,6 @@ public class BoardManager {
     public BoardManager(Board board, int playerIdentifier) {
         this.board = board;
         this.playerIdentifier = playerIdentifier;
-        this.playerPositions = new HashMap<>();
     }
 
     /* Transition functions */
@@ -222,31 +221,8 @@ public class BoardManager {
         return transitions;
     }
 
-    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
-        return playerPositions;
-    }
-
-    public HashSet<BoardField> getPlayerPosition(int player) {
-        return playerPositions.get(player);
-    }
-
-    // Removes or adds a BoardField
-    public void updatePlayerPosition(int player, BoardField field) {
-        if (playerPositions.get(player).contains(field))
-            playerPositions.get(player).remove(field);
-        else playerPositions.get(player).add(field);
-    }
-
-    public void removePlayerPosition(int player, BoardField field) {
-        playerPositions.get(player).remove(field);
-    }
-
-    public void addPlayerPosition(int player, BoardField field) {
-        playerPositions.get(player).add(field);
-    }
-
     public HashSet<BoardField> getCurrentPlayerPositions() {
-        return playerPositions.get(playerIdentifier);
+        return this.board.getPlayerPositions().get(playerIdentifier);
     }
 
     public Board getBoard() {

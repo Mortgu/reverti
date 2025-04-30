@@ -42,7 +42,7 @@ public enum CharacterType {
             for (int currentPlayerId = 1; currentPlayerId <= playerCount; currentPlayerId++) {
                 int targetPlayerId = (currentPlayerId % playerCount) + 1;
 
-                HashSet<BoardField> currentStones = boardManager.getPlayerPosition(currentPlayerId);
+                HashSet<BoardField> currentStones = board.getPositionsOf(currentPlayerId);
                 for (BoardField field : currentStones) {
                     fieldToNewPlayerId.put(field, targetPlayerId);
                 }

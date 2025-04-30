@@ -1,10 +1,13 @@
 package de.oth;
 
+import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
 import de.oth.board.evaluation.InitialEvaluation;
 import de.oth.board.evaluation.SituationEvaluation;
+import de.oth.board.tree.Minimax;
+import de.oth.board.tree.TreeResult;
 import de.oth.board.utils.MoveField;
 import de.oth.manager.move.MoveManager;
 import de.oth.networking.Client;
@@ -63,19 +66,24 @@ public class Main {
                 "1 1 6 <-> 1 17 6";
 
         boardManager = new BoardManager(mapString, 1);
-        evaluationManager = new EvaluationManager(boardManager.getBoard());
 
+        evaluationManager = new EvaluationManager(boardManager.getBoard());
         // EVALUATION
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
+
+        moveManager = new MoveManager(boardManager.getBoard());
+
+        Minimax minimax = new Minimax();
+        TreeResult bestField = minimax.minimax(3, 1, new Board(boardManager.getBoard()));
+        System.out.println(bestField);
+
 
         //System.out.println("Player score: " + evaluationManager.calculateRating(1));
        // System.out.println("Player score: " + evaluationManager.calculateRating(2));
 
         HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
         //System.out.println(positions);
-
-        MoveManager moveManager = new MoveManager(boardManager.getBoard());
 
         boardManager.getBoard().print();
         Set<MoveField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);

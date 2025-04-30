@@ -30,7 +30,10 @@ public class InitialEvaluation implements EvaluationMethod {
                 init[row][column] = 10;
 
                 if (!board.get(row, column).isCharacterType(CharacterType.WALL)) {
-                    init[row][column] = initialRateField(row, column);
+                    int score = initialRateField(row, column);
+
+                    init[row][column] = score;
+                    board.get(row, column).setScore(score);
                 }
             }
         }
