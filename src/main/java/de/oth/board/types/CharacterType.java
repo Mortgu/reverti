@@ -35,7 +35,7 @@ public enum CharacterType {
         public void run(Board board) {
             System.out.println("inverse!");
             BoardManager boardManager = Main.getBoardManager();
-            int playerCount = boardManager.getPlayerCount();
+            int playerCount = board.getPlayerCount();
 
             Map<BoardField, Integer> fieldToNewPlayerId = new HashMap<>();
 
@@ -62,7 +62,7 @@ public enum CharacterType {
             BoardManager boardManager = Main.getBoardManager();
 
             // DEFAULT SWITCH WITH NEXT PLAYER
-            setServerByte((boardManager.getPlayerIdentifier() % boardManager.getPlayerCount()) + 1);
+            setServerByte((boardManager.getPlayerIdentifier() % board.getPlayerCount()) + 1);
         }
     },
 
@@ -77,7 +77,7 @@ public enum CharacterType {
         @Override
         public void run(Board board) {
             // DEFAULT CURRENTLY GET EXTRA BOMB
-            Main.getBoardManager().increaseBombCount();
+            board.increaseBombCount();
         }
     },
 

@@ -9,9 +9,12 @@ import de.oth.board.evaluation.SituationEvaluation;
 import de.oth.board.tree.Minimax;
 import de.oth.board.tree.TreeResult;
 import de.oth.board.utils.MoveField;
+import de.oth.manager.move.MoveHandler;
 import de.oth.manager.move.MoveManager;
 import de.oth.networking.Client;
+import de.oth.networking.Move;
 import de.oth.utils.ArgumentUtilities;
+import de.oth.utils.BoardUtilities;
 
 import java.util.*;
 
@@ -59,7 +62,7 @@ public class Main {
                "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - 2 2 2 - \n" +
                "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - 2 2 2 - \n" +
                "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - 2 2 2 - \n" +
-               "- - - - - - - 2 2 2 2 2 2 2 2 2 - - - - - \n" +
+               "- - - - - - - 2 2 2 2 2 2 2 2 1 - - - - - \n" +
                "5 1 2 <-> 15 20 2\n" +
                "19 10 5 <-> 5 18 3\n" +
                "19 5 4 <-> 19 17 0\n" +
@@ -71,24 +74,33 @@ public class Main {
         // EVALUATION
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
-        System.out.println(evaluationManager.calculateRating(1));
 
-        moveManager = new MoveManager(boardManager.getBoard());
+        moveManager = new MoveManager(boardManager.getBoard(), boardManager);
+        MoveHandler moveHandler = new MoveHandler(boardManager);
 
-        Minimax minimax = new Minimax();
-        TreeResult bestField = minimax.minimax(3, 1, new Board(boardManager.getBoard()));
-        System.out.println(bestField);
+        /*Minimax minimax = new Minimax();
+        Board copyBoard = new Board(boardManager.getBoard());
+        TreeResult bestField = minimax.minimax(3, 1, copyBoard, boardManager);
+        System.out.println(bestField);*/
 
-
-        //System.out.println("Player score: " + evaluationManager.calculateRating(1));
-       // System.out.println("Player score: " + evaluationManager.calculateRating(2));
+        BoardField field = boardManager.getBoard().get(1, 1);
+        BoardField field2 = boardManager.getBoard().get(17, 1);
+        BoardField field3 = boardManager.getBoard().get(1, 5);
+        BoardField field4 = boardManager.getBoard().get(20, 15);
+        System.out.println();
 
         HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
-        //System.out.println(positions);
+        HashSet<BoardField> stones = moveHandler.getMoves(boardManager.getPlayerIdentifier(), positions);
+        System.out.println(stones);
+        System.out.println(stones.size());
+
+        BoardField random = BoardUtilities.getRandomStone(stones);
+        System.out.println("Random Field: " + random);
+        moveHandler.move(boardManager.getBoard().get(17, 1), boardManager.getPlayerIdentifier());
 
         boardManager.getBoard().print();
-        Set<MoveField> validMoves = moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions);
-        System.out.println("validMoves: " + validMoves);
+
+
         //System.out.println(moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions));
         //moveManager.move(new MoveField(boardManager.getBoard().get(17, 4)), 2, boardManager.getBoard());
        // boardManager.getBoard().print();

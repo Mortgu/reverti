@@ -8,6 +8,9 @@ public class Board {
     private final int width, height;
     private final BoardField[][] map;
 
+    private int playerCount, overrideStoneCount;
+    private int bombCount, bombStrength;
+
     private final HashMap<Integer, HashSet<BoardField>> playerPositions;
 
     public Board(int width, int height) {
@@ -45,6 +48,11 @@ public class Board {
                 this.map[row][column] = new BoardField(board.get(row, column));
             }
         }
+
+        this.overrideStoneCount = board.getOverrideStoneCount();
+        this.bombCount = board.getBombCount();
+        this.bombStrength = board.getBombStrength();
+        this.playerCount = board.getPlayerCount();
     }
 
     public void addPlayerPosition(int player, BoardField position) {
@@ -71,6 +79,7 @@ public class Board {
         }
     }
 
+    // Fügt ein Feld dem Board hinzu
     public void add(BoardField boardField) {
         map[boardField.getRow()][boardField.getColumn()] = boardField;
     }
@@ -102,5 +111,56 @@ public class Board {
 
     public int getHeight() {
         return height;
+    }
+
+    public boolean hasOverrideStones() {
+        return overrideStoneCount > 0;
+    }
+
+    // This functions decreases the overwriteStoneCount by 1
+    public void decreaseOverrideStoneCount() {
+        overrideStoneCount--;
+    }
+
+    // This functions increases the overwriteStoneCount by 1
+    public void increaseOverrideStoneCount() {
+        overrideStoneCount++;
+    }
+
+    public int getOverrideStoneCount() {
+        return overrideStoneCount;
+    }
+
+    public void setOverrideStoneCount(int overrideStoneCount) {
+        this.overrideStoneCount = overrideStoneCount;
+    }
+
+    public int getPlayerCount() {
+        return playerCount;
+    }
+
+    public void setPlayerCount(int playerCount) {
+        this.playerCount = playerCount;
+    }
+
+    public int getBombCount() {
+        return bombCount;
+    }
+
+    public void setBombCount(int bombCount) {
+        this.bombCount = bombCount;
+    }
+
+    // This functions increases the bombCount by 1
+    public void increaseBombCount() {
+        bombCount++;
+    }
+
+    public int getBombStrength() {
+        return bombStrength;
+    }
+
+    public void setBombStrength(int bombStrength) {
+        this.bombStrength = bombStrength;
     }
 }

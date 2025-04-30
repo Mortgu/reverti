@@ -11,6 +11,12 @@ public class DirectionPair {
         this.inDir = inDir;
     }
 
+    // Copy Constructor
+    public DirectionPair(DirectionPair other) {
+        this.inDir = other.inDir;
+        this.outDir = other.outDir;
+    }
+
     public int getOutDir() {
         return outDir;
     }

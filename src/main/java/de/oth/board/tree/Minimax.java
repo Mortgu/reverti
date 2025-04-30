@@ -3,10 +3,13 @@ package de.oth.board.tree;
 import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
 import de.oth.board.evaluation.InitialEvaluation;
 import de.oth.board.utils.MoveField;
 import de.oth.manager.move.MoveManager;
+
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -23,14 +26,20 @@ public class Minimax {
      * @param board The current state of the game board.
      * @return A TreeResult object containing the score and the best move for the player.
      */
-    public TreeResult minimax(int depth, int player, Board board) {
+    public TreeResult minimax(int depth, int player, Board board, BoardManager boardManager) {
+        MoveManager mainMoveManager = Main.getMoveManager();
+        HashSet<MoveField> validMoves2 = Main.getMoveManager().calculateMoves(player, board.getPlayerPositions().get(player));
+        System.out.println("player=" + player + "; validMoves: " + validMoves2);
+
         // Initialize managers for move calculation and board evaluation
-        MoveManager moveManager = new MoveManager(board);
+        MoveManager moveManager = new MoveManager(board, boardManager);
+        System.out.println(moveManager.equals(Main.getMoveManager()));
         EvaluationManager evaluationManager = new EvaluationManager(board);
         evaluationManager.evaluate(new InitialEvaluation());
 
         // Calculate all valid moves for the current player
-        Set<MoveField> validMoves = moveManager.calculateMoves(player, board.getPositionsOf(player));
+        HashSet<MoveField> validMoves = moveManager.calculateMoves(player, board.getPlayerPositions().get(player));
+        System.out.println("player=" + player + "; validMoves: " + validMoves);
 
         // Base case: If depth is 0 or no valid moves are available, return the evaluation score
         if (depth == 0 || validMoves.isEmpty()) {
@@ -40,7 +49,7 @@ public class Minimax {
 
         // Retrieve the maximizer player identifier and total player count
         int maximizer = Main.getBoardManager().getPlayerIdentifier();
-        int playerCount = Main.getBoardManager().getPlayerCount();
+        int playerCount = board.getPlayerCount();
 
         MoveField bestMove = null;
 
@@ -54,7 +63,7 @@ public class Minimax {
                 int nextPlayer = (player % playerCount) + 1;
 
                 // Initialize managers for the copied board
-                MoveManager moveManagerCopy = new MoveManager(boardCopy);
+                MoveManager moveManagerCopy = new MoveManager(boardCopy, boardManager);
                 EvaluationManager evaluationManagerCopy = new EvaluationManager(boardCopy);
                 evaluationManagerCopy.evaluate(new InitialEvaluation());
 
@@ -62,7 +71,7 @@ public class Minimax {
                 moveManagerCopy.move(move, player, boardCopy);
 
                 // 3. Recursively evaluate the resulting board state
-                TreeResult result = minimax(depth - 1, nextPlayer, boardCopy);
+                TreeResult result = minimax(depth - 1, nextPlayer, boardCopy, boardManager);
 
                 // 4. Update the maximum evaluation and best move if necessary
                 if (result.getScore() > maxEvaluation) {
@@ -81,7 +90,7 @@ public class Minimax {
                 int nextPlayer = (player % playerCount) + 1;
 
                 // Initialize managers for the copied board
-                MoveManager moveManagerCopy = new MoveManager(boardCopy);
+                MoveManager moveManagerCopy = new MoveManager(boardCopy, boardManager);
                 EvaluationManager evaluationManagerCopy = new EvaluationManager(boardCopy);
                 evaluationManagerCopy.evaluate(new InitialEvaluation());
 
@@ -89,7 +98,7 @@ public class Minimax {
                 moveManagerCopy.move(move, player, boardCopy);
 
                 // 3. Recursively evaluate the resulting board state
-                TreeResult result = minimax(depth - 1, nextPlayer, boardCopy);
+                TreeResult result = minimax(depth - 1, nextPlayer, boardCopy, boardManager);
 
                 // 4. Update the minimum evaluation and best move if necessary
                 if (result.getScore() < minEvaluation) {

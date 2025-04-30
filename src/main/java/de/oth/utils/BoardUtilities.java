@@ -106,4 +106,18 @@ public class BoardUtilities {
         }
         return null;
     }
+
+    public static BoardField getRandomStone(HashSet<BoardField> fields) {
+        if (fields == null || fields.isEmpty()) return null;
+
+        int randomIndex = new Random().nextInt(fields.size());
+        int i = 0;
+        for (BoardField field : fields) {
+            if (i == randomIndex) {
+                return field;
+            }
+            i++;
+        }
+        return null;
+    }
 }

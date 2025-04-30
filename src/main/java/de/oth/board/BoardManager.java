@@ -1,6 +1,7 @@
 package de.oth.board;
 
 import de.oth.board.types.CharacterType;
+import de.oth.board.types.FieldState;
 import de.oth.board.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
 
@@ -9,29 +10,19 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 
 import static de.oth.utils.BoardUtilities.*;
 import static java.lang.Integer.parseInt;
 
 public class BoardManager {
 
-    private int playerCount;
-    private int overrideStoneCount;
-    private int bombCount, bombStrength;
-    private int width, height;
-
-    private final Board board;
-
-    private HashMap<Integer, Integer> transitions;
-
     private final int playerIdentifier;
 
-    /**
-     * This is the initialization of the map after receiving it from the server.
-     *
-     * @param mapString
-     * @param playerIdentifier
-     */
+    private Board board;
+    private HashMap<Integer, Integer> transitions;
+
+    /// This is the initialization of the map after receiving it from the server.
     public BoardManager(String mapString, int playerIdentifier) {
         this.playerIdentifier = playerIdentifier;
         this.transitions = new HashMap<>();
@@ -39,20 +30,24 @@ public class BoardManager {
         try (StringReader stringReader = new StringReader(mapString);
              BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
-            playerCount = parseInt(bufferedReader.readLine().trim());
-            overrideStoneCount = parseInt(bufferedReader.readLine().trim());
+            int playerCount = parseInt(bufferedReader.readLine().trim());
+            int overrideStoneCount = parseInt(bufferedReader.readLine().trim());
 
             String[] bomb = bufferedReader.readLine().trim().split(" ");
-            bombCount = parseInt(bomb[0]);
-            bombStrength = parseInt(bomb[1]);
+            int bombCount = parseInt(bomb[0]);
+            int bombStrength = parseInt(bomb[1]);
 
             String[] dimensions = bufferedReader.readLine().trim().split(" ");
-            height = parseInt(dimensions[0]);
-            width = parseInt(dimensions[1]);
+            int height = parseInt(dimensions[0]);
+            int width = parseInt(dimensions[1]);
 
             /* Read and store map in 2D char array */
 
             board = new Board(width, height);
+            board.setOverrideStoneCount(overrideStoneCount);
+            board.setPlayerCount(playerCount);
+            board.setBombCount(bombCount);
+            board.setBombStrength(bombStrength);
 
             for (int row = 0; row < height; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
@@ -81,7 +76,7 @@ public class BoardManager {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        if (board.inBounds(next_row, next_column)) {
+                        if (board.inBounds(next_row, next_column) && !board.get(next_row, next_column).isCharacterType(CharacterType.WALL)) {
                             currentField.setNeighbour(direction, board.get(next_row, next_column));
                         }
                     }
@@ -111,14 +106,17 @@ public class BoardManager {
                 int[] src = calculateTransitionCoordinates(transition);
                 int[] dest = calculateTransitionCoordinates(transitions.get(transition));
 
-                int src_row = src[0], src_column = src[1], src_dir = src[2];
-                int dest_row = dest[0], dest_column = dest[1], dest_dir = dest[2];
+                int src_row = src[0], src_column = src[1], src_output = src[2];
+                int dest_row = dest[0], dest_column = dest[1], dest_input = invertDirection(dest[2]);
 
                 BoardField srcField = board.get(src_row, src_column);
                 BoardField destField = board.get(dest_row, dest_column);
 
-                srcField.setNeighbour(new DirectionPair(src_dir, invertDirection(dest_dir)), destField);
-                destField.setNeighbour(new DirectionPair(dest_dir, invertDirection(src_dir)), srcField);
+                DirectionPair scrDirectionPair = new DirectionPair(src_output, dest_input);
+                srcField.setNeighbour(scrDirectionPair, destField);
+
+                DirectionPair destDirectionPair = new DirectionPair(dest_input, src_output);
+                //destField.setNeighbour(destDirectionPair, srcField);
             }
 
             // TODO: MAP RATING??
@@ -131,6 +129,17 @@ public class BoardManager {
     public BoardManager(Board board, int playerIdentifier) {
         this.board = board;
         this.playerIdentifier = playerIdentifier;
+    }
+
+    /// DEEP COPY CONSTRUCTOR
+    public BoardManager(BoardManager boardManager) {
+        this.playerIdentifier = boardManager.getPlayerIdentifier();
+
+        this.board = new Board(boardManager.getBoard());
+
+        // Tiefe Kopie der Transitions
+        this.transitions = new HashMap<>();
+        this.transitions.putAll(boardManager.transitions);
     }
 
     /* Transition functions */
@@ -157,59 +166,20 @@ public class BoardManager {
     }
 
     private int getTransitionKey(int row, int column, int direction) {
-        return 10 * (row * width + column) + direction;
+        return 10 * (row * board.getWidth() + column) + direction;
     }
 
     private int[] calculateTransitionCoordinates(int key) {
         int direction = key % 10;
         int position = key / 10;
-        int column = position % width;
-        int row = position / width;
+        int column = position % board.getWidth();
+        int row = position / board.getWidth();
         return new int[]{row, column, direction};
     }
 
 
-    // This functions decreases the overwriteStoneCount by 1
-    public void decreaseOverrideStoneCount() {
-        overrideStoneCount--;
-    }
-
-    // This functions increases the overwriteStoneCount by 1
-    public void increaseOverrideStoneCount() {
-        overrideStoneCount++;
-    }
-
-    // This functions increases the bombCount by 1
-    public void increaseBombCount() {
-        bombCount++;
-    }
-
     public int getPlayerIdentifier() {
         return playerIdentifier;
-    }
-
-    public int getPlayerCount() {
-        return playerCount;
-    }
-
-    public int getOverrideStoneCount() {
-        return overrideStoneCount;
-    }
-
-    public int getBombCount() {
-        return bombCount;
-    }
-
-    public int getBombStrength() {
-        return bombStrength;
-    }
-
-    public int getWidth() {
-        return width;
-    }
-
-    public int getHeight() {
-        return height;
     }
 
     public HashMap<Integer, Integer> getTransitions() {
@@ -222,5 +192,9 @@ public class BoardManager {
 
     public Board getBoard() {
         return board;
+    }
+
+    public void setBoard(Board board) {
+        this.board = board;
     }
 }

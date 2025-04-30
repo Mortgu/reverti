@@ -36,15 +36,45 @@ public class BoardField {
     }
 
     public BoardField(BoardField other) {
+        this(other, new HashMap<>()); // Startet die Rekursion mit einer leeren Map
+    }
+
+    public BoardField(BoardField other, Map<BoardField, BoardField> originalToCopyMap) {
         this.row = other.row;
         this.column = other.column;
         this.character = other.character;
         this.score = other.score;
-        this.characterType = other.characterType;
+        this.characterType = other.characterType; // CharacterType ist enum, daher immutable
         this.empty = other.empty;
         this.reachable = other.reachable;
 
-        this.neighbours = new NeighbourMap(); // wichtig: KEINE Referenzübernahme
+        // Initialisiere die NeighbourMap
+        this.neighbours = new NeighbourMap();
+
+        // Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
+        originalToCopyMap.put(other, this);
+
+        // Kopiere die Nachbarn unter Verwendung der Map
+        for (Map.Entry<DirectionPair, BoardField> entry : other.neighbours.entrySet()) {
+            DirectionPair originalDirection = entry.getKey();
+            BoardField originalNeighbour = entry.getValue();
+
+            // Verwende die Kopie des Nachbarn, falls vorhanden
+            BoardField copiedNeighbour = originalToCopyMap.get(originalNeighbour);
+            if (copiedNeighbour == null) {
+                // Erstelle eine neue Kopie (rekursiv)
+                copiedNeighbour = new BoardField(originalNeighbour, originalToCopyMap);
+            }
+
+            // Kopiere den DirectionPair
+            DirectionPair copiedDirection = new DirectionPair(
+                    originalDirection.getInDir(),
+                    originalDirection.getOutDir()
+            );
+
+            // Füge den kopierten Nachbarn hinzu
+            this.neighbours.put(copiedDirection, copiedNeighbour);
+        }
     }
 
     @Override
@@ -81,13 +111,15 @@ public class BoardField {
 
     public boolean isAFieldOfAPlayer() {
         if (!Character.isDigit(character)) return false;
-        if (Character.getNumericValue(character) > 8 || Character.getNumericValue(character) < 1)
-            return false;
+        // 9 weil 9 = Überschreibsteine
         if (isCharacterType(CharacterType.EXPANSION)) return true;
+        if (Character.getNumericValue(character) > 9 || Character.getNumericValue(character) < 1)
+            return false;
         return true;
     }
 
     public boolean isFieldOfPlayer(int player) {
+        if (!Character.isDigit(character)) return false;
         if (isCharacterType(CharacterType.EXPANSION)) return true;
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
             return false;
@@ -96,6 +128,7 @@ public class BoardField {
     }
 
     public boolean isEnemyOf(int player) {
+        if (!Character.isDigit(character)) return false;
         if (isCharacterType(CharacterType.EXPANSION)) return true;
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
             return false;
@@ -116,28 +149,24 @@ public class BoardField {
         return null;
     }
 
-    public DirectionPair getDirectionPair(BoardField boardField) {
+    /**
+     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld beschreibt.
+     */
+    public DirectionPair getDirectionPair(BoardField neighbour) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getValue().equals(boardField)) {
+            if (entry.getValue().equals(neighbour)) {
                 return entry.getKey();
             }
         }
         return null;
     }
 
-    public DirectionPair getDirectionPair() {
+    /**
+     * Gibt das Nachbarfeld zurück, das über die angegebene Eingangsrichtung (inDir) verbunden ist.
+     */
+    public BoardField getNeighbourByInDir(int inDir) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getValue().equals(this)) {
-                return entry.getKey();
-            }
-        }
-        return null;
-    }
-
-
-    public BoardField getNeighbour2(int direction) {
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getKey().getInDir() == direction) {
+            if (entry.getKey().getInDir() == inDir) {
                 return entry.getValue();
             }
         }
@@ -155,6 +184,12 @@ public class BoardField {
     public void setCharacter(char character) {
         this.character = character;
         this.setCharacterType(CharacterType.getType(character));
+        setEmpty(this.characterType.isFieldState(FieldState.FREE));
+    }
+
+    public void setInteger(int player) {
+        this.character = (char) (player + '0');
+        this.setCharacterType(CharacterType.getType(this.character));
         setEmpty(this.characterType.isFieldState(FieldState.FREE));
     }
 

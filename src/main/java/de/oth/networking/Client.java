@@ -155,7 +155,7 @@ public class Client {
 
         // Main.getBoardManager(). initialize!
         Main.setBoardManager(new BoardManager(boardString, playerID));
-        Main.setMoveManager(new MoveManager(Main.getBoardManager().getBoard()));
+        Main.setMoveManager(new MoveManager(Main.getBoardManager().getBoard(), Main.getBoardManager()));
 
         //TreeResult result =  Main.getMoveManager().minimax(3, playerID);
         //System.out.println(result);
@@ -269,8 +269,10 @@ public class Client {
      * board
      */
     public void sendBombMove() {
+        Board board = Main.getBoardManager().getBoard();
+
         //System.out.println("sending elimination move");
-        if (Main.getBoardManager().getBombCount() > 0) {
+        if (board.getBombCount() > 0) {
             BoardField randomBombPosition = Main.getMoveManager().getRandomBombPosition();
 
             //Move bombMove = new Move(randomBombPosition.getColumn(), randomBombPosition.getRow(), Move.SpecialStoneType.NORMAL, playerID);
@@ -307,7 +309,7 @@ public class Client {
                 break;
             case CHOICE:
                 result = Move.SpecialStoneType.CHOICE;
-                result.setValue((Main.getBoardManager().getPlayerIdentifier() % Main.getBoardManager().getPlayerCount()) + 1); // always swap with p2
+                result.setValue((Main.getBoardManager().getPlayerIdentifier() % Main.getBoardManager().getBoard().getPlayerCount()) + 1); // always swap with p2
                 break;
             default:
                 result = Move.SpecialStoneType.NORMAL;

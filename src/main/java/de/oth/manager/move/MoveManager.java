@@ -4,50 +4,88 @@ import de.oth.Main;
 import de.oth.board.*;
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
+import de.oth.board.utils.DirectionPair;
 import de.oth.board.utils.MoveField;
+import de.oth.utils.BoardUtilities;
 
 import java.util.*;
 
 public class MoveManager {
 
     private final Board board;
+    private final BoardManager boardManager;
 
-    public MoveManager(Board board) {
+    public MoveManager(Board board, BoardManager boardManager) {
         this.board = board;
+        this.boardManager = boardManager;
     }
 
-    public Set<MoveField> calculateMoves(int player, Set<BoardField> positions) {
-        Set<MoveField> moves = new HashSet<>();
-        BoardManager boardManager = Main.getBoardManager();
-        Board board = boardManager.getBoard();
+    public HashSet<MoveField> calculateMoves(int player, HashSet<BoardField> positions) {
+        HashSet<MoveField> moves = new HashSet<>();
+        System.out.println(player);
+
+        boolean hasOverrideStones = board.getOverrideStoneCount() > 0;
+
+        for (BoardField position : positions) {
+            for (int direction = 0; direction < 8; direction++) {
+                HashSet<MoveField> res = calculate(position, player, direction);
+                moves.addAll(res);
+            }
+        }
 
         for (int row = 0; row < board.getHeight(); row++) {
             for (int col = 0; col < board.getWidth(); col++) {
                 BoardField field = board.get(row, col);
-                if (field.getCharacterType().isFieldState(FieldState.FREE) && isValidMove(field, player)) {
-                    moves.add(new MoveField(field));
+
+                if (row == 1 && col == 1) {
+                    System.out.println(" ");
+                }
+                if (isValidMove(field, player)) {
+                    // Normale freie Felder
+                    if (field.getCharacterType().isFieldState(FieldState.FREE)) {
+                        moves.add(new MoveField(field));
+                    }
+                    // OverrideStone-Züge auf Gegnerfelder
+                    else if (hasOverrideStones && field.isAFieldOfAPlayer()) {
+                        moves.add(new MoveField(field, true)); // true = benötigt OverrideStone
+                    }
                 }
             }
         }
 
-        // Expansion Stones hinzufügen, wenn Overrides verfügbar
-        if (boardManager.getOverrideStoneCount() > 0) {
+        // Füge spezielle OverrideStone-Felder hinzu (z. B. CharacterType 9)
+        if (hasOverrideStones) {
             for (BoardField exp : board.getPositionsOf(9)) {
-                moves.add(new MoveField(exp, true));
+                if (isValidMove(exp, player)) { // Optional: Prüfe, ob das Feld gültig ist
+                    moves.add(new MoveField(exp, true));
+                }
             }
         }
 
         return moves;
     }
 
-    public List<BoardField> calculate(BoardField start, int player, int direction) {
-        List<BoardField> flips = new ArrayList<>();
-        BoardManager boardManager = Main.getBoardManager();
+    public HashSet<MoveField> calculate(BoardField start, int player, int direction) {
+        HashSet<MoveField> flips = new HashSet<>();
 
         BoardField current = start.getNeighbour(direction);
 
+        if (boardManager.hasTransition(start.getRow(), start.getColumn(), direction)) {
+            int[] dest = boardManager.getTransitionDestination(start.getRow(), start.getColumn(), direction);
+            BoardField target = board.get(dest[0], dest[1]);
+            if (target != null && start.getDirectionPair(target) != null) {
+                direction = start.getDirectionPair(target).getInDir();
+                current = start.getNeighbour(start.getDirectionPair(target).getOutDir());
+            }
+        }
+
+
         while (current != null && current.isEnemyOf(player)) {
-            flips.add(current);
+            flips.add(new MoveField(current));
+
+            DirectionPair directionPair = current.getNeighbour(BoardUtilities.invertDirection(direction)).getDirectionPair(current);
+            if (directionPair != null)
+                direction = current.getDirectionPair(current).getOutDir();
 
             // Übergang prüfen
             if (boardManager.hasTransition(current.getRow(), current.getColumn(), direction)) {
@@ -70,19 +108,38 @@ public class MoveManager {
             }
         }
 
-        return Collections.emptyList(); // kein gültiger Flip möglich
+        return new HashSet<>();
     }
 
-    public boolean isValidMove(BoardField field, int player) {
-        if (field == null || field.isAFieldOfAPlayer()) return false;
+    private boolean isValidMove(BoardField field, int player) {
+        System.out.println(field);
 
-        for (int dir = 0; dir < 8; dir++) {
-            if (!calculate(field, player, dir).isEmpty()) {
-                return true;
+        if (field == null) return false;
+
+        boolean hasOverrideStones = board.getOverrideStoneCount() > 0;
+
+        // Fall 1: OverrideStone-Zug auf Gegnerfeld (nur gültig, wenn Flips möglich sind)
+        if (hasOverrideStones && field.isAFieldOfAPlayer() && !field.isFieldOfPlayer(player)) {
+            for (int dir = 0; dir < 8; dir++) {
+                System.out.println(dir);
+                if (!calculate(field, player, dir).isEmpty()) {
+                    return true; // Mindestens ein Flip möglich → OverrideStone-Zug erlaubt
+                }
+            }
+            return false; // Keine Flips → Ungültig
+        }
+
+
+        // Fall 2: Normaler Zug (nur auf freien Feldern und nur wenn Flips möglich sind)
+        if (field.getCharacterType().isFieldState(FieldState.FREE)) {
+            for (int dir = 0; dir < 8; dir++) {
+                if (!calculate(field, player, dir).isEmpty()) {
+                    return true; // Mindestens ein Flip möglich → Zug erlaubt
+                }
             }
         }
 
-        return false;
+        return false; // Weder freies Feld noch gültiger OverrideStone-Zug
     }
 
     /**
@@ -106,7 +163,6 @@ public class MoveManager {
 
     private Set<BoardField> find(BoardField position, int player, int direction) {
         Set<BoardField> enclosedFields = new HashSet<>();
-        BoardManager boardManager = Main.getBoardManager();
 
         int rows = board.getHeight();
         int columns = board.getWidth();
@@ -149,16 +205,13 @@ public class MoveManager {
                     if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < columns) {
                         direction = next.getDirectionPair(target).getInDir();
                         next = next.getNeighbour(next.getDirectionPair(target).getOutDir());
-                    }
-                    else {
+                    } else {
                         next = null; //stop the loop, since we are out of bounds
                     }
-                }
-                else{
+                } else {
                     next = null; //stop the loop, since we do not have a valid destination
                 }
-            }
-            else {
+            } else {
                 next = next.getNeighbour(direction);
             }
         }
@@ -166,24 +219,19 @@ public class MoveManager {
         // The enclosing piece must belong to the player
         if (next != null && next.isFieldOfPlayer(player)) {
             return enclosedFields;
-        }
-        else{
+        } else {
             return new HashSet<>();
         }
     }
 
-    private boolean needOverrideStoneToPlace(MoveField moveField) {
-        if (moveField.isNeedOverrideStone()) return true;
-        if (moveField.getBoardField().isCharacterType(CharacterType.PLAYER))
-            return true;
-        return false;
+    private boolean needOverrideStoneToPlace(MoveField moveField, int player) {
+        return moveField.isNeedOverrideStone() ||
+                (moveField.getBoardField().isAFieldOfAPlayer() && !moveField.getBoardField().isFieldOfPlayer(player));
     }
 
     public void move(MoveField moveField, int player, Board board) {
-        BoardManager boardManager = Main.getBoardManager();
-
-        if (needOverrideStoneToPlace(moveField))
-            boardManager.decreaseOverrideStoneCount();
+        if (needOverrideStoneToPlace(moveField, player))
+            board.decreaseOverrideStoneCount();
 
         // 1. Spielstein des Spielers an position setzten
         // 2. Position in PlayerPositions hinzufügen und gegebenenfalls bei anderem spieler löschen
@@ -215,7 +263,7 @@ public class MoveManager {
         }
 
         // Decreases the override stone if a stone is placed on one
-        if (moveField.isNeedOverrideStone()) boardManager.decreaseOverrideStoneCount();
+        if (moveField.isNeedOverrideStone()) board.decreaseOverrideStoneCount();
 
         characterType.run(board);
     }
@@ -225,7 +273,6 @@ public class MoveManager {
     }
 
     /**
-     * 
      * @param depth
      * @param player
      * @return
@@ -286,18 +333,20 @@ public class MoveManager {
     }
 
     public BoardField getRandomBombPosition() {
-        BoardManager boardManager = Main.getBoardManager();
-
         Random random = new Random();
 
-        int randomRow = random.nextInt(boardManager.getHeight());
-        int randomColumn = random.nextInt(boardManager.getWidth());
+        int randomRow = random.nextInt(board.getHeight());
+        int randomColumn = random.nextInt(board.getWidth());
 
-        while (boardManager.getBoard().get(randomRow, randomColumn).isCharacterType(CharacterType.WALL)) {
-            randomRow = random.nextInt(boardManager.getHeight());
-            randomColumn = random.nextInt(boardManager.getWidth());
+        while (board.get(randomRow, randomColumn).isCharacterType(CharacterType.WALL)) {
+            randomRow = random.nextInt(board.getHeight());
+            randomColumn = random.nextInt(board.getWidth());
         }
 
-        return this.board.get(randomRow, randomColumn);
+        return board.get(randomRow, randomColumn);
+    }
+
+    public Board getBoard() {
+        return board;
     }
 }
