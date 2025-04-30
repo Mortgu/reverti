@@ -96,7 +96,7 @@ public class Main {
 
         BoardField random = BoardUtilities.getRandomStone(stones);
         System.out.println("Random Field: " + random);
-        moveHandler.move(boardManager.getBoard().get(17, 1), boardManager.getPlayerIdentifier());
+        moveHandler.move(random, boardManager.getPlayerIdentifier());
 
         boardManager.getBoard().print();
 

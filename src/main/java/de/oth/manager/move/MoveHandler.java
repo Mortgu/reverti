@@ -11,6 +11,7 @@ import de.oth.board.utils.DirectionPair;
 import de.oth.board.utils.MoveField;
 
 import java.util.HashSet;
+import java.util.Map;
 
 /**
  * MoveManager is initialized with a board.
@@ -29,33 +30,38 @@ public class MoveHandler {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : positions) {
-            System.out.println(position + "=");
-            position.getNeighbours().forEach(((directionPair, boardField) -> {
-                HashSet<BoardField> temp = new HashSet<>();
+            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                DirectionPair directionPair = entry.getKey();
+                int direction = directionPair.getOutDir();
+                BoardField neighbour = position.getNeighbour(direction);
+
+                if (boardManager.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
+                    direction = directionPair.getInDir();
+                }
+
                 int count = 0;
 
-                BoardField neighbour = position.getNeighbour(directionPair.getOutDir());
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    System.out.println(neighbour);
                     if (board.hasOverrideStones() && count > 0) {
-                        temp.add(neighbour);
+                        moves.add(neighbour);
+                    }
+
+                    if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                        neighbour = neighbour.getNeighbour(direction);
+                        direction = neighbour.getDirectionPair(neighbour.getNeighbour(direction)).getInDir();
+                        count++;
+                        continue;
                     }
 
                     count++;
-                    neighbour = neighbour.getNeighbour(directionPair.getOutDir());
-                }
-
-                if (neighbour != null && neighbour.getNeighbour(directionPair.getOutDir()) == null) {
-                    if (board.hasOverrideStones() && count > 0) {
-                        moves.addAll(temp);
-                    }
+                    neighbour = neighbour.getNeighbour(direction);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getCharacterType().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
                 }
-            }));
+            }
         }
 
         return moves;
@@ -64,19 +70,34 @@ public class MoveHandler {
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
 
-        start.getNeighbours().forEach((directionPair, field) -> {
-            HashSet<BoardField> directionEnclosed = new HashSet<>();
+        for (Map.Entry<DirectionPair, BoardField> entry : start.getNeighbours().entrySet()) {
+            HashSet<BoardField> enclosedDirection = new HashSet<>();
 
-            BoardField next = field;
+            DirectionPair directionPair = entry.getKey();
+            int direction = directionPair.getOutDir();
 
-            while (next != null && next.isEnemyOf(player)) {
-                directionEnclosed.add(next);
-                next = next.getNeighbour(directionPair.getOutDir());
+            BoardField neighbour = start.getNeighbour(direction);
+
+            if (boardManager.hasTransition(start.getRow(), start.getColumn(), directionPair.getOutDir())) {
+                direction = directionPair.getInDir();
             }
 
-            enclosed.addAll(directionEnclosed);
-        });
+            while (neighbour != null && neighbour.isEnemyOf(player)) {
+                if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                    neighbour = neighbour.getNeighbour(direction);
+                    direction = neighbour.getDirectionPair(neighbour.getNeighbour(direction)).getInDir();
+                    enclosedDirection.add(neighbour);
+                    continue;
+                }
 
+                enclosedDirection.add(neighbour);
+                neighbour = neighbour.getNeighbour(direction);
+            }
+
+            if (neighbour != null && neighbour.isFieldOfPlayer(player)) {
+                enclosed.addAll(enclosedDirection);
+            }
+        }
         return enclosed;
     }
 
