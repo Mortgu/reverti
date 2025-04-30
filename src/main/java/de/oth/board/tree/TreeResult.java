@@ -6,9 +6,9 @@ public class TreeResult {
     public int score;
     public MoveField move;
 
-    public TreeResult(int score, MoveField move) {
-        this.score = score;
+    public TreeResult(MoveField move, int score) {
         this.move = move;
+        this.score = score;
     }
 
     @Override

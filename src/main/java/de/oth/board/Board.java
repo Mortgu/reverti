@@ -57,6 +57,8 @@ public class Board {
     }
 
     public HashSet<BoardField> getPositionsOf(int player) {
+        if (!getPlayerPositions().containsKey(player))
+            return new HashSet<>();
         return getPlayerPositions().get(player);
     }
 

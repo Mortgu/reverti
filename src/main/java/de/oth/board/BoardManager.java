@@ -66,18 +66,13 @@ public class BoardManager {
                     if (Character.isDigit(currentCharacter)) {
                         int numericValue = Character.getNumericValue(currentCharacter);
                         if (numericValue > 0) {
-                            //System.out.println("numericValue : " + numericValue + " " + (char) ('0' + numericValue) + " " + currentField);
                             currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
-                            //playerPositions.computeIfAbsent(numericValue, k -> new HashSet<>());
-                            //playerPositions.get(numericValue).add(currentField);
                             board.addPlayerPosition(numericValue, currentField);
                         }
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
                     if (currentField.isCharacterType(CharacterType.EXPANSION)) {
-                        //playerPositions.computeIfAbsent(9, k -> new HashSet<>());
-                        //playerPositions.get(9).add(currentField);
                         board.addPlayerPosition(9, currentField);
                     }
 
