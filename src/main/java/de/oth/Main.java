@@ -1,20 +1,10 @@
 package de.oth;
 
-import de.oth.board.Board;
-import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
-import de.oth.board.evaluation.InitialEvaluation;
-import de.oth.board.evaluation.SituationEvaluation;
-import de.oth.board.tree.Minimax;
-import de.oth.board.tree.TreeResult;
-import de.oth.board.utils.MoveField;
 import de.oth.manager.move.MoveHandler;
-import de.oth.manager.move.MoveManager;
 import de.oth.networking.Client;
-import de.oth.networking.Move;
 import de.oth.utils.ArgumentUtilities;
-import de.oth.utils.BoardUtilities;
 
 import java.util.*;
 
@@ -34,11 +24,13 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-           Client client = new Client();
+        Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
 
+
+        // Code fürs lokale testen ohne server
 
    /*String mapString = "4\n" +
            "0\n" +

@@ -9,7 +9,6 @@ import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
-import de.oth.board.Stone;
 import de.oth.board.types.CharacterType;
 import de.oth.manager.move.MoveHandler;
 import de.oth.utils.BoardUtilities;
@@ -235,14 +234,8 @@ public class Client {
 
         Main.getMoveHandler().move(randomMoveField, playerID);
 
-        // Stone stone = new Stone(randomMove.getY(), randomMove.getX(), Main.getBoardManager().);
-        //Main.getMoveManager().move(stone, playerID, Main.getBoardManager().getMap());
-
-        //System.out.println(
-        //     "player " + playerID + " moving to x,y = " + randomField.getColumn()
-        //            + "," + randomField.getRow());
-
-        //System.out.println("board after adding valid random stone:");
+        System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getColumn() + "," + randomMoveField.getRow());
+        System.out.println("board after move:");
         Main.getBoardManager().getBoard().print();
 
         for (BoardField position : Main.getBoardManager().getBoard().getPositionsOf(playerID)) {
@@ -259,24 +252,21 @@ public class Client {
     public void sendBombMove() {
         Board board = Main.getBoardManager().getBoard();
 
-        //System.out.println("sending elimination move");
+        System.out.println("sending elimination move");
         if (board.getBombCount() > 0) {
             BoardField randomBombPosition = Main.getMoveHandler().getRandomBombPosition();
-
-            //Move bombMove = new Move(randomBombPosition.getColumn(), randomBombPosition.getRow(), Move.SpecialStoneType.NORMAL, playerID);
 
             Message bombMessageAnswer = new Message(Message.MessageType.MOVE_ANSWER);
             bombMessageAnswer.setMoveAnswer(randomBombPosition);
 
-            //System.out.println("player " + playerID + " throwing bomb on x,y = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
+            System.out.println("player " + playerID + " throwing bomb on x,y = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
 
             sendMessage(bombMessageAnswer);
-
             Main.getMoveHandler().throwBomb(randomBombPosition);
 
 
         } else {
-            //System.out.println("no bombs left to throw!");
+            System.out.println("no bombs left to throw!");
         }
 
     }
@@ -290,7 +280,8 @@ public class Client {
      * @param stone the stone which contains the type of field it is on
      * @return
      */
-    public Move.SpecialStoneType getSpecialStoneType(Stone stone) {
+    // TODO: IS THIS NEEDED?
+    /*public Move.SpecialStoneType getSpecialStoneType(Stone stone) {
         Move.SpecialStoneType result;
         switch (stone.getType()) {
             case BONUS:
@@ -305,5 +296,5 @@ public class Client {
                 break;
         }
         return result;
-    }
+    }*/
 }

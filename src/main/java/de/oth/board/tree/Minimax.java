@@ -7,7 +7,6 @@ import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
 import de.oth.board.evaluation.InitialEvaluation;
 import de.oth.board.utils.MoveField;
-import de.oth.manager.move.MoveManager;
 
 import java.util.HashSet;
 import java.util.Set;

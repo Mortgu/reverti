@@ -1,7 +1,6 @@
 package de.oth.utils;
 
 import de.oth.board.BoardField;
-import de.oth.board.Stone;
 import de.oth.board.utils.MoveField;
 
 import java.util.Arrays;

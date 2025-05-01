@@ -124,13 +124,6 @@ public class BoardField {
     }
 
     public boolean isEnemyOf(int player) {
-        /*if (!Character.isDigit(character)) return false;
-        if (isCharacterType(CharacterType.EXPANSION)) return true;
-        if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
-            return false;
-        int numericValue = Character.getNumericValue(character);
-        return numericValue != player;*/
-
         return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) || isCharacterType(CharacterType.EXPANSION);
     }
 
