@@ -1,12 +1,11 @@
 package de.oth;
 
+import java.util.HashMap;
+
 import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
 import de.oth.manager.move.MoveHandler;
 import de.oth.networking.Client;
-import de.oth.utils.ArgumentUtilities;
-
-import java.util.*;
 
 public class Main {
 
@@ -17,12 +16,40 @@ public class Main {
     public static EvaluationManager evaluationManager;
     public static MoveHandler moveHandler;
 
+    public static void printHelp() {
+        System.out.println("--- Available parameters ---\n");
+        System.out.println("-i\tThe IP address of the server that the client connects to (default: localhost)");
+        System.out.println("-p\tThe port of the server that the client connects to (default: 7777)");
+    }
+
     public static void main(String[] args) {
         // handle command line arguments
-        arguments = ArgumentUtilities.parseProgrammOption(args);
-
-        String IP = arguments.getOrDefault("-h", "localhost");
-        int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
+        String IP = "localhost";
+        int port = 7777;
+        if (args.length > 0) {
+            for (int i = 0; i < args.length; i++) {
+                String currentArg = args[i];
+                if (currentArg.startsWith("-")) {
+                    switch (currentArg) {
+                        case "-i":
+                            IP = args[i + 1];
+                            break;
+                        case "-p":
+                            port = Integer.parseInt(args[i + 1]);
+                            break;
+                        case "-h":
+                            printHelp();
+                            return;
+                        default:
+                            System.out.println("Not a valid parameter!");
+                            printHelp();
+                            break;
+                    }
+                }
+            }
+        }
+        System.out.println("IP: " + IP);
+        System.out.println("port: " + port);
 
         Client client = new Client();
         client.connect(IP, port);
