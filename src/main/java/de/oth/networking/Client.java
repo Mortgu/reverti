@@ -48,10 +48,11 @@ public class Client {
             myMessage.setGroupNumber(3);
             sendMessage(myMessage);
 
-        } catch (IOException e) {
-            System.err.println("[Client] Failed to connect to server with error: " + e);
-        }
-    }
+      } catch (IOException e) {
+          System.err.println("[Client] Failed to connect to server with error: " + e);
+         System.exit(0);
+      }
+   }
 
     public void stop() {
         try {
