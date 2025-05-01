@@ -1,0 +1,75 @@
+package de.oth.board.utils;
+
+import de.oth.board.BoardField;
+import de.oth.board.types.CharacterType;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/// USED FOR MOVE UNDO AND MINIMAX BACKTRACKING
+public class MoveSnapshot {
+
+    BoardField field;
+    int previousOwner;
+    int player;
+    CharacterType characterType;
+    int overrideStoneCountBefore;
+
+    Map<BoardField, Integer> enclosedPreviousOwners = new HashMap<>();
+
+    public MoveSnapshot(BoardField field, int previousOwner, int player, CharacterType characterType, int overrideStoneCountBefore) {
+        this.field = field;
+        this.previousOwner = previousOwner;
+        this.player = player;
+        this.characterType = characterType;
+        this.overrideStoneCountBefore = overrideStoneCountBefore;
+    }
+
+    public BoardField getField() {
+        return field;
+    }
+
+    public void setField(BoardField field) {
+        this.field = field;
+    }
+
+    public int getPreviousOwner() {
+        return previousOwner;
+    }
+
+    public void setPreviousOwner(int previousOwner) {
+        this.previousOwner = previousOwner;
+    }
+
+    public int getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(int player) {
+        this.player = player;
+    }
+
+    public CharacterType getCharacterType() {
+        return characterType;
+    }
+
+    public void setCharacterType(CharacterType characterType) {
+        this.characterType = characterType;
+    }
+
+    public int getOverrideStoneCountBefore() {
+        return overrideStoneCountBefore;
+    }
+
+    public void setOverrideStoneCountBefore(int overrideStoneCountBefore) {
+        this.overrideStoneCountBefore = overrideStoneCountBefore;
+    }
+
+    public Map<BoardField, Integer> getEnclosedPreviousOwners() {
+        return enclosedPreviousOwners;
+    }
+
+    public void setEnclosedPreviousOwners(Map<BoardField, Integer> enclosedPreviousOwners) {
+        this.enclosedPreviousOwners = enclosedPreviousOwners;
+    }
+}

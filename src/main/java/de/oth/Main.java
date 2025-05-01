@@ -97,8 +97,11 @@ public class Main {
         System.out.println("Valid Moves (" + moves.size() + "): " + moves);
         System.out.println("positions (" + positions.size() + "): " + positions);
 
+
+        long startTime = System.currentTimeMillis();
         TreeResult bestMove = Tree.minimax(3, currentPlayerId, moveHandler);
-        System.out.println(bestMove);
+        long duration = System.currentTimeMillis() - startTime;
+        System.out.println(bestMove + ", " + Tree.getNodeCount() + " operations in " + duration + "ms");
 
         //BoardField random = BoardUtilities.getRandomStone(moves);
         //BoardField move = boardManager.getBoard().get(19, 42);

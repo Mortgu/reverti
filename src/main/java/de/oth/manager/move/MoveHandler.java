@@ -13,11 +13,9 @@ import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
 import de.oth.board.utils.DirectionPair;
 import de.oth.board.utils.MoveField;
+import de.oth.board.utils.MoveSnapshot;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 /**
  * MoveManager is initialized with a board.
@@ -26,6 +24,8 @@ public class MoveHandler {
 
     private final BoardManager boardManager;
     private final Board board;
+
+    private Stack<MoveSnapshot> undoStack = new Stack<>();
 
     public MoveHandler(BoardManager boardManager) {
         this.boardManager = boardManager;
@@ -95,9 +95,7 @@ public class MoveHandler {
 
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
-        if (start.getRow() == 9 && start.getColumn() == 43) {
-            System.out.println(" ");
-        }
+
         for (Map.Entry<DirectionPair, BoardField> entry : start.getNeighbours().entrySet()) {
             HashSet<BoardField> enclosedDirection = new HashSet<>();
 
@@ -135,44 +133,73 @@ public class MoveHandler {
         if (field == null || player < 0 || player > 8) return;
 
         // 1. PlayerPositions updaten & Zug setzen
+        int previousFeldOwner = 0;
+        CharacterType originalType = field.getCharacterType();
+        int overrideBefore = board.getOverrideStoneCount(); // falls diese Methode existiert
+
         if (field.isAFieldOfAPlayer()) {
-            int owner;
             if (field.isCharacterType(CharacterType.EXPANSION)) {
-                owner = 9;
+                previousFeldOwner = 9;
             } else {
-                owner = Integer.parseInt(String.valueOf(field.getCharacter()));
+                previousFeldOwner = Integer.parseInt(String.valueOf(field.getCharacter()));
             }
-            board.getPlayerPositions().get(owner).remove(field);
+            board.getPlayerPositions().get(previousFeldOwner).remove(field);
         }
         // 1.2 Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
             board.decreaseOverrideStoneCount();
 
-        CharacterType characterType = field.getCharacterType();
         board.get(field).setInteger(player);
         board.getPlayerPositions().get(player).add(field);
 
         // 2. Steine umdrehen & PlayerPositions updaten
         HashSet<BoardField> enclosed = enclose(player, field);
+
+        // Snapshot speichern
+        MoveSnapshot snapshot = new MoveSnapshot(field, previousFeldOwner, player, originalType, overrideBefore);
+
         //System.out.println("enclosed: " + enclosed);
-        enclosed.forEach(enclose -> {
-            if (enclose.isAFieldOfAPlayer()) {
-                int owner;
-
-                if (enclose.isCharacterType(CharacterType.EXPANSION)) owner = 9;
-                else owner = Integer.parseInt(String.valueOf(enclose.getCharacter()));
-
-                board.getPlayerPositions().get(owner).remove(enclose);
+        for (BoardField enclosedField : enclosed) {
+            if (enclosedField.isAFieldOfAPlayer()) {
+                int oldOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9 :
+                        Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
+                snapshot.getEnclosedPreviousOwners().put(enclosedField, oldOwner);
+                board.getPositionsOf(oldOwner).remove(enclosedField);
             }
-            board.get(enclose).setInteger(player);
-            board.getPlayerPositions().get(player).add(enclose);
-        });
+            board.get(enclosedField).setInteger(player);
+            board.getPlayerPositions().get(player).add(enclosedField);
+        }
 
-        // TODO: 3. Special Stones ausführen
-        characterType.run(boardManager, player);
+        undoStack.push(snapshot);
+        originalType.run(boardManager, player);
     }
 
-    // TODO::
+    public void undoMove() {
+        if (undoStack.isEmpty()) return;
+
+        MoveSnapshot snapshot = undoStack.pop();
+
+        board.get(snapshot.getField()).setInteger(snapshot.getPreviousOwner());
+        board.getPositionsOf(snapshot.getPlayer()).remove(snapshot.getField());
+
+        if (snapshot.getPreviousOwner() >= 1)
+            board.getPositionsOf(snapshot.getPreviousOwner()).add(snapshot.getField());
+
+        for (Map.Entry<BoardField, Integer> entry : snapshot.getEnclosedPreviousOwners().entrySet()) {
+            BoardField enclosedField = entry.getKey();
+            int previousOwner = entry.getValue();
+
+            board.get(enclosedField).setInteger(previousOwner);
+            board.getPositionsOf(snapshot.getPlayer()).remove(enclosedField);
+            board.getPositionsOf(previousOwner).add(enclosedField);
+        }
+
+        // override-Zähler zurücksetzen
+        if (snapshot.getPlayer() == boardManager.getPlayerIdentifier()) {
+            board.setOverrideStoneCount(snapshot.getOverrideStoneCountBefore());
+        }
+    }
+
     public void throwBomb(BoardField bombField) {
         bombField.setCharacter('-');
     }

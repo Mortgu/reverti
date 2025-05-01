@@ -8,11 +8,17 @@ import de.oth.board.evaluation.InitialEvaluation;
 import java.util.HashSet;
 
 public class Tree {
+    private static int nodeCount = 0; // Zählt alle untersuchten Knoten
 
     public static TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
+        nodeCount = 0;
+        return minimaxRecursive(depth, player, moveHandler, true);
+    }
+
+    private static TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing) {
+        nodeCount++; // Zähler erhöhen
         // TODO: 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
         // Kopiert den MoveHandler und das Board
-        MoveHandler currentMoveHandler = new MoveHandler(moveHandler);
         HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
 
         // TODO: 2. Abbruch bedingung
@@ -25,39 +31,42 @@ public class Tree {
         }
 
         TreeResult bestResult = null;
+        int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
-        // TODO: 3. Überprüfen ob ich aktuell der maximizer oder der minimizer bin.
-        if (Main.getBoardManager().getPlayerIdentifier() == player) {
-            // TODO: MAXIMIZER
-            int maxEval = Integer.MIN_VALUE;
-            for (BoardField field : validMoves) {
-                currentMoveHandler.move(field, player);
+        for (BoardField field : validMoves) {
+            System.out.println("board before tree move: ");
+            moveHandler.getBoard().print();
+            moveHandler.move(field, player);
+            System.out.println("board after tree move: ");
+            moveHandler.getBoard().print();
 
-                TreeResult result = minimax(depth - 1,  (player % moveHandler.getBoard().getPlayerCount()) + 1, currentMoveHandler);
-                int score = result.getScore();
+            TreeResult result = minimaxRecursive(
+                    depth - 1,
+                    (player % moveHandler.getBoard().getPlayerCount()) + 1,
+                    moveHandler,
+                    !isMaximizing
+            );
 
-                if (score > maxEval || bestResult == null) {
-                    maxEval = score;
-                    bestResult = new TreeResult(field, score);
-                }
-            }
-        } else {
-            // TODO: MINIMIZER
-            int minEval = Integer.MAX_VALUE;
-            for (BoardField field : validMoves) {
-                currentMoveHandler.move(field, player);
+            moveHandler.undoMove();
+            System.out.println(player + " board after move " + field + " undo: ");
+            moveHandler.getBoard().print();
 
-                TreeResult result = minimax(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, currentMoveHandler);
-                int score = result.getScore();
-
-                if (score < minEval || bestResult == null) {
-                    minEval = score;
-                    bestResult = new TreeResult(field, score);
-                }
+            // Bewertung aktualisieren
+            if ((isMaximizing && result.getScore() > extremeEval) ||
+                    (!isMaximizing && result.getScore() < extremeEval)) {
+                extremeEval = result.getScore();
+                bestResult = new TreeResult(field, extremeEval);
             }
         }
 
         return bestResult;
     }
 
+    public static void increaseCount() {
+        nodeCount++;
+    }
+
+    public static int getNodeCount() {
+        return nodeCount;
+    }
 }
