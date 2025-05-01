@@ -1,6 +1,7 @@
 package de.oth.board.utils;
 
 import de.oth.board.BoardField;
+import de.oth.board.snapshots.FieldTriggerSnapshot;
 import de.oth.board.types.CharacterType;
 
 import java.util.HashMap;
@@ -17,7 +18,7 @@ public class MoveSnapshot {
     int overrideStoneCountBefore;
 
     Map<BoardField, Integer> enclosedPreviousOwners = new HashMap<>();
-    CharacterEffectSnapshot characterEffectSnapshot;
+    FieldTriggerSnapshot fieldTriggerSnapshot;
 
     public MoveSnapshot(BoardField field, int previousOwner, char previousCharacter, int player, CharacterType characterType, int overrideStoneCountBefore) {
         this.field = field;
@@ -76,12 +77,12 @@ public class MoveSnapshot {
         this.enclosedPreviousOwners = enclosedPreviousOwners;
     }
 
-    public CharacterEffectSnapshot getCharacterEffectSnapshot() {
-        return characterEffectSnapshot;
+    public FieldTriggerSnapshot getFieldTriggerSnapshot() {
+        return fieldTriggerSnapshot;
     }
 
-    public void setCharacterEffectSnapshot(CharacterEffectSnapshot characterEffectSnapshot) {
-        this.characterEffectSnapshot = characterEffectSnapshot;
+    public void setFieldTriggerSnapshot(FieldTriggerSnapshot fieldTriggerSnapshot) {
+        this.fieldTriggerSnapshot = fieldTriggerSnapshot;
     }
 
     public char getPreviousCharacter() {

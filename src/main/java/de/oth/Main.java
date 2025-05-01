@@ -1,10 +1,15 @@
 package de.oth;
 
+import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
 import de.oth.board.evaluation.InitialEvaluation;
 import de.oth.board.evaluation.SituationEvaluation;
+import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldTrigger;
+import de.oth.board.types.FieldTriggerResult;
+import de.oth.board.types.InversionField;
 import de.oth.manager.move.MoveHandler;
 import de.oth.manager.move.Tree;
 import de.oth.manager.move.TreeResult;
@@ -30,16 +35,18 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        Client client = new Client();
+/*        Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
 
 
+
+
         // Code fürs lokale testen ohne server
 
-/*   String mapString = "3\n" +
-           "0\n" +
+   String mapString = "3\n" +
+           "1\n" +
            "0 0\n" +
            "15 15\n" +
            "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
@@ -72,6 +79,26 @@ public class Main {
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
 
+        // INVERT BOARD
+        //FieldTrigger trigger = FieldProcessor.getTrigger('i');
+        //FieldTriggerResult triggerResult = trigger.execute(boardManager, boardManager.getPlayerIdentifier());
+
+        //System.out.println("Board after inversion");
+        //boardManager.getBoard().print();
+
+        // UNDO INVERSION
+       // triggerResult.getSnapshot().getFields().forEach((previousOwner, fields) -> {
+        //    fields.forEach(field -> {
+        //        boardManager.getBoard().set(field);
+        //    });
+       // });
+
+       // System.out.println("Board after undo!");
+      //  boardManager.getBoard().print();
+
+        FieldProcessor processor = FieldProcessor.getProcessor(boardManager.getBoard().get(7, 7).getCharacter());
+
+        System.out.println(processor);
         //Minimax minimax = new Minimax();
         //Board copyBoard = new Board(boardManager.getBoard());
         //TreeResult bestField = minimax.minimax(3, 1, copyBoard, boardManager);
@@ -91,8 +118,8 @@ public class Main {
         //System.out.println("Random Field: " + random);
         //moveHandler.move(random, boardManager.getPlayerIdentifier());
 
-        BoardField field = boardManager.getBoard().get(9, 9);
-        System.out.println(field);
+        BoardField boardField = boardManager.getBoard().get(9, 9);
+        System.out.println(boardField);
 
         int currentPlayerId = boardManager.getPlayerIdentifier();
         boardManager.getBoard().print();
@@ -101,15 +128,15 @@ public class Main {
         System.out.println("positions (" + positions.size() + "): " + positions);
 
 
-        long startTime = System.currentTimeMillis();
-        TreeResult bestMove = Tree.minimax(3, currentPlayerId, moveHandler);
-        long duration = System.currentTimeMillis() - startTime;
-        System.out.println(bestMove + ", " + Tree.getNodeCount() + " operations in " + duration + "ms");
+        //long startTime = System.currentTimeMillis();
+        //TreeResult bestMove = Tree.minimax(3, currentPlayerId, moveHandler);
+        //long duration = System.currentTimeMillis() - startTime;
+        //System.out.println(bestMove + ", " + Tree.getNodeCount() + " operations in " + duration + "ms");
 
         //BoardField random = BoardUtilities.getRandomStone(moves);
         //BoardField move = boardManager.getBoard().get(19, 42);
         //move.getCharacterType().setServerByte(3);
-        moveHandler.move(bestMove.getField(), currentPlayerId);
+        moveHandler.move(boardManager.getBoard().get(7, 6), currentPlayerId);
 
         //HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
         //System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);

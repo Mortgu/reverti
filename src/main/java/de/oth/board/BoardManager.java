@@ -1,6 +1,7 @@
 package de.oth.board;
 
 import de.oth.board.types.CharacterType;
+import de.oth.board.types.FieldProcessor;
 import de.oth.board.types.FieldState;
 import de.oth.board.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
@@ -61,13 +62,17 @@ public class BoardManager {
                     if (Character.isDigit(currentCharacter)) {
                         int numericValue = Character.getNumericValue(currentCharacter);
                         if (numericValue > 0) {
+
+                            // TODO: BRAUCHE WIR EVT. NICHT
                             currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
+                            FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + numericValue));
+
                             board.addPlayerPosition(numericValue, currentField);
                         }
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
-                    if (currentField.isCharacterType(CharacterType.EXPANSION)) {
+                    if (currentField.isCharacterType(CharacterType.EXPANSION) || currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
                         board.addPlayerPosition(9, currentField);
                     }
 
@@ -76,7 +81,8 @@ public class BoardManager {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        if (board.inBounds(next_row, next_column) && !board.get(next_row, next_column).isCharacterType(CharacterType.WALL)) {
+                        if (board.inBounds(next_row, next_column) && (!board.get(next_row, next_column).isCharacterType(CharacterType.WALL) ||
+                                board.get(next_row, next_column).isFieldProcessor(FieldProcessor.WALL))) {
                             currentField.setNeighbour(direction, board.get(next_row, next_column));
                         }
                     }

@@ -102,6 +102,11 @@ public class Board {
         return get(field.getRow(), field.getColumn());
     }
 
+    // Used to set a given copy of a field to the actual board!
+    public void set(BoardField field) {
+        map[field.getRow()][field.getColumn()] = field;
+    }
+
     public boolean inBounds(int row, int column) {
         return column >= 0 && column < width && row >= 0 && row < height;
     }
