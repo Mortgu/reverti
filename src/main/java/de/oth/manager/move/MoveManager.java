@@ -265,7 +265,7 @@ public class MoveManager {
         // Decreases the override stone if a stone is placed on one
         if (moveField.isNeedOverrideStone()) board.decreaseOverrideStoneCount();
 
-        characterType.run(board);
+        //characterType.run(board);
     }
 
     public void throwBomb(BoardField bombField) {

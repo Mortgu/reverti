@@ -26,7 +26,7 @@ public class Minimax {
      * @param board The current state of the game board.
      * @return A TreeResult object containing the score and the best move for the player.
      */
-    public TreeResult minimax(int depth, int player, Board board, BoardManager boardManager) {
+    /*public TreeResult minimax(int depth, int player, Board board, BoardManager boardManager) {
         MoveManager mainMoveManager = Main.getMoveManager();
         HashSet<MoveField> validMoves2 = Main.getMoveManager().calculateMoves(player, board.getPlayerPositions().get(player));
         System.out.println("player=" + player + "; validMoves: " + validMoves2);
@@ -108,5 +108,5 @@ public class Minimax {
             }
             return new TreeResult(bestMove, minEvaluation);
         }
-    }
+    }*/
 }

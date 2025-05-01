@@ -8,6 +8,7 @@ import de.oth.board.utils.NeighbourMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BoardField {
 
@@ -110,12 +111,7 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        if (!Character.isDigit(character)) return false;
-        // 9 weil 9 = Überschreibsteine
-        if (isCharacterType(CharacterType.EXPANSION)) return true;
-        if (Character.getNumericValue(character) > 9 || Character.getNumericValue(character) < 1)
-            return false;
-        return true;
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) < 8) || isCharacterType(CharacterType.EXPANSION);
     }
 
     public boolean isFieldOfPlayer(int player) {
@@ -128,12 +124,14 @@ public class BoardField {
     }
 
     public boolean isEnemyOf(int player) {
-        if (!Character.isDigit(character)) return false;
+        /*if (!Character.isDigit(character)) return false;
         if (isCharacterType(CharacterType.EXPANSION)) return true;
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
             return false;
         int numericValue = Character.getNumericValue(character);
-        return numericValue != player;
+        return numericValue != player;*/
+
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) || isCharacterType(CharacterType.EXPANSION);
     }
 
     public HashMap<DirectionPair, BoardField> getNeighbours() {

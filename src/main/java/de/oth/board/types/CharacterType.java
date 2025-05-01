@@ -18,72 +18,100 @@ public enum CharacterType {
 
     EMPTY(FieldState.FREE, '0', 0) {
         @Override
-        public void run(Board board) {
+        public void run(BoardManager boardManager, int player) {
 
         }
     },
 
     WALL(FieldState.BLOCKED, '-', 0){
         @Override
-        public void run(Board board) {
+        public void run(BoardManager boardManager, int player) {
 
         }
     },
 
     INVERSION(FieldState.FREE, 'i', 0) {
         @Override
-        public void run(Board board) {
-            System.out.println("inverse!");
-            BoardManager boardManager = Main.getBoardManager();
+        public void run(BoardManager boardManager, int player) {
+            System.out.println("inversion");
+            Board board = boardManager.getBoard();
             int playerCount = board.getPlayerCount();
 
-            Map<BoardField, Integer> fieldToNewPlayerId = new HashMap<>();
+            HashMap<BoardField, Integer> fieldsToNewPlayer = new HashMap<>();
 
-            for (int currentPlayerId = 1; currentPlayerId <= playerCount; currentPlayerId++) {
-                int targetPlayerId = (currentPlayerId % playerCount) + 1;
+            for (int currentPlayer = 1; currentPlayer <= playerCount; currentPlayer++) {
+                int targetPlayerId = (currentPlayer % playerCount) + 1;
 
-                HashSet<BoardField> currentStones = board.getPositionsOf(currentPlayerId);
+                HashSet<BoardField> currentStones = board.getPositionsOf(currentPlayer);
                 for (BoardField field : currentStones) {
-                    fieldToNewPlayerId.put(field, targetPlayerId);
+                    fieldsToNewPlayer.put(field, targetPlayerId);
                 }
+
+                board.getPlayerPositions().get(currentPlayer).clear();
             }
 
-            for (Map.Entry<BoardField, Integer> entry : fieldToNewPlayerId.entrySet()) {
+            for (Map.Entry<BoardField, Integer> entry : fieldsToNewPlayer.entrySet()) {
                 BoardField field = entry.getKey();
                 int newPlayerId = entry.getValue();
                 board.get(field.getRow(), field.getColumn()).setCharacter((char) ('0' + newPlayerId));
+                board.getPlayerPositions().get(newPlayerId).add(field);
             }
         }
     },
 
     CHOICE(FieldState.FREE, 'c', 1) {
         @Override
-        public void run(Board board) {
-            BoardManager boardManager = Main.getBoardManager();
+        public void run(BoardManager boardManager, int player) {
+            Board board = boardManager.getBoard();
 
             // DEFAULT SWITCH WITH NEXT PLAYER
-            setServerByte((boardManager.getPlayerIdentifier() % board.getPlayerCount()) + 1);
+            int targetPlayer = this.getServerByte();
+            System.out.println("targetPlayer: " + targetPlayer);
+
+            setServerByte(targetPlayer);
+
+            if (player == targetPlayer)
+                return;
+
+            HashSet<BoardField> tempCurrentPlayer = new HashSet<>(board.getPlayerPositions().get(player));
+            HashSet<BoardField> tempTargetPlayer = new HashSet<>(board.getPlayerPositions().get(targetPlayer));
+
+            board.getPlayerPositions().get(player).clear();
+            for (BoardField field : tempTargetPlayer) {
+                board.getPlayerPositions().get(player).add(field);
+                field.setInteger(player);
+            }
+
+            board.getPlayerPositions().get(targetPlayer).clear();
+            for (BoardField field : tempCurrentPlayer) {
+                board.getPlayerPositions().get(targetPlayer).add(field);
+                field.setInteger(targetPlayer);
+            }
+
+            // 1. Alle Steine vom aktuellen Spieler speichern
+            // 1.2 Positionen löschen
+            // 2. targetPlayer
         }
     },
 
     EXPANSION(FieldState.BLOCKED, 'x', 0) {
         @Override
-        public void run(Board board) {
+        public void run(BoardManager boardManager, int player) {
 
         }
     },
 
     BONUS(FieldState.FREE, 'b', 20) {
         @Override
-        public void run(Board board) {
+        public void run(BoardManager boardManager, int player) {
             // DEFAULT CURRENTLY GET EXTRA BOMB
-            board.increaseBombCount();
+            boardManager.getBoard().increaseBombCount();
         }
     },
 
     PLAYER(FieldState.BLOCKED, 'd', 0) {
         @Override
-        public void run(Board board) {
+        public void run(BoardManager boardManager, int player) {
 
         }
     };
@@ -92,7 +120,7 @@ public enum CharacterType {
     private char symbol;
     private int serverByte;
 
-    public abstract void run(Board board);
+    public abstract void run(BoardManager boardManager, int player);
 
     CharacterType(FieldState fieldState, char symbol, int serverByte) {
         this.fieldState = fieldState;

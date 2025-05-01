@@ -1,7 +1,6 @@
 package de.oth.networking;
 
 import de.oth.board.BoardField;
-import de.oth.board.types.CharacterType;
 import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
@@ -198,7 +197,7 @@ public class Message {
         content[2] = extractByteFromInt(y, 2);
         content[3] = extractByteFromInt(y, 3);
 
-        content[4] = extractByteFromInt(move.geSpecialStoneType().getValue(), 3);
+        content[4] = extractByteFromInt(move.getSpecialStoneType().getValue(), 3);
     }
 
     public void setMoveAnswer(BoardField field) {

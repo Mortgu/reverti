@@ -50,7 +50,7 @@ public class Move {
         return y;
     }
 
-    public SpecialStoneType geSpecialStoneType() {
+    public SpecialStoneType getSpecialStoneType() {
         return specialStone;
     }
 

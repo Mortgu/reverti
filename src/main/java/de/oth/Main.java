@@ -25,7 +25,7 @@ public class Main {
 
     public static BoardManager boardManager;
     public static EvaluationManager evaluationManager;
-    public static MoveManager moveManager;
+    public static MoveHandler moveHandler;
 
     public static void main(String[] args) {
         // handle command line arguments
@@ -34,76 +34,84 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-/*        Client client = new Client();
+           Client client = new Client();
         client.connect(IP, port);
-        client.destroyYourEnemies();//*/
+        client.destroyYourEnemies();
+        //*/
 
-       String mapString = "2\n" +
-               "1\n" +
-               "1 0\n" +
-               "21 21\n" +
-               "- - - - - - - 2 2 2 2 2 2 2 - - - - - - - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 - 2 2 2 2 2 - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 - 2 2 2 2 2 - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 - 2 2 2 2 2 - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 - 2 2 2 2 2 - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 - 2 2 2 2 2 - \n" +
-               "- - - - - - - 2 2 2 2 2 2 2 - - - - - - - \n" +
-               "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-               "2 2 2 2 2 2 2 2 2 2 0 2 2 2 2 2 2 2 2 2 2 \n" +
-               "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-               "2 2 2 2 2 2 2 2 2 2 1 2 2 2 2 2 2 2 - 2 2 \n" +
-               "2 2 2 1 0 2 2 2 2 2 2 2 2 2 2 2 2 2 - 2 2 \n" +
-               "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 - 2 2 \n" +
-               "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-               "- - - - - - - 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - - - - - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - 2 2 2 - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - 2 2 2 - \n" +
-               "- 2 2 2 2 2 - 2 2 2 2 2 2 2 2 2 - 2 2 2 - \n" +
-               "- - - - - - - 2 2 2 2 2 2 2 2 1 - - - - - \n" +
-               "5 1 2 <-> 15 20 2\n" +
-               "19 10 5 <-> 5 18 3\n" +
-               "19 5 4 <-> 19 17 0\n" +
-               "1 1 6 <-> 1 17 6";
+
+   /*String mapString = "4\n" +
+           "0\n" +
+           "1 4\n" +
+           "21 44\n" +
+           "- - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 3 0 - -  \n" +
+           "- 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 3 0 0 i -  \n" +
+           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 4 0 0  \n" +
+           "0 0 0 0 0 0 0 0 0 - - - - 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 4 0 3 3 - - - - - 3 0 0 4 0 0 0  \n" +
+           "0 0 0 0 0 0 0 - - 0 0 0 0 - - 0 0 0 0 0 0 0 0 0 3 0 0 0 0 3 - - 3 3 4 3 3 - - 4 0 0 0 0  \n" +
+           "0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 3 0 0 3 - 4 3 3 3 3 3 3 3 4 - 0 0 0 0  \n" +
+           "0 0 0 0 0 - 0 0 - - 0 0 0 0 - - - 0 0 0 0 0 0 0 0 0 3 0 - 3 3 4 3 3 3 3 3 4 3 3 - 0 0 3  \n" +
+           "0 0 0 0 - 0 0 - 0 0 - 0 0 - 0 0 - - 0 0 0 0 0 0 0 0 0 3 - 3 3 3 4 3 3 3 3 4 3 4 - 0 3 0  \n" +
+           "0 0 0 0 - 0 - 0 0 0 0 - - 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - 3 3 4 3 3 4 3 4 3 3 - - 0 3 0 0  \n" +
+           "0 0 0 - - 0 - 0 0 i 0 - - 0 0 0 b - 0 0 0 0 0 1 0 0 0 - 4 3 3 3 3 4 4 - - - 3 0 3 0 0 0  \n" +
+           "0 0 0 - 0 0 - 0 0 0 b - - 0 0 b 0 - - 0 0 0 1 1 0 0 0 - 4 4 3 3 - - - 4 0 0 0 3 c 0 b 0  \n" +
+           "0 0 0 - 0 0 0 - 0 0 - 0 0 - 0 0 - 0 - 0 0 1 1 1 0 0 0 - 4 3 4 3 3 3 4 - - - 3 0 3 0 0 0  \n" +
+           "0 0 0 - 0 0 0 0 - - 0 0 0 0 - - 0 0 - 0 0 0 0 0 0 0 0 - 3 4 3 3 3 4 3 4 4 3 - - - 3 0 0  \n" +
+           "0 0 0 - 0 0 0 0 0 2 2 2 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 3 - 4 3 4 4 3 4 4 3 4 3 4 - 0 0 0  \n" +
+           "0 0 0 - 0 0 0 0 0 0 2 2 0 0 0 0 0 0 - 0 0 0 0 0 0 4 3 4 - 3 4 4 4 3 3 3 3 4 4 3 - 0 0 0  \n" +
+           "0 0 0 - 0 0 0 0 - 2 2 2 0 - 0 0 0 0 - 0 0 0 0 0 0 4 0 0 3 - 4 4 4 4 3 3 3 3 4 - 3 0 0 0  \n" +
+           "0 0 0 0 - 0 0 - 0 - 0 0 - 0 - 0 0 - 0 0 0 0 0 0 3 4 0 3 0 4 - - 3 3 3 3 3 - - 4 0 0 0 0  \n" +
+           "0 0 0 0 0 - - 0 0 0 - - 0 0 0 - - 0 0 0 0 0 0 3 0 0 4 0 4 0 0 0 - - - - - 3 0 0 4 0 0 0  \n" +
+           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 3 0 4 0 0 0 0 0 0 0 0 0 0 3 0 0 4 0 0  \n" +
+           "- b 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 3 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 c -  \n" +
+           "- - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 - -\n" +
+           "6 11 0 <-> 2 20 6\n" +
+           "9 8 1 <-> 43 2 0\n" +
+           "14 8 7 <-> 43 18 4\n" +
+           "38 14 3 <-> 2 0 6";
 
         boardManager = new BoardManager(mapString, 1);
+        moveHandler = new MoveHandler(boardManager);
 
         evaluationManager = new EvaluationManager(boardManager.getBoard());
         // EVALUATION
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
 
-        moveManager = new MoveManager(boardManager.getBoard(), boardManager);
-        MoveHandler moveHandler = new MoveHandler(boardManager);
+        //Minimax minimax = new Minimax();
+        //Board copyBoard = new Board(boardManager.getBoard());
+        //TreeResult bestField = minimax.minimax(3, 1, copyBoard, boardManager);
+        //System.out.println(bestField);
 
-        /*Minimax minimax = new Minimax();
-        Board copyBoard = new Board(boardManager.getBoard());
-        TreeResult bestField = minimax.minimax(3, 1, copyBoard, boardManager);
-        System.out.println(bestField);*/
-
-        BoardField field = boardManager.getBoard().get(1, 1);
-        BoardField field2 = boardManager.getBoard().get(17, 1);
-        BoardField field3 = boardManager.getBoard().get(1, 5);
-        BoardField field4 = boardManager.getBoard().get(20, 15);
-        System.out.println();
+        //System.out.println("(9,8)=" + boardManager.getBoard().get(8, 9).getNeighbour(1));
+        //System.out.println("(9,8)=" + boardManager.getBoard().get(8, 9).getNeighbour(5).getNeighbour(5).getNeighbour(5).getCharacterType());
+        //System.out.println("(43,18)=" + boardManager.getBoard().get(18, 43).getNeighbour(4));
+        //System.out.println("(6,11)=" + boardManager.getBoard().get(11, 6).getNeighbour(1).getNeighbour(1).getNeighbour(1).getNeighbour(1));
 
         HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
         HashSet<BoardField> stones = moveHandler.getMoves(boardManager.getPlayerIdentifier(), positions);
-        System.out.println(stones);
-        System.out.println(stones.size());
+        //System.out.println(stones);
+        //System.out.println(stones.size());
 
-        BoardField random = BoardUtilities.getRandomStone(stones);
-        System.out.println("Random Field: " + random);
-        moveHandler.move(random, boardManager.getPlayerIdentifier());
+        //BoardField random = BoardUtilities.getRandomStone(stones);
+        //System.out.println("Random Field: " + random);
+        //moveHandler.move(random, boardManager.getPlayerIdentifier());
+
+        int currentPlayerId = boardManager.getPlayerIdentifier();
+        boardManager.getBoard().print();
+        HashSet<BoardField> moves = moveHandler.getMoves(currentPlayerId, positions);
+        System.out.println("Valid Moves (" + moves.size() + "): " + moves);
+        System.out.println("positions (" + positions.size() + "): " + positions);
+
+        BoardField random = BoardUtilities.getRandomStone(moves);
+        BoardField move = boardManager.getBoard().get(19, 42);
+        move.getCharacterType().setServerByte(3);
+        moveHandler.move(move, 3);
+
+        HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
+        System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);
 
         boardManager.getBoard().print();
-
-
-        //System.out.println(moveManager.calculateMoves(boardManager.getPlayerIdentifier(), positions));
-        //moveManager.move(new MoveField(boardManager.getBoard().get(17, 4)), 2, boardManager.getBoard());
-       // boardManager.getBoard().print();
 
         //evaluationManager.printEvaluationMap(evaluationManager.getEvaluationMap());
         //System.out.println("--------------------------------------------------------------------------------");
@@ -139,11 +147,11 @@ public class Main {
         Main.evaluationManager = evaluationManager;
     }
 
-    public static MoveManager getMoveManager() {
-        return moveManager;
+    public static MoveHandler getMoveHandler() {
+        return moveHandler;
     }
 
-    public static void setMoveManager(MoveManager moveManager) {
-        Main.moveManager = moveManager;
+    public static void setMoveHandler(MoveHandler moveHandler) {
+        Main.moveHandler = moveHandler;
     }
 }

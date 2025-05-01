@@ -119,6 +119,7 @@ public class Board {
 
     // This functions decreases the overwriteStoneCount by 1
     public void decreaseOverrideStoneCount() {
+        System.out.println("ÜBERSCHREIBSTEINE REDUZIERT VON " + overrideStoneCount + " UM 1 WENIGER!!!");
         overrideStoneCount--;
     }
 
