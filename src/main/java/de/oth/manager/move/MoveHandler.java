@@ -1,18 +1,11 @@
 package de.oth.manager.move;
 
 
-import com.sun.security.jgss.GSSUtil;
-import de.oth.Main;
-import de.oth.board.Board;
-import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
-import de.oth.board.EvaluationManager;
-import de.oth.board.evaluation.InitialEvaluation;
-import de.oth.board.evaluation.SituationEvaluation;
+import de.oth.board.*;
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
+import de.oth.board.utils.CharacterEffectSnapshot;
 import de.oth.board.utils.DirectionPair;
-import de.oth.board.utils.MoveField;
 import de.oth.board.utils.MoveSnapshot;
 
 import java.util.*;
@@ -133,18 +126,23 @@ public class MoveHandler {
         if (field == null || player < 0 || player > 8) return;
 
         // 1. PlayerPositions updaten & Zug setzen
-        int previousFeldOwner = 0;
-        CharacterType originalType = field.getCharacterType();
-        int overrideBefore = board.getOverrideStoneCount(); // falls diese Methode existiert
 
+        // Daten für den Snapshot speichern.
+        int previousOwner = 0;
+        char previousCharacter = field.getCharacter();
+        CharacterType originalType = field.getCharacterType();
+        int overrideBefore = board.getOverrideStoneCount();
+
+        // Wenn das Feld, auf das man setzt einem anderen Spieler gehört hat oder ein Expansionsstein ist,
+        // 1. Speichere alten besitzer
         if (field.isAFieldOfAPlayer()) {
-            if (field.isCharacterType(CharacterType.EXPANSION)) {
-                previousFeldOwner = 9;
-            } else {
-                previousFeldOwner = Integer.parseInt(String.valueOf(field.getCharacter()));
-            }
-            board.getPlayerPositions().get(previousFeldOwner).remove(field);
+            previousOwner = field.isCharacterType(CharacterType.EXPANSION) ? 9 :
+                    Integer.parseInt(String.valueOf(field.getCharacter()));
+
+            // Position vom alten Spieler löschen
+            board.getPlayerPositions().get(previousOwner).remove(field);
         }
+
         // 1.2 Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
             board.decreaseOverrideStoneCount();
@@ -156,22 +154,34 @@ public class MoveHandler {
         HashSet<BoardField> enclosed = enclose(player, field);
 
         // Snapshot speichern
-        MoveSnapshot snapshot = new MoveSnapshot(field, previousFeldOwner, player, originalType, overrideBefore);
+        MoveSnapshot snapshot = new MoveSnapshot(field, previousOwner, previousCharacter, player, originalType, overrideBefore);
 
         //System.out.println("enclosed: " + enclosed);
         for (BoardField enclosedField : enclosed) {
+            // Wenn, das Feld ein Spieler oder ein Expansionsstein ist, position vom alten besitzer speichern und dann löschen
             if (enclosedField.isAFieldOfAPlayer()) {
                 int oldOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9 :
                         Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
+
+                // EnclosedField in liste für den alten besitzer schreiben.
                 snapshot.getEnclosedPreviousOwners().put(enclosedField, oldOwner);
+
+                // EnclosedField aus der liste des alten besitzers löschen.
                 board.getPositionsOf(oldOwner).remove(enclosedField);
             }
+
+            // Den Character für das eingeschlossenen Feld auf den Spieler setzten.
             board.get(enclosedField).setInteger(player);
+
+            // Die Position in die PlayerPositions für den Spieler setzen.
             board.getPlayerPositions().get(player).add(enclosedField);
         }
 
+        CharacterEffectSnapshot characterEffectSnapshot = new CharacterEffectSnapshot();
+        snapshot.setCharacterEffectSnapshot(characterEffectSnapshot);
+
         undoStack.push(snapshot);
-        originalType.run(boardManager, player);
+        originalType.run(boardManager, player, characterEffectSnapshot);
     }
 
     public void undoMove() {
@@ -179,24 +189,50 @@ public class MoveHandler {
 
         MoveSnapshot snapshot = undoStack.pop();
 
-        board.get(snapshot.getField()).setInteger(snapshot.getPreviousOwner());
-        board.getPositionsOf(snapshot.getPlayer()).remove(snapshot.getField());
+        BoardField field = snapshot.getField();
+        field.setCharacter(snapshot.getPreviousCharacter());
+        field.setCharacterType(CharacterType.getType(snapshot.getPreviousCharacter())); // Wichtig!
+
+        board.getPositionsOf(snapshot.getPlayer()).remove(field);
+        //board.get(snapshot.getField()).setCharacterType(snapshot.getCharacterType());
 
         if (snapshot.getPreviousOwner() >= 1)
-            board.getPositionsOf(snapshot.getPreviousOwner()).add(snapshot.getField());
+            board.getPositionsOf(snapshot.getPreviousOwner()).add(field);
 
         for (Map.Entry<BoardField, Integer> entry : snapshot.getEnclosedPreviousOwners().entrySet()) {
             BoardField enclosedField = entry.getKey();
             int previousOwner = entry.getValue();
 
-            board.get(enclosedField).setInteger(previousOwner);
+            // Aktuellen Spieler entfernen
             board.getPositionsOf(snapshot.getPlayer()).remove(enclosedField);
+
+            // Vorherigen Besitzer wiederherstellen
             board.getPositionsOf(previousOwner).add(enclosedField);
+            enclosedField.setInteger(previousOwner);
         }
 
         // override-Zähler zurücksetzen
         if (snapshot.getPlayer() == boardManager.getPlayerIdentifier()) {
             board.setOverrideStoneCount(snapshot.getOverrideStoneCountBefore());
+        }
+
+        // TODO: SPECIAL STONES INVERSION/CHOICE ZURÜCKSETZTEN
+        if (snapshot.getCharacterEffectSnapshot() != null) {
+            CharacterEffectSnapshot effect = snapshot.getCharacterEffectSnapshot();
+
+            // Felder zurück auf alten Besitzer setzen
+            for (Map.Entry<BoardField, Integer> entry : effect.getOldOwners().entrySet()) {
+                BoardField keyField = entry.getKey();
+                int oldOwner = entry.getValue();
+                keyField.setInteger(oldOwner);
+            }
+
+            // PlayerPositions wiederherstellen
+            for (int playerId : effect.playerPositionsBefore.keySet()) {
+                Set<BoardField> originalPositions = effect.playerPositionsBefore.get(playerId);
+                board.getPlayerPositions().get(playerId).clear();
+                board.getPlayerPositions().get(playerId).addAll(originalPositions);
+            }
         }
     }
 

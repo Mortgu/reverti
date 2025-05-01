@@ -11,15 +11,18 @@ public class MoveSnapshot {
 
     BoardField field;
     int previousOwner;
+    char previousCharacter;
     int player;
     CharacterType characterType;
     int overrideStoneCountBefore;
 
     Map<BoardField, Integer> enclosedPreviousOwners = new HashMap<>();
+    CharacterEffectSnapshot characterEffectSnapshot;
 
-    public MoveSnapshot(BoardField field, int previousOwner, int player, CharacterType characterType, int overrideStoneCountBefore) {
+    public MoveSnapshot(BoardField field, int previousOwner, char previousCharacter, int player, CharacterType characterType, int overrideStoneCountBefore) {
         this.field = field;
         this.previousOwner = previousOwner;
+        this.previousCharacter = previousCharacter;
         this.player = player;
         this.characterType = characterType;
         this.overrideStoneCountBefore = overrideStoneCountBefore;
@@ -71,5 +74,21 @@ public class MoveSnapshot {
 
     public void setEnclosedPreviousOwners(Map<BoardField, Integer> enclosedPreviousOwners) {
         this.enclosedPreviousOwners = enclosedPreviousOwners;
+    }
+
+    public CharacterEffectSnapshot getCharacterEffectSnapshot() {
+        return characterEffectSnapshot;
+    }
+
+    public void setCharacterEffectSnapshot(CharacterEffectSnapshot characterEffectSnapshot) {
+        this.characterEffectSnapshot = characterEffectSnapshot;
+    }
+
+    public char getPreviousCharacter() {
+        return previousCharacter;
+    }
+
+    public void setPreviousCharacter(char previousCharacter) {
+        this.previousCharacter = previousCharacter;
     }
 }

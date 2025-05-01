@@ -1,9 +1,9 @@
 package de.oth.board.types;
 
-import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.utils.CharacterEffectSnapshot;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,21 +18,21 @@ public enum CharacterType {
 
     EMPTY(FieldState.FREE, '0', 0) {
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
 
         }
     },
 
     WALL(FieldState.BLOCKED, '-', 0){
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
 
         }
     },
 
     INVERSION(FieldState.FREE, 'i', 0) {
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
             System.out.println("inversion");
             Board board = boardManager.getBoard();
             int playerCount = board.getPlayerCount();
@@ -44,6 +44,7 @@ public enum CharacterType {
 
                 HashSet<BoardField> currentStones = board.getPositionsOf(currentPlayer);
                 for (BoardField field : currentStones) {
+                    snapshot.getOldOwners().put(field, currentPlayer);
                     fieldsToNewPlayer.put(field, targetPlayerId);
                 }
 
@@ -61,49 +62,52 @@ public enum CharacterType {
 
     CHOICE(FieldState.FREE, 'c', 1) {
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
             Board board = boardManager.getBoard();
+            int playerCount = board.getPlayerCount();
 
-            // DEFAULT SWITCH WITH NEXT PLAYER
-            int targetPlayer = this.getServerByte();
-            System.out.println("targetPlayer: " + targetPlayer);
+            // Zielspieler bestimmen und ServerByte zurücksetzen (falls nötig)
+            int targetPlayer = (player % playerCount) + 1; // Dynamischer Zielspieler
+            snapshot.setTargetPlayer(targetPlayer); // Neue Methode im Snapshot hinzufügen
 
-            setServerByte(targetPlayer);
-
-            if (player == targetPlayer)
-                return;
-
-            HashSet<BoardField> tempCurrentPlayer = new HashSet<>(board.getPlayerPositions().get(player));
-            HashSet<BoardField> tempTargetPlayer = new HashSet<>(board.getPlayerPositions().get(targetPlayer));
-
-            board.getPlayerPositions().get(player).clear();
-            for (BoardField field : tempTargetPlayer) {
-                board.getPlayerPositions().get(player).add(field);
-                field.setInteger(player);
+            // Vorherige Zustände ALLER Spieler sichern (nicht nur player und targetPlayer)
+            for (int p = 1; p <= playerCount; p++) {
+                snapshot.playerPositionsBefore.put(p, new HashSet<>(board.getPlayerPositions().get(p)));
             }
+
+            // Tausch der Positionen zwischen player und targetPlayer
+            HashSet<BoardField> currentPlayerPositions = new HashSet<>(board.getPlayerPositions().get(player));
+            HashSet<BoardField> targetPlayerPositions = new HashSet<>(board.getPlayerPositions().get(targetPlayer));
+
+            // Felder zurücksetzen und Besitzer aktualisieren
+            for (BoardField field : currentPlayerPositions) {
+                field.setInteger(targetPlayer);
+                snapshot.getOldOwners().put(field, player); // Originalbesitzer speichern
+            }
+            for (BoardField field : targetPlayerPositions) {
+                field.setInteger(player);
+                snapshot.getOldOwners().put(field, targetPlayer);
+            }
+
+            // PlayerPositions aktualisieren
+            board.getPlayerPositions().get(player).clear();
+            board.getPlayerPositions().get(player).addAll(targetPlayerPositions);
 
             board.getPlayerPositions().get(targetPlayer).clear();
-            for (BoardField field : tempCurrentPlayer) {
-                board.getPlayerPositions().get(targetPlayer).add(field);
-                field.setInteger(targetPlayer);
-            }
-
-            // 1. Alle Steine vom aktuellen Spieler speichern
-            // 1.2 Positionen löschen
-            // 2. targetPlayer
+            board.getPlayerPositions().get(targetPlayer).addAll(currentPlayerPositions);
         }
     },
 
     EXPANSION(FieldState.BLOCKED, 'x', 0) {
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
 
         }
     },
 
     BONUS(FieldState.FREE, 'b', 20) {
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
             // DEFAULT CURRENTLY GET EXTRA BOMB
             boardManager.getBoard().increaseBombCount();
         }
@@ -111,7 +115,7 @@ public enum CharacterType {
 
     PLAYER(FieldState.BLOCKED, 'd', 0) {
         @Override
-        public void run(BoardManager boardManager, int player) {
+        public void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot) {
 
         }
     };
@@ -120,7 +124,7 @@ public enum CharacterType {
     private char symbol;
     private int serverByte;
 
-    public abstract void run(BoardManager boardManager, int player);
+    public abstract void run(BoardManager boardManager, int player, CharacterEffectSnapshot snapshot);
 
     CharacterType(FieldState fieldState, char symbol, int serverByte) {
         this.fieldState = fieldState;

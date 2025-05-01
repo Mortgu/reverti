@@ -34,11 +34,7 @@ public class Tree {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField field : validMoves) {
-            System.out.println("board before tree move: ");
-            moveHandler.getBoard().print();
             moveHandler.move(field, player);
-            System.out.println("board after tree move: ");
-            moveHandler.getBoard().print();
 
             TreeResult result = minimaxRecursive(
                     depth - 1,
@@ -48,8 +44,6 @@ public class Tree {
             );
 
             moveHandler.undoMove();
-            System.out.println(player + " board after move " + field + " undo: ");
-            moveHandler.getBoard().print();
 
             // Bewertung aktualisieren
             if ((isMaximizing && result.getScore() > extremeEval) ||

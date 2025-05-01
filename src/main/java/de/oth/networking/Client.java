@@ -185,7 +185,7 @@ public class Client {
     }
 
     public void receiveBombMove(Move move) {
-        //System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
+        System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
         Main.getMoveHandler().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
     }
 
@@ -246,6 +246,7 @@ public class Client {
         System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getField().getColumn() + "," + randomMoveField.getField().getRow());
         System.out.println("board after move:");
         Main.getBoardManager().getBoard().print();
+        System.out.println(Main.getBoardManager().getBoard().getPlayerPositions().get(playerID));
 
         for (BoardField position : Main.getBoardManager().getBoard().getPositionsOf(playerID)) {
             if (!position.isCharacterType(CharacterType.PLAYER)) {

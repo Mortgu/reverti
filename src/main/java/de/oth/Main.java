@@ -30,7 +30,7 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-    /*    Client client = new Client();
+        Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -38,7 +38,7 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-   String mapString = "3\n" +
+/*   String mapString = "3\n" +
            "0\n" +
            "0 0\n" +
            "15 15\n" +
@@ -51,7 +51,7 @@ public class Main {
            "- - - 0 0 0 1 2 3 0 0 0 - - - \n" +
            "- - - 0 0 0 2 3 1 0 0 0 - - - \n" +
            "- - - 0 0 0 3 1 2 0 0 0 - - - \n" +
-           "- - - 0 0 0 0 0 0 0 0 0 - - - \n" +
+           "- - - 0 0 0 0 0 0 b 0 0 - - - \n" +
            "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
            "0 0 x x 0 0 0 0 0 0 0 0 0 0 0 \n" +
            "0 0 c x 0 - - - - - 0 0 b 0 0 \n" +
@@ -90,6 +90,9 @@ public class Main {
         //BoardField random = BoardUtilities.getRandomStone(stones);
         //System.out.println("Random Field: " + random);
         //moveHandler.move(random, boardManager.getPlayerIdentifier());
+
+        BoardField field = boardManager.getBoard().get(9, 9);
+        System.out.println(field);
 
         int currentPlayerId = boardManager.getPlayerIdentifier();
         boardManager.getBoard().print();
