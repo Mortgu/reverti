@@ -14,7 +14,7 @@ public class Board {
     private int playerCount, overrideStoneCount;
     private int bombCount, bombStrength;
 
-    private final HashMap<Integer, HashSet<BoardField>> playerPositions;
+    private HashMap<Integer, HashSet<BoardField>> playerPositions;
 
     public Board(int width, int height) {
         this.playerPositions = new HashMap<>();
@@ -113,6 +113,10 @@ public class Board {
 
     public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
         return playerPositions;
+    }
+
+    public void setPlayerPositions(HashMap<Integer, HashSet<BoardField>> playerPositions) {
+        this.playerPositions = playerPositions;
     }
 
     public BoardField[][] getMap() {

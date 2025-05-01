@@ -46,7 +46,7 @@ public class BoardField {
     }
 
     public BoardField(BoardField other) {
-        this(other, new HashMap<>()); // Startet die Rekursion mit einer leeren Map
+        this(other, new HashMap<>());
     }
 
     public BoardField(BoardField other, Map<BoardField, BoardField> originalToCopyMap) {
@@ -63,9 +63,9 @@ public class BoardField {
         this.reachable = other.isReachable();
 
         // Initialisiere die NeighbourMap
-        this.neighbours = new NeighbourMap();
+        this.neighbours = other.neighbours;
 
-        // Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
+        /*// Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
         originalToCopyMap.put(other, this);
 
         // Kopiere die Nachbarn unter Verwendung der Map
@@ -81,14 +81,11 @@ public class BoardField {
             }
 
             // Kopiere den DirectionPair
-            DirectionPair copiedDirection = new DirectionPair(
-                    originalDirection.getInDir(),
-                    originalDirection.getOutDir()
-            );
+            DirectionPair copiedDirection = new DirectionPair(originalDirection);
 
             // Füge den kopierten Nachbarn hinzu
             this.neighbours.put(copiedDirection, copiedNeighbour);
-        }
+        }*/
     }
 
     @Override

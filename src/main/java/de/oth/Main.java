@@ -35,7 +35,7 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-/*        Client client = new Client();
+  /*      Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -56,7 +56,7 @@ public class Main {
            "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
            "- - - 0 0 0 0 0 0 0 0 0 - - - \n" +
            "- - - 0 0 0 1 2 3 0 0 0 - - - \n" +
-           "- - - 0 0 0 2 3 1 0 0 0 - - - \n" +
+           "- - - 0 0 0 i 3 1 0 0 0 - - - \n" +
            "- - - 0 0 0 3 1 2 0 0 0 - - - \n" +
            "- - - 0 0 0 0 0 0 b 0 0 - - - \n" +
            "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
@@ -128,18 +128,29 @@ public class Main {
         System.out.println("positions (" + positions.size() + "): " + positions);
 
 
+        // TODO: MINIMAX VERÄNDERT AUS IRGENDEINEM GRUND DIE VERLINKUNGEN WESHALB NICHT MEHR RICHTIG WEITER GEMACHT WERDEN KANN
         //long startTime = System.currentTimeMillis();
         //TreeResult bestMove = Tree.minimax(3, currentPlayerId, moveHandler);
         //long duration = System.currentTimeMillis() - startTime;
         //System.out.println(bestMove + ", " + Tree.getNodeCount() + " operations in " + duration + "ms");
 
-        //BoardField random = BoardUtilities.getRandomStone(moves);
+        BoardField random = BoardUtilities.getRandomStone(moves);
         //BoardField move = boardManager.getBoard().get(19, 42);
         //move.getCharacterType().setServerByte(3);
-        moveHandler.move(boardManager.getBoard().get(7, 6), currentPlayerId);
+        System.out.println("PlayerPositions before move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+        moveHandler.move(random, currentPlayerId);
 
         //HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
         //System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);
+
+        boardManager.getBoard().print();
+        System.out.println("PlayerPositions after move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+
+        System.out.println("OverrideStoneCount: " + boardManager.getBoard().getOverrideStoneCount());
+        moveHandler.undoMove();
+        System.out.println("Move undo -> board: ");
+        System.out.println("PlayerPositions after move undo: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+        System.out.println("OverrideStoneCount: " + boardManager.getBoard().getOverrideStoneCount());
 
         boardManager.getBoard().print();
 

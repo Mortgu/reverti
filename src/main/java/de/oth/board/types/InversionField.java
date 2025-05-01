@@ -31,7 +31,7 @@ public class InversionField extends FieldTrigger {
 
             for (BoardField boardField : board.getPositionsOf(currentPlayer)) {
                 // 1. Save a deep copy of the feld in the snapshot!
-                snapshot.getFields().computeIfAbsent(currentPlayer, k -> new HashSet<>()).add(new BoardField(boardField));
+                snapshot.addField(currentPlayer, boardField);
 
                 // 2. Store
                 fieldsToNewPlayer.put(boardField, targetPlayer);
