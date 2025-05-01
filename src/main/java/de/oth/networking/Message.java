@@ -1,5 +1,6 @@
 package de.oth.networking;
 
+import de.oth.board.BoardField;
 import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
@@ -158,7 +159,9 @@ public class Message {
     public Move getMove() {
         int x = readIntFromBytes(content, 0, 2);
         int y = readIntFromBytes(content, 2, 2);
+        
         SpecialStoneType specialStone;
+
         switch (byteToUnsigned(content[4])) {
             case 0:
                 specialStone = SpecialStoneType.NORMAL;
@@ -194,7 +197,18 @@ public class Message {
         content[2] = extractByteFromInt(y, 2);
         content[3] = extractByteFromInt(y, 3);
 
-        content[4] = extractByteFromInt(move.geSpecialStoneType().getValue(), 3);
+        content[4] = extractByteFromInt(move.getSpecialStoneType().getValue(), 3);
+    }
+
+    public void setMoveAnswer(BoardField field) {
+        int x = field.getColumn(), y = field.getRow();
+
+        content[0] = extractByteFromInt(x, 2);
+        content[1] = extractByteFromInt(x, 3);
+        content[2] = extractByteFromInt(y, 2);
+        content[3] = extractByteFromInt(y, 3);
+
+        content[4] = extractByteFromInt(field.getCharacterType().getServerByte(), 3);
     }
 
 }

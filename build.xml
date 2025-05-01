@@ -1,6 +1,6 @@
 <project name="revxt-ss25-g03" default="jar" basedir=".">
     <description>
-        AI client that plays an extended version of the Reversi board game.
+        AI client that plays an extended version of the Reversi boardManager game.
     </description>
 	
   <!-- set global properties for this build -->

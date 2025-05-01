@@ -18,17 +18,17 @@ public class Server {
     public void start(int port) {
         try {
             serverSocket = new ServerSocket(port);
-            System.out.println("server: server started successfully!");
-            System.out.println("server: awaiting connection from client...");
+            //System.out.println("server: server started successfully!");
+            //System.out.println("server: awaiting connection from client...");
 
             clientSocket = serverSocket.accept();
-            System.out.println("server: client connected succesfully!");
+            //System.out.println("server: client connected succesfully!");
 
             output = clientSocket.getOutputStream();
             input = clientSocket.getInputStream();
 
         } catch (IOException e) {
-            System.out.println("server: Failed to start server with error message: " + e);
+            //System.out.println("server: Failed to start server with error message: " + e);
         }
     }
 
@@ -38,7 +38,7 @@ public class Server {
             output.write(msg);
             input.read(response);
         } catch (IOException e) {
-            System.out.println("client: failed to send message to server with error: " + e);
+            //System.out.println("client: failed to send message to server with error: " + e);
         }
         return response;
     }
@@ -50,7 +50,7 @@ public class Server {
             System.out
                     .println("server: client sent following bytes: " + MessageParser.byteArrayToString(clientMessage));
         } catch (IOException e) {
-            System.out.println("client: failed to receive bytes from server with error: " + e);
+            //System.out.println("client: failed to receive bytes from server with error: " + e);
         }
     }
 
@@ -61,7 +61,7 @@ public class Server {
             output.close();
             input.close();
         } catch (IOException e) {
-            System.out.println("server: failed to stop server with error message: " + e);
+            //System.out.println("server: failed to stop server with error message: " + e);
         }
     }
 

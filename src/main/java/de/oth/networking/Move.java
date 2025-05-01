@@ -20,6 +20,14 @@ public class Move {
         public void setValue(int val) {
             this.val = val;
         }
+
+        public static SpecialStoneType getValue(int val) {
+            for (SpecialStoneType type : values()) {
+                if (type.val == val)
+                    return type;
+            }
+            return SpecialStoneType.CHOICE;
+        }
     }
 
     private int x, y;
@@ -42,7 +50,7 @@ public class Move {
         return y;
     }
 
-    public SpecialStoneType geSpecialStoneType() {
+    public SpecialStoneType getSpecialStoneType() {
         return specialStone;
     }
 
