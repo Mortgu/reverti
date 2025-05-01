@@ -112,21 +112,15 @@ public class Client {
         try {
             input.readNBytes(messageHeaderBytes, 0, 5);
             serverMessage = new Message(messageHeaderBytes);
-            // System.out.println("client: server sent following message header: "
-            // + MessageParser.byteArrayToString(serverMessage.toByteArray()));
             int messageLength = serverMessage.getLength();
-            // System.out.println("client: content length is: " + messageLength);
 
             messageContentBytes = new byte[messageLength];
             input.readNBytes(messageContentBytes, 0, messageLength);
-            // System.out.println("client: OK. successfully read " + messageLength + "
-            // bytes");
             serverMessage.setMessageContent(messageContentBytes);
-            // System.out.println("client: server sent following bytes fully: "
-            // + MessageParser.byteArrayToString(serverMessage.toByteArray()));
+            System.out.println("client: server sent following bytes fully: " + serverMessage.toString());
         } catch (IOException e) {
-            // System.out.println("client: failed to receive bytes from server with error: "
-            // + e);
+            System.err.println("client: failed to receive bytes from server with error: "
+                    + e);
         }
 
         return serverMessage;
@@ -143,12 +137,8 @@ public class Client {
     public void receivePlayerNumber(Message m) {
         playerID = m.getPlayerID();
 
-        // Main.getBoardManager(). initialize!
         Main.setBoardManager(new BoardManager(boardString, playerID));
         Main.setMoveHandler(new MoveHandler(Main.getBoardManager()));
-
-        // TreeResult result = Main.getMoveManager().minimax(3, playerID);
-        // System.out.println(result);
     }
 
     public void receiveMove(Message m) {
@@ -157,17 +147,12 @@ public class Client {
             case PLAYING -> receiveNormalMove(otherPlayerMove);
             case ELIMINATION -> receiveBombMove(otherPlayerMove);
         }
-
-        // TODO: When client is called without a flag. Map should not be printed!
-        // BoardUtilities.printMap(Main.getBoardManager().getMap());
     }
 
     public void receiveNormalMove(Move move) {
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
         if (move.getPlayerID() != playerID) {
-            // TODO: WAS WENN ICH AUF EIN CHOICE KOMME, DANN MUSS HIER IRGENDWO DIE SPIELER
-            // ID SEIN MIT DER GETAUSCHT WIRD.
             BoardManager bm = Main.getBoardManager();
             Board board = bm.getBoard();
             int row = move.getY(), column = move.getX();
@@ -178,29 +163,26 @@ public class Client {
             field.getCharacterType().setServerByte(move.getSpecialStoneType().getValue());
             Main.getMoveHandler().move(field, move.getPlayerID());
 
-            // System.out.println("board after adding move:");
             board.print();
         }
     }
 
     public void receiveBombMove(Move move) {
-        // System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y =
-        // " + move.getX() + "," + move.getY());
-        Main.getMoveHandler().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
+        System.out.printf("[Client] player %d throwing bomb on x,y = %d, %d\n", move.getPlayerID(), move.getX(), move.getY());
     }
 
     public void receiveDisqualify(Message m) {
-        // System.out.println("player " + m.getPlayerID() + " has been disqualified!");
+        System.out.printf("[Client] player %d has been disqualified!\n", m.getPlayerID());
         running = false;
     }
 
     public void receiveFirstPhaseEnding() {
-        // System.out.println("Building phase has ended! Bomb phase starts now!");
+        System.out.println("Building phase has ended! Bomb phase starts now!");
         currentPhase = GamePhase.ELIMINATION;
     }
 
     public void receiveSecondPhaseEnding() {
-        // System.out.println("Elimination phase has ended! Game is over now!");
+        System.out.println("Elimination phase has ended! Game is over now!");
         running = false;
     }
 
