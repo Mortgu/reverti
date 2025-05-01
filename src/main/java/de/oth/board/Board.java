@@ -93,6 +93,10 @@ public class Board {
         return map[row][column];
     }
 
+    public BoardField get(BoardField field) {
+        return get(field.getRow(), field.getColumn());
+    }
+
     public boolean inBounds(int row, int column) {
         return column >= 0 && column < width && row >= 0 && row < height;
     }

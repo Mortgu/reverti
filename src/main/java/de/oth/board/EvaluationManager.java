@@ -1,7 +1,9 @@
 package de.oth.board;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 
 import de.oth.board.evaluation.EvaluationMethod;
 
@@ -17,6 +19,30 @@ public class EvaluationManager {
         this.evaluationMap = new int[board.getHeight()][board.getWidth()];
 
         this.evaluationMaps = new HashMap<>();
+    }
+
+    // Deep copy constructor
+    public EvaluationManager(EvaluationManager other) {
+        // Assuming Board is immutable; otherwise, a deep copy of Board is required here.
+        this.board = other.getBoard();
+
+        // Deep copy evaluationMap
+        this.evaluationMap = new int[other.evaluationMap.length][];
+        for (int i = 0; i < other.evaluationMap.length; i++) {
+            this.evaluationMap[i] = Arrays.copyOf(other.evaluationMap[i], other.evaluationMap[i].length);
+        }
+
+        // Deep copy evaluationMaps
+        this.evaluationMaps = new HashMap<>();
+        for (Map.Entry<String, int[][]> entry : other.evaluationMaps.entrySet()) {
+            String key = entry.getKey();
+            int[][] originalArray = entry.getValue();
+            int[][] copiedArray = new int[originalArray.length][];
+            for (int i = 0; i < originalArray.length; i++) {
+                copiedArray[i] = Arrays.copyOf(originalArray[i], originalArray[i].length);
+            }
+            this.evaluationMaps.put(key, copiedArray);
+        }
     }
 
     public void evaluate(EvaluationMethod evaluationMethod) {
@@ -75,5 +101,9 @@ public class EvaluationManager {
 
     public int[][] getEvaluationMap() {
         return evaluationMap;
+    }
+
+    public Board getBoard() {
+        return board;
     }
 }

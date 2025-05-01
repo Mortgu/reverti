@@ -1,10 +1,16 @@
 package de.oth;
 
+import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.EvaluationManager;
+import de.oth.board.evaluation.InitialEvaluation;
+import de.oth.board.evaluation.SituationEvaluation;
 import de.oth.manager.move.MoveHandler;
+import de.oth.manager.move.Tree;
+import de.oth.manager.move.TreeResult;
 import de.oth.networking.Client;
 import de.oth.utils.ArgumentUtilities;
+import de.oth.utils.BoardUtilities;
 
 import java.util.*;
 
@@ -24,7 +30,7 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        Client client = new Client();
+    /*    Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -32,35 +38,31 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-   /*String mapString = "4\n" +
+   String mapString = "3\n" +
            "0\n" +
-           "1 4\n" +
-           "21 44\n" +
-           "- - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 3 0 - -  \n" +
-           "- 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 3 0 0 i -  \n" +
-           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 3 0 0 4 0 0  \n" +
-           "0 0 0 0 0 0 0 0 0 - - - - 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 4 0 3 3 - - - - - 3 0 0 4 0 0 0  \n" +
-           "0 0 0 0 0 0 0 - - 0 0 0 0 - - 0 0 0 0 0 0 0 0 0 3 0 0 0 0 3 - - 3 3 4 3 3 - - 4 0 0 0 0  \n" +
-           "0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 3 0 0 3 - 4 3 3 3 3 3 3 3 4 - 0 0 0 0  \n" +
-           "0 0 0 0 0 - 0 0 - - 0 0 0 0 - - - 0 0 0 0 0 0 0 0 0 3 0 - 3 3 4 3 3 3 3 3 4 3 3 - 0 0 3  \n" +
-           "0 0 0 0 - 0 0 - 0 0 - 0 0 - 0 0 - - 0 0 0 0 0 0 0 0 0 3 - 3 3 3 4 3 3 3 3 4 3 4 - 0 3 0  \n" +
-           "0 0 0 0 - 0 - 0 0 0 0 - - 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - 3 3 4 3 3 4 3 4 3 3 - - 0 3 0 0  \n" +
-           "0 0 0 - - 0 - 0 0 i 0 - - 0 0 0 b - 0 0 0 0 0 1 0 0 0 - 4 3 3 3 3 4 4 - - - 3 0 3 0 0 0  \n" +
-           "0 0 0 - 0 0 - 0 0 0 b - - 0 0 b 0 - - 0 0 0 1 1 0 0 0 - 4 4 3 3 - - - 4 0 0 0 3 c 0 b 0  \n" +
-           "0 0 0 - 0 0 0 - 0 0 - 0 0 - 0 0 - 0 - 0 0 1 1 1 0 0 0 - 4 3 4 3 3 3 4 - - - 3 0 3 0 0 0  \n" +
-           "0 0 0 - 0 0 0 0 - - 0 0 0 0 - - 0 0 - 0 0 0 0 0 0 0 0 - 3 4 3 3 3 4 3 4 4 3 - - - 3 0 0  \n" +
-           "0 0 0 - 0 0 0 0 0 2 2 2 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 3 - 4 3 4 4 3 4 4 3 4 3 4 - 0 0 0  \n" +
-           "0 0 0 - 0 0 0 0 0 0 2 2 0 0 0 0 0 0 - 0 0 0 0 0 0 4 3 4 - 3 4 4 4 3 3 3 3 4 4 3 - 0 0 0  \n" +
-           "0 0 0 - 0 0 0 0 - 2 2 2 0 - 0 0 0 0 - 0 0 0 0 0 0 4 0 0 3 - 4 4 4 4 3 3 3 3 4 - 3 0 0 0  \n" +
-           "0 0 0 0 - 0 0 - 0 - 0 0 - 0 - 0 0 - 0 0 0 0 0 0 3 4 0 3 0 4 - - 3 3 3 3 3 - - 4 0 0 0 0  \n" +
-           "0 0 0 0 0 - - 0 0 0 - - 0 0 0 - - 0 0 0 0 0 0 3 0 0 4 0 4 0 0 0 - - - - - 3 0 0 4 0 0 0  \n" +
-           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 3 0 4 0 0 0 0 0 0 0 0 0 0 3 0 0 4 0 0  \n" +
-           "- b 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 3 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 c -  \n" +
-           "- - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 - -\n" +
-           "6 11 0 <-> 2 20 6\n" +
-           "9 8 1 <-> 43 2 0\n" +
-           "14 8 7 <-> 43 18 4\n" +
-           "38 14 3 <-> 2 0 6";
+           "0 0\n" +
+           "15 15\n" +
+           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+           "0 0 b 0 0 - - - - - 0 0 i 0 0 \n" +
+           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+           "- - - 0 0 0 0 0 0 0 0 0 - - - \n" +
+           "- - - 0 0 0 1 2 3 0 0 0 - - - \n" +
+           "- - - 0 0 0 2 3 1 0 0 0 - - - \n" +
+           "- - - 0 0 0 3 1 2 0 0 0 - - - \n" +
+           "- - - 0 0 0 0 0 0 0 0 0 - - - \n" +
+           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+           "0 0 x x 0 0 0 0 0 0 0 0 0 0 0 \n" +
+           "0 0 c x 0 - - - - - 0 0 b 0 0 \n" +
+           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+           "0 0 7 <-> 14 14 3\n" +
+           "14 0 1 <-> 0 14 5\n" +
+           "4 11 3 <-> 10 11 5\n" +
+           "4 3 1 <-> 10 3 7\n" +
+           "11 10 1 <-> 11 4 3\n" +
+           "3 10 7 <-> 3 4 5";
 
         boardManager = new BoardManager(mapString, 1);
         moveHandler = new MoveHandler(boardManager);
@@ -95,13 +97,16 @@ public class Main {
         System.out.println("Valid Moves (" + moves.size() + "): " + moves);
         System.out.println("positions (" + positions.size() + "): " + positions);
 
-        BoardField random = BoardUtilities.getRandomStone(moves);
-        BoardField move = boardManager.getBoard().get(19, 42);
-        move.getCharacterType().setServerByte(3);
-        moveHandler.move(move, 3);
+        TreeResult bestMove = Tree.minimax(3, currentPlayerId, moveHandler);
+        System.out.println(bestMove);
 
-        HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
-        System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);
+        //BoardField random = BoardUtilities.getRandomStone(moves);
+        //BoardField move = boardManager.getBoard().get(19, 42);
+        //move.getCharacterType().setServerByte(3);
+        moveHandler.move(bestMove.getField(), currentPlayerId);
+
+        //HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
+        //System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);
 
         boardManager.getBoard().print();
 

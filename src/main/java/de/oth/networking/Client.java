@@ -9,8 +9,13 @@ import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.EvaluationManager;
+import de.oth.board.evaluation.InitialEvaluation;
+import de.oth.board.evaluation.SituationEvaluation;
 import de.oth.board.types.CharacterType;
 import de.oth.manager.move.MoveHandler;
+import de.oth.manager.move.Tree;
+import de.oth.manager.move.TreeResult;
 import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
@@ -142,9 +147,9 @@ public class Client {
         // Main.getBoardManager(). initialize!
         Main.setBoardManager(new BoardManager(boardString, playerID));
         Main.setMoveHandler(new MoveHandler(Main.getBoardManager()));
-
-        //TreeResult result =  Main.getMoveManager().minimax(3, playerID);
-        //System.out.println(result);
+        EvaluationManager evaluationManager = new EvaluationManager(Main.getBoardManager().getBoard());
+        evaluationManager.evaluate(new InitialEvaluation());
+        Main.setEvaluationManager(evaluationManager);
     }
 
     public void receiveMove(Message m) {
@@ -225,16 +230,20 @@ public class Client {
         System.out.println("valid positions: " + moves.size());
         System.out.println(moves);
 
-        BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
+        //BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
+        MoveHandler moveHandler = Main.getMoveHandler();
+        Main.getEvaluationManager().evaluate(new SituationEvaluation());
+
+        TreeResult randomMoveField = Tree.minimax(3, playerID, moveHandler);
         // randomField.getCharacterType().getServerByte()
 
         Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-        moveAnswer.setMoveAnswer(randomMoveField);
+        moveAnswer.setMoveAnswer(randomMoveField.getField());
         sendMessage(moveAnswer);
 
-        Main.getMoveHandler().move(randomMoveField, playerID);
+        moveHandler.move(randomMoveField.getField(), playerID);
 
-        System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getColumn() + "," + randomMoveField.getRow());
+        System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getField().getColumn() + "," + randomMoveField.getField().getRow());
         System.out.println("board after move:");
         Main.getBoardManager().getBoard().print();
 

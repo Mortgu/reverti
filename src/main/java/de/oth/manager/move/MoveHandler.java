@@ -2,14 +2,19 @@ package de.oth.manager.move;
 
 
 import com.sun.security.jgss.GSSUtil;
+import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.EvaluationManager;
+import de.oth.board.evaluation.InitialEvaluation;
+import de.oth.board.evaluation.SituationEvaluation;
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
 import de.oth.board.utils.DirectionPair;
 import de.oth.board.utils.MoveField;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
@@ -26,6 +31,14 @@ public class MoveHandler {
         this.boardManager = boardManager;
         this.board = boardManager.getBoard();
     }
+
+    public MoveHandler(MoveHandler moveHandler) {
+        this.boardManager = new BoardManager(moveHandler.getBoardManager());
+        this.board = new Board(moveHandler.getBoard());
+    }
+
+    /// COPY CONSTRUCTOR NEEDED FOR MINIMAX
+
 
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
         HashSet<BoardField> moves = new HashSet<>();
@@ -136,12 +149,12 @@ public class MoveHandler {
             board.decreaseOverrideStoneCount();
 
         CharacterType characterType = field.getCharacterType();
-        field.setInteger(player);
+        board.get(field).setInteger(player);
         board.getPlayerPositions().get(player).add(field);
 
         // 2. Steine umdrehen & PlayerPositions updaten
         HashSet<BoardField> enclosed = enclose(player, field);
-        System.out.println("enclosed: " + enclosed);
+        //System.out.println("enclosed: " + enclosed);
         enclosed.forEach(enclose -> {
             if (enclose.isAFieldOfAPlayer()) {
                 int owner;
@@ -151,7 +164,7 @@ public class MoveHandler {
 
                 board.getPlayerPositions().get(owner).remove(enclose);
             }
-            enclose.setInteger(player);
+            board.get(enclose).setInteger(player);
             board.getPlayerPositions().get(player).add(enclose);
         });
 
