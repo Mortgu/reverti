@@ -49,8 +49,13 @@ public class MoveHandler {
                 int direction = directionPair.getOutDir();
                 BoardField neighbour = position.getNeighbour(direction);
 
+                if (position.getRow() == 4 && position.getColumn() == 6) {
+                    System.out.println(" ");
+                }
+
                 if (boardManager.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
                     direction = directionPair.getInDir();
+                    //direction = entry.getValue().getDirectionPair(direction, entry.getValue().getNeighbour(direction)).getInDir();
                 }
 
                 int count = 0;
@@ -61,7 +66,7 @@ public class MoveHandler {
                     }
 
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(neighbour.getNeighbour(direction));
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
                         neighbour = neighbour.getNeighbour(direction);
                         if (dirPair != null)
                             direction = dirPair.getInDir();

@@ -162,6 +162,15 @@ public class BoardField {
         return null;
     }
 
+    public DirectionPair getDirectionPair(int outputDir, BoardField neighbour) {
+        for (Map.Entry<DirectionPair, BoardField> entry : this.getNeighbours().entrySet()) {
+            if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
     /**
      * Gibt das Nachbarfeld zurück, das über die angegebene Eingangsrichtung (inDir) verbunden ist.
      */
