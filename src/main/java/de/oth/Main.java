@@ -32,10 +32,10 @@ public class Main {
         // handle command line arguments
         arguments = ArgumentUtilities.parseProgrammOption(args);
 
-        String IP = arguments.getOrDefault("-h", "localhost");
+       String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-  /*      Client client = new Client();
+        Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -45,25 +45,25 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-   String mapString = "3\n" +
-           "1\n" +
+   /* String mapString = "3\n" +
+           "2\n" +
            "0 0\n" +
            "15 15\n" +
-           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
-           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
-           "0 0 b 0 0 - - - - - 0 0 i 0 0 \n" +
-           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-           "- - - 0 0 0 0 0 0 0 0 0 - - - \n" +
-           "- - - 0 0 0 1 2 3 0 0 0 - - - \n" +
-           "- - - 0 0 0 i 3 1 0 0 0 - - - \n" +
-           "- - - 0 0 0 3 1 2 0 0 0 - - - \n" +
-           "- - - 0 0 0 0 0 0 b 0 0 - - - \n" +
-           "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-           "0 0 x x 0 0 0 0 0 0 0 0 0 0 0 \n" +
-           "0 0 c x 0 - - - - - 0 0 b 0 0 \n" +
-           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
-           "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+           "0 0 0 0 0 - - - - - 2 0 0 1 0\n" +
+           "0 0 0 0 0 - - - - - 2 3 1 0 0\n" +
+           "0 0 0 0 0 - - - - - 2 3 0 0 3\n" +
+           "0 0 0 2 0 1 0 1 1 2 2 3 0 3 0\n" +
+           "0 0 0 2 0 1 0 3 2 2 2 2 3 0 0\n" +
+           "- - - 2 1 1 1 1 1 3 2 3 - - -\n" +
+           "- - - 2 1 1 1 1 1 2 1 1 - - -\n" +
+           "- - - 2 3 1 3 3 2 3 1 1 - - -\n" +
+           "- - - 2 3 2 3 3 3 1 3 3 - - -\n" +
+           "- - - 2 3 3 2 3 3 2 3 3 - - -\n" +
+           "0 1 1 2 3 2 1 3 3 3 3 2 3 0 0\n" +
+           "0 1 1 1 2 1 1 1 1 1 2 1 1 1 1\n" +
+           "0 2 3 2 0 - - - - - 3 0 0 0 0\n" +
+           "2 0 2 0 0 - - - - - 0 0 0 0 0\n" +
+           "0 0 0 0 0 - - - - - 0 0 0 0 0\n" +
            "0 0 7 <-> 14 14 3\n" +
            "14 0 1 <-> 0 14 5\n" +
            "4 11 3 <-> 10 11 5\n" +
@@ -71,7 +71,7 @@ public class Main {
            "11 10 1 <-> 11 4 3\n" +
            "3 10 7 <-> 3 4 5";
 
-        boardManager = new BoardManager(mapString, 1);
+        boardManager = new BoardManager(mapString, 3);
         moveHandler = new MoveHandler(boardManager);
 
         evaluationManager = new EvaluationManager(boardManager.getBoard());
@@ -96,9 +96,9 @@ public class Main {
        // System.out.println("Board after undo!");
       //  boardManager.getBoard().print();
 
-        FieldProcessor processor = FieldProcessor.getProcessor(boardManager.getBoard().get(7, 7).getCharacter());
+        //FieldProcessor processor = FieldProcessor.getProcessor(boardManager.getBoard().get(7, 7).getCharacter());
 
-        System.out.println(processor);
+        //System.out.println(processor);
         //Minimax minimax = new Minimax();
         //Board copyBoard = new Board(boardManager.getBoard());
         //TreeResult bestField = minimax.minimax(3, 1, copyBoard, boardManager);
@@ -118,8 +118,8 @@ public class Main {
         //System.out.println("Random Field: " + random);
         //moveHandler.move(random, boardManager.getPlayerIdentifier());
 
-        BoardField boardField = boardManager.getBoard().get(9, 9);
-        System.out.println(boardField);
+        //BoardField boardField = boardManager.getBoard().get(9, 9);
+        //System.out.println(boardField);
 
         int currentPlayerId = boardManager.getPlayerIdentifier();
         boardManager.getBoard().print();
@@ -130,7 +130,7 @@ public class Main {
 
         // TODO: MINIMAX VERÄNDERT AUS IRGENDEINEM GRUND DIE VERLINKUNGEN WESHALB NICHT MEHR RICHTIG WEITER GEMACHT WERDEN KANN
         //long startTime = System.currentTimeMillis();
-        //TreeResult bestMove = Tree.minimax(3, currentPlayerId, moveHandler);
+        //TreeResult bestMove = Tree.minimax(2, currentPlayerId, moveHandler);
         //long duration = System.currentTimeMillis() - startTime;
         //System.out.println(bestMove + ", " + Tree.getNodeCount() + " operations in " + duration + "ms");
 
@@ -138,13 +138,13 @@ public class Main {
         //BoardField move = boardManager.getBoard().get(19, 42);
         //move.getCharacterType().setServerByte(3);
         System.out.println("PlayerPositions before move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
-        moveHandler.move(random, currentPlayerId);
+        moveHandler.move(boardManager.getBoard().get(3, 4), currentPlayerId);
 
         //HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
         //System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);
 
         boardManager.getBoard().print();
-        System.out.println("PlayerPositions after move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+        /*System.out.println("PlayerPositions after move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
 
         System.out.println("OverrideStoneCount: " + boardManager.getBoard().getOverrideStoneCount());
         moveHandler.undoMove();

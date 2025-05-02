@@ -104,7 +104,9 @@ public class Board {
 
     // Used to set a given copy of a field to the actual board!
     public void set(BoardField field) {
-        map[field.getRow()][field.getColumn()] = field;
+        // ??? Nicht die übergebene reference setzen, sondern bestehendes feld aktualisieren
+        map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
+        map[field.getRow()][field.getColumn()].setFieldTrigger(field.getFieldTrigger());
     }
 
     public boolean inBounds(int row, int column) {

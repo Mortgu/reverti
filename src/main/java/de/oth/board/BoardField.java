@@ -127,11 +127,8 @@ public class BoardField {
     public boolean isFieldOfPlayer(int player) {
         // TODO: DOSE MOVE MANAGER WORK IF THIS IS NOT CHECKED?
         //if (isCharacterType(CharacterType.EXPANSION)) return true;
-        //if (isFieldProcessor(FieldProcessor.EXPANSION)) return true;
 
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
-            return false;
-        if (!isFieldProcessor(FieldProcessor.PLAYER) || !Character.isDigit(character))
             return false;
 
         int numericValue = Character.getNumericValue(character);

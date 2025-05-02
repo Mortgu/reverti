@@ -36,12 +36,7 @@ public class Tree {
         for (BoardField field : validMoves) {
             moveHandler.move(field, player);
 
-            TreeResult result = minimaxRecursive(
-                    depth - 1,
-                    (player % moveHandler.getBoard().getPlayerCount()) + 1,
-                    moveHandler,
-                    !isMaximizing
-            );
+            TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing);
 
             moveHandler.undoMove();
 

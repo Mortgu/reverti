@@ -42,9 +42,6 @@ public class MoveHandler {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : positions) {
-            if (position.getRow() == 11 && position.getColumn() == 6) {
-                System.out.println(" ");
-            }
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
@@ -85,7 +82,7 @@ public class MoveHandler {
         }
 
         if (board.hasOverrideStones()) {
-            moves.addAll(board.getPlayerPositions().get(9));
+            moves.addAll(board.getPositionsOf(9));
         }
 
         return moves;
@@ -121,7 +118,7 @@ public class MoveHandler {
             }
 
             // TODO: isFieldOfPlayer Korrekt?
-            if (neighbour != null && neighbour.isFieldOfPlayer(player)) {
+            if (neighbour != null && neighbour.isFieldOfPlayer(player) && !neighbour.equals(start)) {
                 enclosed.addAll(enclosedDirection);
             }
         }
@@ -147,6 +144,10 @@ public class MoveHandler {
             //snapshot.setPreviousPlayerPositions(playerPositions);
             playerPositions.remove(field);
         }
+
+        // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
+        if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
+            board.decreaseOverrideStoneCount();
 
         // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot gespeichert!
         board.get(field).setInteger(player);
@@ -178,10 +179,6 @@ public class MoveHandler {
             board.getPlayerPositions().get(player).add(enclosedField);
         }
 
-        // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
-        if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
-            board.decreaseOverrideStoneCount();
-
         FieldTriggerResult triggerResult = snapshot.getField().getFieldTrigger().execute(boardManager, player);
         snapshot.setFieldTriggerSnapshot(triggerResult.getSnapshot());
 
@@ -195,8 +192,6 @@ public class MoveHandler {
         if (undoStack.isEmpty()) return;
 
         MoveSnapshot snapshot = undoStack.pop();
-        System.out.println("board before move " + snapshot.getField() + " undone.");
-        board.print();
 
         // Undo FieldTriggers
         FieldTriggerSnapshot fieldTriggerSnapshot = snapshot.getFieldTriggerSnapshot();
@@ -215,9 +210,6 @@ public class MoveHandler {
 
         // Undo PlayerPositions
         board.setPlayerPositions(snapshot.getPlayerPositions());
-
-        System.out.println("board after move " + snapshot.getField() + " undone.");
-        board.print();
     }
 
     public void throwBomb(BoardField bombField) {

@@ -2,7 +2,7 @@ package de.oth.board.types;
 
 public enum FieldProcessor {
     INVERSION('i', FieldState.FREE, new InversionField()),
-    CHOICE('c', FieldState.FREE, new FieldTrigger()),
+    CHOICE('c', FieldState.FREE, new ChoiceField()),
     BONUS('b', FieldState.FREE, new FieldTrigger()),
     EXPANSION('x', FieldState.BLOCKED, new FieldTrigger()),
 
