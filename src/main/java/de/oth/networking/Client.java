@@ -174,7 +174,6 @@ public class Client {
 
             System.out.printf("[Client] Player %d moving to x,y = %d,%d\n", move.getPlayerID(), column, row);
 
-
             BoardField field = board.get(row, column);
             field.getCharacterType().setServerByte(move.getSpecialStoneType().getValue());
             Main.getMoveHandler().move(field, move.getPlayerID());

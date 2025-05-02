@@ -178,7 +178,11 @@ public class MoveHandler {
             board.getPlayerPositions().get(player).add(enclosedField);
         }
 
-        FieldTriggerResult triggerResult = snapshot.getField().getFieldTrigger().execute(boardManager, player);
+        FieldTriggerResult triggerResult;
+        if (snapshot.getField().isCharacterType(CharacterType.CHOICE))
+            triggerResult = snapshot.getField().getFieldTrigger().execute(boardManager, player, snapshot.getField().getCharacterType().getServerByte());
+        else triggerResult = snapshot.getField().getFieldTrigger().execute(boardManager, player);
+
         snapshot.setFieldTriggerSnapshot(triggerResult.getSnapshot());
 
         undoStack.push(snapshot);

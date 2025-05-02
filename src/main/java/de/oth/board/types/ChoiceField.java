@@ -10,7 +10,9 @@ import java.util.HashSet;
 public class ChoiceField extends FieldTrigger {
 
     @Override
-    public FieldTriggerResult execute(BoardManager boardManager, int executor) {
+    public FieldTriggerResult execute(BoardManager boardManager, int executor, int target) {
+        System.out.println("ChoiceField execute(); target=" + target);
+
         // TODO: Probably not needed!
         HashSet<BoardField> result = new HashSet<>();
         // Needed
@@ -20,30 +22,34 @@ public class ChoiceField extends FieldTrigger {
         int playerCount = board.getPlayerCount();
 
         // Zielspieler bestimmen und ServerByte zurücksetzen (falls nötig)
-        int targetPlayer = (executor % playerCount) + 1; // Dynamischer Zielspieler
-        snapshot.getFields().computeIfAbsent(targetPlayer, k -> new HashSet<>()); // Neue Liste im Snapshot für den Ziel Spieler hinzufügen
+        //int targetPlayer = (executor % playerCount) + 1; // Dynamischer Zielspieler
+        snapshot.getFields().computeIfAbsent(target, k -> new HashSet<>()); // Neue Liste im Snapshot für den Ziel Spieler hinzufügen
 
         // Tausch der Positionen zwischen executor und target spieler
         HashSet<BoardField> executorPositions = new HashSet<>(board.getPlayerPositions().get(executor));
-        HashSet<BoardField> targetPositions = new HashSet<>(board.getPlayerPositions().get(targetPlayer));
+        HashSet<BoardField> targetPositions = new HashSet<>(board.getPlayerPositions().get(target));
 
         // Felder zurücksetzen und Besitzer aktualisieren
         for (BoardField field : executorPositions) {
-            field.setInteger(targetPlayer);
-            snapshot.getFields().computeIfAbsent(executor, k -> new HashSet<>()).add(field); // Originalbesitzer speichern
+            int originalOwner = field.isCharacterType(CharacterType.EXPANSION) ? 9 :
+                    Integer.parseInt(String.valueOf(field.getCharacter()));
+            snapshot.getFields().computeIfAbsent(originalOwner, k -> new HashSet<>()).add(field); // Originalbesitzer speichern
+            field.setInteger(target);
         }
 
         for (BoardField field : targetPositions) {
-            field.setInteger(targetPlayer);
-            snapshot.getFields().get(targetPlayer).add(field);
+            int originalOwner = field.isCharacterType(CharacterType.EXPANSION) ? 9 :
+                    Integer.parseInt(String.valueOf(field.getCharacter()));
+            snapshot.getFields().computeIfAbsent(originalOwner, k -> new HashSet<>()).add(field);
+            field.setInteger(executor);
         }
 
         // PlayerPositions aktualisieren
         board.getPlayerPositions().get(executor).clear();
         board.getPlayerPositions().get(executor).addAll(targetPositions);
 
-        board.getPlayerPositions().get(targetPlayer).clear();
-        board.getPlayerPositions().get(targetPlayer).addAll(executorPositions);
+        board.getPlayerPositions().get(target).clear();
+        board.getPlayerPositions().get(target).addAll(executorPositions);
 
         return new FieldTriggerResult(result, snapshot);
     }

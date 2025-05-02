@@ -14,6 +14,7 @@ public class InversionField extends FieldTrigger {
     // Returns all the flipped stones!
     @Override
     public FieldTriggerResult execute(BoardManager boardManager, int executor) {
+        System.out.println("InversionField execute();");
         // TODO: Probably not needed!
         HashSet<BoardField> result = new HashSet<>();
 
