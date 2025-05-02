@@ -129,7 +129,6 @@ public class MoveHandler {
         if (field == null || player < 0 || player > 8) return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
-        snapshot.setField(field);
         snapshot.setOverrideStoneCount(board.getOverrideStoneCount());
 
         // Save all current player positions

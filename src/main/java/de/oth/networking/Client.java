@@ -81,7 +81,7 @@ public class Client {
         switch (serverMessage.getType()) {
             case PLAYING_BOARD -> receiveBoard(serverMessage);
             case PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
-            case MOVE_PROMPT -> sendMoveAnswer();
+            case MOVE_PROMPT -> sendMoveAnswer(serverMessage);
             case MOVE -> receiveMove(serverMessage);
             case DISQUALIFY -> receiveDisqualify(serverMessage);
             case END_FIRST_PHASE -> receiveFirstPhaseEnding();
@@ -208,9 +208,9 @@ public class Client {
      * MESSAGE-SENDING FUNCTIONS
      */
 
-    public void sendMoveAnswer() {
+    public void sendMoveAnswer(Message serverMessage) {
         switch (currentPhase) {
-            case PLAYING -> sendNormalMove();
+            case PLAYING -> sendNormalMove(serverMessage);
             case ELIMINATION -> sendBombMove();
         }
 
@@ -221,7 +221,7 @@ public class Client {
      * Selects a random valid move (for now), sends it to the server and paints the
      * board
      */
-    public void sendNormalMove() {
+    public void sendNormalMove(Message serverMessage) {
         HashSet<BoardField> playerPositions = Main.getBoardManager().getCurrentPlayerPositions();
         System.out.println("player " + playerID + " positions: " + playerPositions.size());
         System.out.println(playerPositions);
@@ -234,7 +234,7 @@ public class Client {
         MoveHandler moveHandler = Main.getMoveHandler();
         Main.getEvaluationManager().evaluate(new SituationEvaluation());
 
-        TreeResult randomMoveField = Tree.minimax(3, playerID, moveHandler);
+        TreeResult randomMoveField = Tree.minimax(serverMessage.getMaximumSearchDepth(), playerID, moveHandler);
         // randomField.getCharacterType().getServerByte()
 
         Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
