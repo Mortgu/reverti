@@ -28,7 +28,7 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
- /*       Client client = new Client();
+        Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -36,7 +36,7 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-        String mapString = "2\n" +
+  /*      String mapString = "2\n" +
                 "0\n" +
                 "0 0\n" +
                 "11 13\n" +
