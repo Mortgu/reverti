@@ -2,10 +2,8 @@ package de.oth.board;
 
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldProcessor;
+import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
-import de.oth.board.types.FieldTrigger;
-import de.oth.board.utils.DirectionPair;
-import de.oth.board.utils.NeighbourMap;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,11 +15,10 @@ public class BoardField {
     private char character;
     private int score = 0;
 
-    /// @deprecated
     private CharacterType characterType;
 
     // Replacement for CharacterType which will be removed
-    private FieldTrigger fieldTrigger;
+    private FieldProcessor fieldProcessor;
 
     /* Empty decides if a field is playable, meaning that a player can place on it  */
     private boolean empty = true, reachable = false;
@@ -36,12 +33,12 @@ public class BoardField {
         this.character = character;
 
         this.characterType = CharacterType.getType(character);
-        this.fieldTrigger = FieldProcessor.getTrigger(character);
+        this.fieldProcessor = FieldProcessor.getProcessor(character);
 
         this.neighbours = new NeighbourMap();
 
         // Set empty to true if it is a placeable, free field type
-        setEmpty(this.characterType.isFieldState(FieldState.FREE));
+        //TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
         setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }
 
@@ -57,12 +54,12 @@ public class BoardField {
         this.score = other.getScore();
 
         this.characterType = other.getCharacterType();
-        this.fieldTrigger = other.getFieldTrigger();
+        this.fieldProcessor = other.getFieldProcessor();
 
         this.empty = other.isEmpty();
         this.reachable = other.isReachable();
 
-        // Initialisiere die NeighbourMap
+        // Initialisiere die NeighbourMap. Die orginalen verlinkungen bleiben bestehen. Keine Deep Copy
         this.neighbours = other.neighbours;
 
         /*// Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
@@ -189,10 +186,9 @@ public class BoardField {
         this.character = character;
 
         this.setCharacterType(CharacterType.getType(character));
-        this.setFieldTrigger(FieldProcessor.getTrigger(character));
+        this.setFieldProcessor(FieldProcessor.getProcessor(character));
 
         setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
-        setEmpty(this.characterType.isFieldState(FieldState.FREE));
     }
 
     public void setInteger(int player) {
@@ -217,7 +213,7 @@ public class BoardField {
     }
 
     public boolean isFieldProcessor(FieldProcessor fieldProcessor) {
-        return this.fieldTrigger == fieldProcessor.getFieldTrigger();
+        return this.fieldProcessor == fieldProcessor;
     }
 
     public char getCharacter() {
@@ -248,11 +244,11 @@ public class BoardField {
         this.score = score;
     }
 
-    public FieldTrigger getFieldTrigger() {
-        return fieldTrigger;
+    public FieldProcessor getFieldProcessor() {
+        return fieldProcessor;
     }
 
-    public void setFieldTrigger(FieldTrigger fieldTrigger) {
-        this.fieldTrigger = fieldTrigger;
+    public void setFieldProcessor(FieldProcessor fieldProcessor) {
+        this.fieldProcessor = fieldProcessor;
     }
 }

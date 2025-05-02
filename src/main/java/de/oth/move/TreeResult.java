@@ -1,4 +1,4 @@
-package de.oth.manager.move;
+package de.oth.move;
 
 import de.oth.board.BoardField;
 

@@ -1,13 +1,13 @@
-package de.oth.manager.move;
+package de.oth.move;
 
-
+import de.oth.Main;
 import de.oth.board.*;
-import de.oth.board.snapshots.FieldTriggerSnapshot;
-import de.oth.board.snapshots.MoveSnapshot;
+import de.oth.board.evaluation.EvaluationManager;
+import de.oth.board.evaluation.methods.InitialEvaluation;
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
-import de.oth.board.types.FieldTriggerResult;
-import de.oth.board.utils.DirectionPair;
+import de.oth.board.triggers.FieldTrigger;
+import de.oth.board.triggers.utils.DirectionPair;
 
 import java.util.*;
 
@@ -18,6 +18,8 @@ public class MoveHandler {
 
     private final BoardManager boardManager;
     private final Board board;
+
+    private int nodeCount = 0;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
@@ -75,7 +77,7 @@ public class MoveHandler {
                     moves.add(neighbour);
                 }
 
-                if (neighbour != null && count > 0 && neighbour.getCharacterType().isFieldState(FieldState.FREE)) {
+                if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
                 }
             }
@@ -178,12 +180,16 @@ public class MoveHandler {
             board.getPlayerPositions().get(player).add(enclosedField);
         }
 
-        FieldTriggerResult triggerResult;
-        if (snapshot.getField().isCharacterType(CharacterType.CHOICE))
-            triggerResult = snapshot.getField().getFieldTrigger().execute(boardManager, player, snapshot.getField().getCharacterType().getServerByte());
-        else triggerResult = snapshot.getField().getFieldTrigger().execute(boardManager, player);
+        HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
+        FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
-        snapshot.setFieldTriggerSnapshot(triggerResult.getSnapshot());
+        if (snapshot.getField().isCharacterType(CharacterType.CHOICE)) {
+            triggerSnapshot = fieldTrigger.execute(boardManager, player, snapshot.getField().getCharacterType().getServerByte());
+        } else {
+            triggerSnapshot = fieldTrigger.execute(boardManager, player);
+        }
+
+        snapshot.setTriggerSnapshot(triggerSnapshot);
 
         undoStack.push(snapshot);
     }
@@ -197,8 +203,8 @@ public class MoveHandler {
         MoveSnapshot snapshot = undoStack.pop();
 
         // Undo FieldTriggers
-        FieldTriggerSnapshot fieldTriggerSnapshot = snapshot.getFieldTriggerSnapshot();
-        fieldTriggerSnapshot.getFields().forEach((previousOwner, fields) -> {
+        HashMap<Integer, HashSet<BoardField>> triggerSnapshot = snapshot.getTriggerSnapshot();
+        triggerSnapshot.forEach((previousOwner, fields) -> {
             fields.forEach(board::set);
         });
 
@@ -211,8 +217,9 @@ public class MoveHandler {
         // Undo overrideStoneCount
         board.setOverrideStoneCount(snapshot.getOverrideStoneCount());
 
-        // Undo PlayerPositions
-        board.setPlayerPositions(snapshot.getPlayerPositions());
+        // Undo PlayerPositions TODO:
+        HashMap<Integer, HashSet<BoardField>> originalPositions = snapshot.getPlayerPositions();
+        board.setPlayerPositions(originalPositions);
     }
 
     public void throwBomb(BoardField bombField) {
@@ -231,6 +238,56 @@ public class MoveHandler {
         }
 
         return board.get(randomRow, randomColumn);
+    }
+
+    /// MINIMAX
+    public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
+        nodeCount = 0;
+        return minimaxRecursive(depth, player, moveHandler, true);
+    }
+
+    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing) {
+        nodeCount++; // Zähler erhöhen
+        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
+        // Kopiert den MoveHandler und das Board
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
+
+        // 2. Abbruch bedingung
+        if (depth == 0 || validMoves.isEmpty()) {
+            // 2.1 Kopie von EvaluationManager für das aktuelle spielfeld.
+            EvaluationManager evaluationManager = new EvaluationManager(Main.getEvaluationManager());
+            evaluationManager.evaluate(new InitialEvaluation());
+            int score = evaluationManager.calculateRating(player);
+            return new TreeResult(null, score);
+        }
+
+        TreeResult bestResult = null;
+        int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+
+        for (BoardField field : validMoves) {
+            moveHandler.move(field, player);
+
+            TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing);
+
+            moveHandler.undoMove();
+
+            // Bewertung aktualisieren
+            if ((isMaximizing && result.getScore() > extremeEval) ||
+                    (!isMaximizing && result.getScore() < extremeEval)) {
+                extremeEval = result.getScore();
+                bestResult = new TreeResult(field, extremeEval);
+            }
+        }
+
+        return bestResult;
+    }
+
+    public int getNodeCount() {
+        return nodeCount;
+    }
+
+    public void increaseCount() {
+        nodeCount++;
     }
 
     public BoardManager getBoardManager() {

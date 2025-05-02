@@ -1,8 +1,5 @@
 package de.oth.board;
 
-import de.oth.board.utils.ObservableMap;
-import de.oth.manager.move.Tree;
-
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -36,7 +33,6 @@ public class Board {
         for (var entry : board.getPlayerPositions().entrySet()) {
             HashSet<BoardField> newSet = new HashSet<>();
             for (BoardField field : entry.getValue()) {
-                Tree.increaseCount();
                 newSet.add(new BoardField(field)); // <-- tiefe Kopie!
             }
             this.playerPositions.put(entry.getKey(), newSet);
@@ -49,7 +45,6 @@ public class Board {
         this.map = new BoardField[height][width];
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
-                Tree.increaseCount();
                 this.map[row][column] = new BoardField(board.get(row, column));
             }
         }
@@ -106,7 +101,8 @@ public class Board {
     public void set(BoardField field) {
         // ??? Nicht die übergebene reference setzen, sondern bestehendes feld aktualisieren
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
-        map[field.getRow()][field.getColumn()].setFieldTrigger(field.getFieldTrigger());
+
+        map[field.getRow()][field.getColumn()].setFieldProcessor(field.getFieldProcessor());
     }
 
     public boolean inBounds(int row, int column) {

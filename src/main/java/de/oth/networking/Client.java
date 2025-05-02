@@ -9,13 +9,12 @@ import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
-import de.oth.board.EvaluationManager;
-import de.oth.board.evaluation.InitialEvaluation;
-import de.oth.board.evaluation.SituationEvaluation;
+import de.oth.board.evaluation.EvaluationManager;
+import de.oth.board.evaluation.methods.InitialEvaluation;
+import de.oth.board.evaluation.methods.SituationEvaluation;
 import de.oth.board.types.CharacterType;
-import de.oth.manager.move.MoveHandler;
-import de.oth.manager.move.Tree;
-import de.oth.manager.move.TreeResult;
+import de.oth.move.MoveHandler;
+import de.oth.move.TreeResult;
 import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
@@ -233,16 +232,17 @@ public class Client {
         MoveHandler moveHandler = Main.getMoveHandler();
         Main.getEvaluationManager().evaluate(new SituationEvaluation());
 
-        TreeResult randomMoveField = Tree.minimax(serverMessage.getMaximumSearchDepth(), playerID, moveHandler);
+        //TreeResult randomMoveField = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), playerID, moveHandler);
+        BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
         // randomField.getCharacterType().getServerByte()
 
         Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-        moveAnswer.setMoveAnswer(randomMoveField.getField());
+        moveAnswer.setMoveAnswer(randomMoveField);
         sendMessage(moveAnswer);
 
-        moveHandler.move(randomMoveField.getField(), playerID);
+        moveHandler.move(randomMoveField, playerID);
 
-        System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getField().getColumn() + "," + randomMoveField.getField().getRow());
+        System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getColumn() + "," + randomMoveField.getRow());
         System.out.println("board after move:");
         Main.getBoardManager().getBoard().print();
         System.out.println(Main.getBoardManager().getBoard().getPlayerPositions().get(playerID));

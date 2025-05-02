@@ -2,8 +2,7 @@ package de.oth.board;
 
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldProcessor;
-import de.oth.board.types.FieldState;
-import de.oth.board.utils.DirectionPair;
+import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
@@ -11,7 +10,6 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 
 import static de.oth.utils.BoardUtilities.*;
 import static java.lang.Integer.parseInt;

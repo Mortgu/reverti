@@ -1,11 +1,12 @@
-package de.oth.board;
+package de.oth.board.evaluation;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 
-import de.oth.board.evaluation.EvaluationMethod;
+import de.oth.board.Board;
+import de.oth.board.BoardField;
 
 public class EvaluationManager {
 

@@ -1,6 +1,7 @@
-package de.oth.board.snapshots;
+package de.oth.move;
 
 import de.oth.board.BoardField;
+import de.oth.board.types.FieldProcessor;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,7 +24,8 @@ public class MoveSnapshot {
     /* Stores all the Fields before they flipped */
     private HashSet<BoardField> enclosedPreviousOwners;
 
-    private FieldTriggerSnapshot fieldTriggerSnapshot;
+    private HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
+    private FieldProcessor fieldProcessor;
 
     public MoveSnapshot(BoardField field) {
         this.field = new BoardField(field);
@@ -39,14 +41,6 @@ public class MoveSnapshot {
 
     public BoardField getField() {
         return field;
-    }
-
-    public FieldTriggerSnapshot getFieldTriggerSnapshot() {
-        return fieldTriggerSnapshot;
-    }
-
-    public void setFieldTriggerSnapshot(FieldTriggerSnapshot fieldTriggerSnapshot) {
-        this.fieldTriggerSnapshot = fieldTriggerSnapshot;
     }
 
     public int getOverrideStoneCount() {
@@ -80,5 +74,21 @@ public class MoveSnapshot {
 
     public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
         return playerPositions;
+    }
+
+    public HashMap<Integer, HashSet<BoardField>> getTriggerSnapshot() {
+        return triggerSnapshot;
+    }
+
+    public void setTriggerSnapshot(HashMap<Integer, HashSet<BoardField>> triggerSnapshot) {
+        this.triggerSnapshot = triggerSnapshot;
+    }
+
+    public FieldProcessor getFieldProcessor() {
+        return fieldProcessor;
+    }
+
+    public void setFieldProcessor(FieldProcessor fieldProcessor) {
+        this.fieldProcessor = fieldProcessor;
     }
 }

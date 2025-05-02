@@ -1,6 +1,6 @@
-package de.oth.board.utils;
+package de.oth.board;
 
-import de.oth.board.BoardField;
+import de.oth.board.triggers.utils.DirectionPair;
 
 import java.util.HashMap;
 

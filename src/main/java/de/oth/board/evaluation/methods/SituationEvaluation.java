@@ -1,8 +1,9 @@
-package de.oth.board.evaluation;
+package de.oth.board.evaluation.methods;
 
 import de.oth.Main;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.evaluation.EvaluationMethod;
 import de.oth.board.types.CharacterType;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
