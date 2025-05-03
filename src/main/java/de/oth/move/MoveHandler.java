@@ -8,8 +8,10 @@ import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.utils.BoardUtilities;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * MoveManager is initialized with a board.
@@ -39,7 +41,6 @@ public class MoveHandler {
 
     /// COPY CONSTRUCTOR NEEDED FOR MINIMAX
 
-
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
         HashSet<BoardField> moves = new HashSet<>();
 
@@ -49,13 +50,8 @@ public class MoveHandler {
                 int direction = directionPair.getOutDir();
                 BoardField neighbour = position.getNeighbour(direction);
 
-                if (position.getRow() == 4 && position.getColumn() == 6) {
-                    System.out.println(" ");
-                }
-
                 if (boardManager.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
                     direction = directionPair.getInDir();
-                    //direction = entry.getValue().getDirectionPair(direction, entry.getValue().getNeighbour(direction)).getInDir();
                 }
 
                 int count = 0;
@@ -80,10 +76,12 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && board.hasOverrideStones() && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
+                    neighbour.setCapturePotential(count);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
+                    neighbour.setCapturePotential(count);
                 }
             }
         }
@@ -93,6 +91,62 @@ public class MoveHandler {
         }
 
         return moves;
+    }
+
+    /*
+    Gibt weniger valide Züge zurück, dafür aber nur die besten und mit gewichtung. Gefahr: Überspringt evt. strategisch wichtige Positionen
+    die sich zwischen gegner befindet
+     */
+    public List<WeightedMove> getBestMoves(int player, HashSet<BoardField> positions) {
+        Set<WeightedMove> moves = new HashSet<>();
+
+        for (BoardField position : positions) {
+            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                DirectionPair directionPair = entry.getKey();
+                int direction = directionPair.getOutDir();
+                BoardField neighbour = position.getNeighbour(direction);
+
+                if (boardManager.hasTransition(position.getRow(), position.getColumn(), direction))
+                    direction = directionPair.getInDir();
+
+                int enclosedEnemies = 0;
+                int accumulatedScore = 0;
+
+                while (neighbour != null && neighbour.isEnemyOf(player)) {
+                    WeightedMove weightedMove = new WeightedMove();
+                    HashSet<BoardField> enclosed = enclose(player, neighbour);
+                    weightedMove.setEnclosingEnemies(weightedMove.getEnclosingEnemies() + enclosed.size());
+
+                    if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
+                        neighbour = neighbour.getNeighbour(direction);
+                        if (dirPair != null)
+                            direction = dirPair.getInDir();
+                        enclosedEnemies++;
+                        continue;
+                    }
+                    weightedMove.setAccumulatedScore(accumulatedScore);
+                    weightedMove.setBoardField(neighbour);
+
+                    moves.add(weightedMove);
+
+                    enclosedEnemies++;
+                    accumulatedScore += neighbour.getScore();
+                    neighbour = neighbour.getNeighbour(direction);
+                }
+
+                if (neighbour != null && neighbour.isFieldOfPlayer(player) && board.getOverrideStoneCount() > 0 && enclosedEnemies > 1)
+                    neighbour = neighbour.getNeighbour(BoardUtilities.invertDirection(direction));
+
+                if (neighbour != null && enclosedEnemies > 0 && board.getOverrideStoneCount() > 0)
+                    moves.add(new WeightedMove(neighbour, accumulatedScore));
+
+            }
+        }
+
+        List<WeightedMove> list = new ArrayList<>(moves);
+        list.sort((a, b) -> Integer.compare(b.getEnclosingEnemies(), a.getEnclosingEnemies()));
+        return list.subList(0, Math.min(4, moves.size()));
     }
 
     private HashSet<BoardField> enclose(int player, BoardField start) {
@@ -136,6 +190,7 @@ public class MoveHandler {
         if (field == null || player < 0 || player > 8) return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
+        snapshot.setField(field);
         snapshot.setOverrideStoneCount(board.getOverrideStoneCount());
 
         // Save all current player positions
@@ -189,12 +244,18 @@ public class MoveHandler {
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
         if (snapshot.getField().isCharacterType(CharacterType.CHOICE)) {
+            System.out.println("Choice triggered! On " + snapshot.getField());
             triggerSnapshot = fieldTrigger.execute(boardManager, player, snapshot.getField().getCharacterType().getServerByte());
-        } else {
+            snapshot.setTriggerSnapshot(triggerSnapshot);
+        } else if (snapshot.getField().isCharacterType(CharacterType.INVERSION)) {
+            System.out.println("Inversion triggered! On " + snapshot.getField());
             triggerSnapshot = fieldTrigger.execute(boardManager, player);
+            snapshot.setTriggerSnapshot(triggerSnapshot);
+        } else if (snapshot.getField().isCharacterType(CharacterType.BONUS)) {
+            System.out.println("Bonus triggered! On " + snapshot.getField());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player);
+            snapshot.setTriggerSnapshot(triggerSnapshot);
         }
-
-        snapshot.setTriggerSnapshot(triggerSnapshot);
 
         undoStack.push(snapshot);
     }
@@ -203,14 +264,21 @@ public class MoveHandler {
      * Used for minimax to undo a move made in the tree.
      */
     public void undoMove() {
+        System.out.println("-> undoMove");
         if (undoStack.isEmpty()) return;
 
         MoveSnapshot snapshot = undoStack.pop();
 
         // Undo FieldTriggers
-        HashMap<Integer, HashSet<BoardField>> triggerSnapshot = snapshot.getTriggerSnapshot();
+        /*HashMap<Integer, HashSet<BoardField>> triggerSnapshot = snapshot.getTriggerSnapshot();
         triggerSnapshot.forEach((previousOwner, fields) -> {
             fields.forEach(board::set);
+        });*/
+        snapshot.getTriggerSnapshot().forEach((player, fields) -> {
+            fields.forEach(field -> {
+                BoardField targetField = board.get(field.getRow(), field.getColumn());
+                targetField.setInteger(player); // Setzt den ursprünglichen Besitzer
+            });
         });
 
         // Undo field
@@ -252,9 +320,11 @@ public class MoveHandler {
     }
 
     private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing) {
+        System.out.println("-> Minimax");
         nodeCount++; // Zähler erhöhen
         // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
         // Kopiert den MoveHandler und das Board
+        //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
         HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
 
         // 2. Abbruch bedingung
@@ -262,8 +332,8 @@ public class MoveHandler {
             // 2.1 Kopie von EvaluationManager für das aktuelle spielfeld.
             EvaluationManager evaluationManager = new EvaluationManager(Main.getEvaluationManager());
             evaluationManager.evaluate(new InitialEvaluation());
-            int score = evaluationManager.calculateRating(player);
-            return new TreeResult(null, score);
+            int score = Main.getEvaluationManager().calculateRating(player);
+            return new TreeResult(null, Main.getBoardEvaluator().getScore(player));
         }
 
         TreeResult bestResult = null;

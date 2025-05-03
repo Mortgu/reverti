@@ -24,7 +24,7 @@ public class MoveSnapshot {
     /* Stores all the Fields before they flipped */
     private HashSet<BoardField> enclosedPreviousOwners;
 
-    private HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
+    private HashMap<Integer, HashSet<BoardField>> triggerSnapshot = new HashMap<>();
     private FieldProcessor fieldProcessor;
 
     public MoveSnapshot(BoardField field) {

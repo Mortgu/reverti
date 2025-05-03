@@ -23,6 +23,8 @@ public class BoardField {
     /* Empty decides if a field is playable, meaning that a player can place on it  */
     private boolean empty = true, reachable = false;
 
+    private int capturePotential = 0;
+
     // Pointer to neighbour fields!
     // key = {output_dir_1, output_dir_2}
     private final NeighbourMap neighbours;
@@ -196,6 +198,7 @@ public class BoardField {
 
         this.setCharacterType(CharacterType.getType(character));
         this.setFieldProcessor(FieldProcessor.getProcessor(character));
+        System.out.println(this + " character changed to " + FieldProcessor.getProcessor(character));
 
         setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }
@@ -259,5 +262,13 @@ public class BoardField {
 
     public void setFieldProcessor(FieldProcessor fieldProcessor) {
         this.fieldProcessor = fieldProcessor;
+    }
+
+    public int getCapturePotential() {
+        return capturePotential;
+    }
+
+    public void setCapturePotential(int capturePotential) {
+        this.capturePotential = capturePotential;
     }
 }

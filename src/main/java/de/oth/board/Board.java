@@ -73,7 +73,24 @@ public class Board {
     public void print() {
         for (int row = 0; row < map.length; row++) {
             for (int column = 0; column < map[0].length; column++) {
-                System.out.print(map[row][column].getCharacter() + " ");
+                char character = map[row][column].getCharacter();
+                if (character == '1')
+                    System.out.print(Colors.ANSI_RED + character + Colors.ANSI_RESET + " ");
+                else if (character == '2')
+                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                else if (character == '3')
+                    System.out.print(Colors.ANSI_GREEN + character + Colors.ANSI_RESET + " ");
+                else if (character == '4')
+                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                else if (character == '5')
+                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                else if (character == '6')
+                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                else if (character == '7')
+                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                else if (character == '8')
+                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                else System.out.print(character + " ");
             }
             System.out.println(" ");
         }
@@ -101,8 +118,6 @@ public class Board {
     public void set(BoardField field) {
         // ??? Nicht die übergebene reference setzen, sondern bestehendes feld aktualisieren
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
-
-        map[field.getRow()][field.getColumn()].setFieldProcessor(field.getFieldProcessor());
     }
 
     public boolean inBounds(int row, int column) {
@@ -141,6 +156,7 @@ public class Board {
 
     // This functions increases the overwriteStoneCount by 1
     public void increaseOverrideStoneCount() {
+        System.out.println("Increased override stones: +1");
         overrideStoneCount++;
     }
 

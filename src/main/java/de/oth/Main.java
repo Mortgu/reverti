@@ -1,14 +1,16 @@
 package de.oth;
 
+import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.evaluation.EvaluationManager;
 import de.oth.board.evaluation.methods.InitialEvaluation;
 import de.oth.board.evaluation.methods.SituationEvaluation;
 import de.oth.move.MoveHandler;
+import de.oth.move.TreeResult;
+import de.oth.move.WeightedMove;
 import de.oth.networking.Client;
 import de.oth.utils.ArgumentUtilities;
-import de.oth.utils.BoardUtilities;
 
 import java.util.*;
 
@@ -18,7 +20,10 @@ public class Main {
     private static HashMap<String, String> arguments;
 
     public static BoardManager boardManager;
+    public static BoardEvaluator boardEvaluator;
+
     public static EvaluationManager evaluationManager;
+
     public static MoveHandler moveHandler;
 
     public static void main(String[] args) {
@@ -28,7 +33,7 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        Client client = new Client();
+         Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -36,34 +41,44 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-  /*      String mapString = "2\n" +
-                "0\n" +
-                "0 0\n" +
-                "11 13\n" +
-                "i c 0 0 0 0 0 0 - - - - -  \n" +
-                "c i 0 0 2 1 0 0 - - - - -  \n" +
-                "0 0 b 0 2 2 0 0 - - - - -  \n" +
-                "0 0 0 1 2 2 2 0 - - - - -  \n" +
-                "0 0 0 0 2 2 1 2 - - - - -  \n" +
-                "0 0 2 2 2 2 2 2 2 0 0 0 0  \n" +
-                "0 0 0 0 0 0 2 2 2 2 0 0 0  \n" +
-                "- - - - - - 0 2 2 b 0 0 0  \n" +
-                "- - - - - - 0 0 0 2 b 0 0  \n" +
-                "- - - - - - 0 0 0 0 2 i c  \n" +
-                "- - - - - - 0 0 0 0 0 2 i\n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0";
+/*         String mapString = "3\n" +
+                 "2\n" +
+                 "0 0\n" +
+                 "15 15\n" +
+                 "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+                 "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+                 "0 0 b 0 0 - - - - - 0 0 i 0 0 \n" +
+                 "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                 "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                 "- - - 0 0 0 i 0 0 0 0 0 - - - \n" +
+                 "- - - 0 0 0 1 2 3 b 0 0 - - - \n" +
+                 "- - - 0 0 0 2 3 1 0 0 0 - - - \n" +
+                 "- - - 0 0 0 3 1 2 0 0 0 - - - \n" +
+                 "- - - 0 0 0 0 0 0 i 0 0 - - - \n" +
+                 "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                 "0 0 x x 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                 "0 0 c x 0 - - - - - 0 0 b 0 0 \n" +
+                 "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+                 "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+                 "0 0 7 <-> 14 14 3\n" +
+                 "14 0 1 <-> 0 14 5\n" +
+                 "4 11 3 <-> 10 11 5\n" +
+                 "4 3 1 <-> 10 3 7\n" +
+                 "11 10 1 <-> 11 4 3\n" +
+                 "3 10 7 <-> 3 4 5";
 
         boardManager = new BoardManager(mapString, 1);
+        boardEvaluator = new BoardEvaluator(boardManager.getBoard());
+        System.out.println(boardEvaluator.getScore(2));
+        boardEvaluator.printMap(boardEvaluator.getStaticScoreMap());
+
         moveHandler = new MoveHandler(boardManager);
 
         evaluationManager = new EvaluationManager(boardManager.getBoard());
         // EVALUATION
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
-
+/*
 
         //System.out.println("Board before inversion");
         //boardManager.getBoard().print();
@@ -87,60 +102,87 @@ public class Main {
  
         //FieldProcessor processor = FieldProcessor.getProcessor(boardManager.getBoard().get(7, 7).getCharacter());
 
-        //System.out.println(processor);
-        //Minimax minimax = new Minimax();
-        //Board copyBoard = new Board(boardManager.getBoard());
-        //TreeResult bestField = minimax.minimax(3, 1, copyBoard, boardManager);
-        //System.out.println(bestField);
-
-        //System.out.println("(9,8)=" + boardManager.getBoard().get(8, 9).getNeighbour(1));
-        //System.out.println("(9,8)=" + boardManager.getBoard().get(8, 9).getNeighbour(5).getNeighbour(5).getNeighbour(5).getCharacterType());
-        //System.out.println("(43,18)=" + boardManager.getBoard().get(18, 43).getNeighbour(4));
-        //System.out.println("(6,11)=" + boardManager.getBoard().get(11, 6).getNeighbour(1).getNeighbour(1).getNeighbour(1).getNeighbour(1));
-
-        HashSet<BoardField> positions = boardManager.getCurrentPlayerPositions();
+        //boardEvaluator.printStatic();
+        //long startTime = System.currentTimeMillis();
+        //System.out.println("===========================================================");
+        HashSet<BoardField> positions = boardManager.getBoard().getPositionsOf(2);
+      /*  int[][] dynamicEnemyScoreMap = boardEvaluator.calculateSurroundingPlayer(positions);
+        boardEvaluator.print(dynamicEnemyScoreMap);
+        long duration = System.currentTimeMillis() - startTime;
+        System.out.println("=== time: " + duration + "ms =============================================");
+        startTime = System.currentTimeMillis();
+        HashSet<BoardField> myPositions = boardManager.getBoard().getPositionsOf(1);
+        int[][] dynamicScoreMap = boardEvaluator.calculateSurroundingPlayer(myPositions);
+        boardEvaluator.print(dynamicScoreMap);
+        duration = System.currentTimeMillis() - startTime;
+        System.out.println("=== time: " + duration + "ms =============================================");
+        startTime = System.currentTimeMillis();
+        int[][] playerMaps = boardEvaluator.addMatrices(dynamicScoreMap, dynamicEnemyScoreMap);
+        int[][] mergedMaps = boardEvaluator.addMatrices(boardEvaluator.getStaticEvaluation(), playerMaps);
+        boardEvaluator.print(mergedMaps);
+        //boardEvaluator.print(boardEvaluator.addMatrices(dynamicEnemyScoreMap, dynamicScoreMap));
+        duration = System.currentTimeMillis() - startTime;
+        System.out.println("=== time: " + duration + "ms === score: " + boardEvaluator.calculatePlayerScore(mergedMaps, myPositions) + " ===================");
         //System.out.println(stones);
-        //System.out.println(stones.size());
+        //System.out.println(stones.size());*/
 
         //BoardField random = BoardUtilities.getRandomStone(stones);
         //System.out.println("Random Field: " + random);
-        //moveHandler.move(random, boardManager.getPlayerIdentifier());
+        //moveHandler.move(boardManager.getBoard().get(7, 7), boardManager.getPlayerIdentifier());
 
         //BoardField boardField = boardManager.getBoard().get(9, 9);
         //System.out.println(boardField);
-
-        System.out.println(boardManager.getBoard().get(4, 7).getNeighbour(2));
-
+/*
         int currentPlayerId = boardManager.getPlayerIdentifier();
         boardManager.getBoard().print();
+        long startTime = System.currentTimeMillis();
         HashSet<BoardField> moves = moveHandler.getMoves(currentPlayerId, positions);
         System.out.println("Valid Moves (" + moves.size() + "): " + moves);
-        System.out.println("positions (" + positions.size() + "): " + positions);
+        long duration = System.currentTimeMillis() - startTime;
+        System.out.println("getMoves(): " + duration + "ms");
 
+        startTime = System.currentTimeMillis();
+        List<WeightedMove> bestMoves = moveHandler.getBestMoves(currentPlayerId, positions);
+        System.out.println("Best Moves (" + bestMoves.size() + "): " + bestMoves);
+        System.out.println("Valid Moves (" + moves.size() + "): " + moves);
+        duration = System.currentTimeMillis() - startTime;
+        System.out.println("getBestMoves(): " + duration + "ms");
+
+        boardManager.getBoard().print();
 
         // TODO: MINIMAX VERÄNDERT AUS IRGENDEINEM GRUND DIE VERLINKUNGEN WESHALB NICHT MEHR RICHTIG WEITER GEMACHT WERDEN KANN
-        //long startTime = System.currentTimeMillis();
-        //TreeResult bestMove = Tree.minimax(2, currentPlayerId, moveHandler);
-        //long duration = System.currentTimeMillis() - startTime;
-        //System.out.println(bestMove + ", " + Tree.getNodeCount() + " operations in " + duration + "ms");
+        long startTime = System.currentTimeMillis();
+        TreeResult minimax = moveHandler.minimax(3, boardManager.getPlayerIdentifier(), moveHandler);
+        long duration = System.currentTimeMillis() - startTime;
+        System.out.println("minimax: " + duration + "ms. " + minimax);
 
-        BoardField random = BoardUtilities.getRandomStone(moves);
+        //BoardField random = BoardUtilities.getRandomStone(moves);
         //BoardField move = boardManager.getBoard().get(19, 42);
         //move.getCharacterType().setServerByte(3);
-        System.out.println("PlayerPositions before move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
-        moveHandler.move(random, currentPlayerId);
+        //System.out.println("PlayerPositions before move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+        moveHandler.move(minimax.getField(), boardManager.getPlayerIdentifier());
 
         //HashSet<BoardField> newMoves = moveHandler.getMoves(currentPlayerId, positions);
         //System.out.println("Valid Moves (" + newMoves.size() + "): " + newMoves);
 
         boardManager.getBoard().print();
-        //System.out.println("PlayerPositions after move: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+        System.out.println("PlayerPositions after move: " + boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier()));
 
         //System.out.println("OverrideStoneCount: " + boardManager.getBoard().getOverrideStoneCount());
-        moveHandler.undoMove();
-        System.out.println("Move undo -> board: ");
-        System.out.println("PlayerPositions after move undo: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
-        System.out.println("OverrideStoneCount: " + boardManager.getBoard().getOverrideStoneCount());
+        //moveHandler.undoMove();
+        //System.out.println("Move undo -> board: ");
+        //System.out.println("PlayerPositions after move undo: " + boardManager.getBoard().getPositionsOf(currentPlayerId));
+        //System.out.println("OverrideStoneCount: " + boardManager.getBoard().getOverrideStoneCount());
+
+        minimax = moveHandler.minimax(3, 2, moveHandler);
+        System.out.println("minimax: " + duration + "ms. " + minimax);
+        moveHandler.move(minimax.getField(), 2);
+
+        boardManager.getBoard().print();
+
+        minimax = moveHandler.minimax(3, 3, moveHandler);
+        System.out.println("minimax: " + duration + "ms. " + minimax);
+        moveHandler.move(minimax.getField(), 3);
 
         boardManager.getBoard().print();
 
@@ -184,5 +226,13 @@ public class Main {
 
     public static void setMoveHandler(MoveHandler moveHandler) {
         Main.moveHandler = moveHandler;
+    }
+
+    public static BoardEvaluator getBoardEvaluator() {
+        return boardEvaluator;
+    }
+
+    public static void setBoardEvaluator(BoardEvaluator boardEvaluator) {
+        Main.boardEvaluator = boardEvaluator;
     }
 }

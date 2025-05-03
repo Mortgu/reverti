@@ -7,6 +7,7 @@ import java.net.Socket;
 
 import de.oth.Main;
 import de.oth.board.Board;
+import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.evaluation.EvaluationManager;
@@ -144,10 +145,16 @@ public class Client {
         playerID = m.getPlayerID();
 
         // Main.getBoardManager(). initialize!
-        Main.setBoardManager(new BoardManager(boardString, playerID));
+        BoardManager boardManager = new BoardManager(boardString, playerID);
+        Board board = boardManager.getBoard();
+
+        Main.setBoardManager(boardManager);
+        Main.setBoardEvaluator(new BoardEvaluator(board));
+
         Main.setMoveHandler(new MoveHandler(Main.getBoardManager()));
-        EvaluationManager evaluationManager = new EvaluationManager(Main.getBoardManager().getBoard());
+        EvaluationManager evaluationManager = new EvaluationManager(board);
         evaluationManager.evaluate(new InitialEvaluation());
+
         Main.setEvaluationManager(evaluationManager);
     }
 
@@ -225,6 +232,7 @@ public class Client {
         System.out.println(playerPositions);
 
         HashSet<BoardField> moves = Main.getMoveHandler().getMoves(playerID, playerPositions);
+        System.out.println("overrides: " + Main.getBoardManager().getBoard().getOverrideStoneCount());
         System.out.println("valid positions: " + moves.size());
         System.out.println(moves);
 
@@ -232,20 +240,21 @@ public class Client {
         MoveHandler moveHandler = Main.getMoveHandler();
         Main.getEvaluationManager().evaluate(new SituationEvaluation());
 
-        //TreeResult randomMoveField = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), playerID, moveHandler);
-        BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
+        TreeResult randomMoveField = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), playerID, moveHandler);
+        //BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
         // randomField.getCharacterType().getServerByte()
 
-        Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
-        moveAnswer.setMoveAnswer(randomMoveField);
-        sendMessage(moveAnswer);
+        if (randomMoveField.getField() != null) {
+            Message moveAnswer = new Message(Message.MessageType.MOVE_ANSWER);
+            moveAnswer.setMoveAnswer(randomMoveField.getField());
+            sendMessage(moveAnswer);
 
-        moveHandler.move(randomMoveField, playerID);
+            System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getField().getColumn() + "," + randomMoveField.getField().getRow());
+            moveHandler.move(randomMoveField.getField(), playerID);
 
-        System.out.println("player " + playerID + " moving to x,y = " + randomMoveField.getColumn() + "," + randomMoveField.getRow());
-        System.out.println("board after move:");
-        Main.getBoardManager().getBoard().print();
-        System.out.println(Main.getBoardManager().getBoard().getPlayerPositions().get(playerID));
+            Main.getBoardManager().getBoard().print();
+            System.out.println(Main.getBoardManager().getBoard().getPlayerPositions().get(playerID));
+        }
 
         for (BoardField position : Main.getBoardManager().getBoard().getPositionsOf(playerID)) {
             if (!position.isCharacterType(CharacterType.PLAYER)) {
@@ -275,7 +284,8 @@ public class Client {
 
 
         } else {
-            System.out.println("no bombs left to throw!");
+            System.out.println("no bombs left to throw! bye!");
+            System.exit(0);
         }
 
     }

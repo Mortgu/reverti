@@ -1,5 +1,6 @@
 package de.oth.board.types;
 
+import de.oth.board.triggers.BonusField;
 import de.oth.board.triggers.ChoiceField;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.InversionField;
@@ -7,7 +8,7 @@ import de.oth.board.triggers.InversionField;
 public enum FieldProcessor {
     INVERSION('i', FieldState.FREE, new InversionField()),
     CHOICE('c', FieldState.FREE, new ChoiceField()),
-    BONUS('b', FieldState.FREE, new FieldTrigger()),
+    BONUS('b', FieldState.FREE, new BonusField()),
     EXPANSION('x', FieldState.BLOCKED, new FieldTrigger()),
 
     EMPTY('0', FieldState.FREE, new FieldTrigger()),
