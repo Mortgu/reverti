@@ -55,8 +55,10 @@ public class BoardEvaluator {
     }
 
     private void reduceSurrounding(int row, int column, int[][] map) {
+        if (!board.inBounds(row, column)) return;
         for (int direction = 0; direction < 8; direction++) {
             int[] delta = directionToDelta(direction);
+            if (!board.inBounds(row + delta[0], column + delta[1])) return;
             map[row + delta[0]][column + delta[1]] += -2;
         }
     }
@@ -73,6 +75,10 @@ public class BoardEvaluator {
         HashSet<BoardField> playerPositions = board.getPositionsOf(player);
         for (BoardField position : playerPositions)
             score += staticScoreMap[position.getRow()][position.getColumn()];
+
+        int myStones = board.getPositionsOf(player).size();
+        int totalStones = board.getPlayerPositions().values().stream().mapToInt(HashSet::size).sum();
+        score += myStones - (totalStones - myStones);
 
         score += 10 * playerPositions.size();
 

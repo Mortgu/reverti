@@ -4,7 +4,7 @@ import de.oth.board.BoardField;
 
 public class TreeResult {
     private BoardField field;
-    private final int score;
+    private int score = 0;
 
     public TreeResult(BoardField field, int score) {
         this.field = field;

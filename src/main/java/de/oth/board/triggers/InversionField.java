@@ -13,7 +13,6 @@ public class InversionField extends FieldTrigger {
 
     @Override
     public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor) {
-        boardManager.getBoard().print();
         HashMap<Integer, HashSet<BoardField>> snapshot = new HashMap<>();
         Board board = boardManager.getBoard();
         int playerCount = board.getPlayerCount();
@@ -47,7 +46,6 @@ public class InversionField extends FieldTrigger {
                 board.getPlayerPositions().get(targetPlayer).add(targetField);
             }
         }
-        boardManager.getBoard().print();
 
         return snapshot;
     }

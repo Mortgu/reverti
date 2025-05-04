@@ -55,6 +55,7 @@ public class MoveHandler {
                 }
 
                 int count = 0;
+                int accumulatedScore = 0;
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
                     if (board.hasOverrideStones() && count > 0) {
@@ -71,17 +72,32 @@ public class MoveHandler {
                     }
 
                     count++;
+                    accumulatedScore += neighbour.getScore();
                     neighbour = neighbour.getNeighbour(direction);
+                }
+
+                // Dynamische Gewichtung für Inversionsfelder
+                if (neighbour != null && neighbour.isCharacterType(CharacterType.INVERSION)) {
+                    // Prüfe, ob der Spieler die meisten Steine hat
+                    boolean hasMostStones = board.getPlayerPositions().values().stream()
+                            .allMatch(other -> other.size() <= board.getPositionsOf(player).size());
+
+                    // Reduziere den Score, wenn der Spieler führt
+                    if (hasMostStones) {
+                        accumulatedScore -= 50; // Anpassbarer Wert
+                    }
                 }
 
                 if (neighbour != null && count > 0 && board.hasOverrideStones() && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
                     neighbour.setCapturePotential(count);
+                    neighbour.setScore(accumulatedScore);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
                     neighbour.setCapturePotential(count);
+                    neighbour.setScore(accumulatedScore);
                 }
             }
         }
@@ -135,6 +151,18 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
+                // Dynamische Gewichtung für Inversionsfelder
+                if (neighbour != null && neighbour.isCharacterType(CharacterType.INVERSION)) {
+                    // Prüfe, ob der Spieler die meisten Steine hat
+                    boolean hasMostStones = board.getPlayerPositions().values().stream()
+                            .allMatch(other -> other.size() <= board.getPositionsOf(player).size());
+
+                    // Reduziere den Score, wenn der Spieler führt
+                    if (hasMostStones) {
+                        accumulatedScore -= 50; // Anpassbarer Wert
+                    }
+                }
+
                 if (neighbour != null && neighbour.isFieldOfPlayer(player) && board.getOverrideStoneCount() > 0 && enclosedEnemies > 1)
                     neighbour = neighbour.getNeighbour(BoardUtilities.invertDirection(direction));
 
@@ -166,10 +194,10 @@ public class MoveHandler {
 
             while (neighbour != null && neighbour.isEnemyOf(player)) {
                 if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                    DirectionPair directionPair1 = neighbour.getDirectionPair(neighbour.getNeighbour(direction));
+                    DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
                     BoardField oldNeighbour = neighbour;
                     neighbour = neighbour.getNeighbour(direction);
-                    if (directionPair1 != null) direction = directionPair1.getInDir();
+                    if (dirPair != null) direction = dirPair.getInDir();
                     enclosedDirection.add(oldNeighbour);
                     continue;
                 }
@@ -264,7 +292,7 @@ public class MoveHandler {
      * Used for minimax to undo a move made in the tree.
      */
     public void undoMove() {
-        System.out.println("-> undoMove");
+        //System.out.println("-> undoMove");
         if (undoStack.isEmpty()) return;
 
         MoveSnapshot snapshot = undoStack.pop();
@@ -316,11 +344,11 @@ public class MoveHandler {
     /// MINIMAX
     public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
         nodeCount = 0;
-        return minimaxRecursive(depth, player, moveHandler, true);
+        return minimaxRecursive(depth, player, moveHandler, true, 0, 0);
     }
 
-    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing) {
-        System.out.println("-> Minimax");
+    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
+        //System.out.println("-> Minimax");
         nodeCount++; // Zähler erhöhen
         // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
         // Kopiert den MoveHandler und das Board
@@ -342,7 +370,7 @@ public class MoveHandler {
         for (BoardField field : validMoves) {
             moveHandler.move(field, player);
 
-            TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing);
+            TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing, alpha, beta);
 
             moveHandler.undoMove();
 
