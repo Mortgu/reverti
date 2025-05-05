@@ -1,7 +1,6 @@
 package de.oth.board;
 
 import de.oth.board.types.CharacterType;
-import de.oth.board.types.FieldState;
 
 import java.util.HashSet;
 
@@ -73,7 +72,18 @@ public class BoardEvaluator {
     public int getScore(int player) {
         int myStones = board.getPositionsOf(player).size();
         int totalStones = board.getPlayerPositions().values().stream().mapToInt(HashSet::size).sum();
-        return Math.abs(myStones - (totalStones - myStones)); // einfache Differenz
+
+        int stoneDifference = Math.abs(myStones - (totalStones - myStones)); // einfache Differenz
+
+        int positionScore = 0;
+        for (BoardField field : board.getPositionsOf(player)) {
+            int row = field.getRow();
+            int column = field.getColumn();
+
+            positionScore += staticScoreMap[row][column];
+        }
+
+        return stoneDifference + positionScore;
     }
 
     public void printMap(int[][] map) {
@@ -81,8 +91,8 @@ public class BoardEvaluator {
             for (int column = 0; column < board.getWidth(); column++) {
                 int score = map[row][column];
                 if (score == 0) System.out.printf("%03d ", score);
-                else if (score > 0) System.out.printf(Colors.ANSI_GREEN + "%03d" + Colors.ANSI_RESET + " ", score);
-                else System.out.printf(Colors.ANSI_RED + "%03d" + Colors.ANSI_RESET + " ", score);
+                else if (score > 0) System.out.printf(TerminalColors.ANSI_GREEN + "%03d" + TerminalColors.ANSI_RESET + " ", score);
+                else System.out.printf(TerminalColors.ANSI_RED + "%03d" + TerminalColors.ANSI_RESET + " ", score);
             }
             System.out.println(" ");
         }

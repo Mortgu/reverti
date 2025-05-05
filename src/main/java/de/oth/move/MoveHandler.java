@@ -2,19 +2,16 @@ package de.oth.move;
 
 import de.oth.Main;
 import de.oth.board.*;
-import de.oth.board.evaluation.EvaluationManager;
-import de.oth.board.evaluation.methods.InitialEvaluation;
 import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
-
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
- * MoveManager is initialized with a board.
+ * The 'MoveHandler' class manages player moves on the game board. It provides methods to calculate valid moves,
+ * execute moves, undo moves, and perform minimax calculations for AI decision-making.
  */
 public class MoveHandler {
 
@@ -25,11 +22,22 @@ public class MoveHandler {
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
+
+    /**
+     * Constructs a 'MoveHandler' with the given '{@link de.oth.board.BoardManager BoardManager}'.
+     *
+     * @param boardManager the '{@link de.oth.board.BoardManager BoardManager}' instance managing the game board
+     */
     public MoveHandler(BoardManager boardManager) {
         this.boardManager = boardManager;
         this.board = boardManager.getBoard();
     }
 
+    /**
+     * Copy constructor for 'MoveHandler'.
+     *
+     * @param moveHandler the 'MoveHandler' instance to copy
+     */
     public MoveHandler(MoveHandler moveHandler) {
         this.boardManager = new BoardManager(moveHandler.getBoardManager());
         this.board = new Board(moveHandler.getBoard());
@@ -39,8 +47,13 @@ public class MoveHandler {
         );
     }
 
-    /// COPY CONSTRUCTOR NEEDED FOR MINIMAX
-
+    /**
+     * Calculates all valid moves for a player based on their current positions.
+     *
+     * @param player the player identifier
+     * @param positions the current positions of the player
+     * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
+     */
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
         HashSet<BoardField> moves = new HashSet<>();
 
@@ -109,9 +122,12 @@ public class MoveHandler {
         return moves;
     }
 
-    /*
-    Gibt weniger valide Züge zurück, dafür aber nur die besten und mit gewichtung. Gefahr: Überspringt evt. strategisch wichtige Positionen
-    die sich zwischen gegner befindet
+    /**
+     * Calculates the best moves for a player, considering weights and scores.
+     *
+     * @param player the player identifier
+     * @param positions the current positions of the player
+     * @return a list of the best weighted moves
      */
     public List<WeightedMove> getBestMoves(int player, HashSet<BoardField> positions) {
         Set<WeightedMove> moves = new HashSet<>();
@@ -214,6 +230,12 @@ public class MoveHandler {
         return enclosed;
     }
 
+    /**
+     * Executes a move for a player on the specified field.
+     *
+     * @param field the '{@link de.oth.board.BoardField BoardField}' to move to
+     * @param player the player identifier
+     */
     public void move(BoardField field, int player) {
         if (field == null || player < 0 || player > 8) return;
 
@@ -289,7 +311,7 @@ public class MoveHandler {
     }
 
     /**
-     * Used for minimax to undo a move made in the tree.
+     * Undoes the last move made, restoring the previous game state.
      */
     public void undoMove() {
         //System.out.println("-> undoMove");
@@ -323,10 +345,20 @@ public class MoveHandler {
         board.setPlayerPositions(originalPositions);
     }
 
+    /**
+     * Throws a bomb on the specified field, setting it as a wall.
+     *
+     * @param bombField the '{@link de.oth.board.BoardField BoardField}' where the bomb is thrown
+     */
     public void throwBomb(BoardField bombField) {
         bombField.setCharacter('-');
     }
 
+    /**
+     * Gets a random valid position for placing a bomb.
+     *
+     * @return a random '{@link de.oth.board.BoardField BoardField}' for the bomb
+     */
     public BoardField getRandomBombPosition() {
         Random random = new Random();
 
@@ -341,12 +373,30 @@ public class MoveHandler {
         return board.get(randomRow, randomColumn);
     }
 
-    /// MINIMAX
+    /**
+     * Performs the minimax algorithm to calculate the best move for a player.
+     *
+     * @param depth the depth of the minimax tree
+     * @param player the player identifier
+     * @param moveHandler the 'MoveHandler' instance to use
+     * @return the result of the minimax calculation
+     */
     public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
         nodeCount = 0;
         return minimaxRecursive(depth, player, moveHandler, true, 0, 0);
     }
 
+    /**
+     * Recursive helper method for the minimax algorithm.
+     *
+     * @param depth the depth of the minimax tree
+     * @param player the player identifier
+     * @param moveHandler the 'MoveHandler' instance to use
+     * @param isMaximizing whether the current player is maximizing
+     * @param alpha the alpha value for pruning
+     * @param beta the beta value for pruning
+     * @return the result of the minimax calculation
+     */
     private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
         //System.out.println("-> Minimax");
         nodeCount++; // Zähler erhöhen
@@ -358,9 +408,6 @@ public class MoveHandler {
         // 2. Abbruch bedingung
         if (depth == 0 || validMoves.isEmpty()) {
             // 2.1 Kopie von EvaluationManager für das aktuelle spielfeld.
-            EvaluationManager evaluationManager = new EvaluationManager(Main.getEvaluationManager());
-            evaluationManager.evaluate(new InitialEvaluation());
-            int score = Main.getEvaluationManager().calculateRating(player);
             return new TreeResult(null, Main.getBoardEvaluator().getScore(player));
         }
 

@@ -10,13 +10,9 @@ import de.oth.board.Board;
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
-import de.oth.board.evaluation.EvaluationManager;
-import de.oth.board.evaluation.methods.InitialEvaluation;
-import de.oth.board.evaluation.methods.SituationEvaluation;
 import de.oth.board.types.CharacterType;
 import de.oth.move.MoveHandler;
 import de.oth.move.TreeResult;
-import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
 
@@ -149,13 +145,11 @@ public class Client {
         Board board = boardManager.getBoard();
 
         Main.setBoardManager(boardManager);
+
+        // Initialize Board Evaluator static evaluation
         Main.setBoardEvaluator(new BoardEvaluator(board));
 
         Main.setMoveHandler(new MoveHandler(Main.getBoardManager()));
-        EvaluationManager evaluationManager = new EvaluationManager(board);
-        evaluationManager.evaluate(new InitialEvaluation());
-
-        Main.setEvaluationManager(evaluationManager);
     }
 
     public void receiveMove(Message m) {
@@ -238,7 +232,6 @@ public class Client {
 
         //BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
         MoveHandler moveHandler = Main.getMoveHandler();
-        Main.getEvaluationManager().evaluate(new SituationEvaluation());
 
         TreeResult randomMoveField = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), playerID, moveHandler);
         //BoardField randomMoveField = BoardUtilities.getRandomStone(moves);

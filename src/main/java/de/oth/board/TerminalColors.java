@@ -1,7 +1,9 @@
 package de.oth.board;
 
-/// ONLY FOR DEBUGGING
-public class Colors {
+/**
+ * This Class is only for colored system outputs.
+ */
+public class TerminalColors {
 
     public static final String ANSI_RESET = "\u001B[0m";
     public static final String ANSI_BLACK = "\u001B[30m";

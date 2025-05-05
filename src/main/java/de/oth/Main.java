@@ -1,17 +1,10 @@
 package de.oth;
 
 import de.oth.board.BoardEvaluator;
-import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
-import de.oth.board.evaluation.EvaluationManager;
-import de.oth.board.evaluation.methods.InitialEvaluation;
-import de.oth.board.evaluation.methods.SituationEvaluation;
 import de.oth.move.MoveHandler;
-import de.oth.move.TreeResult;
-import de.oth.move.WeightedMove;
 import de.oth.networking.Client;
 import de.oth.utils.ArgumentUtilities;
-
 import java.util.*;
 
 public class Main {
@@ -22,8 +15,6 @@ public class Main {
     public static BoardManager boardManager;
     public static BoardEvaluator boardEvaluator;
 
-    public static EvaluationManager evaluationManager;
-
     public static MoveHandler moveHandler;
 
     public static void main(String[] args) {
@@ -33,7 +24,7 @@ public class Main {
         String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-         Client client = new Client();
+        Client client = new Client();
         client.connect(IP, port);
         client.destroyYourEnemies();
         //*/
@@ -80,7 +71,7 @@ public class Main {
         moveHandler.move(result.getField(), 1);
 
         boardManager.getBoard().print();
-*/
+//*/
     }
 
     public static String getProgramArgument(String key) {
@@ -95,16 +86,8 @@ public class Main {
         return boardManager;
     }
 
-    public static EvaluationManager getEvaluationManager() {
-        return evaluationManager;
-    }
-
     public static void setBoardManager(BoardManager boardManager) {
         Main.boardManager = boardManager;
-    }
-
-    public static void setEvaluationManager(EvaluationManager evaluationManager) {
-        Main.evaluationManager = evaluationManager;
     }
 
     public static MoveHandler getMoveHandler() {

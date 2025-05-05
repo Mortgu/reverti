@@ -84,21 +84,21 @@ public class Board {
             for (int column = 0; column < map[0].length; column++) {
                 char character = map[row][column].getCharacter();
                 if (character == '1')
-                    System.out.printf(Colors.ANSI_RED + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_RED + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '2')
-                    System.out.printf(Colors.ANSI_BLUE + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_BLUE + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '3')
-                    System.out.printf(Colors.ANSI_GREEN + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_GREEN + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '4')
-                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_PURPLE + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '5')
-                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_PURPLE + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '6')
-                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_PURPLE + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '7')
-                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_PURPLE + "%2c " + TerminalColors.ANSI_RESET, character);
                 else if (character == '8')
-                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
+                    System.out.printf(TerminalColors.ANSI_PURPLE + "%2c " + TerminalColors.ANSI_RESET, character);
                 else System.out.printf("%2c ", character);
             }
             System.out.println();
