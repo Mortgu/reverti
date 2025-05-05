@@ -71,28 +71,37 @@ public class Board {
     }
 
     public void print() {
+        // Print column numbers
+        System.out.print("   ");
+        for (int column = 0; column < map[0].length; column++) {
+            System.out.printf("%2d ", column);
+        }
+        System.out.println();
+
         for (int row = 0; row < map.length; row++) {
+            // Print row number
+            System.out.print((row) + "  ");
             for (int column = 0; column < map[0].length; column++) {
                 char character = map[row][column].getCharacter();
                 if (character == '1')
-                    System.out.print(Colors.ANSI_RED + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_RED + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '2')
-                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_BLUE + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '3')
-                    System.out.print(Colors.ANSI_GREEN + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_GREEN + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '4')
-                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '5')
-                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '6')
-                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '7')
-                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
+                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
                 else if (character == '8')
-                    System.out.print(Colors.ANSI_BLUE + character + Colors.ANSI_RESET + " ");
-                else System.out.print(character + " ");
+                    System.out.printf(Colors.ANSI_PURPLE + "%2c " + Colors.ANSI_RESET, character);
+                else System.out.printf("%2c ", character);
             }
-            System.out.println(" ");
+            System.out.println();
         }
     }
 

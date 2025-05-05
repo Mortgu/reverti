@@ -368,17 +368,33 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField field : validMoves) {
+            // Startzeit erfassen
+            long startTime = System.currentTimeMillis();
+            // Knoten vor dem Zug
+            int initialNodeCount = nodeCount;
+
             moveHandler.move(field, player);
 
             TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing, alpha, beta);
 
             moveHandler.undoMove();
 
+            // Besuchte Knoten für diesen Zug: Differenz aus globaler Zählung
+            int nodesVisitedForMove = nodeCount - initialNodeCount;
+            result.setVisitedNodes(nodesVisitedForMove);
+
+            // Zeit berechnen
+            long duration = System.currentTimeMillis() - startTime;
+            result.setTimeInMillis(duration);
+
             // Bewertung aktualisieren
             if ((isMaximizing && result.getScore() > extremeEval) ||
                     (!isMaximizing && result.getScore() < extremeEval)) {
                 extremeEval = result.getScore();
                 bestResult = new TreeResult(field, extremeEval);
+
+                bestResult.setVisitedNodes(result.getVisitedNodes());
+                bestResult.setTimeInMillis(result.getTimeInMillis());
             }
         }
 

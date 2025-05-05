@@ -30,7 +30,7 @@ public class Main {
         // handle command line arguments
         arguments = ArgumentUtilities.parseProgrammOption(args);
 
- /*        String IP = arguments.getOrDefault("-h", "localhost");
+        String IP = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
          Client client = new Client();
@@ -41,7 +41,7 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-        String mapString = "2\n" +
+ /*        String mapString = "2\n" +
                 "0\n" +
                 "0 0\n" +
                 "11 13\n" +
@@ -50,7 +50,7 @@ public class Main {
                 "0 0 b 0 0 0 0 0 - - - - - \n" +
                 "0 0 0 b 0 0 0 0 - - - - - \n" +
                 "0 0 0 0 0 2 1 1 - - - - - \n" +
-                "0 0 0 0 0 1 2 1 1 0 0 0 0 \n" +
+                "0 0 0 0 0 1 2 0 2 0 0 0 0 \n" +
                 "0 0 0 0 0 1 1 1 1 1 0 0 0 \n" +
                 "- - - - - - 1 1 0 b 0 0 0 \n" +
                 "- - - - - - 0 1 0 0 b 0 0 \n" +
@@ -72,11 +72,15 @@ public class Main {
         // EVALUATION
         evaluationManager.evaluate(new InitialEvaluation());
         evaluationManager.evaluate(new SituationEvaluation());
+        System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(), boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
 
-        moveHandler.move(boardManager.getBoard().get(7, 8), 2);
+        TreeResult result = moveHandler.minimax(3, boardManager.getPlayerIdentifier(), moveHandler);
+        System.out.println(result);
+
+        moveHandler.move(result.getField(), 1);
 
         boardManager.getBoard().print();
-
+*/
     }
 
     public static String getProgramArgument(String key) {

@@ -71,21 +71,9 @@ public class BoardEvaluator {
     }
 
     public int getScore(int player) {
-        int score = 0;
-        HashSet<BoardField> playerPositions = board.getPositionsOf(player);
-        for (BoardField position : playerPositions)
-            score += staticScoreMap[position.getRow()][position.getColumn()];
-
         int myStones = board.getPositionsOf(player).size();
         int totalStones = board.getPlayerPositions().values().stream().mapToInt(HashSet::size).sum();
-        score += myStones - (totalStones - myStones);
-
-        score += 10 * playerPositions.size();
-
-        // Add dynamic reward for captured stones
-        int enemy = (player % board.getPlayerCount()) + 1; // Adjust as needed
-        score -= 5 * board.getPositionsOf(enemy).size(); //
-        return score;
+        return Math.abs(myStones - (totalStones - myStones)); // einfache Differenz
     }
 
     public void printMap(int[][] map) {
