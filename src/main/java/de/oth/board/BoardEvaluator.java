@@ -2,7 +2,9 @@ package de.oth.board;
 
 import de.oth.board.types.CharacterType;
 
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Set;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
 
@@ -15,7 +17,14 @@ public class BoardEvaluator {
     }
 
     public int getScore(int player) {
-        return board.getPositionsOf(player).size() * 10;
+        int myScore = board.getPositionsOf(player).size() * 10;
+
+        int maxOpponent = board.getPlayerPositions().values().stream()
+                .mapToInt(Set::size)
+                .max()
+                .orElse(0); // Fallback falls leer
+
+        return myScore - maxOpponent;
     }
 
     public void printMap(int[][] map) {

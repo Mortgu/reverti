@@ -56,6 +56,8 @@ public class MoveHandler {
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      */
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
+        if (positions.isEmpty()) return new HashSet<>();
+
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : positions) {
@@ -422,10 +424,13 @@ public class MoveHandler {
         //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
         HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
 
-        // 2. Abbruch bedingung
-        if (depth == 0 || validMoves.isEmpty()) {
-            // 2.1 Kopie von EvaluationManager für das aktuelle spielfeld.
-            return new TreeResult(null, Main.getBoardEvaluator().getScore(player));
+        if (validMoves.isEmpty()) {
+            return new TreeResult(null, isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE);
+        }
+
+        if (depth == 0) {
+            int score = Main.getBoardEvaluator().getScore(player);
+            return new TreeResult(null, score);
         }
 
         TreeResult bestResult = null;
@@ -437,13 +442,23 @@ public class MoveHandler {
             // Knoten vor dem Zug
             int initialNodeCount = nodeCount;
 
+            int nextPlayer = (player % board.getPlayerCount()) + 1;
+
+            // Überspringe disqualifizierte Spieler
+            while (board.getPositionsOf(nextPlayer).isEmpty() && nextPlayer != player) {
+                nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
+            }
+
             moveHandler.move(field, player);
 
-            TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing, alpha, beta);
+            TreeResult result = minimaxRecursive(depth - 1, nextPlayer, moveHandler, !isMaximizing, alpha, beta);
+
 
             board.print(); // oder eigene printMap
 
             moveHandler.undoMove();
+
+            if (result == null) continue;
 
             // Besuchte Knoten für diesen Zug: Differenz aus globaler Zählung
             int nodesVisitedForMove = nodeCount - initialNodeCount;

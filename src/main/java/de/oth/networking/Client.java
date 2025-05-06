@@ -180,6 +180,7 @@ public class Client {
     public void receiveDisqualify(Message m) {
         //System.out.println("player " + m.getPlayerID() + " has been disqualified!");
         running = false;
+        Main.getBoardManager().getBoard().getPositionsOf(m.getPlayerID()).clear();
     }
 
     public void receiveFirstPhaseEnding() {
