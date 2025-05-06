@@ -11,8 +11,10 @@ import de.oth.utils.BoardUtilities;
 import java.util.*;
 
 /**
- * The 'MoveHandler' class manages player moves on the game board. It provides methods to calculate valid moves,
- * execute moves, undo moves, and perform minimax calculations for AI decision-making.
+ * The 'MoveHandler' class manages player moves on the game board. It provides
+ * methods to calculate valid moves,
+ * execute moves, undo moves, and perform minimax calculations for AI
+ * decision-making.
  */
 public class MoveHandler {
 
@@ -23,11 +25,12 @@ public class MoveHandler {
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
-
     /**
-     * Constructs a 'MoveHandler' with the given '{@link de.oth.board.BoardManager BoardManager}'.
+     * Constructs a 'MoveHandler' with the given '{@link de.oth.board.BoardManager
+     * BoardManager}'.
      *
-     * @param boardManager the '{@link de.oth.board.BoardManager BoardManager}' instance managing the game board
+     * @param boardManager the '{@link de.oth.board.BoardManager BoardManager}'
+     *                     instance managing the game board
      */
     public MoveHandler(BoardManager boardManager) {
         this.boardManager = boardManager;
@@ -43,9 +46,7 @@ public class MoveHandler {
         this.boardManager = new BoardManager(moveHandler.getBoardManager());
         this.board = new Board(moveHandler.getBoard());
         this.undoStack = new Stack<>();
-        moveHandler.undoStack.forEach(snapshot ->
-                this.undoStack.push(new MoveSnapshot(snapshot))
-        );
+        moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(new MoveSnapshot(snapshot)));
     }
 
     /**
@@ -56,7 +57,8 @@ public class MoveHandler {
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      */
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
-        if (positions.isEmpty()) return new HashSet<>();
+        if (positions.isEmpty())
+            return new HashSet<>();
 
         HashSet<BoardField> moves = new HashSet<>();
 
@@ -79,7 +81,8 @@ public class MoveHandler {
                     }
 
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                neighbour.getNeighbour(direction));
                         neighbour = neighbour.getNeighbour(direction);
                         if (dirPair != null)
                             direction = dirPair.getInDir();
@@ -162,7 +165,8 @@ public class MoveHandler {
                     weightedMove.setEnclosingEnemies(weightedMove.getEnclosingEnemies() + enclosed.size());
 
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                neighbour.getNeighbour(direction));
                         neighbour = neighbour.getNeighbour(direction);
                         if (dirPair != null)
                             direction = dirPair.getInDir();
@@ -191,7 +195,8 @@ public class MoveHandler {
                     }
                 }
 
-                if (neighbour != null && neighbour.isFieldOfPlayer(player) && board.getOverrideStoneCount() > 0 && enclosedEnemies > 1)
+                if (neighbour != null && neighbour.isFieldOfPlayer(player) && board.getOverrideStoneCount() > 0
+                        && enclosedEnemies > 1)
                     neighbour = neighbour.getNeighbour(BoardUtilities.invertDirection(direction));
 
                 if (neighbour != null && enclosedEnemies > 0 && board.getOverrideStoneCount() > 0)
@@ -226,7 +231,8 @@ public class MoveHandler {
                     DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
                     BoardField oldNeighbour = neighbour;
                     neighbour = neighbour.getNeighbour(direction);
-                    if (dirPair != null) direction = dirPair.getInDir();
+                    if (dirPair != null)
+                        direction = dirPair.getInDir();
                     enclosedDirection.add(oldNeighbour);
 
                     threateningMoves++;
@@ -256,7 +262,8 @@ public class MoveHandler {
      * @param player the player identifier
      */
     public void move(BoardField field, int player) {
-        if (field == null || player < 0 || player > 8) return;
+        if (field == null || player < 0 || player > 8)
+            return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
         snapshot.setField(field);
@@ -267,11 +274,11 @@ public class MoveHandler {
 
         // Schließt auch expansions steine ein
         if (field.isAFieldOfAPlayer()) {
-            int previousOwner = field.isCharacterType(CharacterType.EXPANSION) ? 9 :
-                    Integer.parseInt(String.valueOf(field.getCharacter()));
+            int previousOwner = field.isCharacterType(CharacterType.EXPANSION) ? 9
+                    : Integer.parseInt(String.valueOf(field.getCharacter()));
 
             HashSet<BoardField> playerPositions = board.getPositionsOf(previousOwner);
-            //snapshot.setPreviousPlayerPositions(playerPositions);
+            // snapshot.setPreviousPlayerPositions(playerPositions);
             playerPositions.remove(field);
         }
 
@@ -279,11 +286,13 @@ public class MoveHandler {
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
             board.decreaseOverrideStoneCount();
 
-        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot gespeichert!
+        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
+        // gespeichert!
         board.get(field).setInteger(player);
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
-        //snapshot.setPlayerPositions(board.getPositionsOf(player));
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
+        // erweitern
+        // snapshot.setPlayerPositions(board.getPositionsOf(player));
         board.getPositionsOf(player).add(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
@@ -293,10 +302,11 @@ public class MoveHandler {
 
         // Eingeschlossene Steine auf dem Brett setzen
         for (BoardField enclosedField : enclosedFields) {
-            // Wenn das Feld einem Spieler gehört hat oder ein Expansions stein ist -> PlayerPositions updaten.
+            // Wenn das Feld einem Spieler gehört hat oder ein Expansions stein ist ->
+            // PlayerPositions updaten.
             if (enclosedField.isAFieldOfAPlayer()) {
-                int previousOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9 :
-                        Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
+                int previousOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9
+                        : Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
                 board.getPositionsOf(previousOwner).remove(enclosedField);
@@ -314,7 +324,8 @@ public class MoveHandler {
 
         if (snapshot.getField().isCharacterType(CharacterType.CHOICE)) {
             System.out.println("Choice triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player, snapshot.getField().getCharacterType().getServerByte());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player,
+                    snapshot.getField().getCharacterType().getServerByte());
             snapshot.setTriggerSnapshot(triggerSnapshot);
         } else if (snapshot.getField().isCharacterType(CharacterType.INVERSION)) {
             System.out.println("Inversion triggered! On " + snapshot.getField());
@@ -333,16 +344,20 @@ public class MoveHandler {
      * Undoes the last move made, restoring the previous game state.
      */
     public void undoMove() {
-        //System.out.println("-> undoMove");
-        if (undoStack.isEmpty()) return;
+        // System.out.println("-> undoMove");
+        if (undoStack.isEmpty())
+            return;
 
         MoveSnapshot snapshot = undoStack.pop();
 
         // Undo FieldTriggers
-        /*HashMap<Integer, HashSet<BoardField>> triggerSnapshot = snapshot.getTriggerSnapshot();
-        triggerSnapshot.forEach((previousOwner, fields) -> {
-            fields.forEach(board::set);
-        });*/
+        /*
+         * HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
+         * snapshot.getTriggerSnapshot();
+         * triggerSnapshot.forEach((previousOwner, fields) -> {
+         * fields.forEach(board::set);
+         * });
+         */
         snapshot.getTriggerSnapshot().forEach((player, fields) -> {
             fields.forEach(field -> {
                 BoardField targetField = board.get(field.getRow(), field.getColumn());
@@ -367,7 +382,8 @@ public class MoveHandler {
     /**
      * Throws a bomb on the specified field, setting it as a wall.
      *
-     * @param bombField the '{@link de.oth.board.BoardField BoardField}' where the bomb is thrown
+     * @param bombField the '{@link de.oth.board.BoardField BoardField}' where the
+     *                  bomb is thrown
      */
     public void throwBomb(BoardField bombField) {
         bombField.setCharacter('-');
@@ -417,16 +433,21 @@ public class MoveHandler {
      * @param beta         the beta value for pruning
      * @return the result of the minimax calculation
      */
-    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
-        //System.out.println("-> Minimax");
+    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha,
+            int beta) {
+        // System.out.println("-> Minimax");
         nodeCount++; // Zähler erhöhen
-        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
+        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler
+        // berechnen
         // Kopiert den MoveHandler und das Board
-        //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
+        // HashSet<BoardField> validMoves = moveHandler.getMoves(player,
+        // moveHandler.getBoard().getPlayerPositions().get(player));
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player,
+                moveHandler.getBoard().getPlayerPositions().get(player));
 
         if (depth == 0 || validMoves.isEmpty()) {
-            return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
+            return new TreeResult(null,
+                    Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
         }
 
         TreeResult bestResult = null;
@@ -435,8 +456,6 @@ public class MoveHandler {
         for (BoardField field : validMoves) {
             // Startzeit erfassen
             long startTime = System.currentTimeMillis();
-            // Knoten vor dem Zug
-            int initialNodeCount = nodeCount;
 
             int nextPlayer = (player % board.getPlayerCount()) + 1;
 
@@ -447,17 +466,18 @@ public class MoveHandler {
 
             moveHandler.move(field, player);
 
-            TreeResult result = minimaxRecursive( depth - 1, nextPlayer, moveHandler,
+            TreeResult result = minimaxRecursive(depth - 1, nextPlayer, moveHandler,
                     (boardManager.getPlayerIdentifier() == nextPlayer), alpha, beta);
 
             board.print(); // oder eigene printMap
 
             moveHandler.undoMove();
 
-            if (result == null) continue;
+            if (result == null)
+                continue;
 
             // Besuchte Knoten für diesen Zug: Differenz aus globaler Zählung
-            int nodesVisitedForMove = nodeCount - initialNodeCount;
+            int nodesVisitedForMove = nodeCount;
             result.setVisitedNodes(nodesVisitedForMove);
 
             // Zeit berechnen
@@ -484,7 +504,7 @@ public class MoveHandler {
 
             // Alpha-Beta Pruning
             if (alpha >= beta) {
-                //break;
+                // break;
             }
         }
 
