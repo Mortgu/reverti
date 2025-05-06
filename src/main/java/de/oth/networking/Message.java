@@ -130,6 +130,14 @@ public class Message {
         return output;
     }
 
+    public String toString() {
+        String output = "";
+        for (byte b : this.toByteArray()) {
+            output += String.format("%02X", b);
+        }
+        return output;
+    }
+
     // NOTE:
     // Linux line endings are line feeds LF (0x0A)
     // Windows line endings are carriage returns + line feeds CRLF (0x0D0A)
