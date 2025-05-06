@@ -169,6 +169,7 @@ public class Client {
 
     public void receiveBombMove(Move move) {
         System.out.printf("[Client] player %d throwing bomb on x,y = %d, %d\n", move.getPlayerID(), move.getX(), move.getY());
+        Main.getMoveHandler().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
     }
 
     public void receiveDisqualify(Message m) {
