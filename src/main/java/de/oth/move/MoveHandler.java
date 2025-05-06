@@ -278,7 +278,7 @@ public class MoveHandler {
                     : Integer.parseInt(String.valueOf(field.getCharacter()));
 
             HashSet<BoardField> playerPositions = board.getPositionsOf(previousOwner);
-            //snapshot.setPreviousPlayerPositions(playerPositions);
+            // snapshot.setPreviousPlayerPositions(playerPositions);
             playerPositions.remove(field);
         }
 
@@ -290,11 +290,13 @@ public class MoveHandler {
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
             board.decreaseOverrideStoneCount();
 
-        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot gespeichert!
+        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
+        // gespeichert!
         board.get(field).setInteger(player);
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
-        //snapshot.setPlayerPositions(board.getPositionsOf(player));
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
+        // erweitern
+        // snapshot.setPlayerPositions(board.getPositionsOf(player));
         board.getPositionsOf(player).add(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
@@ -304,10 +306,11 @@ public class MoveHandler {
 
         // Eingeschlossene Steine auf dem Brett setzen
         for (BoardField enclosedField : enclosedFields) {
-            // Wenn das Feld einem Spieler gehört hat oder ein Expansions stein ist -> PlayerPositions updaten.
+            // Wenn das Feld einem Spieler gehört hat oder ein Expansions stein ist ->
+            // PlayerPositions updaten.
             if (enclosedField.isAFieldOfAPlayer()) {
-                int previousOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9 :
-                        Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
+                int previousOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9
+                        : Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
                 board.getPositionsOf(previousOwner).remove(enclosedField);
@@ -325,7 +328,8 @@ public class MoveHandler {
 
         if (snapshot.getField().isCharacterType(CharacterType.CHOICE)) {
             System.out.println("Choice triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player, snapshot.getField().getCharacterType().getServerByte());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player,
+                    snapshot.getField().getCharacterType().getServerByte());
             snapshot.setTriggerSnapshot(triggerSnapshot);
         } else if (snapshot.getField().isCharacterType(CharacterType.INVERSION)) {
             System.out.println("Inversion triggered! On " + snapshot.getField());
@@ -433,16 +437,21 @@ public class MoveHandler {
      * @param beta         the beta value for pruning
      * @return the result of the minimax calculation
      */
-    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
-        //System.out.println("-> Minimax");
+    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha,
+            int beta) {
+        // System.out.println("-> Minimax");
         nodeCount++; // Zähler erhöhen
-        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
+        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler
+        // berechnen
         // Kopiert den MoveHandler und das Board
-        //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(new Player(player)));
+        // HashSet<BoardField> validMoves = moveHandler.getMoves(player,
+        // moveHandler.getBoard().getPlayerPositions().get(player));
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player,
+                moveHandler.getBoard().getPlayerPositions().get(new Player(player)));
 
         if (depth == 0 || validMoves.isEmpty()) {
-            return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
+            return new TreeResult(null,
+                    Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
         }
 
         TreeResult bestResult = null;
@@ -451,12 +460,12 @@ public class MoveHandler {
         for (BoardField field : validMoves) {
             // Startzeit erfassen
             long startTime = System.currentTimeMillis();
-            int initialNodeCount = nodeCount;
 
             int nextPlayer = (player % board.getPlayerCount()) + 1;
 
             /**
-             * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr haben, aber noch überschreibstein!
+             * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
+             * haben, aber noch überschreibstein!
              */
             while (board.getPlayerById(player).isDisqualified() && nextPlayer != player) {
                 nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
