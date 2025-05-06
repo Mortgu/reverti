@@ -33,7 +33,7 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
-   /*      String mapString = "2\n" +
+    /*     String mapString = "2\n" +
                 "0\n" +
                 "0 0\n" +
                 "11 13\n" +

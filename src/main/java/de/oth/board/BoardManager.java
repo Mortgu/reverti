@@ -14,6 +14,11 @@ import java.util.HashSet;
 import static de.oth.utils.BoardUtilities.*;
 import static java.lang.Integer.parseInt;
 
+/**
+ * The BoardManager class is responsible for managing the game board, including initialization,
+ * and transitions. It provides utility methods for handling transitions
+ * and accessing board-related data.
+ */
 public class BoardManager {
 
     private final int playerIdentifier;
@@ -21,7 +26,12 @@ public class BoardManager {
     private Board board;
     private HashMap<Integer, Integer> transitions;
 
-    /// This is the initialization of the map after receiving it from the server.
+    /**
+     * Initializes the BoardManager with a map string received from the server and the player identifier.
+     *
+     * @param mapString       The string representation of the map.
+     * @param playerIdentifier The identifier of the player.
+     */
     public BoardManager(String mapString, int playerIdentifier) {
         this.playerIdentifier = playerIdentifier;
         this.transitions = new HashMap<>();
@@ -146,33 +156,86 @@ public class BoardManager {
         this.transitions.putAll(boardManager.transitions);
     }
 
-    /* Transition functions */
+    /**
+     * Checks if a transition exists for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction to check for a transition.
+     * @return True if a transition exists, false otherwise.
+     */
     public boolean hasTransition(int row, int column, int direction) {
         return transitions.containsKey(getTransitionKey(row, column, direction));
     }
 
+    /**
+     * Checks if a transition exists for the given row, column, and delta direction.
+     *
+     * @param row            The row of the field.
+     * @param column         The column of the field.
+     * @param deltaDirection The delta direction to check for a transition.
+     * @return True if a transition exists, false otherwise.
+     */
     public boolean hasTransition(int row, int column, int[] deltaDirection) {
         return hasTransition(row, column, deltaToDirection(deltaDirection));
     }
 
+    /** @deprecated
+     * Gets the destination of a transition for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction of the transition.
+     * @return An array containing the destination row, column, and inverted direction.
+     */
     public int[] getTransitionDestination(int row, int column, int direction) {
         int[] dest = calculateTransitionCoordinates(getTransition(row, column, direction));
         return new int[]{dest[0], dest[1], invertDirection(dest[2])};
     }
 
+    /** @deprecated
+     * Gets the destination of a transition for the given row, column, and delta direction.
+     *
+     * @param row            The row of the field.
+     * @param column         The column of the field.
+     * @param deltaDirection The delta direction of the transition.
+     * @return An array containing the destination row, column, and inverted direction.
+     */
     public int[] getTransitionDestination(int row, int column, int[] deltaDirection) {
         return getTransitionDestination(row, column, deltaToDirection(deltaDirection));
     }
 
+    /** @deprecated
+     * Gets the transition value for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction of the transition.
+     * @return The transition value, or -1 if no transition exists.
+     */
     private int getTransition(int row, int column, int direction) {
         if (!hasTransition(row, column, direction)) return -1;
         return this.transitions.get(getTransitionKey(row, column, direction));
     }
 
+    /**
+     * Gets the transition key for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction of the transition.
+     * @return The transition key.
+     */
     private int getTransitionKey(int row, int column, int direction) {
         return 10 * (row * board.getWidth() + column) + direction;
     }
 
+    /**
+     * Calculates the transition coordinates from a given key.
+     *
+     * @param key The transition key.
+     * @return An array containing the row, column, and direction of the transition.
+     */
     private int[] calculateTransitionCoordinates(int key) {
         int direction = key % 10;
         int position = key / 10;
@@ -180,7 +243,6 @@ public class BoardManager {
         int row = position / board.getWidth();
         return new int[]{row, column, direction};
     }
-
 
     public int getPlayerIdentifier() {
         return playerIdentifier;
