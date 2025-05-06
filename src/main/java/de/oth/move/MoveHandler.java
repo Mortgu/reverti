@@ -421,9 +421,17 @@ public class MoveHandler {
      * @return the result of the minimax calculation
      */
     public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
+        // Startzeit erfassen
+        long startTime = System.currentTimeMillis();
         nodeCount = 0;
         boolean isCurrentPlayer = (boardManager.getPlayerIdentifier() == player);
-        return minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
+        // Zeit berechnen
+
+        TreeResult result = minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
+        long duration = System.currentTimeMillis() - startTime;
+        System.out.println("Duration: " + duration + " ms");
+        return result;
+
     }
 
     /**
@@ -458,8 +466,6 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField field : validMoves) {
-            // Startzeit erfassen
-            long startTime = System.currentTimeMillis();
 
             int nextPlayer = (player % board.getPlayerCount()) + 1;
 
@@ -487,16 +493,12 @@ public class MoveHandler {
             int nodesVisitedForMove = nodeCount;
             result.setVisitedNodes(nodesVisitedForMove);
 
-            // Zeit berechnen
-            long duration = System.currentTimeMillis() - startTime;
-            result.setTimeInMillis(duration);
-
             if (isMaximizing) {
                 if (result.getScore() > extremeEval) {
                     extremeEval = result.getScore();
                     bestResult = new TreeResult(field, extremeEval);
                     bestResult.setVisitedNodes(result.getVisitedNodes());
-                    bestResult.setTimeInMillis(result.getTimeInMillis());
+
                 }
                 alpha = Math.max(alpha, extremeEval);
             } else {
@@ -504,7 +506,7 @@ public class MoveHandler {
                     extremeEval = result.getScore();
                     bestResult = new TreeResult(field, extremeEval);
                     bestResult.setVisitedNodes(result.getVisitedNodes());
-                    bestResult.setTimeInMillis(result.getTimeInMillis());
+
                 }
                 beta = Math.min(beta, extremeEval);
             }
