@@ -4,11 +4,13 @@ import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardManager;
 import de.oth.move.MoveHandler;
 import de.oth.move.TreeResult;
-import de.oth.networking.Client;
-import de.oth.utils.ArgumentUtilities;
+import de.oth.network.Client;
+
 import java.util.*;
 
 public class Main {
+
+    private static Client client;
 
     // Key = argument id (-p, -h, ...), Value = value
     private static HashMap<String, String> arguments;
@@ -20,55 +22,81 @@ public class Main {
 
     public static void main(String[] args) {
         // handle command line arguments
-        arguments = ArgumentUtilities.parseProgrammOption(args);
+        arguments = parseProgrammOption(args);
 
-        String IP = arguments.getOrDefault("-h", "localhost");
+        String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        Client client = new Client();
-        client.connect(IP, port);
+     /*    Client client = new Client(ip, port);
+
+       Client client = new Client();
+        client.connect(ip, port);
         client.destroyYourEnemies();
-        //*/
+    /*     //*/
 
 
         // Code fürs lokale testen ohne server
 
-    /*     String mapString = "2\n" +
-                "0\n" +
-                "0 0\n" +
-                "11 13\n" +
-                "i c 0 0 0 0 0 0 - - - - - \n" +
-                "c i 0 0 0 0 0 0 - - - - - \n" +
-                "0 0 b 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 b 0 0 0 0 - - - - - \n" +
-                "0 0 0 0 0 2 1 1 - - - - - \n" +
-                "0 0 0 0 0 1 2 0 2 0 0 0 0 \n" +
-                "0 0 0 0 0 1 1 1 1 1 0 0 0 \n" +
-                "- - - - - - 1 1 0 b 0 0 0 \n" +
-                "- - - - - - 0 1 0 0 b 0 0 \n" +
-                "- - - - - - 0 0 0 0 0 i c \n" +
-                "- - - - - - 0 0 0 0 0 c i \n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0";
+        String mapString = "2\n" +
+                "1\n" +
+                "1 0\n" +
+                "21 21\n" +
+                "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
+                "- b 1 1 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 1 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 1 0 0 0 0 - 0 0 0 0 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 1 i 0 0 - 0 0 0 0 0 - \n" +
+                "- - - - - - - 0 0 0 0 1 0 2 - - - - - - - \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 2 2 2 2 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 2 2 2 0 0 0 0 1 0 0 0 0 \n" +
+                "0 0 0 0 0 c 0 0 0 2 0 2 0 0 0 1 0 0 - 2 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 2 0 0 1 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 - 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - - - - - \n" +
+                "- 0 0 x 0 0 - 0 0 0 0 0 0 1 0 0 - 0 0 0 - \n" +
+                "- 0 0 0 0 1 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
+                "- 0 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
+                "- - - - - - - 0 0 0 0 0 0 0 0 1 - - - - - \n" +
+                "5 1 2 <-> 15 20 2\n" +
+                "19 10 5 <-> 5 18 3\n" +
+                "19 5 4 <-> 19 17 0\n" +
+                "1 1 6 <-> 1 17 6";
 
-        boardManager = new BoardManager(mapString, 1);
+        boardManager = new BoardManager(mapString, 2);
         boardEvaluator = new BoardEvaluator(boardManager.getBoard());
         System.out.println(boardEvaluator.getScore(2));
-        boardEvaluator.printMap(boardEvaluator.getStaticScoreMap());
 
         moveHandler = new MoveHandler(boardManager);
 
         System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(), boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
 
-        TreeResult result = moveHandler.minimax(3, boardManager.getPlayerIdentifier(), moveHandler);
+        TreeResult result = moveHandler.minimax(1, boardManager.getPlayerIdentifier(), moveHandler);
         System.out.println(result);
 
-        moveHandler.move(result.getField(), 1);
+        moveHandler.move(result.getField(), 2);
 
         boardManager.getBoard().print();
 //*/
+    }
+
+    public static HashMap<String, String> parseProgrammOption(String[] args) {
+        if (args.length == 0) return new HashMap<>();
+
+        HashMap<String, String> arguments = new HashMap<>();
+
+        for (int i = 0; i < args.length; i++) {
+            if (args[i].startsWith("-") && (i + 1) < args.length) {
+                arguments.put(args[i], args[i + 1]);
+                i++;
+            }
+        }
+
+        return arguments;
     }
 
     public static String getProgramArgument(String key) {
@@ -101,5 +129,9 @@ public class Main {
 
     public static void setBoardEvaluator(BoardEvaluator boardEvaluator) {
         Main.boardEvaluator = boardEvaluator;
+    }
+
+    public static Client getClient() {
+        return client;
     }
 }

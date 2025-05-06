@@ -21,7 +21,7 @@ import static java.lang.Integer.parseInt;
  */
 public class BoardManager {
 
-    private final int playerIdentifier;
+    private int playerIdentifier;
 
     private Board board;
     private HashMap<Integer, Integer> transitions;
@@ -32,8 +32,7 @@ public class BoardManager {
      * @param mapString       The string representation of the map.
      * @param playerIdentifier The identifier of the player.
      */
-    public BoardManager(String mapString, int playerIdentifier) {
-        this.playerIdentifier = playerIdentifier;
+    public BoardManager(String mapString) {
         this.transitions = new HashMap<>();
 
         try (StringReader stringReader = new StringReader(mapString);
@@ -140,6 +139,11 @@ public class BoardManager {
         }
     }
 
+    public BoardManager(String boardString, int playerIdentifier) {
+        this(boardString);
+        this.playerIdentifier = playerIdentifier;
+    }
+
     public BoardManager(Board board, int playerIdentifier) {
         this.board = board;
         this.playerIdentifier = playerIdentifier;
@@ -242,6 +246,10 @@ public class BoardManager {
         int column = position % board.getWidth();
         int row = position / board.getWidth();
         return new int[]{row, column, direction};
+    }
+
+    public void setPlayerIdentifier(int playerIdentifier) {
+        this.playerIdentifier = playerIdentifier;
     }
 
     public int getPlayerIdentifier() {

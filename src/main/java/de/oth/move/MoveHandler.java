@@ -104,13 +104,13 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && board.hasOverrideStones() && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
-                    neighbour.setCapturePotential(count);
+                    updateCapturePotential(neighbour, count);
                     neighbour.setScore(accumulatedScore);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    neighbour.setCapturePotential(count);
+                    updateCapturePotential(neighbour, count);
                     neighbour.setScore(accumulatedScore);
                 }
             }
@@ -121,6 +121,15 @@ public class MoveHandler {
         }
 
         return moves;
+    }
+
+    private void updateCapturePotential(BoardField field, int potential) {
+        field.setCapturedStonesCount(potential);
+
+        HashSet<BoardField> enclosed = enclose(boardManager.getPlayerIdentifier(), field);
+        for (BoardField enclosedField : enclosed) {
+            enclosedField.setCapturedStonesCount(potential);
+        }
     }
 
     /**
@@ -199,6 +208,7 @@ public class MoveHandler {
 
         for (Map.Entry<DirectionPair, BoardField> entry : start.getNeighbours().entrySet()) {
             HashSet<BoardField> enclosedDirection = new HashSet<>();
+            int threateningMoves = 0; // Zähler für bedrohende Züge
 
             DirectionPair directionPair = entry.getKey();
             int direction = directionPair.getOutDir();
@@ -216,16 +226,22 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                     if (dirPair != null) direction = dirPair.getInDir();
                     enclosedDirection.add(oldNeighbour);
+
+                    threateningMoves++;
                     continue;
                 }
 
                 enclosedDirection.add(neighbour);
+                threateningMoves++;
                 neighbour = neighbour.getNeighbour(direction);
             }
 
             // TODO: isFieldOfPlayer Korrekt?
             if (neighbour != null && neighbour.isFieldOfPlayer(player) && !neighbour.equals(start)) {
                 enclosed.addAll(enclosedDirection);
+                for (BoardField enclosedField : enclosedDirection) {
+                    enclosedField.setThreateningMovesCount(threateningMoves); // Setze threateningMovesCount
+                }
             }
         }
         return enclosed;
@@ -425,6 +441,8 @@ public class MoveHandler {
 
             TreeResult result = minimaxRecursive(depth - 1, (player % moveHandler.getBoard().getPlayerCount()) + 1, moveHandler, !isMaximizing, alpha, beta);
 
+            board.print(); // oder eigene printMap
+
             moveHandler.undoMove();
 
             // Besuchte Knoten für diesen Zug: Differenz aus globaler Zählung
@@ -455,7 +473,7 @@ public class MoveHandler {
 
             // Alpha-Beta Pruning
             if (alpha >= beta) {
-                break;
+                //break;
             }
         }
 

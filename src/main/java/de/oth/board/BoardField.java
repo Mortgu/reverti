@@ -23,7 +23,8 @@ public class BoardField {
     /* Empty decides if a field is playable, meaning that a player can place on it  */
     private boolean empty = true, reachable = false;
 
-    private int capturePotential = 0;
+    private int threateningMovesCount = 0;
+    private int capturedStonesCount = 0;
 
     // Pointer to neighbour fields!
     // key = {output_dir_1, output_dir_2}
@@ -57,6 +58,8 @@ public class BoardField {
 
         this.characterType = other.getCharacterType();
         this.fieldProcessor = other.getFieldProcessor();
+        this.threateningMovesCount = other.getThreateningMovesCount();
+        this.capturedStonesCount = other.getCapturedStonesCount();
 
         this.empty = other.isEmpty();
         this.reachable = other.isReachable();
@@ -264,11 +267,19 @@ public class BoardField {
         this.fieldProcessor = fieldProcessor;
     }
 
-    public int getCapturePotential() {
-        return capturePotential;
+    public int getThreateningMovesCount() {
+        return threateningMovesCount;
     }
 
-    public void setCapturePotential(int capturePotential) {
-        this.capturePotential = capturePotential;
+    public void setThreateningMovesCount(int threateningMovesCount) {
+        this.threateningMovesCount = threateningMovesCount;
+    }
+
+    public int getCapturedStonesCount() {
+        return capturedStonesCount;
+    }
+
+    public void setCapturedStonesCount(int capturedStonesCount) {
+        this.capturedStonesCount = capturedStonesCount;
     }
 }
