@@ -4,7 +4,7 @@ import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardManager;
 import de.oth.move.MoveHandler;
 import de.oth.move.TreeResult;
-import de.oth.network.Client;
+import de.oth.networking.Client;
 
 import java.util.*;
 
@@ -27,13 +27,14 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-     /*    Client client = new Client(ip, port);
-
-       Client client = new Client();
-        client.connect(ip, port);
-        client.destroyYourEnemies();
-    /*     //*/
-
+        /*
+         * Client client = new Client(ip, port);
+         * 
+         * Client client = new Client();
+         * client.connect(ip, port);
+         * client.destroyYourEnemies();
+         * /* //
+         */
 
         // Code fürs lokale testen ohne server
 
@@ -73,21 +74,22 @@ public class Main {
 
         moveHandler = new MoveHandler(boardManager);
 
-        System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(), boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
+        System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(),
+                boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
 
-        TreeResult result = moveHandler.minimax(5, boardManager.getPlayerIdentifier(), moveHandler);
-
+        TreeResult result = moveHandler.minimax(2, boardManager.getPlayerIdentifier(), moveHandler);
 
         System.out.println(result);
 
         moveHandler.move(result.getField(), 2);
 
         boardManager.getBoard().print();
-//*/
+        // */
     }
 
     public static HashMap<String, String> parseProgrammOption(String[] args) {
-        if (args.length == 0) return new HashMap<>();
+        if (args.length == 0)
+            return new HashMap<>();
 
         HashMap<String, String> arguments = new HashMap<>();
 
