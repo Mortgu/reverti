@@ -7,6 +7,7 @@ import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
+
 import java.util.*;
 
 /**
@@ -50,7 +51,7 @@ public class MoveHandler {
     /**
      * Calculates all valid moves for a player based on their current positions.
      *
-     * @param player the player identifier
+     * @param player    the player identifier
      * @param positions the current positions of the player
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      */
@@ -125,7 +126,7 @@ public class MoveHandler {
     /**
      * Calculates the best moves for a player, considering weights and scores.
      *
-     * @param player the player identifier
+     * @param player    the player identifier
      * @param positions the current positions of the player
      * @return a list of the best weighted moves
      */
@@ -233,7 +234,7 @@ public class MoveHandler {
     /**
      * Executes a move for a player on the specified field.
      *
-     * @param field the '{@link de.oth.board.BoardField BoardField}' to move to
+     * @param field  the '{@link de.oth.board.BoardField BoardField}' to move to
      * @param player the player identifier
      */
     public void move(BoardField field, int player) {
@@ -376,8 +377,8 @@ public class MoveHandler {
     /**
      * Performs the minimax algorithm to calculate the best move for a player.
      *
-     * @param depth the depth of the minimax tree
-     * @param player the player identifier
+     * @param depth       the depth of the minimax tree
+     * @param player      the player identifier
      * @param moveHandler the 'MoveHandler' instance to use
      * @return the result of the minimax calculation
      */
@@ -389,12 +390,12 @@ public class MoveHandler {
     /**
      * Recursive helper method for the minimax algorithm.
      *
-     * @param depth the depth of the minimax tree
-     * @param player the player identifier
-     * @param moveHandler the 'MoveHandler' instance to use
+     * @param depth        the depth of the minimax tree
+     * @param player       the player identifier
+     * @param moveHandler  the 'MoveHandler' instance to use
      * @param isMaximizing whether the current player is maximizing
-     * @param alpha the alpha value for pruning
-     * @param beta the beta value for pruning
+     * @param alpha        the alpha value for pruning
+     * @param beta         the beta value for pruning
      * @return the result of the minimax calculation
      */
     private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
@@ -434,14 +435,27 @@ public class MoveHandler {
             long duration = System.currentTimeMillis() - startTime;
             result.setTimeInMillis(duration);
 
-            // Bewertung aktualisieren
-            if ((isMaximizing && result.getScore() > extremeEval) ||
-                    (!isMaximizing && result.getScore() < extremeEval)) {
-                extremeEval = result.getScore();
-                bestResult = new TreeResult(field, extremeEval);
+            if (isMaximizing) {
+                if (result.getScore() > extremeEval) {
+                    extremeEval = result.getScore();
+                    bestResult = new TreeResult(field, extremeEval);
+                    bestResult.setVisitedNodes(result.getVisitedNodes());
+                    bestResult.setTimeInMillis(result.getTimeInMillis());
+                }
+                alpha = Math.max(alpha, extremeEval);
+            } else {
+                if (result.getScore() < extremeEval) {
+                    extremeEval = result.getScore();
+                    bestResult = new TreeResult(field, extremeEval);
+                    bestResult.setVisitedNodes(result.getVisitedNodes());
+                    bestResult.setTimeInMillis(result.getTimeInMillis());
+                }
+                beta = Math.min(beta, extremeEval);
+            }
 
-                bestResult.setVisitedNodes(result.getVisitedNodes());
-                bestResult.setTimeInMillis(result.getTimeInMillis());
+            // Alpha-Beta Pruning
+            if (alpha >= beta) {
+                break;
             }
         }
 

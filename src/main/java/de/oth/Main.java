@@ -3,6 +3,7 @@ package de.oth;
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardManager;
 import de.oth.move.MoveHandler;
+import de.oth.move.TreeResult;
 import de.oth.networking.Client;
 import de.oth.utils.ArgumentUtilities;
 import java.util.*;
@@ -32,7 +33,7 @@ public class Main {
 
         // Code fürs lokale testen ohne server
 
- /*        String mapString = "2\n" +
+   /*      String mapString = "2\n" +
                 "0\n" +
                 "0 0\n" +
                 "11 13\n" +
@@ -59,10 +60,6 @@ public class Main {
 
         moveHandler = new MoveHandler(boardManager);
 
-        evaluationManager = new EvaluationManager(boardManager.getBoard());
-        // EVALUATION
-        evaluationManager.evaluate(new InitialEvaluation());
-        evaluationManager.evaluate(new SituationEvaluation());
         System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(), boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
 
         TreeResult result = moveHandler.minimax(3, boardManager.getPlayerIdentifier(), moveHandler);
