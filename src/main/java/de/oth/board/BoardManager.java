@@ -30,7 +30,6 @@ public class BoardManager {
      * Initializes the BoardManager with a map string received from the server and the player identifier.
      *
      * @param mapString       The string representation of the map.
-     * @param playerIdentifier The identifier of the player.
      */
     public BoardManager(String mapString) {
         this.transitions = new HashMap<>();
@@ -74,13 +73,16 @@ public class BoardManager {
                             currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
                             FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + numericValue));
 
-                            board.addPlayerPosition(numericValue, currentField);
+                            Player player = new Player(numericValue);
+                            player.setOverrideStoneCount(overrideStoneCount);
+                            
+                            board.addPlayerPosition(player, currentField);
                         }
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
                     if (currentField.isCharacterType(CharacterType.EXPANSION) || currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
-                        board.addPlayerPosition(9, currentField);
+                        board.addPlayerPosition(new Player(9), currentField);
                     }
 
                     // Linking every field to every next field!

@@ -1,6 +1,7 @@
 package de.oth.move;
 
 import de.oth.board.BoardField;
+import de.oth.board.Player;
 import de.oth.board.types.FieldProcessor;
 
 import java.util.HashMap;
@@ -19,7 +20,7 @@ public class MoveSnapshot {
     /* The count of the override stones the player had before the move */
     private int overrideStoneCount;
 
-    private HashMap<Integer, HashSet<BoardField>> playerPositions;
+    private HashMap<Player, HashSet<BoardField>> playerPositions;
 
     /* Stores all the Fields before they flipped */
     private HashSet<BoardField> enclosedPreviousOwners;
@@ -62,9 +63,9 @@ public class MoveSnapshot {
         }
     }
 
-    public void setPlayerPositions(HashMap<Integer, HashSet<BoardField>> playerPositions) {
+    public void setPlayerPositions(HashMap<Player, HashSet<BoardField>> playerPositions) {
         this.playerPositions = new HashMap<>();
-        for (Map.Entry<Integer, HashSet<BoardField>> entry : playerPositions.entrySet()) {
+        for (Map.Entry<Player, HashSet<BoardField>> entry : playerPositions.entrySet()) {
             this.playerPositions.computeIfAbsent(entry.getKey(), k -> new HashSet<>());
             for (BoardField field : entry.getValue()) {
                 this.playerPositions.get(entry.getKey()).add(new BoardField(field));
@@ -72,7 +73,7 @@ public class MoveSnapshot {
         }
     }
 
-    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
+    public HashMap<Player, HashSet<BoardField>> getPlayerPositions() {
         return playerPositions;
     }
 

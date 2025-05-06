@@ -275,6 +275,10 @@ public class MoveHandler {
             playerPositions.remove(field);
         }
 
+        // TODO: NEEDS WORK
+        if (field.isFieldOfPlayer(player) || field.isAFieldOfAPlayer())
+            board.getPlayerById(player).setOverrideStoneCount(board.getPlayerById(player).getOverrideStoneCount() - 1);
+
         // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
             board.decreaseOverrideStoneCount();
@@ -306,7 +310,7 @@ public class MoveHandler {
             board.get(enclosedField).setInteger(player);
 
             // Position ergänzen
-            board.getPlayerPositions().get(player).add(enclosedField);
+            board.getPlayerPositions().get(new Player(player)).add(enclosedField);
         }
 
         HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
@@ -360,7 +364,7 @@ public class MoveHandler {
         board.setOverrideStoneCount(snapshot.getOverrideStoneCount());
 
         // Undo PlayerPositions TODO:
-        HashMap<Integer, HashSet<BoardField>> originalPositions = snapshot.getPlayerPositions();
+        HashMap<Player, HashSet<BoardField>> originalPositions = snapshot.getPlayerPositions();
         board.setPlayerPositions(originalPositions);
     }
 
@@ -423,7 +427,7 @@ public class MoveHandler {
         // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
         // Kopiert den MoveHandler und das Board
         //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(new Player(player)));
 
         if (depth == 0 || validMoves.isEmpty()) {
             return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
@@ -440,8 +444,10 @@ public class MoveHandler {
 
             int nextPlayer = (player % board.getPlayerCount()) + 1;
 
-            // Überspringe disqualifizierte Spieler
-            while (board.getPositionsOf(nextPlayer).isEmpty() && nextPlayer != player) {
+            /**
+             * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr haben, aber noch überschreibstein!
+             */
+            while (board.getPositionsOf(nextPlayer).isEmpty() && nextPlayer != player && board.getPlayerById(player).getOverrideStoneCount() < 0) {
                 nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
             }
 

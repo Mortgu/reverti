@@ -14,7 +14,8 @@ public class Board {
     private int playerCount, overrideStoneCount;
     private int bombCount, bombStrength;
 
-    private HashMap<Integer, HashSet<BoardField>> playerPositions;
+    //private HashMap<Integer, HashSet<BoardField>> playerPositions;
+    private HashMap<Player, HashSet<BoardField>> playerPositions;
 
     /**
      * Creates a new board with the specified width and height.
@@ -69,13 +70,22 @@ public class Board {
         this.playerCount = board.getPlayerCount();
     }
 
+    public Player getPlayerById(int id) {
+        for (Player p : playerPositions.keySet()) {
+            if (p.getId() == id) {
+                return p;
+            }
+        }
+        return null;
+    }
+
     /**
      * Adds a player's position to the board.
      *
      * @param player    The player identifier.
      * @param position  The position to add.
      */
-    public void addPlayerPosition(int player, BoardField position) {
+    public void addPlayerPosition(Player player, BoardField position) {
         this.playerPositions.computeIfAbsent(player, k -> new HashSet<>())
                 .add(position);
     }
@@ -97,9 +107,9 @@ public class Board {
      * @return A set of positions occupied by the player.
      */
     public HashSet<BoardField> getPositionsOf(int player) {
-        if (!getPlayerPositions().containsKey(player))
+        if (!getPlayerPositions().containsKey(new Player(player)))
             return new HashSet<>();
-        return getPlayerPositions().get(player);
+        return getPlayerPositions().get(new Player(player));
     }
 
     /**
@@ -209,7 +219,7 @@ public class Board {
      *
      * @return A map of player positions.
      */
-    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
+    public HashMap<Player, HashSet<BoardField>> getPlayerPositions() {
         return playerPositions;
     }
 
@@ -218,7 +228,7 @@ public class Board {
      *
      * @param playerPositions A map of player positions.
      */
-    public void setPlayerPositions(HashMap<Integer, HashSet<BoardField>> playerPositions) {
+    public void setPlayerPositions(HashMap<Player, HashSet<BoardField>> playerPositions) {
         this.playerPositions = playerPositions;
     }
 
