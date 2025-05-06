@@ -75,7 +75,9 @@ public class Main {
 
         System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(), boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
 
-        TreeResult result = moveHandler.minimax(3, boardManager.getPlayerIdentifier(), moveHandler);
+        TreeResult result = moveHandler.minimax(5, boardManager.getPlayerIdentifier(), moveHandler);
+
+
         System.out.println(result);
 
         moveHandler.move(result.getField(), 2);

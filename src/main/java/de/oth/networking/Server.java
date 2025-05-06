@@ -47,8 +47,7 @@ public class Server {
         try {
             byte[] clientMessage = new byte[2650];
             input.read(clientMessage);
-            System.out
-                    .println("server: client sent following bytes: " + MessageParser.byteArrayToString(clientMessage));
+            System.out.println("[Server] Client sent following bytes: " + MessageParser.byteArrayToString(clientMessage));
         } catch (IOException e) {
             //System.out.println("client: failed to receive bytes from server with error: " + e);
         }

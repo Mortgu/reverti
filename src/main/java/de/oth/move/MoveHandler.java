@@ -402,7 +402,8 @@ public class MoveHandler {
      */
     public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
         nodeCount = 0;
-        return minimaxRecursive(depth, player, moveHandler, true, 0, 0);
+        boolean isCurrentPlayer = (boardManager.getPlayerIdentifier() == player);
+        return minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
     }
 
     /**
@@ -424,13 +425,8 @@ public class MoveHandler {
         //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
         HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
 
-        if (validMoves.isEmpty()) {
-            return new TreeResult(null, isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE);
-        }
-
-        if (depth == 0) {
-            int score = Main.getBoardEvaluator().getScore(player);
-            return new TreeResult(null, score);
+        if (depth == 0 || validMoves.isEmpty()) {
+            return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
         }
 
         TreeResult bestResult = null;
@@ -451,8 +447,8 @@ public class MoveHandler {
 
             moveHandler.move(field, player);
 
-            TreeResult result = minimaxRecursive(depth - 1, nextPlayer, moveHandler, !isMaximizing, alpha, beta);
-
+            TreeResult result = minimaxRecursive( depth - 1, nextPlayer, moveHandler,
+                    (boardManager.getPlayerIdentifier() == nextPlayer), alpha, beta);
 
             board.print(); // oder eigene printMap
 

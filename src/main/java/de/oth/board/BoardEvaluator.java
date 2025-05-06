@@ -22,9 +22,9 @@ public class BoardEvaluator {
         int maxOpponent = board.getPlayerPositions().values().stream()
                 .mapToInt(Set::size)
                 .max()
-                .orElse(0); // Fallback falls leer
+                .orElse(0);
 
-        return myScore - maxOpponent;
+        return myScore;
     }
 
     public void printMap(int[][] map) {
