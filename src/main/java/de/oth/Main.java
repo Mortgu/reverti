@@ -27,64 +27,66 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        /*
-         * Client client = new Client(ip, port);
-         * 
-         * Client client = new Client();
-         * client.connect(ip, port);
-         * client.destroyYourEnemies();
-         * /* //
-         */
+        boolean runLocal = false;
+        if (!runLocal) {
+            // code fürs spielen mit dem Server
+            Client client = new Client();
+            client.connect(ip, port);
+            client.destroyYourEnemies();
+        }
 
-        // Code fürs lokale testen ohne server
+        else {
 
-        String mapString = "2\n" +
-                "1\n" +
-                "1 0\n" +
-                "21 21\n" +
-                "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
-                "- b 1 1 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 1 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 1 0 0 0 0 - 0 0 0 0 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 1 i 0 0 - 0 0 0 0 0 - \n" +
-                "- - - - - - - 0 0 0 0 1 0 2 - - - - - - - \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 2 2 2 2 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 2 2 2 0 0 0 0 1 0 0 0 0 \n" +
-                "0 0 0 0 0 c 0 0 0 2 0 2 0 0 0 1 0 0 - 2 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 2 0 0 1 0 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 - 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - - - - - \n" +
-                "- 0 0 x 0 0 - 0 0 0 0 0 0 1 0 0 - 0 0 0 - \n" +
-                "- 0 0 0 0 1 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
-                "- 0 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
-                "- - - - - - - 0 0 0 0 0 0 0 0 1 - - - - - \n" +
-                "5 1 2 <-> 15 20 2\n" +
-                "19 10 5 <-> 5 18 3\n" +
-                "19 5 4 <-> 19 17 0\n" +
-                "1 1 6 <-> 1 17 6";
+            // Code fürs lokale testen ohne server
 
-        boardManager = new BoardManager(mapString, 2);
-        boardEvaluator = new BoardEvaluator(boardManager.getBoard());
-        System.out.println(boardEvaluator.getScore(2));
+            String mapString = "2\n" +
+                    "1\n" +
+                    "1 0\n" +
+                    "21 21\n" +
+                    "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
+                    "- b 1 1 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
+                    "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
+                    "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 1 0 0 - \n" +
+                    "- 0 0 0 0 0 - 0 0 1 0 0 0 0 - 0 0 0 0 0 - \n" +
+                    "- 0 0 0 0 0 - 0 0 0 1 i 0 0 - 0 0 0 0 0 - \n" +
+                    "- - - - - - - 0 0 0 0 1 0 2 - - - - - - - \n" +
+                    "0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 \n" +
+                    "0 0 0 0 0 0 0 0 2 2 2 2 0 0 0 0 0 0 0 0 0 \n" +
+                    "0 0 0 0 0 0 0 0 0 2 2 2 0 0 0 0 1 0 0 0 0 \n" +
+                    "0 0 0 0 0 c 0 0 0 2 0 2 0 0 0 1 0 0 - 2 0 \n" +
+                    "0 0 0 0 0 0 0 0 0 0 0 2 0 0 1 0 0 0 - 0 0 \n" +
+                    "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 - 0 0 \n" +
+                    "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                    "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                    "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                    "- 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - - - - - \n" +
+                    "- 0 0 x 0 0 - 0 0 0 0 0 0 1 0 0 - 0 0 0 - \n" +
+                    "- 0 0 0 0 1 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
+                    "- 0 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
+                    "- - - - - - - 0 0 0 0 0 0 0 0 1 - - - - - \n" +
+                    "5 1 2 <-> 15 20 2\n" +
+                    "19 10 5 <-> 5 18 3\n" +
+                    "19 5 4 <-> 19 17 0\n" +
+                    "1 1 6 <-> 1 17 6";
 
-        moveHandler = new MoveHandler(boardManager);
+            boardManager = new BoardManager(mapString, 2);
+            boardEvaluator = new BoardEvaluator(boardManager.getBoard());
+            System.out.println(boardEvaluator.getScore(2));
 
-        System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(),
-                boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
+            moveHandler = new MoveHandler(boardManager);
 
-        TreeResult result = moveHandler.minimax(2, boardManager.getPlayerIdentifier(), moveHandler);
+            System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(),
+                    boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
 
-        System.out.println(result);
+            TreeResult result = moveHandler.minimax(2, boardManager.getPlayerIdentifier(), moveHandler);
 
-        moveHandler.move(result.getField(), 2);
+            System.out.println(result);
 
-        boardManager.getBoard().print();
-        // */
+            moveHandler.move(result.getField(), 2);
+
+            boardManager.getBoard().print();
+
+        }
     }
 
     public static HashMap<String, String> parseProgrammOption(String[] args) {
