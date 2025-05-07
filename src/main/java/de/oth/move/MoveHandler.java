@@ -290,11 +290,13 @@ public class MoveHandler {
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
             board.decreaseOverrideStoneCount();
 
-        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot gespeichert!
+        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
+        // gespeichert!
         board.get(field).setInteger(player);
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
-        //snapshot.setPlayerPositions(board.getPositionsOf(player));
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
+        // erweitern
+        // snapshot.setPlayerPositions(board.getPositionsOf(player));
         board.getPositionsOf(player).add(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
@@ -424,7 +426,7 @@ public class MoveHandler {
 
         long startTime = System.currentTimeMillis();
         boolean isCurrentPlayer = (boardManager.getPlayerIdentifier() == player);
-
+        // immer max player
         TreeResult result = minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
         long duration = System.currentTimeMillis() - startTime;
 
@@ -449,56 +451,70 @@ public class MoveHandler {
     private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha,
             int beta) {
         // System.out.println("-> Minimax");
-        nodeCount++; // Zähler erhöhen
+
         // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler
         // berechnen
         // Kopiert den MoveHandler und das Board
-        //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
-
-        if (validMoves.isEmpty())
-            player = (player % boardManager.getBoard().getPlayerCount()) + 1;
+        // HashSet<BoardField> validMoves = moveHandler.getMoves(player,
+        // moveHandler.getBoard().getPlayerPositions().get(player));
 
         if (depth == 0) {
-            return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
+            return new TreeResult(null,
+                    Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
+        }
+
+        nodeCount++; // Zähler erhöhen
+
+        int nextPlayer = (player % board.getPlayerCount()) + 1;
+
+        /**
+         * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
+         * haben, aber noch überschreibstein!
+         */
+        while (board.getPlayerDisqualified().get(player) && nextPlayer != player) {
+            nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
+        }
+
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player,
+                moveHandler.getBoard().getPlayerPositions().get(player));
+
+        if (validMoves.isEmpty()) {
+            player = (player % boardManager.getBoard().getPlayerCount()) + 1;
+            if (boardManager.getPlayerIdentifier() == player) {
+                isMaximizing = true;
+            } else {
+                isMaximizing = false;
+            }
+            return minimaxRecursive(depth, player, moveHandler, isMaximizing, alpha, beta);
         }
 
         TreeResult bestResult = null;
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField field : validMoves) {
-
-            int nextPlayer = (player % board.getPlayerCount()) + 1;
-
-            /**
-             * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
-             * haben, aber noch überschreibstein!
-             */
-            while (board.getPlayerDisqualified().get(player) && nextPlayer != player) {
-                nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
-            }
+            // schlechte benennung
 
             moveHandler.move(field, player);
 
             TreeResult result = minimaxRecursive(depth - 1, nextPlayer, moveHandler,
                     (boardManager.getPlayerIdentifier() == nextPlayer), alpha, beta);
-
-            board.print(); // oder eigene printMap
+            // ohne objekte lösen
+            // board.print(); // oder eigene printMap
 
             moveHandler.undoMove();
 
-            if (result == null)
-                continue;
+            /*
+             * if (result == null)
+             * continue;
+             */
+            // wenn dann exception hier, aber Fall wahrscheinlich nicht möglich
 
             // Besuchte Knoten für diesen Zug: Differenz aus globaler Zählung
-            int nodesVisitedForMove = nodeCount;
-            result.setVisitedNodes(nodesVisitedForMove);
 
             if (isMaximizing) {
                 if (result.getScore() > extremeEval) {
                     extremeEval = result.getScore();
                     bestResult = new TreeResult(field, extremeEval);
-                    bestResult.setVisitedNodes(result.getVisitedNodes());
 
                 }
                 alpha = Math.max(alpha, extremeEval);
@@ -506,7 +522,6 @@ public class MoveHandler {
                 if (result.getScore() < extremeEval) {
                     extremeEval = result.getScore();
                     bestResult = new TreeResult(field, extremeEval);
-                    bestResult.setVisitedNodes(result.getVisitedNodes());
 
                 }
                 beta = Math.min(beta, extremeEval);

@@ -84,7 +84,7 @@ public class Main {
 
             moveHandler.move(result.getField(), 2);
 
-            boardManager.getBoard().print();
+            // boardManager.getBoard().print();
 
         }
     }
