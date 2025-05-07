@@ -28,7 +28,7 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        boolean runLocal = true;
+        boolean runLocal = false;
         if (!runLocal) {
             // code fürs spielen mit dem Server
             Client client = new Client();
@@ -83,17 +83,17 @@ public class Main {
             System.out.println(validMoves);
             System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());
 
-            TreeResult result = moveHandler.minimax(2, boardManager.getPlayerPlayingAs(), moveHandler);
+            BoardField result = moveHandler.minimax(2, boardManager.getPlayerPlayingAs(), moveHandler);
             System.out.println(result);
 
-            moveHandler.move(result.getField(), boardManager.getPlayerPlayingAs().getId());
+            /*moveHandler.move(result, boardManager.getPlayerPlayingAs().getId());
 
             boardManager.getBoard().print();
 
             moveHandler.undoMove();
 
             boardManager.getBoard().print();
-            System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());
+            System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());*/
         }
     }
 

@@ -151,12 +151,13 @@ public class Client {
         BoardManager boardManager = Main.getBoardManager();
         Board board = boardManager.getBoard();
 
+        int row = move.getY(), column = move.getX();
+        System.out.printf("[Client] Player %d moving to x,y = %d,%d\n", move.getPlayerID(), column, row);
+
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
         if (move.getPlayerID() != boardManager.getPlayerPlayingAs().getId()) {
-            int row = move.getY(), column = move.getX();
 
-            System.out.printf("[Client] Player %d moving to x,y = %d,%d\n", move.getPlayerID(), column, row);
 
             BoardField field = board.get(row, column);
             field.getCharacterType().setServerByte(move.getSpecialStoneType().getValue());
@@ -226,8 +227,9 @@ public class Client {
         System.out.println("[Client] " + moves.size() + " valid positions.");
         System.out.println("[Client] Valid positions: " + moves);
 
-        //TreeResult bestMove = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), boardManager.getPlayerPlayingAs(), moveHandler);
-        BoardField bestMove = BoardUtilities.getRandomStone(moves);
+        BoardField bestMove = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), boardManager.getPlayerPlayingAs(), moveHandler);
+        //BoardField bestMove = bestMoveTree.getField();
+        //BoardField bestMove = BoardUtilities.getRandomStone(moves);
         System.out.println("[Client] " + bestMove);
 
         if (bestMove != null) {
@@ -240,12 +242,6 @@ public class Client {
 
             board.print();
             System.out.println(board.getPlayer(playerId).getPositions());
-        }
-
-        for (BoardField position : board.getPositionsOf(playerId)) {
-            if (!position.isCharacterType(CharacterType.PLAYER)) {
-                System.err.println("Kein Spielstein an der Position: " + position);
-            }
         }
     }
 

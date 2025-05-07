@@ -173,8 +173,8 @@ public class MoveHandler {
      * @param field  the '{@link de.oth.board.BoardField BoardField}' to move to
      * @param player the player identifier
      */
-    public void move(BoardField field, int player) {
-        if (field == null || player < 0 || player > 8)
+    public void move(BoardField field, Player player) {
+        if (field == null || player == null)
             return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
@@ -195,18 +195,18 @@ public class MoveHandler {
 
         // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
         if (field.isAFieldOfAPlayer())
-            board.getPlayer(player).decreaseOverrideStoneCount();
+            player.decreaseOverrideStoneCount();
 
         // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
         // gespeichert!
-        board.get(field).setInteger(player);
+        board.get(field).setInteger(player.getId());
 
         // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
         // snapshot.setPlayerPositions(board.getPositionsOf(player));
-        board.getPlayer(player).addPosition(field);
+        player.addPosition(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
-        HashSet<BoardField> enclosedFields = enclose(player, field);
+        HashSet<BoardField> enclosedFields = enclose(player.getId(), field);
         // Speichere ursprüngliche Felder
         snapshot.setEnclosedPreviousOwners(enclosedFields);
 
@@ -223,26 +223,26 @@ public class MoveHandler {
             }
 
             // Feld setzen
-            board.get(enclosedField).setInteger(player);
+            board.get(enclosedField).setInteger(player.getId());
 
-            board.getPlayer(player).addPositions(enclosedFields);
+            player.addPositions(enclosedFields);
         }
 
         HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
         if (snapshot.getField().isCharacterType(CharacterType.CHOICE)) {
-            System.out.println("Choice triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player,
+            //System.out.println("Choice triggered! On " + snapshot.getField());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId(),
                     snapshot.getField().getCharacterType().getServerByte());
             snapshot.setTriggerSnapshot(triggerSnapshot);
         } else if (snapshot.getField().isCharacterType(CharacterType.INVERSION)) {
-            System.out.println("Inversion triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player);
+            //System.out.println("Inversion triggered! On " + snapshot.getField());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId());
             snapshot.setTriggerSnapshot(triggerSnapshot);
         } else if (snapshot.getField().isCharacterType(CharacterType.BONUS)) {
-            System.out.println("Bonus triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player);
+            //System.out.println("Bonus triggered! On " + snapshot.getField());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId());
             snapshot.setTriggerSnapshot(triggerSnapshot);
         }
 
@@ -282,6 +282,8 @@ public class MoveHandler {
 
         // Undo Players
         board.setPlayers(snapshot.getPlayers());
+
+        boardManager.setPlayerPlayingAs(board.getPlayer(boardManager.getPlayerPlayingAs().getId()));
     }
 
     /**
@@ -313,100 +315,62 @@ public class MoveHandler {
         return board.get(randomRow, randomColumn);
     }
 
-    /**
-     * Performs the minimax algorithm to calculate the best move for a player.
-     *
-     * @param depth       the depth of the minimax tree
-     * @param player      the player identifier
-     * @param moveHandler the 'MoveHandler' instance to use
-     * @return the result of the minimax calculation
-     */
-    public TreeResult minimax(int depth, Player player, MoveHandler moveHandler) {
-        // Startzeit erfassen
-        nodeCount = 0;
+    public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
-        long startTime = System.currentTimeMillis();
-        boolean isCurrentPlayer = boardManager.getPlayerPlayingAs().equals(player);
-        // immer max player
-        TreeResult result = minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
-        long duration = System.currentTimeMillis() - startTime;
+        BoardField bestMove = null;
+        int bestScore = Integer.MIN_VALUE;
 
-        result.setVisitedNodes(nodeCount);
-        result.setTime(duration);
+        for (BoardField move : validMoves) {
+            moveHandler.move(move, player);
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler);
 
-        return result;
+            moveHandler.undoMove();
 
+            if (result > bestScore) {
+                bestScore = result;
+                bestMove = move;
+            }
+        }
+
+        return bestMove;
     }
 
-    /**
-     * Recursive helper method for the minimax algorithm.
-     *
-     * @param depth        the depth of the minimax tree
-     * @param player       the player identifier
-     * @param moveHandler  the 'MoveHandler' instance to use
-     * @param isMaximizing whether the current player is maximizing
-     * @param alpha        the alpha value for pruning
-     * @param beta         the beta value for pruning
-     * @return the result of the minimax calculation
-     */
-    private TreeResult minimaxRecursive(int depth, Player player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
-        if (depth == 0) {
-            return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerPlayingAs().getId()));
-        }
+    private int minimaxRecursive(int depth, Player player, MoveHandler moveHandler) {
+        if (depth == 0)
+            return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs().getId());
+
+        if (player.isDisqualified())
+            return minimaxRecursive(depth, board.getNextNotDisqualified(player), moveHandler);
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
         if (validMoves.isEmpty()) {
-
+            return minimaxRecursive(depth, board.getNextNotDisqualified(player), moveHandler);
         }
 
-        TreeResult bestResult = null;
+        boolean isMaximizing = boardManager.getPlayerPlayingAs().equals(player);
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
-        for (BoardField field : validMoves) {
-            // schlechte benennung
+        for (BoardField move : validMoves) {
+            moveHandler.move(move, player);
 
-            moveHandler.move(field, player.getId());
-
-            Player nextPlayer = board.getNextNotDisqualified(player);
-            TreeResult result = minimaxRecursive(depth - 1, nextPlayer, moveHandler,
-                    (boardManager.getPlayerPlayingAs() == nextPlayer), alpha, beta);
-            // ohne objekte lösen
-            // board.print(); // oder eigene printMap
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler);
 
             moveHandler.undoMove();
 
-            /*
-             * if (result == null)
-             * continue;
-             */
-            // wenn dann exception hier, aber Fall wahrscheinlich nicht möglich
-
-            // Besuchte Knoten für diesen Zug: Differenz aus globaler Zählung
-
             if (isMaximizing) {
-                if (result.getScore() > extremeEval) {
-                    extremeEval = result.getScore();
-                    bestResult = new TreeResult(field, extremeEval);
-
+                if (result > extremeEval) {
+                    extremeEval = result;
                 }
-                alpha = Math.max(alpha, extremeEval);
             } else {
-                if (result.getScore() < extremeEval) {
-                    extremeEval = result.getScore();
-                    bestResult = new TreeResult(field, extremeEval);
-
+                if (result < extremeEval) {
+                    extremeEval = result;
                 }
-                beta = Math.min(beta, extremeEval);
-            }
-
-            // Alpha-Beta Pruning
-            if (alpha >= beta) {
-                // break;
             }
         }
 
-        return bestResult;
+        return extremeEval;
     }
 
     public int getNodeCount() {

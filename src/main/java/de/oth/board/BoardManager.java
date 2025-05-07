@@ -58,6 +58,8 @@ public class BoardManager {
             for (int playerId = 1; playerId <= playerCount; playerId++) {
                 Player player = new Player(playerId);
                 player.setOverrideStoneCount(initialOverrideStoneCount);
+                player.setBombStoneCount(bombCount);
+                player.setBombStrength(bombStrength);
                 board.addPlayer(player);
             }
 

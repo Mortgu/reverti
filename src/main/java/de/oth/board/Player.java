@@ -7,7 +7,7 @@ public class Player {
 
     private final int id;
 
-    private int overrideStoneCount;
+    private int overrideStoneCount, bombStoneCount, bombStrength;
     private boolean disqualified;
 
     private HashSet<BoardField> positions;
@@ -16,6 +16,8 @@ public class Player {
         this.id = id;
         this.disqualified = false;
         this.overrideStoneCount = 0;
+        this.bombStoneCount = 0;
+        this.bombStrength = 0;
         this.positions = new HashSet<>();
     }
 
@@ -24,6 +26,8 @@ public class Player {
         this.id = player.id;
         this.disqualified = player.isDisqualified();
         this.overrideStoneCount = player.getOverrideStoneCount();
+        this.bombStoneCount = player.getBombStoneCount();
+        this.bombStrength = player.getBombStrength();
 
         this.positions = new HashSet<>();
 
@@ -77,6 +81,14 @@ public class Player {
         this.overrideStoneCount -= 1;
     }
 
+    public void increaseBombCount() {
+        this.bombStoneCount += 1;
+    }
+
+    public void decreaseBombCount() {
+        this.bombStoneCount -= 1;
+    }
+
     public void addPosition(BoardField field) {
         this.positions.add(field);
     }
@@ -97,5 +109,21 @@ public class Player {
 
     public void setPositions(HashSet<BoardField> positions) {
         this.positions = positions;
+    }
+
+    public int getBombStoneCount() {
+        return bombStoneCount;
+    }
+
+    public void setBombStoneCount(int bombStoneCount) {
+        this.bombStoneCount = bombStoneCount;
+    }
+
+    public int getBombStrength() {
+        return bombStrength;
+    }
+
+    public void setBombStrength(int bombStrength) {
+        this.bombStrength = bombStrength;
     }
 }
