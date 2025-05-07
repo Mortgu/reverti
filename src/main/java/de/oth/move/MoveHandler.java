@@ -444,7 +444,7 @@ public class MoveHandler {
         if (validMoves.isEmpty())
             player = (player % boardManager.getBoard().getPlayerCount()) + 1;
 
-        if (depth == 0 || validMoves.isEmpty()) {
+        if (depth == 0) {
             return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
         }
 
