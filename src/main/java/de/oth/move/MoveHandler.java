@@ -420,14 +420,17 @@ public class MoveHandler {
      */
     public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
         // Startzeit erfassen
-        long startTime = System.currentTimeMillis();
         nodeCount = 0;
+
+        long startTime = System.currentTimeMillis();
         boolean isCurrentPlayer = (boardManager.getPlayerIdentifier() == player);
-        // Zeit berechnen
 
         TreeResult result = minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
         long duration = System.currentTimeMillis() - startTime;
-        System.out.println("Duration: " + duration + " ms");
+
+        result.setVisitedNodes(nodeCount);
+        result.setTime(duration);
+
         return result;
 
     }

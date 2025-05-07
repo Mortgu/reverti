@@ -227,6 +227,7 @@ public class Client {
         MoveHandler moveHandler = Main.getMoveHandler();
 
         TreeResult randomMoveField = moveHandler.minimax(serverMessage.getMaximumSearchDepth(), playerId, moveHandler);
+        System.out.println(randomMoveField);
         //BoardField randomMoveField = BoardUtilities.getRandomStone(moves);
         // randomField.getCharacterType().getServerByte()
 

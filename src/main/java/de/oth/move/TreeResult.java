@@ -3,9 +3,12 @@ package de.oth.move;
 import de.oth.board.BoardField;
 
 public class TreeResult {
-    private BoardField field;
+
+    private final BoardField field;
     private int score = 0;
+
     private int visitedNodes = 0;
+    private long time = 0;
 
     public TreeResult(BoardField field, int score) {
         this.field = field;
@@ -14,8 +17,20 @@ public class TreeResult {
 
     @Override
     public String toString() {
-        return "TreeResult=[field=" + field + ", score=" + score + ", visitedNodes="
+        return "TreeResult=[field=" + field + ", score=" + score + ", time=" + time + ", visitedNodes="
                 + visitedNodes + "]";
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    public long getTime() {
+        return time;
+    }
+
+    public void setTime(long time) {
+        this.time = time;
     }
 
     public int getScore() {
