@@ -278,7 +278,7 @@ public class MoveHandler {
                     : Integer.parseInt(String.valueOf(field.getCharacter()));
 
             HashSet<BoardField> playerPositions = board.getPositionsOf(previousOwner);
-            //snapshot.setPreviousPlayerPositions(playerPositions);
+            // snapshot.setPreviousPlayerPositions(playerPositions);
             playerPositions.remove(field);
         }
 
@@ -417,9 +417,17 @@ public class MoveHandler {
      * @return the result of the minimax calculation
      */
     public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
+        // Startzeit erfassen
+        long startTime = System.currentTimeMillis();
         nodeCount = 0;
         boolean isCurrentPlayer = (boardManager.getPlayerIdentifier() == player);
-        return minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
+        // Zeit berechnen
+
+        TreeResult result = minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
+        long duration = System.currentTimeMillis() - startTime;
+        System.out.println("Duration: " + duration + " ms");
+        return result;
+
     }
 
     /**
@@ -434,9 +442,10 @@ public class MoveHandler {
      * @return the result of the minimax calculation
      */
     private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
-        //System.out.println("-> Minimax");
+        // System.out.println("-> Minimax");
         nodeCount++; // Zähler erhöhen
-        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler berechnen
+        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler
+        // berechnen
         // Kopiert den MoveHandler und das Board
         //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
         HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(new Player(player)));
@@ -452,14 +461,12 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField field : validMoves) {
-            // Startzeit erfassen
-            long startTime = System.currentTimeMillis();
-            int initialNodeCount = nodeCount;
 
             int nextPlayer = (player % board.getPlayerCount()) + 1;
 
             /**
-             * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr haben, aber noch überschreibstein!
+             * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
+             * haben, aber noch überschreibstein!
              */
             while (board.getPlayerById(player).isDisqualified() && nextPlayer != player) {
                 nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
@@ -481,16 +488,12 @@ public class MoveHandler {
             int nodesVisitedForMove = nodeCount;
             result.setVisitedNodes(nodesVisitedForMove);
 
-            // Zeit berechnen
-            long duration = System.currentTimeMillis() - startTime;
-            result.setTimeInMillis(duration);
-
             if (isMaximizing) {
                 if (result.getScore() > extremeEval) {
                     extremeEval = result.getScore();
                     bestResult = new TreeResult(field, extremeEval);
                     bestResult.setVisitedNodes(result.getVisitedNodes());
-                    bestResult.setTimeInMillis(result.getTimeInMillis());
+
                 }
                 alpha = Math.max(alpha, extremeEval);
             } else {
@@ -498,7 +501,7 @@ public class MoveHandler {
                     extremeEval = result.getScore();
                     bestResult = new TreeResult(field, extremeEval);
                     bestResult.setVisitedNodes(result.getVisitedNodes());
-                    bestResult.setTimeInMillis(result.getTimeInMillis());
+
                 }
                 beta = Math.min(beta, extremeEval);
             }
