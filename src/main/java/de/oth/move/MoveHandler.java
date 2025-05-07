@@ -457,9 +457,13 @@ public class MoveHandler {
         HashSet<BoardField> validMoves = moveHandler.getMoves(player,
                 moveHandler.getBoard().getPlayerPositions().get(new Player(player)));
 
-        if (depth == 0 || validMoves.isEmpty()) {
+        if (depth == 0) {
             return new TreeResult(null,
                     Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
+        }
+
+        if (validMoves.isEmpty()) {
+            player = (player % board.getPlayerCount()) + 1;
         }
 
         TreeResult bestResult = null;
