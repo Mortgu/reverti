@@ -263,7 +263,7 @@ public class BoardManager {
     }
 
     public HashSet<BoardField> getCurrentPlayerPositions() {
-        return this.board.getPlayerPositions().get(playerIdentifier);
+        return this.board.getPlayerPositions().get(board.getPlayerById(playerIdentifier));
     }
 
     public Board getBoard() {
