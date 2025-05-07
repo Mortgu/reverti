@@ -9,9 +9,12 @@ import java.util.HashSet;
 public class BonusField extends FieldTrigger {
 
     @Override
-    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor) {
-        System.out.println("BonusField executer " + executor);
-        boardManager.getBoard().getPlayer(executor).increaseOverrideStoneCount();
+    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor, int target) {
+        if (target == 20) {
+            boardManager.getBoard().getPlayer(executor).increaseBombCount();
+        } else if (target == 21) {
+            boardManager.getBoard().getPlayer(executor).increaseOverrideStoneCount();
+        }
 
         return new HashMap<>();
     }

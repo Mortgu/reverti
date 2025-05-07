@@ -242,7 +242,8 @@ public class MoveHandler {
             snapshot.setTriggerSnapshot(triggerSnapshot);
         } else if (snapshot.getField().isCharacterType(CharacterType.BONUS)) {
             //System.out.println("Bonus triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId());
+            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId(),
+                    snapshot.getField().getCharacterType().getServerByte());
             snapshot.setTriggerSnapshot(triggerSnapshot);
         }
 
@@ -346,7 +347,7 @@ public class MoveHandler {
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
         if (validMoves.isEmpty()) {
-            return minimaxRecursive(depth, board.getNextNotDisqualified(player), moveHandler);
+            //return minimaxRecursive(depth, board.getNextNotDisqualified(player), moveHandler);
         }
 
         boolean isMaximizing = boardManager.getPlayerPlayingAs().equals(player);

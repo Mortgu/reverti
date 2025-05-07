@@ -253,10 +253,12 @@ public class Board {
 
     public Player getNextNotDisqualified(Player player) {
         int nextId = (player.getId() % Main.getBoardManager().getBoard().getPlayerCount()) + 1;
-        Player nextPlayer = this.getPlayer(nextId);
+        Player nextPlayer = Main.getBoardManager().getBoard().getPlayer(nextId);
 
-        while (nextPlayer.isDisqualified())
-            nextPlayer = this.getPlayer(nextId);
+        while (nextPlayer.isDisqualified()) {
+            nextId = (nextPlayer.getId() % Main.getBoardManager().getBoard().getPlayerCount()) + 1;
+            nextPlayer = Main.getBoardManager().getBoard().getPlayer(nextId);
+        }
 
         return nextPlayer;
     }

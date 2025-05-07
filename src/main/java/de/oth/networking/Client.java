@@ -160,8 +160,9 @@ public class Client {
 
 
             BoardField field = board.get(row, column);
+
             field.getCharacterType().setServerByte(move.getSpecialStoneType().getValue());
-            Main.getMoveHandler().move(field, move.getPlayerID());
+            Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()));
 
             board.print();
         }
@@ -238,7 +239,7 @@ public class Client {
             sendMessage(moveAnswer);
 
             System.out.println("[Client] Player " + playerId + " moving to (x, y) = " + bestMove.getColumn() + "," + bestMove.getRow());
-            moveHandler.move(bestMove, playerId);
+            moveHandler.move(bestMove, board.getPlayer(playerId));
 
             board.print();
             System.out.println(board.getPlayer(playerId).getPositions());

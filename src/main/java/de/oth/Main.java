@@ -3,6 +3,7 @@ package de.oth;
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.Player;
 import de.oth.move.MoveHandler;
 import de.oth.move.TreeResult;
 import de.oth.networking.Client;
@@ -41,38 +42,27 @@ public class Main {
             // Code fürs lokale testen ohne server
 
             String mapString = "2\n" +
-                    "1\n" +
+                    "0\n" +
                     "1 0\n" +
-                    "21 21\n" +
-                    "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
-                    "- b 1 1 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                    "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                    "- 0 0 0 0 0 - 0 2 0 0 0 0 0 - 0 0 1 0 0 - \n" +
-                    "- 0 0 0 0 0 - 0 0 1 0 0 0 0 - 0 0 0 0 0 - \n" +
-                    "- 0 0 0 0 0 - 0 0 0 1 i 0 0 - 0 0 0 0 0 - \n" +
-                    "- - - - - - - 0 0 0 0 1 0 2 - - - - - - - \n" +
-                    "0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 \n" +
-                    "0 0 0 0 0 0 0 0 2 2 2 2 0 0 0 0 0 0 0 0 0 \n" +
-                    "0 0 0 0 0 0 0 0 0 2 2 2 0 0 0 0 1 0 0 0 0 \n" +
-                    "0 0 0 0 0 c 0 0 0 2 0 2 0 0 0 1 0 0 - 2 0 \n" +
-                    "0 0 0 0 0 0 0 0 0 0 0 2 0 0 1 0 0 0 - 0 0 \n" +
-                    "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 - 0 0 \n" +
-                    "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                    "- - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                    "- b 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                    "- 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 - - - - - \n" +
-                    "- 0 0 x 0 0 - 0 0 0 0 0 0 1 0 0 - 0 0 0 - \n" +
-                    "- 0 0 0 0 1 - 0 0 0 0 0 2 0 0 0 - 0 x 0 - \n" +
-                    "- 0 0 0 0 0 - 0 0 0 0 2 0 0 0 0 - 0 0 0 - \n" +
-                    "- - - - - - - 0 0 0 0 0 0 0 0 1 - - - - - \n" +
-                    "5 1 2 <-> 15 20 2\n" +
-                    "19 10 5 <-> 5 18 3\n" +
-                    "19 5 4 <-> 19 17 0\n" +
-                    "1 1 6 <-> 1 17 6";
+                    "11 13\n" +
+                    "i c 0 0 0 0 0 0 - - - - - \n" +
+                    "c i 0 0 0 0 0 0 - - - - - \n" +
+                    "0 0 b 0 0 0 0 0 - - - - - \n" +
+                    "0 0 0 b 2 0 2 0 - - - - - \n" +
+                    "0 0 0 2 2 2 2 0 - - - - - \n" +
+                    "0 0 0 0 0 1 2 2 2 0 0 0 0 \n" +
+                    "0 0 0 0 0 2 1 2 0 0 0 0 0 \n" +
+                    "- - - - - - 2 1 2 b 0 0 0 \n" +
+                    "- - - - - - 0 2 1 0 b 0 0 \n" +
+                    "- - - - - - 0 0 0 0 0 i c \n" +
+                    "- - - - - - 0 0 0 0 0 c i\n" +
+                    "7 4 2 <-> 8 5 0\n" +
+                    "5 6 4 <-> 6 7 6\n" +
+                    "4 6 4 <-> 6 8 6\n" +
+                    "7 3 2 <-> 9 5 0";
 
             boardManager = new BoardManager(mapString, 2);
             boardEvaluator = new BoardEvaluator(boardManager.getBoard());
-            System.out.println(boardEvaluator.getScore(2));
 
             moveHandler = new MoveHandler(boardManager);
 
@@ -80,20 +70,21 @@ public class Main {
                     boardManager.getPlayerPlayingAs().getPositions());
 
             boardManager.getBoard().print();
-            System.out.println(validMoves);
+            System.out.println("Valid moves: " + validMoves);
             System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());
+            System.out.println("Current positions: " + moveHandler.getBoard().getPlayer(2).getPositions());
 
-            BoardField result = moveHandler.minimax(2, boardManager.getPlayerPlayingAs(), moveHandler);
-            System.out.println(result);
+            //BoardField result = moveHandler.minimax(2, boardManager.getPlayerPlayingAs(), moveHandler);
+            //System.out.println(result);
 
-            /*moveHandler.move(result, boardManager.getPlayerPlayingAs().getId());
-
-            boardManager.getBoard().print();
-
-            moveHandler.undoMove();
+            moveHandler.move(boardManager.getBoard().get(3, 3), boardManager.getPlayerPlayingAs());
 
             boardManager.getBoard().print();
-            System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());*/
+            System.out.println("Current positions: " + moveHandler.getBoard().getPlayer(1).getPositions());
+
+            for (Map.Entry<Integer, Player> entry : boardManager.getBoard().getPlayers().entrySet()) {
+                System.out.println("Player " + entry.getKey() + " has " + entry.getValue().getOverrideStoneCount() + " Overrides!");
+            }
         }
     }
 
