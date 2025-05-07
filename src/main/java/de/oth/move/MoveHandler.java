@@ -6,7 +6,6 @@ import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.utils.BoardUtilities;
 
 import java.util.*;
 
@@ -46,7 +45,8 @@ public class MoveHandler {
         this.boardManager = new BoardManager(moveHandler.getBoardManager());
         this.board = new Board(moveHandler.getBoard());
         this.undoStack = new Stack<>();
-        moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(new MoveSnapshot(snapshot)));
+        this.nodeCount = moveHandler.getNodeCount();
+        moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(snapshot));
     }
 
     /**
@@ -57,9 +57,6 @@ public class MoveHandler {
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      */
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
-        if (positions.isEmpty())
-            return new HashSet<>();
-
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : positions) {
@@ -76,7 +73,7 @@ public class MoveHandler {
                 int accumulatedScore = 0;
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    if (board.hasOverrideStones() && count > 0) {
+                    if (board.getPlayers().get(player).hasOverrideStones() && count > 0) {
                         moves.add(neighbour);
                     }
 
@@ -95,19 +92,7 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                // Dynamische Gewichtung für Inversionsfelder
-                if (neighbour != null && neighbour.isCharacterType(CharacterType.INVERSION)) {
-                    // Prüfe, ob der Spieler die meisten Steine hat
-                    boolean hasMostStones = board.getPlayerPositions().values().stream()
-                            .allMatch(other -> other.size() <= board.getPositionsOf(player).size());
-
-                    // Reduziere den Score, wenn der Spieler führt
-                    if (hasMostStones) {
-                        accumulatedScore -= 50; // Anpassbarer Wert
-                    }
-                }
-
-                if (neighbour != null && count > 0 && board.hasOverrideStones() && neighbour.isFieldOfPlayer(player)) {
+                if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones() && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
                     updateCapturePotential(neighbour, count);
                     neighbour.setScore(accumulatedScore);
@@ -121,7 +106,7 @@ public class MoveHandler {
             }
         }
 
-        if (board.hasOverrideStones()) {
+        if (board.getPlayers().get(player).hasOverrideStones()) {
             moves.addAll(board.getPositionsOf(9));
         }
 
@@ -131,83 +116,10 @@ public class MoveHandler {
     private void updateCapturePotential(BoardField field, int potential) {
         field.setCapturedStonesCount(potential);
 
-        HashSet<BoardField> enclosed = enclose(boardManager.getPlayerIdentifier(), field);
+        HashSet<BoardField> enclosed = enclose(boardManager.getPlayerPlayingAs().getId(), field);
         for (BoardField enclosedField : enclosed) {
             enclosedField.setCapturedStonesCount(potential);
         }
-    }
-
-    /**
-     * Calculates the best moves for a player, considering weights and scores.
-     *
-     * @param player    the player identifier
-     * @param positions the current positions of the player
-     * @return a list of the best weighted moves
-     */
-    public List<WeightedMove> getBestMoves(int player, HashSet<BoardField> positions) {
-        Set<WeightedMove> moves = new HashSet<>();
-
-        for (BoardField position : positions) {
-            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                DirectionPair directionPair = entry.getKey();
-                int direction = directionPair.getOutDir();
-                BoardField neighbour = position.getNeighbour(direction);
-
-                if (boardManager.hasTransition(position.getRow(), position.getColumn(), direction))
-                    direction = directionPair.getInDir();
-
-                int enclosedEnemies = 0;
-                int accumulatedScore = 0;
-
-                while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    WeightedMove weightedMove = new WeightedMove();
-                    HashSet<BoardField> enclosed = enclose(player, neighbour);
-                    weightedMove.setEnclosingEnemies(weightedMove.getEnclosingEnemies() + enclosed.size());
-
-                    if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                neighbour.getNeighbour(direction));
-                        neighbour = neighbour.getNeighbour(direction);
-                        if (dirPair != null)
-                            direction = dirPair.getInDir();
-                        enclosedEnemies++;
-                        continue;
-                    }
-                    weightedMove.setAccumulatedScore(accumulatedScore);
-                    weightedMove.setBoardField(neighbour);
-
-                    moves.add(weightedMove);
-
-                    enclosedEnemies++;
-                    accumulatedScore += neighbour.getScore();
-                    neighbour = neighbour.getNeighbour(direction);
-                }
-
-                // Dynamische Gewichtung für Inversionsfelder
-                if (neighbour != null && neighbour.isCharacterType(CharacterType.INVERSION)) {
-                    // Prüfe, ob der Spieler die meisten Steine hat
-                    boolean hasMostStones = board.getPlayerPositions().values().stream()
-                            .allMatch(other -> other.size() <= board.getPositionsOf(player).size());
-
-                    // Reduziere den Score, wenn der Spieler führt
-                    if (hasMostStones) {
-                        accumulatedScore -= 50; // Anpassbarer Wert
-                    }
-                }
-
-                if (neighbour != null && neighbour.isFieldOfPlayer(player) && board.getOverrideStoneCount() > 0
-                        && enclosedEnemies > 1)
-                    neighbour = neighbour.getNeighbour(BoardUtilities.invertDirection(direction));
-
-                if (neighbour != null && enclosedEnemies > 0 && board.getOverrideStoneCount() > 0)
-                    moves.add(new WeightedMove(neighbour, accumulatedScore));
-
-            }
-        }
-
-        List<WeightedMove> list = new ArrayList<>(moves);
-        list.sort((a, b) -> Integer.compare(b.getEnclosingEnemies(), a.getEnclosingEnemies()));
-        return list.subList(0, Math.min(4, moves.size()));
     }
 
     private HashSet<BoardField> enclose(int player, BoardField start) {
@@ -267,10 +179,9 @@ public class MoveHandler {
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
         snapshot.setField(field);
-        snapshot.setOverrideStoneCount(board.getOverrideStoneCount());
 
-        // Save all current player positions
-        snapshot.setPlayerPositions(board.getPlayerPositions());
+        // Save all players
+        snapshot.setPlayers(board.getPlayers());
 
         // Schließt auch expansions steine ein
         if (field.isAFieldOfAPlayer()) {
@@ -282,22 +193,17 @@ public class MoveHandler {
             playerPositions.remove(field);
         }
 
-        // TODO: NEEDS WORK
-        if (field.isFieldOfPlayer(player) || field.isAFieldOfAPlayer())
-            board.getPlayerOverrides().put(player, board.getPlayerOverrides().get(player) - 1);
-
         // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
-        if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
-            board.decreaseOverrideStoneCount();
+        if (field.isAFieldOfAPlayer())
+            board.getPlayer(player).decreaseOverrideStoneCount();
 
         // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
         // gespeichert!
         board.get(field).setInteger(player);
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
-        // erweitern
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
         // snapshot.setPlayerPositions(board.getPositionsOf(player));
-        board.getPositionsOf(player).add(field);
+        board.getPlayer(player).addPosition(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
         HashSet<BoardField> enclosedFields = enclose(player, field);
@@ -313,14 +219,13 @@ public class MoveHandler {
                         : Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
-                board.getPositionsOf(previousOwner).remove(enclosedField);
+                board.getPlayer(previousOwner).removePosition(enclosedField);
             }
 
             // Feld setzen
             board.get(enclosedField).setInteger(player);
 
-            // Position ergänzen
-            board.getPlayerPositions().get(player).add(enclosedField);
+            board.getPlayer(player).addPositions(enclosedFields);
         }
 
         HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
@@ -375,12 +280,8 @@ public class MoveHandler {
         // Undo enclosed
         snapshot.getEnclosedPreviousOwners().forEach(board::set);
 
-        // Undo overrideStoneCount
-        board.setOverrideStoneCount(snapshot.getOverrideStoneCount());
-
-        // Undo PlayerPositions TODO:
-        HashMap<Integer, HashSet<BoardField>> originalPositions = snapshot.getPlayerPositions();
-        board.setPlayerPositions(originalPositions);
+        // Undo Players
+        board.setPlayers(snapshot.getPlayers());
     }
 
     /**
@@ -420,12 +321,12 @@ public class MoveHandler {
      * @param moveHandler the 'MoveHandler' instance to use
      * @return the result of the minimax calculation
      */
-    public TreeResult minimax(int depth, int player, MoveHandler moveHandler) {
+    public TreeResult minimax(int depth, Player player, MoveHandler moveHandler) {
         // Startzeit erfassen
         nodeCount = 0;
 
         long startTime = System.currentTimeMillis();
-        boolean isCurrentPlayer = (boardManager.getPlayerIdentifier() == player);
+        boolean isCurrentPlayer = boardManager.getPlayerPlayingAs().equals(player);
         // immer max player
         TreeResult result = minimaxRecursive(depth, player, moveHandler, isCurrentPlayer, 0, 0);
         long duration = System.currentTimeMillis() - startTime;
@@ -448,44 +349,15 @@ public class MoveHandler {
      * @param beta         the beta value for pruning
      * @return the result of the minimax calculation
      */
-    private TreeResult minimaxRecursive(int depth, int player, MoveHandler moveHandler, boolean isMaximizing, int alpha,
-            int beta) {
-        // System.out.println("-> Minimax");
-
-        // 1. Alle Validen Züge für das aktuelle board und den aktuellen spieler
-        // berechnen
-        // Kopiert den MoveHandler und das Board
-        // HashSet<BoardField> validMoves = moveHandler.getMoves(player,
-        // moveHandler.getBoard().getPlayerPositions().get(player));
-
+    private TreeResult minimaxRecursive(int depth, Player player, MoveHandler moveHandler, boolean isMaximizing, int alpha, int beta) {
         if (depth == 0) {
-            return new TreeResult(null,
-                    Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerIdentifier()));
+            return new TreeResult(null, Main.getBoardEvaluator().getScore(Main.getBoardManager().getPlayerPlayingAs().getId()));
         }
 
-        nodeCount++; // Zähler erhöhen
-
-        int nextPlayer = (player % board.getPlayerCount()) + 1;
-
-        /**
-         * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
-         * haben, aber noch überschreibstein!
-         */
-        while (board.getPlayerDisqualified().get(player) && nextPlayer != player) {
-            nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
-        }
-
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player,
-                moveHandler.getBoard().getPlayerPositions().get(player));
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
         if (validMoves.isEmpty()) {
-            player = (player % boardManager.getBoard().getPlayerCount()) + 1;
-            if (boardManager.getPlayerIdentifier() == player) {
-                isMaximizing = true;
-            } else {
-                isMaximizing = false;
-            }
-            return minimaxRecursive(depth, player, moveHandler, isMaximizing, alpha, beta);
+
         }
 
         TreeResult bestResult = null;
@@ -494,10 +366,11 @@ public class MoveHandler {
         for (BoardField field : validMoves) {
             // schlechte benennung
 
-            moveHandler.move(field, player);
+            moveHandler.move(field, player.getId());
 
+            Player nextPlayer = board.getNextNotDisqualified(player);
             TreeResult result = minimaxRecursive(depth - 1, nextPlayer, moveHandler,
-                    (boardManager.getPlayerIdentifier() == nextPlayer), alpha, beta);
+                    (boardManager.getPlayerPlayingAs() == nextPlayer), alpha, beta);
             // ohne objekte lösen
             // board.print(); // oder eigene printMap
 

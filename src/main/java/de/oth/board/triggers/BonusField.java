@@ -10,8 +10,7 @@ public class BonusField extends FieldTrigger {
 
     @Override
     public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor) {
-        if (boardManager.getPlayerIdentifier() == executor)
-            boardManager.getBoard().increaseBombCount();
+        boardManager.getBoard().getPlayer(executor).increaseOverrideStoneCount();
 
         return new HashMap<>();
     }

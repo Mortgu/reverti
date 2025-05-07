@@ -4,6 +4,7 @@ import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.types.FieldProcessor;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -14,13 +15,7 @@ public class MoveSnapshot {
     /* BoardField before changed */
     private BoardField field;
 
-    /* Previous owner of field (1...9) 9 for expansion-stones. */
-    //private final int owner;
-
-    /* The count of the override stones the player had before the move */
-    private int overrideStoneCount;
-
-    private HashMap<Integer, HashSet<BoardField>> playerPositions;
+    private HashMap<Integer, Player> players;
 
     /* Stores all the Fields before they flipped */
     private HashSet<BoardField> enclosedPreviousOwners;
@@ -32,24 +27,12 @@ public class MoveSnapshot {
         this.field = new BoardField(field);
     }
 
-    public MoveSnapshot(MoveSnapshot other) {
-        this.field = new BoardField(other.getField());
-    }
-
     public void setField(BoardField field) {
         this.field = new BoardField(field);
     }
 
     public BoardField getField() {
         return field;
-    }
-
-    public int getOverrideStoneCount() {
-        return overrideStoneCount;
-    }
-
-    public void setOverrideStoneCount(int overrideStoneCount) {
-        this.overrideStoneCount = overrideStoneCount;
     }
 
     public HashSet<BoardField> getEnclosedPreviousOwners() {
@@ -63,18 +46,16 @@ public class MoveSnapshot {
         }
     }
 
-    public void setPlayerPositions(HashMap<Integer, HashSet<BoardField>> playerPositions) {
-        this.playerPositions = new HashMap<>();
-        for (Map.Entry<Integer, HashSet<BoardField>> entry : playerPositions.entrySet()) {
-            this.playerPositions.computeIfAbsent(entry.getKey(), k -> new HashSet<>());
-            for (BoardField field : entry.getValue()) {
-                this.playerPositions.get(entry.getKey()).add(new BoardField(field));
-            }
+    public void setPlayers(HashMap<Integer, Player> players) {
+        this.players = new HashMap<>();
+
+        for (Map.Entry<Integer, Player> entry : players.entrySet()) {
+            this.players.put(entry.getKey(), new Player(entry.getValue()));
         }
     }
 
-    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
-        return playerPositions;
+    public HashMap<Integer, Player> getPlayers() {
+        return players;
     }
 
     public HashMap<Integer, HashSet<BoardField>> getTriggerSnapshot() {
@@ -92,4 +73,5 @@ public class MoveSnapshot {
     public void setFieldProcessor(FieldProcessor fieldProcessor) {
         this.fieldProcessor = fieldProcessor;
     }
+
 }

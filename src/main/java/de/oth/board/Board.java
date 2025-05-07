@@ -2,8 +2,10 @@ package de.oth.board;
 
 import de.oth.Main;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 
 /**
  * Represents a game board consisting of fields, players, and game-related properties.
@@ -13,13 +15,10 @@ public class Board {
     private final int width, height;
     private final BoardField[][] map;
 
-    private int playerCount, overrideStoneCount;
+    private int playerCount;
     private int bombCount, bombStrength;
 
-    private HashMap<Integer, HashSet<BoardField>> playerPositions;
-    private HashMap<Integer, Integer> playerOverrides;
-    private HashMap<Integer, Boolean> playerDisqualified;
-    //private HashMap<Player, HashSet<BoardField>> playerPositions;
+    private HashMap<Integer, Player> players;
 
     /**
      * Creates a new board with the specified width and height.
@@ -29,9 +28,7 @@ public class Board {
      * @param height The height of the board.
      */
     public Board(int width, int height) {
-        this.playerPositions = new HashMap<>();
-        this.playerOverrides = new HashMap<>();
-        this.playerDisqualified = new HashMap<>();
+        this.players = new HashMap<>();
 
         this.width = width;
         this.height = height;
@@ -50,13 +47,10 @@ public class Board {
      * @param board The board to copy.
      */
     public Board(Board board) {
-        this.playerPositions = new HashMap<>();
-        for (var entry : board.getPlayerPositions().entrySet()) {
-            HashSet<BoardField> newSet = new HashSet<>();
-            for (BoardField field : entry.getValue()) {
-                newSet.add(new BoardField(field)); // <-- tiefe Kopie!
-            }
-            this.playerPositions.put(entry.getKey(), newSet);
+        this.players = new HashMap<>();
+
+        for (Map.Entry<Integer, Player> player : board.getPlayers().entrySet()) {
+            this.players.put(player.getKey(), new Player(player.getValue()));
         }
 
         this.width = board.getWidth();
@@ -70,7 +64,7 @@ public class Board {
             }
         }
 
-        this.overrideStoneCount = board.getOverrideStoneCount();
+        this.players = board.getPlayers();
         this.bombCount = board.getBombCount();
         this.bombStrength = board.getBombStrength();
         this.playerCount = board.getPlayerCount();
@@ -92,18 +86,17 @@ public class Board {
      * @param position  The position to add.
      */
     public void addPlayerPosition(int player, BoardField position) {
-        this.playerPositions.computeIfAbsent(player, k -> new HashSet<>())
-                .add(position);
+        this.players.get(player).getPositions().add(position);
     }
 
     /**
      * Removes a player's position from the board.
      *
-     * @param player    The player identifier.
-     * @param position  The position to remove.
+     * @param player   The player identifier.
+     * @param position The position to remove.
      */
     public void removePlayerPosition(int player, BoardField position) {
-        this.getPlayerPositions().get(player).remove(position);
+        this.players.get(player).getPositions().remove(position);
     }
 
     /**
@@ -113,9 +106,7 @@ public class Board {
      * @return A set of positions occupied by the player.
      */
     public HashSet<BoardField> getPositionsOf(int player) {
-        if (!getPlayerPositions().containsKey(player))
-            return new HashSet<>();
-        return getPlayerPositions().get(player);
+        return this.players.get(player).getPositions();
     }
 
     /**
@@ -220,23 +211,6 @@ public class Board {
         return column >= 0 && column < width && row >= 0 && row < height;
     }
 
-    /**
-     * Gets the player positions on the board.
-     *
-     * @return A map of player positions.
-     */
-    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
-        return playerPositions;
-    }
-
-    /**
-     * Sets the player positions on the board.
-     *
-     * @param playerPositions A map of player positions.
-     */
-    public void setPlayerPositions(HashMap<Integer, HashSet<BoardField>> playerPositions) {
-        this.playerPositions = playerPositions;
-    }
 
     /**
      * Gets the board's map of fields.
@@ -265,47 +239,34 @@ public class Board {
         return height;
     }
 
-    /**
-     * Checks if there are override stones available.
-     *
-     * @return True if override stones are available, false otherwise.
-     */
-    public boolean hasOverrideStones() {
-        return overrideStoneCount > 0;
+    public void addPlayer(Player player) {
+        this.players.put(player.getId(), player);
     }
 
-    /**
-     * Decreases the override stone count by 1.
-     */
-    public void decreaseOverrideStoneCount() {
-        //System.out.println("ÜBERSCHREIBSTEINE REDUZIERT VON " + overrideStoneCount + " UM 1 WENIGER!!!");
-        overrideStoneCount--;
+    public void addPlayer(int playerIdentifier) {
+        addPlayer(new Player(playerIdentifier));
     }
 
-    /**
-     * Increases the override stone count by 1.
-     */
-    public void increaseOverrideStoneCount() {
-        System.out.println("Increased override stones: +1");
-        overrideStoneCount++;
+    public Player getPlayer(int playerIdentifier) {
+        return this.getPlayers().get(playerIdentifier);
     }
 
-    /**
-     * Gets the number of override stones.
-     *
-     * @return The number of override stones.
-     */
-    public int getOverrideStoneCount() {
-        return overrideStoneCount;
+    public Player getNextNotDisqualified(Player player) {
+        int nextId = (player.getId() % Main.getBoardManager().getBoard().getPlayerCount()) + 1;
+        Player nextPlayer = this.getPlayer(nextId);
+
+        while (nextPlayer.isDisqualified())
+            nextPlayer = this.getPlayer(nextId);
+
+        return nextPlayer;
     }
 
-    /**
-     * Sets the number of override stones.
-     *
-     * @param overrideStoneCount The number of override stones.
-     */
-    public void setOverrideStoneCount(int overrideStoneCount) {
-        this.overrideStoneCount = overrideStoneCount;
+    public HashMap<Integer, Player> getPlayers() {
+        return players;
+    }
+
+    public void setPlayers(HashMap<Integer, Player> players) {
+        this.players = players;
     }
 
     /**
@@ -367,21 +328,5 @@ public class Board {
      */
     public void setBombStrength(int bombStrength) {
         this.bombStrength = bombStrength;
-    }
-
-    public HashMap<Integer, Integer> getPlayerOverrides() {
-        return playerOverrides;
-    }
-
-    public void setPlayerOverrides(HashMap<Integer, Integer> playerOverrides) {
-        this.playerOverrides = playerOverrides;
-    }
-
-    public HashMap<Integer, Boolean> getPlayerDisqualified() {
-        return playerDisqualified;
-    }
-
-    public void setPlayerDisqualified(HashMap<Integer, Boolean> playerDisqualified) {
-        this.playerDisqualified = playerDisqualified;
     }
 }

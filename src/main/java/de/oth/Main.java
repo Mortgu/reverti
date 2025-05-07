@@ -1,6 +1,7 @@
 package de.oth;
 
 import de.oth.board.BoardEvaluator;
+import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.move.MoveHandler;
 import de.oth.move.TreeResult;
@@ -27,7 +28,7 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        boolean runLocal = false;
+        boolean runLocal = true;
         if (!runLocal) {
             // code fürs spielen mit dem Server
             Client client = new Client();
@@ -46,7 +47,7 @@ public class Main {
                     "- - - - - - - 0 0 0 0 0 0 0 - - - - - - - \n" +
                     "- b 1 1 1 1 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
                     "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 0 0 0 - \n" +
-                    "- 0 0 0 0 0 - 0 0 0 0 0 0 0 - 0 0 1 0 0 - \n" +
+                    "- 0 0 0 0 0 - 0 2 0 0 0 0 0 - 0 0 1 0 0 - \n" +
                     "- 0 0 0 0 0 - 0 0 1 0 0 0 0 - 0 0 0 0 0 - \n" +
                     "- 0 0 0 0 0 - 0 0 0 1 i 0 0 - 0 0 0 0 0 - \n" +
                     "- - - - - - - 0 0 0 0 1 0 2 - - - - - - - \n" +
@@ -75,17 +76,24 @@ public class Main {
 
             moveHandler = new MoveHandler(boardManager);
 
-            System.out.println(moveHandler.getMoves(boardManager.getPlayerIdentifier(),
-                    boardManager.getBoard().getPositionsOf(boardManager.getPlayerIdentifier())));
+            HashSet<BoardField> validMoves = moveHandler.getMoves(boardManager.getPlayerPlayingAs().getId(),
+                    boardManager.getPlayerPlayingAs().getPositions());
 
-            TreeResult result = moveHandler.minimax(2, boardManager.getPlayerIdentifier(), moveHandler);
+            boardManager.getBoard().print();
+            System.out.println(validMoves);
+            System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());
 
+            TreeResult result = moveHandler.minimax(2, boardManager.getPlayerPlayingAs(), moveHandler);
             System.out.println(result);
 
-            moveHandler.move(result.getField(), 2);
+            moveHandler.move(result.getField(), boardManager.getPlayerPlayingAs().getId());
 
-            // boardManager.getBoard().print();
+            boardManager.getBoard().print();
 
+            moveHandler.undoMove();
+
+            boardManager.getBoard().print();
+            System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());
         }
     }
 

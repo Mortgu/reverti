@@ -4,12 +4,10 @@ import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldProcessor;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
-import java.util.HashSet;
 
 import static de.oth.utils.BoardUtilities.*;
 import static java.lang.Integer.parseInt;
@@ -21,7 +19,7 @@ import static java.lang.Integer.parseInt;
  */
 public class BoardManager {
 
-    private int playerIdentifier;
+    private Player playerPlayingAs;
 
     private Board board;
     private HashMap<Integer, Integer> transitions;
@@ -38,7 +36,7 @@ public class BoardManager {
              BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
             int playerCount = parseInt(bufferedReader.readLine().trim());
-            int overrideStoneCount = parseInt(bufferedReader.readLine().trim());
+            int initialOverrideStoneCount = parseInt(bufferedReader.readLine().trim());
 
             String[] bomb = bufferedReader.readLine().trim().split(" ");
             int bombCount = parseInt(bomb[0]);
@@ -51,10 +49,19 @@ public class BoardManager {
             /* Read and store map in 2D char array */
 
             board = new Board(width, height);
-            board.setOverrideStoneCount(overrideStoneCount);
+
             board.setPlayerCount(playerCount);
             board.setBombCount(bombCount);
             board.setBombStrength(bombStrength);
+
+            // Anzahl der nötigen Spieler erstellen
+            for (int playerId = 1; playerId <= playerCount; playerId++) {
+                Player player = new Player(playerId);
+                player.setOverrideStoneCount(initialOverrideStoneCount);
+                board.addPlayer(player);
+            }
+
+            board.addPlayer(9);
 
             for (int row = 0; row < height; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
@@ -65,23 +72,18 @@ public class BoardManager {
                     currentField.setCharacter(currentCharacter);
 
                     /* Store player positions */
-                    if (Character.isDigit(currentCharacter)) {
-                        int numericValue = Character.getNumericValue(currentCharacter);
-                        if (numericValue > 0) {
+                    if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
+                        int playerId = Character.getNumericValue(currentCharacter);
 
-                            // TODO: BRAUCHE WIR EVT. NICHT
-                            currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
-                            FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + numericValue));
+                        currentField.getCharacterType().setSymbol((char) ('0' + playerId));
+                        FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + playerId));
 
-                            board.addPlayerPosition(numericValue, currentField);
-                            board.getPlayerDisqualified().put(numericValue, false);
-                            board.getPlayerOverrides().put(numericValue, overrideStoneCount);
-                        }
+                        board.getPlayer(playerId).addPosition(currentField);
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
                     if (currentField.isCharacterType(CharacterType.EXPANSION) || currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
-                        board.addPlayerPosition(9, currentField);
+                        board.getPlayer(9).addPosition(currentField);
                     }
 
                     // Linking every field to every next field!
@@ -142,17 +144,17 @@ public class BoardManager {
 
     public BoardManager(String boardString, int playerIdentifier) {
         this(boardString);
-        this.playerIdentifier = playerIdentifier;
+        this.playerPlayingAs = board.getPlayer(playerIdentifier);
     }
 
     public BoardManager(Board board, int playerIdentifier) {
         this.board = board;
-        this.playerIdentifier = playerIdentifier;
+        this.playerPlayingAs = board.getPlayer(playerIdentifier);
     }
 
     /// DEEP COPY CONSTRUCTOR
     public BoardManager(BoardManager boardManager) {
-        this.playerIdentifier = boardManager.getPlayerIdentifier();
+        this.playerPlayingAs = new Player(boardManager.getPlayerPlayingAs());
 
         this.board = new Board(boardManager.getBoard());
 
@@ -249,20 +251,16 @@ public class BoardManager {
         return new int[]{row, column, direction};
     }
 
-    public void setPlayerIdentifier(int playerIdentifier) {
-        this.playerIdentifier = playerIdentifier;
+    public Player getPlayerPlayingAs() {
+        return playerPlayingAs;
     }
 
-    public int getPlayerIdentifier() {
-        return playerIdentifier;
+    public void setPlayerPlayingAs(Player playerPlayingAs) {
+        this.playerPlayingAs = playerPlayingAs;
     }
 
     public HashMap<Integer, Integer> getTransitions() {
         return transitions;
-    }
-
-    public HashSet<BoardField> getCurrentPlayerPositions() {
-        return this.board.getPlayerPositions().get(playerIdentifier);
     }
 
     public Board getBoard() {
