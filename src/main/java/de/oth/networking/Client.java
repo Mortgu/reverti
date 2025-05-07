@@ -184,6 +184,7 @@ public class Client {
         Board board = boardManager.getBoard();
         //board.getPlayerById(m.getPlayerID()).setDisqualified(true);
         board.getPositionsOf(m.getPlayerID()).clear();
+        board.getPlayerDisqualified().put(playerId, true);
     }
 
     public void receiveFirstPhaseEnding() {
