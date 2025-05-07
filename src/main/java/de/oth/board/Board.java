@@ -1,5 +1,7 @@
 package de.oth.board;
 
+import de.oth.Main;
+
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -96,7 +98,7 @@ public class Board {
      * @param player    The player identifier.
      * @param position  The position to remove.
      */
-    public void removePlayerPosition(int player, BoardField position) {
+    public void removePlayerPosition(Player player, BoardField position) {
         this.getPlayerPositions().get(player).remove(position);
     }
 
@@ -107,9 +109,9 @@ public class Board {
      * @return A set of positions occupied by the player.
      */
     public HashSet<BoardField> getPositionsOf(int player) {
-        if (!getPlayerPositions().containsKey(new Player(player)))
+        if (!getPlayerPositions().containsKey(Main.getBoardManager().getBoard().getPlayerById(player)))
             return new HashSet<>();
-        return getPlayerPositions().get(new Player(player));
+        return getPlayerPositions().get(Main.getBoardManager().getBoard().getPlayerById(player));
     }
 
     /**

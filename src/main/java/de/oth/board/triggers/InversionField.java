@@ -32,7 +32,7 @@ public class InversionField extends FieldTrigger {
 
         // 2. Leere aktuelle Positionen
         for (int player = 1; player <= playerCount; player++) {
-            board.getPlayerPositions().get(player).clear();
+            board.getPlayerPositions().get(board.getPlayerById(player)).clear();
         }
 
         // 3. Rotiere Spieler
@@ -43,7 +43,7 @@ public class InversionField extends FieldTrigger {
                 BoardField targetField = board.get(field.getRow(), field.getColumn());
                 targetField.setInteger(targetPlayer);
                 // Aktualisiere Spielerpositionen
-                board.getPlayerPositions().get(targetPlayer).add(targetField);
+                board.getPlayerPositions().get(board.getPlayerById(targetPlayer)).add(targetField);
             }
         }
 
