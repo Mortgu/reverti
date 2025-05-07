@@ -474,7 +474,7 @@ public class MoveHandler {
              * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
              * haben, aber noch überschreibstein!
              */
-            while (board.getPlayerDisqualified().containsKey(player) && nextPlayer != player) {
+            while (board.getPlayerDisqualified().get(player) && nextPlayer != player) {
                 nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
             }
 
