@@ -182,7 +182,7 @@ public class Client {
         running = false;
         BoardManager boardManager = Main.getBoardManager();
         Board board = boardManager.getBoard();
-        board.getPlayerById(m.getPlayerID()).setDisqualified(true);
+        //board.getPlayerById(m.getPlayerID()).setDisqualified(true);
         board.getPositionsOf(m.getPlayerID()).clear();
     }
 
@@ -239,7 +239,7 @@ public class Client {
             moveHandler.move(randomMoveField.getField(), playerId);
 
             Main.getBoardManager().getBoard().print();
-            System.out.println(Main.getBoardManager().getBoard().getPlayerPositions().get(Main.getBoardManager().getBoard().getPlayerById(playerId)));
+            System.out.println(Main.getBoardManager().getBoard().getPlayerPositions().get(playerId));
         }
 
         for (BoardField position : Main.getBoardManager().getBoard().getPositionsOf(playerId)) {

@@ -73,16 +73,15 @@ public class BoardManager {
                             currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
                             FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + numericValue));
 
-                            Player player = new Player(numericValue);
-                            player.setOverrideStoneCount(overrideStoneCount);
-                            
-                            board.addPlayerPosition(player, currentField);
+                            board.addPlayerPosition(numericValue, currentField);
+                            board.getPlayerDisqualified().put(numericValue, false);
+                            board.getPlayerOverrides().put(numericValue, overrideStoneCount);
                         }
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
                     if (currentField.isCharacterType(CharacterType.EXPANSION) || currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
-                        board.addPlayerPosition(new Player(9), currentField);
+                        board.addPlayerPosition(9, currentField);
                     }
 
                     // Linking every field to every next field!
@@ -263,7 +262,7 @@ public class BoardManager {
     }
 
     public HashSet<BoardField> getCurrentPlayerPositions() {
-        return this.board.getPlayerPositions().get(board.getPlayerById(playerIdentifier));
+        return this.board.getPlayerPositions().get(playerIdentifier);
     }
 
     public Board getBoard() {

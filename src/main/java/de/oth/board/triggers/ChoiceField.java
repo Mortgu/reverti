@@ -43,11 +43,11 @@ public class ChoiceField extends FieldTrigger {
         }
 
         // 3. Aktualisiere Spielerpositionen
-        board.getPlayerPositions().get(board.getPlayerById(executor)).clear();
-        board.getPlayerPositions().get(board.getPlayerById(executor)).addAll(targetPositions);
+        board.getPlayerPositions().get(executor).clear();
+        board.getPlayerPositions().get(executor).addAll(targetPositions);
 
-        board.getPlayerPositions().get(board.getPlayerById(target)).clear();
-        board.getPlayerPositions().get(board.getPlayerById(target)).addAll(executorPositions);
+        board.getPlayerPositions().get(target).clear();
+        board.getPlayerPositions().get(target).addAll(executorPositions);
 
         return snapshot;
     }

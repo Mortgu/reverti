@@ -16,8 +16,10 @@ public class Board {
     private int playerCount, overrideStoneCount;
     private int bombCount, bombStrength;
 
-    //private HashMap<Integer, HashSet<BoardField>> playerPositions;
-    private HashMap<Player, HashSet<BoardField>> playerPositions;
+    private HashMap<Integer, HashSet<BoardField>> playerPositions;
+    private HashMap<Integer, Integer> playerOverrides;
+    private HashMap<Integer, Boolean> playerDisqualified;
+    //private HashMap<Player, HashSet<BoardField>> playerPositions;
 
     /**
      * Creates a new board with the specified width and height.
@@ -28,6 +30,8 @@ public class Board {
      */
     public Board(int width, int height) {
         this.playerPositions = new HashMap<>();
+        this.playerOverrides = new HashMap<>();
+        this.playerDisqualified = new HashMap<>();
 
         this.width = width;
         this.height = height;
@@ -72,14 +76,14 @@ public class Board {
         this.playerCount = board.getPlayerCount();
     }
 
-    public Player getPlayerById(int id) {
+    /*public int getPlayerById(int id) {
         for (Player p : playerPositions.keySet()) {
             if (p.getId() == id) {
                 return p;
             }
         }
         return null;
-    }
+    }*
 
     /**
      * Adds a player's position to the board.
@@ -87,7 +91,7 @@ public class Board {
      * @param player    The player identifier.
      * @param position  The position to add.
      */
-    public void addPlayerPosition(Player player, BoardField position) {
+    public void addPlayerPosition(int player, BoardField position) {
         this.playerPositions.computeIfAbsent(player, k -> new HashSet<>())
                 .add(position);
     }
@@ -98,7 +102,7 @@ public class Board {
      * @param player    The player identifier.
      * @param position  The position to remove.
      */
-    public void removePlayerPosition(Player player, BoardField position) {
+    public void removePlayerPosition(int player, BoardField position) {
         this.getPlayerPositions().get(player).remove(position);
     }
 
@@ -109,9 +113,9 @@ public class Board {
      * @return A set of positions occupied by the player.
      */
     public HashSet<BoardField> getPositionsOf(int player) {
-        if (!getPlayerPositions().containsKey(Main.getBoardManager().getBoard().getPlayerById(player)))
+        if (!getPlayerPositions().containsKey(player))
             return new HashSet<>();
-        return getPlayerPositions().get(Main.getBoardManager().getBoard().getPlayerById(player));
+        return getPlayerPositions().get(player);
     }
 
     /**
@@ -221,7 +225,7 @@ public class Board {
      *
      * @return A map of player positions.
      */
-    public HashMap<Player, HashSet<BoardField>> getPlayerPositions() {
+    public HashMap<Integer, HashSet<BoardField>> getPlayerPositions() {
         return playerPositions;
     }
 
@@ -230,7 +234,7 @@ public class Board {
      *
      * @param playerPositions A map of player positions.
      */
-    public void setPlayerPositions(HashMap<Player, HashSet<BoardField>> playerPositions) {
+    public void setPlayerPositions(HashMap<Integer, HashSet<BoardField>> playerPositions) {
         this.playerPositions = playerPositions;
     }
 
@@ -363,5 +367,21 @@ public class Board {
      */
     public void setBombStrength(int bombStrength) {
         this.bombStrength = bombStrength;
+    }
+
+    public HashMap<Integer, Integer> getPlayerOverrides() {
+        return playerOverrides;
+    }
+
+    public void setPlayerOverrides(HashMap<Integer, Integer> playerOverrides) {
+        this.playerOverrides = playerOverrides;
+    }
+
+    public HashMap<Integer, Boolean> getPlayerDisqualified() {
+        return playerDisqualified;
+    }
+
+    public void setPlayerDisqualified(HashMap<Integer, Boolean> playerDisqualified) {
+        this.playerDisqualified = playerDisqualified;
     }
 }

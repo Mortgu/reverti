@@ -284,7 +284,7 @@ public class MoveHandler {
 
         // TODO: NEEDS WORK
         if (field.isFieldOfPlayer(player) || field.isAFieldOfAPlayer())
-            board.getPlayerById(player).setOverrideStoneCount(board.getPlayerById(player).getOverrideStoneCount() - 1);
+            board.getPlayerOverrides().put(player, board.getPlayerOverrides().get(player) - 1);
 
         // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
         if (player == boardManager.getPlayerIdentifier() && field.isAFieldOfAPlayer())
@@ -318,7 +318,7 @@ public class MoveHandler {
             board.get(enclosedField).setInteger(player);
 
             // Position ergänzen
-            board.getPlayerPositions().get(new Player(player)).add(enclosedField);
+            board.getPlayerPositions().get(player).add(enclosedField);
         }
 
         HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
@@ -377,7 +377,7 @@ public class MoveHandler {
         board.setOverrideStoneCount(snapshot.getOverrideStoneCount());
 
         // Undo PlayerPositions TODO:
-        HashMap<Player, HashSet<BoardField>> originalPositions = snapshot.getPlayerPositions();
+        HashMap<Integer, HashSet<BoardField>> originalPositions = snapshot.getPlayerPositions();
         board.setPlayerPositions(originalPositions);
     }
 
@@ -451,7 +451,7 @@ public class MoveHandler {
         // berechnen
         // Kopiert den MoveHandler und das Board
         //HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(new Player(player)));
+        HashSet<BoardField> validMoves = moveHandler.getMoves(player, moveHandler.getBoard().getPlayerPositions().get(player));
 
         if (validMoves.isEmpty())
             player = (player % boardManager.getBoard().getPlayerCount()) + 1;
@@ -471,7 +471,7 @@ public class MoveHandler {
              * Überspringt disqualifizierte Spieler, nicht Spieler die nur keine Steine mehr
              * haben, aber noch überschreibstein!
              */
-            while (board.getPlayerById(player).isDisqualified() && nextPlayer != player) {
+            while (board.getPlayerDisqualified().containsKey(player) && nextPlayer != player) {
                 nextPlayer = (nextPlayer % board.getPlayerCount()) + 1;
             }
 
