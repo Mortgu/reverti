@@ -13,41 +13,42 @@ public enum FieldProcessor {
     /**
      * Inversion field: Rotates all player stones.
      */
-    INVERSION('i', FieldState.FREE, new InversionField()),
+    INVERSION('i', FieldState.FREE, new InversionField(), 0),
 
     /**
      * Choice field: Allows the player to make a selection.
      */
-    CHOICE('c', FieldState.FREE, new ChoiceField()),
+    CHOICE('c', FieldState.FREE, new ChoiceField(), 2),
 
     /**
      * Bonus field: Grants eather a bonus bomb or a bonus override stone to the player.
      */
-    BONUS('b', FieldState.FREE, new BonusField()),
+    BONUS('b', FieldState.FREE, new BonusField(), 20),
 
     /**
      * Expansion field: Counts a regular an enemy field, but can be sat on with an override stone.
      */
-    EXPANSION('x', FieldState.BLOCKED, new FieldTrigger()),
+    EXPANSION('x', FieldState.BLOCKED, new FieldTrigger(), 0),
 
     /**
      * Empty field
      */
-    EMPTY('0', FieldState.FREE, new FieldTrigger()),
+    EMPTY('0', FieldState.FREE, new FieldTrigger(), 0),
 
     /**
      * Wall field: Blocks the game board without any special logic.
      */
-    WALL('-', FieldState.BLOCKED, new FieldTrigger()),
+    WALL('-', FieldState.BLOCKED, new FieldTrigger(), 0),
 
     /**
      * Player field: Represents the position of a player.
      */
-    PLAYER('?', FieldState.BLOCKED, new FieldTrigger());
+    PLAYER('?', FieldState.BLOCKED, new FieldTrigger(), 0);
 
     private char trigger;
     private final FieldState fieldState;
     private final FieldTrigger fieldTrigger;
+    private int messageContent;
 
     /**
      * Constructor for the 'FieldProcessor' enum.
@@ -56,10 +57,11 @@ public enum FieldProcessor {
      * @param fieldState the state of the field (free or blocked)
      * @param fieldTrigger the logic executed when the field is triggered
      */
-    FieldProcessor(char trigger, FieldState fieldState, FieldTrigger fieldTrigger) {
+    FieldProcessor(char trigger, FieldState fieldState, FieldTrigger fieldTrigger, int messageContent) {
         this.trigger = trigger;
         this.fieldState = fieldState;
         this.fieldTrigger = fieldTrigger;
+        this.messageContent = messageContent;
     }
 
     /**
@@ -138,5 +140,13 @@ public enum FieldProcessor {
      */
     public FieldTrigger getFieldTrigger() {
         return fieldTrigger;
+    }
+
+    public int getMessageContent() {
+        return messageContent;
+    }
+
+    public void setMessageContent(int messageContent) {
+        this.messageContent = messageContent;
     }
 }

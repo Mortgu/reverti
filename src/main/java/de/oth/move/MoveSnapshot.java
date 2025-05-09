@@ -3,8 +3,6 @@ package de.oth.move;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.types.FieldProcessor;
-
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;

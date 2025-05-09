@@ -2,7 +2,7 @@ package de.oth.move;
 
 import de.oth.Main;
 import de.oth.board.*;
-import de.oth.board.types.CharacterType;
+import de.oth.board.types.FieldProcessor;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
@@ -167,13 +167,17 @@ public class MoveHandler {
         return enclosed;
     }
 
+    public void move(BoardField field, Player player) {
+        move(field, player, 0);
+    }
+
     /**
      * Executes a move for a player on the specified field.
      *
      * @param field  the '{@link de.oth.board.BoardField BoardField}' to move to
      * @param player the player identifier
      */
-    public void move(BoardField field, Player player) {
+    public void move(BoardField field, Player player, int payload) {
         if (field == null || player == null)
             return;
 
@@ -185,7 +189,7 @@ public class MoveHandler {
 
         // Schließt auch expansions steine ein
         if (field.isAFieldOfAPlayer()) {
-            int previousOwner = field.isCharacterType(CharacterType.EXPANSION) ? 9
+            int previousOwner = field.isFieldProcessor(FieldProcessor.EXPANSION) ? 9
                     : Integer.parseInt(String.valueOf(field.getCharacter()));
 
             HashSet<BoardField> playerPositions = board.getPositionsOf(previousOwner);
@@ -215,7 +219,7 @@ public class MoveHandler {
             // Wenn das Feld einem Spieler gehört hat oder ein Expansions stein ist ->
             // PlayerPositions updaten.
             if (enclosedField.isAFieldOfAPlayer()) {
-                int previousOwner = enclosedField.isCharacterType(CharacterType.EXPANSION) ? 9
+                int previousOwner = enclosedField.isFieldProcessor(FieldProcessor.EXPANSION) ? 9
                         : Integer.parseInt(String.valueOf(enclosedField.getCharacter()));
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
@@ -231,22 +235,18 @@ public class MoveHandler {
         HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
-        if (snapshot.getField().isCharacterType(CharacterType.CHOICE)) {
-            //System.out.println("Choice triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId(),
-                    snapshot.getField().getCharacterType().getServerByte());
-            snapshot.setTriggerSnapshot(triggerSnapshot);
-        } else if (snapshot.getField().isCharacterType(CharacterType.INVERSION)) {
-            //System.out.println("Inversion triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId());
-            snapshot.setTriggerSnapshot(triggerSnapshot);
-        } else if (snapshot.getField().isCharacterType(CharacterType.BONUS)) {
-            //System.out.println("Bonus triggered! On " + snapshot.getField());
-            triggerSnapshot = fieldTrigger.execute(boardManager, player.getId(),
-                    snapshot.getField().getCharacterType().getServerByte());
-            snapshot.setTriggerSnapshot(triggerSnapshot);
-        }
+        if (snapshot.getField().isFieldProcessor(FieldProcessor.CHOICE))
+            triggerSnapshot = fieldTrigger.execute(boardManager, player, payload);
 
+        else if (snapshot.getField().isFieldProcessor(FieldProcessor.BONUS))
+            triggerSnapshot = fieldTrigger.execute(boardManager, player, payload);
+
+        else if (snapshot.getField().isFieldProcessor(FieldProcessor.INVERSION))
+            triggerSnapshot = fieldTrigger.execute(boardManager, player);
+
+        else triggerSnapshot = new HashMap<>();
+
+        snapshot.setTriggerSnapshot(triggerSnapshot);
         undoStack.push(snapshot);
     }
 
@@ -308,7 +308,7 @@ public class MoveHandler {
         int randomRow = random.nextInt(board.getHeight());
         int randomColumn = random.nextInt(board.getWidth());
 
-        while (board.get(randomRow, randomColumn).isCharacterType(CharacterType.WALL)) {
+        while (board.get(randomRow, randomColumn).isFieldProcessor(FieldProcessor.WALL)) {
             randomRow = random.nextInt(board.getHeight());
             randomColumn = random.nextInt(board.getWidth());
         }
@@ -323,6 +323,8 @@ public class MoveHandler {
         int bestScore = Integer.MIN_VALUE;
 
         for (BoardField move : validMoves) {
+            bestMove = move;
+
             moveHandler.move(move, player);
             int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler);
 

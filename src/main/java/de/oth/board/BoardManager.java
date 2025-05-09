@@ -1,6 +1,5 @@
 package de.oth.board;
 
-import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldProcessor;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
@@ -77,14 +76,14 @@ public class BoardManager {
                     if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
                         int playerId = Character.getNumericValue(currentCharacter);
 
-                        currentField.getCharacterType().setSymbol((char) ('0' + playerId));
+                        currentField.getFieldProcessor().setMessageContent((char) ('0' + playerId));
                         FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + playerId));
 
                         board.getPlayer(playerId).addPosition(currentField);
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
-                    if (currentField.isCharacterType(CharacterType.EXPANSION) || currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
+                    if (currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
                         board.getPlayer(9).addPosition(currentField);
                     }
 
@@ -93,7 +92,8 @@ public class BoardManager {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        if (board.inBounds(next_row, next_column) && (!board.get(next_row, next_column).isCharacterType(CharacterType.WALL) ||
+                        // Macht das Sin?
+                        if (board.inBounds(next_row, next_column) && (!board.get(next_row, next_column).isFieldProcessor(FieldProcessor.WALL) ||
                                 board.get(next_row, next_column).isFieldProcessor(FieldProcessor.WALL))) {
                             currentField.setNeighbour(direction, board.get(next_row, next_column));
                         }
@@ -255,6 +255,10 @@ public class BoardManager {
 
     public Player getPlayerPlayingAs() {
         return playerPlayingAs;
+    }
+
+    public void setPlayerPlayingAs(int playerIdentifier) {
+        this.setPlayerPlayingAs(board.getPlayer(playerIdentifier));
     }
 
     public void setPlayerPlayingAs(Player playerPlayingAs) {

@@ -1,10 +1,8 @@
 package de.oth.board;
 
-import de.oth.board.types.CharacterType;
 import de.oth.board.types.FieldProcessor;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -15,7 +13,7 @@ public class BoardField {
     private char character;
     private int score = 0;
 
-    private CharacterType characterType;
+    //private CharacterType characterType;
 
     // Replacement for CharacterType which will be removed
     private FieldProcessor fieldProcessor;
@@ -35,7 +33,7 @@ public class BoardField {
         this.column = column;
         this.character = character;
 
-        this.characterType = CharacterType.getType(character);
+        //this.characterType = CharacterType.getType(character);
         this.fieldProcessor = FieldProcessor.getProcessor(character);
 
         this.neighbours = new NeighbourMap();
@@ -56,7 +54,7 @@ public class BoardField {
         this.character = other.getCharacter();
         this.score = other.getScore();
 
-        this.characterType = other.getCharacterType();
+        //this.characterType = other.getCharacterType();
         this.fieldProcessor = other.getFieldProcessor();
         this.threateningMovesCount = other.getThreateningMovesCount();
         this.capturedStonesCount = other.getCapturedStonesCount();
@@ -123,14 +121,15 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) < 8) || isCharacterType(CharacterType.EXPANSION);
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) < 8) ||
+                isFieldProcessor(FieldProcessor.EXPANSION);
     }
 
     public boolean isFieldOfPlayer(int player) {
         // TODO: DOSE MOVE MANAGER WORK IF THIS IS NOT CHECKED?
         //if (isCharacterType(CharacterType.EXPANSION)) return true;
 
-        if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
+        if (!isFieldProcessor(FieldProcessor.PLAYER) || !Character.isDigit(character))
             return false;
 
         int numericValue = Character.getNumericValue(character);
@@ -139,7 +138,7 @@ public class BoardField {
 
     public boolean isEnemyOf(int player) {
         return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) ||
-                isCharacterType(CharacterType.EXPANSION) || isFieldProcessor(FieldProcessor.EXPANSION);
+                isFieldProcessor(FieldProcessor.EXPANSION);
     }
 
     public HashMap<DirectionPair, BoardField> getNeighbours() {
@@ -199,7 +198,7 @@ public class BoardField {
     public void setCharacter(char character) {
         this.character = character;
 
-        this.setCharacterType(CharacterType.getType(character));
+        //this.setCharacterType(CharacterType.getType(character));
         this.setFieldProcessor(FieldProcessor.getProcessor(character));
         //System.out.println(this + " character changed to " + FieldProcessor.getProcessor(character));
 
@@ -215,17 +214,17 @@ public class BoardField {
                 Integer.parseInt(String.valueOf(character)) : -1;
     }*/
 
-    public void setCharacterType(CharacterType characterType) {
+    /*public void setCharacterType(CharacterType characterType) {
         this.characterType = characterType;
     }
 
     public CharacterType getCharacterType() {
         return characterType;
-    }
+    }*/
 
-    public boolean isCharacterType(CharacterType characterType) {
+    /*public boolean isCharacterType(CharacterType characterType) {
         return this.characterType == characterType;
-    }
+    }*/
 
     public boolean isFieldProcessor(FieldProcessor fieldProcessor) {
         return this.fieldProcessor == fieldProcessor;

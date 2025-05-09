@@ -4,13 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-
 import de.oth.Main;
 import de.oth.board.*;
-import de.oth.board.types.CharacterType;
 import de.oth.move.MoveHandler;
-import de.oth.move.TreeResult;
-import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
 
@@ -70,6 +66,7 @@ public class Client {
 
     // normal game loop
     public void handleMessage() {
+        long start = System.currentTimeMillis();
         Message serverMessage = decodeMessage();
         switch (serverMessage.getType()) {
             case PLAYING_BOARD -> receiveBoard(serverMessage);
@@ -82,6 +79,8 @@ public class Client {
             default -> {
             }
         }
+        long finish = System.currentTimeMillis();
+        System.out.println("took " + (start - finish) + "ms to execute switch");
     }
 
     public void sendMessage(Message message) {
@@ -123,7 +122,6 @@ public class Client {
     /*
      * MESSAGE-RECEIVING FUNCTIONS
      */
-
     public void receiveBoard(Message message) {
         boardString = message.getBoard();
     }
@@ -157,11 +155,9 @@ public class Client {
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
         if (move.getPlayerID() != boardManager.getPlayerPlayingAs().getId()) {
-
-
             BoardField field = board.get(row, column);
 
-            field.getCharacterType().setServerByte(move.getSpecialStoneType().getValue());
+            field.getFieldProcessor().setMessageContent(move.getSpecialStoneType().getValue());
             Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()));
 
             board.print();
@@ -171,6 +167,7 @@ public class Client {
     public void receiveBombMove(Move move) {
         System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
         Main.getMoveHandler().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
+        Main.getBoardManager().getBoard().getPlayer(move.getPlayerID()).decreaseBombCount();
     }
 
     public void receiveDisqualify(Message message) {
@@ -268,38 +265,12 @@ public class Client {
 
             sendMessage(bombMessageAnswer);
             Main.getMoveHandler().throwBomb(randomBombPosition);
+            board.getPlayer(playerId).decreaseBombCount();
 
         } else {
             System.out.println("no bombs left to throw! bye!");
-            System.exit(0);
+            stop();
         }
 
     }
-
-    /**
-     * Takes the <code> Field </code> type of the <code> Stone </code> object and
-     * converts it into a value that the server can interpret
-     * Example: Stone is of type <code> BONUS </code> -> server expects either a 20
-     * for an extra bomb or 21 for extra overwrite stone
-     *
-     * @param stone the stone which contains the type of field it is on
-     * @return
-     */
-    // TODO: IS THIS NEEDED?
-    /*public Move.SpecialStoneType getSpecialStoneType(Stone stone) {
-        Move.SpecialStoneType result;
-        switch (stone.getType()) {
-            case BONUS:
-                result = Move.SpecialStoneType.BONUS_BOMB;
-                break;
-            case CHOICE:
-                result = Move.SpecialStoneType.CHOICE;
-                result.setValue((Main.getBoardManager().getPlayerIdentifier() % Main.getBoardManager().getBoard().getPlayerCount()) + 1); // always swap with p2
-                break;
-            default:
-                result = Move.SpecialStoneType.NORMAL;
-                break;
-        }
-        return result;
-    }*/
 }
