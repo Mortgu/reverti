@@ -1,4 +1,4 @@
-package de.oth.board.utils;
+package de.oth.board.triggers.utils;
 
 import java.util.Objects;
 

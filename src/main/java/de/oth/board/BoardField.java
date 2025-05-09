@@ -1,24 +1,30 @@
 package de.oth.board;
 
 import de.oth.board.types.CharacterType;
+import de.oth.board.types.FieldProcessor;
+import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
-import de.oth.board.utils.DirectionPair;
-import de.oth.board.utils.NeighbourMap;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class BoardField {
 
     private final int row, column;
     private char character;
     private int score = 0;
+
     private CharacterType characterType;
+
+    // Replacement for CharacterType which will be removed
+    private FieldProcessor fieldProcessor;
 
     /* Empty decides if a field is playable, meaning that a player can place on it  */
     private boolean empty = true, reachable = false;
+
+    private int threateningMovesCount = 0;
+    private int capturedStonesCount = 0;
 
     // Pointer to neighbour fields!
     // key = {output_dir_1, output_dir_2}
@@ -30,29 +36,38 @@ public class BoardField {
         this.character = character;
 
         this.characterType = CharacterType.getType(character);
+        this.fieldProcessor = FieldProcessor.getProcessor(character);
+
         this.neighbours = new NeighbourMap();
 
         // Set empty to true if it is a placeable, free field type
-        setEmpty(this.characterType.isFieldState(FieldState.FREE));
+        //TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
+        setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }
 
     public BoardField(BoardField other) {
-        this(other, new HashMap<>()); // Startet die Rekursion mit einer leeren Map
+        this(other, new HashMap<>());
     }
 
     public BoardField(BoardField other, Map<BoardField, BoardField> originalToCopyMap) {
-        this.row = other.row;
-        this.column = other.column;
-        this.character = other.character;
-        this.score = other.score;
-        this.characterType = other.characterType; // CharacterType ist enum, daher immutable
-        this.empty = other.empty;
-        this.reachable = other.reachable;
+        this.row = other.getRow();
+        this.column = other.getColumn();
 
-        // Initialisiere die NeighbourMap
-        this.neighbours = new NeighbourMap();
+        this.character = other.getCharacter();
+        this.score = other.getScore();
 
-        // Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
+        this.characterType = other.getCharacterType();
+        this.fieldProcessor = other.getFieldProcessor();
+        this.threateningMovesCount = other.getThreateningMovesCount();
+        this.capturedStonesCount = other.getCapturedStonesCount();
+
+        this.empty = other.isEmpty();
+        this.reachable = other.isReachable();
+
+        // Initialisiere die NeighbourMap. Die orginalen verlinkungen bleiben bestehen. Keine Deep Copy
+        this.neighbours = other.neighbours;
+
+        /*// Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
         originalToCopyMap.put(other, this);
 
         // Kopiere die Nachbarn unter Verwendung der Map
@@ -68,14 +83,11 @@ public class BoardField {
             }
 
             // Kopiere den DirectionPair
-            DirectionPair copiedDirection = new DirectionPair(
-                    originalDirection.getInDir(),
-                    originalDirection.getOutDir()
-            );
+            DirectionPair copiedDirection = new DirectionPair(originalDirection);
 
             // Füge den kopierten Nachbarn hinzu
             this.neighbours.put(copiedDirection, copiedNeighbour);
-        }
+        }*/
     }
 
     @Override
@@ -115,16 +127,19 @@ public class BoardField {
     }
 
     public boolean isFieldOfPlayer(int player) {
-        if (!Character.isDigit(character)) return false;
-        if (isCharacterType(CharacterType.EXPANSION)) return true;
+        // TODO: DOSE MOVE MANAGER WORK IF THIS IS NOT CHECKED?
+        //if (isCharacterType(CharacterType.EXPANSION)) return true;
+
         if (!isCharacterType(CharacterType.PLAYER) || !Character.isDigit(character))
             return false;
+
         int numericValue = Character.getNumericValue(character);
         return numericValue == player;
     }
 
     public boolean isEnemyOf(int player) {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) || isCharacterType(CharacterType.EXPANSION);
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) ||
+                isCharacterType(CharacterType.EXPANSION) || isFieldProcessor(FieldProcessor.EXPANSION);
     }
 
     public HashMap<DirectionPair, BoardField> getNeighbours() {
@@ -146,6 +161,15 @@ public class BoardField {
     public DirectionPair getDirectionPair(BoardField neighbour) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
             if (entry.getValue().equals(neighbour)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    public DirectionPair getDirectionPair(int outputDir, BoardField neighbour) {
+        for (Map.Entry<DirectionPair, BoardField> entry : this.getNeighbours().entrySet()) {
+            if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
                 return entry.getKey();
             }
         }
@@ -174,15 +198,22 @@ public class BoardField {
 
     public void setCharacter(char character) {
         this.character = character;
+
         this.setCharacterType(CharacterType.getType(character));
-        setEmpty(this.characterType.isFieldState(FieldState.FREE));
+        this.setFieldProcessor(FieldProcessor.getProcessor(character));
+        //System.out.println(this + " character changed to " + FieldProcessor.getProcessor(character));
+
+        setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }
 
     public void setInteger(int player) {
-        this.character = (char) (player + '0');
-        this.setCharacterType(CharacterType.getType(this.character));
-        setEmpty(this.characterType.isFieldState(FieldState.FREE));
+        setCharacter((char) (player + '0'));
     }
+
+    /*private Integer setOwner(char character) {
+        return isAFieldOfAPlayer() ? isCharacterType(CharacterType.EXPANSION) ? 9 :
+                Integer.parseInt(String.valueOf(character)) : -1;
+    }*/
 
     public void setCharacterType(CharacterType characterType) {
         this.characterType = characterType;
@@ -194,6 +225,10 @@ public class BoardField {
 
     public boolean isCharacterType(CharacterType characterType) {
         return this.characterType == characterType;
+    }
+
+    public boolean isFieldProcessor(FieldProcessor fieldProcessor) {
+        return this.fieldProcessor == fieldProcessor;
     }
 
     public char getCharacter() {
@@ -222,5 +257,29 @@ public class BoardField {
 
     public void setScore(int score) {
         this.score = score;
+    }
+
+    public FieldProcessor getFieldProcessor() {
+        return fieldProcessor;
+    }
+
+    public void setFieldProcessor(FieldProcessor fieldProcessor) {
+        this.fieldProcessor = fieldProcessor;
+    }
+
+    public int getThreateningMovesCount() {
+        return threateningMovesCount;
+    }
+
+    public void setThreateningMovesCount(int threateningMovesCount) {
+        this.threateningMovesCount = threateningMovesCount;
+    }
+
+    public int getCapturedStonesCount() {
+        return capturedStonesCount;
+    }
+
+    public void setCapturedStonesCount(int capturedStonesCount) {
+        this.capturedStonesCount = capturedStonesCount;
     }
 }

@@ -1,12 +1,9 @@
 package de.oth.utils;
 
 import de.oth.board.BoardField;
-import de.oth.board.utils.MoveField;
-
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Random;
-import java.util.Set;
 
 public class BoardUtilities {
 
@@ -90,20 +87,6 @@ public class BoardUtilities {
     public static int invertDirection(int direction) {
         int[] deltaDirection = directionToDelta(direction);
         return deltaToDirection(invertDeltaDirection(deltaDirection));
-    }
-
-    public static MoveField getRandomStone(Set<MoveField> fields) {
-        if (fields == null || fields.isEmpty()) return null;
-
-        int randomIndex = new Random().nextInt(fields.size());
-        int i = 0;
-        for (MoveField field : fields) {
-            if (i == randomIndex) {
-                return field;
-            }
-            i++;
-        }
-        return null;
     }
 
     public static BoardField getRandomStone(HashSet<BoardField> fields) {

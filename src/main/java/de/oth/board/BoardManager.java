@@ -1,37 +1,42 @@
 package de.oth.board;
 
 import de.oth.board.types.CharacterType;
-import de.oth.board.types.FieldState;
-import de.oth.board.utils.DirectionPair;
+import de.oth.board.types.FieldProcessor;
+import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
 
 import static de.oth.utils.BoardUtilities.*;
 import static java.lang.Integer.parseInt;
 
+/**
+ * The BoardManager class is responsible for managing the game board, including initialization,
+ * and transitions. It provides utility methods for handling transitions
+ * and accessing board-related data.
+ */
 public class BoardManager {
 
-    private final int playerIdentifier;
+    private Player playerPlayingAs;
 
     private Board board;
     private HashMap<Integer, Integer> transitions;
 
-    /// This is the initialization of the map after receiving it from the server.
-    public BoardManager(String mapString, int playerIdentifier) {
-        this.playerIdentifier = playerIdentifier;
+    /**
+     * Initializes the BoardManager with a map string received from the server and the player identifier.
+     *
+     * @param mapString       The string representation of the map.
+     */
+    public BoardManager(String mapString) {
         this.transitions = new HashMap<>();
 
         try (StringReader stringReader = new StringReader(mapString);
              BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
             int playerCount = parseInt(bufferedReader.readLine().trim());
-            int overrideStoneCount = parseInt(bufferedReader.readLine().trim());
+            int initialOverrideStoneCount = parseInt(bufferedReader.readLine().trim());
 
             String[] bomb = bufferedReader.readLine().trim().split(" ");
             int bombCount = parseInt(bomb[0]);
@@ -44,10 +49,21 @@ public class BoardManager {
             /* Read and store map in 2D char array */
 
             board = new Board(width, height);
-            board.setOverrideStoneCount(overrideStoneCount);
+
             board.setPlayerCount(playerCount);
             board.setBombCount(bombCount);
             board.setBombStrength(bombStrength);
+
+            // Anzahl der nötigen Spieler erstellen
+            for (int playerId = 1; playerId <= playerCount; playerId++) {
+                Player player = new Player(playerId);
+                player.setOverrideStoneCount(initialOverrideStoneCount);
+                player.setBombStoneCount(bombCount);
+                player.setBombStrength(bombStrength);
+                board.addPlayer(player);
+            }
+
+            board.addPlayer(9);
 
             for (int row = 0; row < height; row++) {
                 String[] line = bufferedReader.readLine().trim().split(" ");
@@ -58,17 +74,18 @@ public class BoardManager {
                     currentField.setCharacter(currentCharacter);
 
                     /* Store player positions */
-                    if (Character.isDigit(currentCharacter)) {
-                        int numericValue = Character.getNumericValue(currentCharacter);
-                        if (numericValue > 0) {
-                            currentField.getCharacterType().setSymbol((char) ('0' + numericValue));
-                            board.addPlayerPosition(numericValue, currentField);
-                        }
+                    if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
+                        int playerId = Character.getNumericValue(currentCharacter);
+
+                        currentField.getCharacterType().setSymbol((char) ('0' + playerId));
+                        FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + playerId));
+
+                        board.getPlayer(playerId).addPosition(currentField);
                     }
 
                     // Store positions of expansion stones in player HashMap as the 9th player!
-                    if (currentField.isCharacterType(CharacterType.EXPANSION)) {
-                        board.addPlayerPosition(9, currentField);
+                    if (currentField.isCharacterType(CharacterType.EXPANSION) || currentField.isFieldProcessor(FieldProcessor.EXPANSION)) {
+                        board.getPlayer(9).addPosition(currentField);
                     }
 
                     // Linking every field to every next field!
@@ -76,7 +93,8 @@ public class BoardManager {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        if (board.inBounds(next_row, next_column) && !board.get(next_row, next_column).isCharacterType(CharacterType.WALL)) {
+                        if (board.inBounds(next_row, next_column) && (!board.get(next_row, next_column).isCharacterType(CharacterType.WALL) ||
+                                board.get(next_row, next_column).isFieldProcessor(FieldProcessor.WALL))) {
                             currentField.setNeighbour(direction, board.get(next_row, next_column));
                         }
                     }
@@ -126,14 +144,19 @@ public class BoardManager {
         }
     }
 
+    public BoardManager(String boardString, int playerIdentifier) {
+        this(boardString);
+        this.playerPlayingAs = board.getPlayer(playerIdentifier);
+    }
+
     public BoardManager(Board board, int playerIdentifier) {
         this.board = board;
-        this.playerIdentifier = playerIdentifier;
+        this.playerPlayingAs = board.getPlayer(playerIdentifier);
     }
 
     /// DEEP COPY CONSTRUCTOR
     public BoardManager(BoardManager boardManager) {
-        this.playerIdentifier = boardManager.getPlayerIdentifier();
+        this.playerPlayingAs = new Player(boardManager.getPlayerPlayingAs());
 
         this.board = new Board(boardManager.getBoard());
 
@@ -142,33 +165,86 @@ public class BoardManager {
         this.transitions.putAll(boardManager.transitions);
     }
 
-    /* Transition functions */
+    /**
+     * Checks if a transition exists for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction to check for a transition.
+     * @return True if a transition exists, false otherwise.
+     */
     public boolean hasTransition(int row, int column, int direction) {
         return transitions.containsKey(getTransitionKey(row, column, direction));
     }
 
+    /**
+     * Checks if a transition exists for the given row, column, and delta direction.
+     *
+     * @param row            The row of the field.
+     * @param column         The column of the field.
+     * @param deltaDirection The delta direction to check for a transition.
+     * @return True if a transition exists, false otherwise.
+     */
     public boolean hasTransition(int row, int column, int[] deltaDirection) {
         return hasTransition(row, column, deltaToDirection(deltaDirection));
     }
 
+    /** @deprecated
+     * Gets the destination of a transition for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction of the transition.
+     * @return An array containing the destination row, column, and inverted direction.
+     */
     public int[] getTransitionDestination(int row, int column, int direction) {
         int[] dest = calculateTransitionCoordinates(getTransition(row, column, direction));
         return new int[]{dest[0], dest[1], invertDirection(dest[2])};
     }
 
+    /** @deprecated
+     * Gets the destination of a transition for the given row, column, and delta direction.
+     *
+     * @param row            The row of the field.
+     * @param column         The column of the field.
+     * @param deltaDirection The delta direction of the transition.
+     * @return An array containing the destination row, column, and inverted direction.
+     */
     public int[] getTransitionDestination(int row, int column, int[] deltaDirection) {
         return getTransitionDestination(row, column, deltaToDirection(deltaDirection));
     }
 
+    /** @deprecated
+     * Gets the transition value for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction of the transition.
+     * @return The transition value, or -1 if no transition exists.
+     */
     private int getTransition(int row, int column, int direction) {
         if (!hasTransition(row, column, direction)) return -1;
         return this.transitions.get(getTransitionKey(row, column, direction));
     }
 
+    /**
+     * Gets the transition key for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction of the transition.
+     * @return The transition key.
+     */
     private int getTransitionKey(int row, int column, int direction) {
         return 10 * (row * board.getWidth() + column) + direction;
     }
 
+    /**
+     * Calculates the transition coordinates from a given key.
+     *
+     * @param key The transition key.
+     * @return An array containing the row, column, and direction of the transition.
+     */
     private int[] calculateTransitionCoordinates(int key) {
         int direction = key % 10;
         int position = key / 10;
@@ -177,17 +253,16 @@ public class BoardManager {
         return new int[]{row, column, direction};
     }
 
+    public Player getPlayerPlayingAs() {
+        return playerPlayingAs;
+    }
 
-    public int getPlayerIdentifier() {
-        return playerIdentifier;
+    public void setPlayerPlayingAs(Player playerPlayingAs) {
+        this.playerPlayingAs = playerPlayingAs;
     }
 
     public HashMap<Integer, Integer> getTransitions() {
         return transitions;
-    }
-
-    public HashSet<BoardField> getCurrentPlayerPositions() {
-        return this.board.getPlayerPositions().get(playerIdentifier);
     }
 
     public Board getBoard() {
