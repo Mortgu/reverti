@@ -322,11 +322,15 @@ public class MoveHandler {
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
 
+        int alpha = Integer.MIN_VALUE;
+        int beta = Integer.MAX_VALUE;
+
         for (BoardField move : validMoves) {
             bestMove = move;
 
             moveHandler.move(move, player);
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler);
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player),
+                    moveHandler, alpha, beta, false);
 
             moveHandler.undoMove();
 
@@ -339,37 +343,42 @@ public class MoveHandler {
         return bestMove;
     }
 
-    private int minimaxRecursive(int depth, Player player, MoveHandler moveHandler) {
+    private int minimaxRecursive(int depth, Player currentPlayer, MoveHandler moveHandler, int alpha, int beta, boolean isMaximizing) {
         if (depth == 0)
             return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs().getId());
 
-        if (player.isDisqualified())
-            return minimaxRecursive(depth, board.getNextNotDisqualified(player), moveHandler);
+        if (currentPlayer.isDisqualified())
+            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), moveHandler, alpha, beta, isMaximizing);
 
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
+        HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions());
 
         if (validMoves.isEmpty()) {
-            //return minimaxRecursive(depth, board.getNextNotDisqualified(player), moveHandler);
+            return isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         }
 
-        boolean isMaximizing = boardManager.getPlayerPlayingAs().equals(player);
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
-            moveHandler.move(move, player);
+            moveHandler.move(move, currentPlayer);
 
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler);
+            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
+            boolean nextIsMaximizing = nextPlayer.equals(boardManager.getPlayerPlayingAs());
+
+            int result = minimaxRecursive(depth - 1, nextPlayer,
+                    moveHandler, alpha, beta, nextIsMaximizing);
 
             moveHandler.undoMove();
 
             if (isMaximizing) {
-                if (result > extremeEval) {
-                    extremeEval = result;
-                }
+                extremeEval = Math.max(extremeEval, result);
+                alpha = Math.max(alpha, extremeEval);
             } else {
-                if (result < extremeEval) {
-                    extremeEval = result;
-                }
+                extremeEval = Math.min(extremeEval, result);
+                beta = Math.min(beta, extremeEval);
+            }
+
+            if (beta <= alpha) {
+                break;
             }
         }
 

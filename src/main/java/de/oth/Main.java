@@ -5,9 +5,8 @@ import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
 import de.oth.board.Player;
 import de.oth.move.MoveHandler;
-import de.oth.move.TreeResult;
-import de.oth.networking.Client;
-
+import de.oth.network.Client;
+import java.io.IOException;
 import java.util.*;
 
 public class Main {
@@ -32,9 +31,15 @@ public class Main {
         boolean runLocal = false;
         if (!runLocal) {
             // code fürs spielen mit dem Server
-            Client client = new Client();
+            try {
+                new Client(ip, port);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+            /*de.oth.networking.Client client = new de.oth.networking.Client();
             client.connect(ip, port);
-            client.destroyYourEnemies();
+            client.destroyYourEnemies();*/
         }
 
         else {
