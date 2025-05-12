@@ -124,6 +124,11 @@ public class MoveHandler {
         }
     }
 
+    // TODO:
+    private boolean hasValidMove(Player player) {
+        return false;
+    }
+
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
 
@@ -187,6 +192,7 @@ public class MoveHandler {
         snapshot.setField(field);
 
         // Save all players
+        // TODO: Optimize so that only affected players are saved.
         snapshot.setPlayers(board.getPlayers());
 
         // Schließt auch expansions steine ein
@@ -234,19 +240,8 @@ public class MoveHandler {
             player.addPositions(enclosedFields);
         }
 
-        HashMap<Integer, HashSet<BoardField>> triggerSnapshot;
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
-
-        if (snapshot.getField().isFieldProcessor(FieldProcessor.CHOICE))
-            triggerSnapshot = fieldTrigger.execute(boardManager, player, payload);
-
-        else if (snapshot.getField().isFieldProcessor(FieldProcessor.BONUS))
-            triggerSnapshot = fieldTrigger.execute(boardManager, player, payload);
-
-        else if (snapshot.getField().isFieldProcessor(FieldProcessor.INVERSION))
-            triggerSnapshot = fieldTrigger.execute(boardManager, player);
-
-        else triggerSnapshot = new HashMap<>();
+        HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger.execute(boardManager, player, payload);
 
         snapshot.setTriggerSnapshot(triggerSnapshot);
         undoStack.push(snapshot);
@@ -318,6 +313,13 @@ public class MoveHandler {
         return board.get(randomRow, randomColumn);
     }
 
+    /**
+     * 
+     * @param depth
+     * @param player
+     * @param moveHandler
+     * @return
+     */
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 

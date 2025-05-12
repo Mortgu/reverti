@@ -13,7 +13,7 @@ import java.util.Set;
 public class InversionField extends FieldTrigger {
 
     @Override
-    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor) {
+    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor, int payload) {
         HashMap<Integer, HashSet<BoardField>> snapshot = new HashMap<>();
 
         Board board = boardManager.getBoard();
