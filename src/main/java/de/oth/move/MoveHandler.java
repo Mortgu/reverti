@@ -55,6 +55,8 @@ public class MoveHandler {
      * @param player    the player identifier
      * @param positions the current positions of the player
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
+     *
+     * TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen sich Positionen und id herauslesen!
      */
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
         HashSet<BoardField> moves = new HashSet<>();
@@ -343,12 +345,25 @@ public class MoveHandler {
         return bestMove;
     }
 
-    private int minimaxRecursive(int depth, Player currentPlayer, MoveHandler moveHandler, int alpha, int beta, boolean isMaximizing) {
-        if (depth == 0)
-            return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs().getId());
+    // TODO: Bessere Lösung finden um zu bestimmen ob ein Spielende im Baum erreicht wurde. Zum Beispiel durch eine
+    //  Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug gefunden wurde. (evt. hasValidMove)
+    private boolean isGameOver() {
+        for (Player player : board.getPlayers().values()) {
+            if (!player.isDisqualified() && !getMoves(player.getId(), player.getPositions()).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-        if (currentPlayer.isDisqualified())
+    private int minimaxRecursive(int depth, Player currentPlayer, MoveHandler moveHandler, int alpha, int beta, boolean isMaximizing) {
+        if (depth == 0 || isGameOver()) {
+            return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs().getId());
+        }
+
+        if (currentPlayer.isDisqualified()) {
             return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), moveHandler, alpha, beta, isMaximizing);
+        }
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions());
 
