@@ -361,15 +361,11 @@ public class MoveHandler {
             return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs().getId());
         }
 
-        if (currentPlayer.isDisqualified()) {
+        if (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
             return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), moveHandler, alpha, beta, isMaximizing);
         }
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions());
-
-        if (validMoves.isEmpty()) {
-            return isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
-        }
 
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
