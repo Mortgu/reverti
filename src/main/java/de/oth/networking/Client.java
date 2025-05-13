@@ -157,7 +157,7 @@ public class Client {
     public void receiveBombMove(Move move) {
         System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
         Main.getMoveHandler().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
-        Main.getBoardManager().getBoard().getPlayer(move.getPlayerID()).decreaseBombCount();
+        //TODO: Main.getBoardManager().getBoard().getPlayer(move.getPlayerID()).decreaseBombCount();
     }
 
     public void receiveDisqualify(Message message) {
@@ -220,19 +220,12 @@ public class Client {
         System.out.println("[Client] " + bestMove);
 
         if (bestMove != null) {
-            System.out.println("Board before move:");
-            board.print();
-
             Message answer = new Message(Message.MessageType.MOVE_ANSWER);
             answer.setMoveAnswer(bestMove);
             answer.send(output);
 
             System.out.println("[Client] Player " + playerId + " moving to (x, y) = " + bestMove.getColumn() + "," + bestMove.getRow());
             moveHandler.move(bestMove, board.getPlayer(playerId), bestMove.getFieldProcessor().getMessageContent());
-
-            System.out.println("Board after move:");
-            board.print();
-            System.out.println(board.getPlayer(playerId).getPositions());
         }
     }
 
@@ -246,8 +239,9 @@ public class Client {
 
         Player player = boardManager.getPlayerPlayingAs();
 
-        System.out.println("[Client] Throwing Bomb!");
-        if (board.getBombCount() > 0) {
+        if (player.getBombStoneCount() > 0) {
+            System.out.println("[Client] Throwing Bomb!");
+
             BoardField randomBombPosition = Main.getMoveHandler().getRandomBombPosition();
             System.out.println("[Client] Player " + player.getId() + " throwing bomb on (x, y) = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
 
@@ -257,6 +251,7 @@ public class Client {
             answer.send(output);
 
             Main.getMoveHandler().throwBomb(randomBombPosition);
+
             player.decreaseBombCount();
 
         } else {
