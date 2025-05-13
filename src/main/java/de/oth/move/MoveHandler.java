@@ -238,7 +238,7 @@ public class MoveHandler {
         }
 
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
-        //System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
+        System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
 
         if (fieldTrigger != null) {
             HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
@@ -254,12 +254,20 @@ public class MoveHandler {
      * Undoes the last move made, restoring the previous game state.
      */
     public void undoMove() {
+        // System.out.println("-> undoMove");
         if (undoStack.isEmpty())
             return;
 
         MoveSnapshot snapshot = undoStack.pop();
 
         // Undo FieldTriggers
+        /*
+         * HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
+         * snapshot.getTriggerSnapshot();
+         * triggerSnapshot.forEach((previousOwner, fields) -> {
+         * fields.forEach(board::set);
+         * });
+         */
         snapshot.getTriggerSnapshot().forEach((player, fields) -> {
             fields.forEach(field -> {
                 BoardField targetField = board.get(field.getRow(), field.getColumn());
@@ -308,6 +316,13 @@ public class MoveHandler {
         return board.get(randomRow, randomColumn);
     }
 
+    /**
+     * 
+     * @param depth
+     * @param player
+     * @param moveHandler
+     * @return
+     */
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
@@ -317,12 +332,8 @@ public class MoveHandler {
         int alpha = Integer.MIN_VALUE;
         int beta = Integer.MAX_VALUE;
 
-        long startTime = System.currentTimeMillis();
-        nodeCount = 0;
-
         for (BoardField move : validMoves) {
             moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
-            increaseCount();
 
             int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player),
                     moveHandler, alpha, beta, false);
@@ -333,12 +344,7 @@ public class MoveHandler {
                 bestScore = result;
                 bestMove = move;
             }
-
-            alpha = Math.max(alpha, result);
         }
-
-        long totalTime = System.currentTimeMillis() - startTime;
-        printStatistics(totalTime);
 
         return bestMove;
     }
@@ -373,19 +379,18 @@ public class MoveHandler {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             boolean nextIsMaximizing = nextPlayer.equals(boardManager.getPlayerPlayingAs());
 
-            if (isMaximizing) {
-                int result = minimaxRecursive(depth - 1, nextPlayer, moveHandler, alpha, beta, nextIsMaximizing);
+            int result = minimaxRecursive(depth - 1, nextPlayer,
+                    moveHandler, alpha, beta, nextIsMaximizing);
 
+            moveHandler.undoMove();
+
+            if (isMaximizing) {
                 extremeEval = Math.max(extremeEval, result);
                 alpha = Math.max(alpha, extremeEval);
             } else {
-                int result = minimaxRecursive(depth - 1, nextPlayer, moveHandler, alpha, beta, nextIsMaximizing);
-
                 extremeEval = Math.min(extremeEval, result);
                 beta = Math.min(beta, extremeEval);
             }
-
-            moveHandler.undoMove();
 
             if (beta <= alpha) {
                 break;
@@ -393,16 +398,6 @@ public class MoveHandler {
         }
 
         return extremeEval;
-    }
-
-    private void printStatistics(long totalTime) {
-        System.out.println("===== Minimax Statistik =====");
-        System.out.println("Gesamtzeit pro Zug: " + totalTime + " ms");
-        System.out.println("Anzahl besuchter Knoten: " + nodeCount);
-        if (nodeCount > 0) {
-            System.out.println("Rechenzeit pro Knoten: " + (totalTime / (double) nodeCount) + " ms");
-        }
-        System.out.println("=============================");
     }
 
     public int getNodeCount() {
