@@ -191,6 +191,14 @@ public class Board {
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
     }
 
+    /*public void set(BoardField field) {
+        map[field.getRow()][field.getColumn()] = field;
+    }*/
+
+    public void set(int row, int column, BoardField field) {
+        map[row][column] = field;
+    }
+
     /**
      * Checks if the specified position is within the board's bounds.
      *

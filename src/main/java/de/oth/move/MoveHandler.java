@@ -122,7 +122,7 @@ public class MoveHandler {
     private void updateCapturePotential(BoardField field, int potential) {
         field.setCapturedStonesCount(potential);
 
-        HashSet<BoardField> enclosed = enclose(boardManager.getPlayerPlayingAs().getId(), field);
+        HashSet<BoardField> enclosed = enclose(boardManager.getPlayerPlayingAs(), field);
         for (BoardField enclosedField : enclosed) {
             enclosedField.setCapturedStonesCount(potential);
         }
@@ -242,9 +242,9 @@ public class MoveHandler {
         }
 
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
-        System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
 
         if (fieldTrigger != null) {
+            //System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
             HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
                     fieldTrigger.execute(boardManager, player, snapshot.getField().getFieldProcessor().getMessageContent());
 
@@ -258,20 +258,12 @@ public class MoveHandler {
      * Undoes the last move made, restoring the previous game state.
      */
     public void undoMove() {
-        // System.out.println("-> undoMove");
         if (undoStack.isEmpty())
             return;
 
         MoveSnapshot snapshot = undoStack.pop();
 
         // Undo FieldTriggers
-        /*
-         * HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
-         * snapshot.getTriggerSnapshot();
-         * triggerSnapshot.forEach((previousOwner, fields) -> {
-         * fields.forEach(board::set);
-         * });
-         */
         snapshot.getTriggerSnapshot().forEach((player, fields) -> {
             fields.forEach(field -> {
                 BoardField targetField = board.get(field.getRow(), field.getColumn());
@@ -283,12 +275,24 @@ public class MoveHandler {
         board.set(snapshot.getField());
 
         // Undo enclosed
-        snapshot.getEnclosedPreviousOwners().forEach(board::set);
+        //snapshot.getEnclosedPreviousOwners().forEach(board::set);
+        snapshot.getEnclosedPreviousOwners().forEach((field) -> {
+            board.set(field.getRow(), field.getColumn(), field);
+        });
 
         // Undo Players
-        board.setPlayers(snapshot.getPlayers());
+        //board.setPlayers(snapshot.getPlayers());
 
-        boardManager.setPlayerPlayingAs(board.getPlayer(boardManager.getPlayerPlayingAs().getId()));
+        for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
+            entry.getValue().getPositions().clear();
+        }
+
+        for (Map.Entry<Integer, Player> entry : snapshot.getPlayers().entrySet()) {
+            for (BoardField position : entry.getValue().getPositions()) {
+                board.getPlayer(entry.getKey()).addPosition(position);
+            }
+        }
+
     }
 
     /**
@@ -320,14 +324,10 @@ public class MoveHandler {
         return board.get(randomRow, randomColumn);
     }
 
-    /**
-     * 
-     * @param depth
-     * @param player
-     * @param moveHandler
-     * @return
-     */
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
+        Board boardCopy = new Board(boardManager.getBoard());
+        MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
+
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
         BoardField bestMove = null;
@@ -343,21 +343,21 @@ public class MoveHandler {
         interiorNodes = 1;
 
         for (BoardField move : validMoves) {
-            moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+            copyMoveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player),
-                    moveHandler, alpha, beta, false);
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), boardCopy, copyMoveHandler, alpha, beta, false);
 
-            moveHandler.undoMove();
+            copyMoveHandler.undoMove();
 
             if (result > bestScore) {
                 bestScore = result;
                 bestMove = move;
             }
+
+            alpha = Math.max(alpha, result);
         }
 
         printStatistics();
-
         return bestMove;
     }
 
@@ -372,17 +372,16 @@ public class MoveHandler {
         return true;
     }
 
-    private int minimaxRecursive(int depth, Player currentPlayer, MoveHandler moveHandler, int alpha, int beta, boolean isMaximizing) {
+    private int minimaxRecursive(int depth, Player currentPlayer, Board board, MoveHandler moveHandler, int alpha, int beta, boolean isMaximizing) {
         totalNodes++;
         if (depth == 0 || isGameOver()) {
             leafNodes++;
-            return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs().getId());
+            return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs());
         }
 
         if (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
-            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), moveHandler, alpha, beta, isMaximizing);
+            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board, moveHandler, alpha, beta, isMaximizing);
         }
-
         interiorNodes++;
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions());
@@ -396,7 +395,7 @@ public class MoveHandler {
             boolean nextIsMaximizing = nextPlayer.equals(boardManager.getPlayerPlayingAs());
 
             int result = minimaxRecursive(depth - 1, nextPlayer,
-                    moveHandler, alpha, beta, nextIsMaximizing);
+                    board, moveHandler, alpha, beta, nextIsMaximizing);
 
             moveHandler.undoMove();
 

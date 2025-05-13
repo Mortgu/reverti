@@ -142,13 +142,12 @@ public class Client {
 
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
-        if (move.getPlayerID() != boardManager.getPlayerPlayingAs().getId()) {
+        if (move.getPlayerID() != boardManager.getPlayerPlayingAs()) {
             System.out.printf("[Client] Player %d moving to x,y = %d,%d\n", move.getPlayerID(), column, row);
 
             BoardField field = board.get(row, column);
 
-            field.getFieldProcessor().setMessageContent(move.getSpecialStoneType().getValue());
-            Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()), field.getFieldProcessor().getMessageContent());
+            Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()), move.getSpecialStoneType().getValue());
 
             board.print();
         }
@@ -196,37 +195,44 @@ public class Client {
      * board
      */
     public void sendNormalMove(Message serverMessage) {
+        int depth = serverMessage.getMaximumSearchDepth();
+
         BoardManager boardManager = Main.getBoardManager();
         Board board = boardManager.getBoard();
+
         MoveHandler moveHandler = Main.getMoveHandler();
 
-        Player playerPlayingAs = boardManager.getPlayerPlayingAs();
-        int playerId = playerPlayingAs.getId();
+        Player player = board.getPlayer(boardManager.getPlayerPlayingAs());
+        board.print();
+        System.out.println("[Client] Valid moves: " + moveHandler.getMoves(player.getId(), player.getPositions()));
+        System.out.println("[Client] Player positions: " + player.getPositions());
+        BoardField chosenMove = moveHandler.minimax(depth, player, moveHandler);
+        //BoardField chosenMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(), player.getPositions()));
 
-        HashSet<BoardField> playerPositions = playerPlayingAs.getPositions();
-        System.out.println("[Client] Player " + playerId + " with " + playerPositions.size() + " positions!");
-        System.out.println("[Client] Positions: " + playerPositions);
-
-        HashSet<BoardField> moves = moveHandler.getMoves(playerId, playerPositions);
-
-        System.out.println("[Client] Overrides " + playerPlayingAs.getOverrideStoneCount());
-        System.out.println("[Client] " + moves.size() + " valid positions.");
-        System.out.println("[Client] Valid positions: " + moves);
-
-        BoardField bestMove = moveHandler.minimax(serverMessage.getMaximumSearchDepth(),
-                boardManager.getPlayerPlayingAs(), moveHandler);
-        //BoardField bestMove = bestMoveTree.getField();
-        //BoardField bestMove = BoardUtilities.getRandomStone(moves);
-        System.out.println("[Client] " + bestMove);
-
-        if (bestMove != null) {
-            Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-            answer.setMoveAnswer(bestMove);
-            answer.send(output);
-
-            System.out.println("[Client] Player " + playerId + " moving to (x, y) = " + bestMove.getColumn() + "," + bestMove.getRow());
-            moveHandler.move(bestMove, board.getPlayer(playerId), bestMove.getFieldProcessor().getMessageContent());
+        if (chosenMove == null) {
+            System.err.println("[Client] This is fatal!! Received move prompt but found no valid move!");
+            board.print();
+            System.out.println("[Client] Valid moves: " + moveHandler.getMoves(player.getId(), player.getPositions()));
+            System.out.println("[Client] Player positions: " + player.getPositions());
+            System.exit(1);
         }
+
+        System.out.println("[Client] Board before move " + chosenMove + " was executed: ");
+        board.print();
+        System.out.println("[Client] Player positions: " + player.getPositions());
+        System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size() + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
+
+        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht wird.
+        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+        answer.setMoveAnswer(chosenMove);
+        answer.send(output);
+
+        moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
+
+        System.out.println("[Client] Board after move " + chosenMove + " was executed: ");
+        board.print();
+        System.out.println("[Client] Player positions: " + player.getPositions());
+        System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size() + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
     }
 
     /**
@@ -237,7 +243,7 @@ public class Client {
         BoardManager boardManager = Main.getBoardManager();
         Board board = boardManager.getBoard();
 
-        Player player = boardManager.getPlayerPlayingAs();
+        Player player = board.getPlayer(boardManager.getPlayerPlayingAs());
 
         if (player.getBombStoneCount() > 0) {
             System.out.println("[Client] Throwing Bomb!");
@@ -253,7 +259,6 @@ public class Client {
             Main.getMoveHandler().throwBomb(randomBombPosition);
 
             player.decreaseBombCount();
-
         } else {
             System.out.println("[Client] No bombs left to throw! Game has ended! bye.");
             stop();

@@ -18,7 +18,7 @@ import static java.lang.Integer.parseInt;
  */
 public class BoardManager {
 
-    private Player playerPlayingAs;
+    private int playerPlayingAs;
 
     private Board board;
     private HashMap<Integer, Integer> transitions;
@@ -146,17 +146,17 @@ public class BoardManager {
 
     public BoardManager(String boardString, int playerIdentifier) {
         this(boardString);
-        this.playerPlayingAs = board.getPlayer(playerIdentifier);
+        this.playerPlayingAs = playerIdentifier;
     }
 
     public BoardManager(Board board, int playerIdentifier) {
         this.board = board;
-        this.playerPlayingAs = board.getPlayer(playerIdentifier);
+        this.playerPlayingAs = playerIdentifier;
     }
 
     /// DEEP COPY CONSTRUCTOR
     public BoardManager(BoardManager boardManager) {
-        this.playerPlayingAs = new Player(boardManager.getPlayerPlayingAs());
+        this.playerPlayingAs = boardManager.getPlayerPlayingAs();
 
         this.board = new Board(boardManager.getBoard());
 
@@ -253,16 +253,16 @@ public class BoardManager {
         return new int[]{row, column, direction};
     }
 
-    public Player getPlayerPlayingAs() {
+    public int getPlayerPlayingAs() {
         return playerPlayingAs;
     }
 
     public void setPlayerPlayingAs(int playerIdentifier) {
-        this.setPlayerPlayingAs(board.getPlayer(playerIdentifier));
+        this.playerPlayingAs = playerIdentifier;
     }
 
     public void setPlayerPlayingAs(Player playerPlayingAs) {
-        this.playerPlayingAs = playerPlayingAs;
+        this.setPlayerPlayingAs(playerPlayingAs.getId());
     }
 
     public HashMap<Integer, Integer> getTransitions() {
