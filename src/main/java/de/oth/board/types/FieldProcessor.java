@@ -28,22 +28,22 @@ public enum FieldProcessor {
     /**
      * Expansion field: Counts a regular an enemy field, but can be sat on with an override stone.
      */
-    EXPANSION('x', FieldState.BLOCKED, new FieldTrigger(), 0),
+    EXPANSION('x', FieldState.BLOCKED, null, 0),
 
     /**
      * Empty field
      */
-    EMPTY('0', FieldState.FREE, new FieldTrigger(), 0),
+    EMPTY('0', FieldState.FREE, null, 0),
 
     /**
      * Wall field: Blocks the game board without any special logic.
      */
-    WALL('-', FieldState.BLOCKED, new FieldTrigger(), 0),
+    WALL('-', FieldState.BLOCKED, null, 0),
 
     /**
      * Player field: Represents the position of a player.
      */
-    PLAYER('?', FieldState.BLOCKED, new FieldTrigger(), 0);
+    PLAYER('?', FieldState.BLOCKED, null, 0);
 
     private char trigger;
     private final FieldState fieldState;

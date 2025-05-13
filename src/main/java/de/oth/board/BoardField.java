@@ -209,23 +209,6 @@ public class BoardField {
         setCharacter((char) (player + '0'));
     }
 
-    /*private Integer setOwner(char character) {
-        return isAFieldOfAPlayer() ? isCharacterType(CharacterType.EXPANSION) ? 9 :
-                Integer.parseInt(String.valueOf(character)) : -1;
-    }*/
-
-    /*public void setCharacterType(CharacterType characterType) {
-        this.characterType = characterType;
-    }
-
-    public CharacterType getCharacterType() {
-        return characterType;
-    }*/
-
-    /*public boolean isCharacterType(CharacterType characterType) {
-        return this.characterType == characterType;
-    }*/
-
     public boolean isFieldProcessor(FieldProcessor fieldProcessor) {
         return this.fieldProcessor == fieldProcessor;
     }

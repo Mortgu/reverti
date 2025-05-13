@@ -174,10 +174,6 @@ public class MoveHandler {
         return enclosed;
     }
 
-    public void move(BoardField field, Player player) {
-        move(field, player, 0);
-    }
-
     /**
      * Executes a move for a player on the specified field.
      *
@@ -189,7 +185,7 @@ public class MoveHandler {
             return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
-        snapshot.setField(field);
+        //snapshot.setField(field);
 
         // Save all players
         // TODO: Optimize so that only affected players are saved.
@@ -237,13 +233,20 @@ public class MoveHandler {
             // Feld setzen
             board.get(enclosedField).setInteger(player.getId());
 
+            // Position hinzufügen
             player.addPositions(enclosedFields);
         }
 
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
-        HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger.execute(boardManager, player, payload);
+        System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
 
-        snapshot.setTriggerSnapshot(triggerSnapshot);
+        if (fieldTrigger != null) {
+            HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
+                    fieldTrigger.execute(boardManager, player, payload);
+
+            snapshot.setTriggerSnapshot(triggerSnapshot);
+        }
+
         undoStack.push(snapshot);
     }
 
@@ -330,9 +333,8 @@ public class MoveHandler {
         int beta = Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
-            bestMove = move;
+            moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-            moveHandler.move(move, player);
             int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player),
                     moveHandler, alpha, beta, false);
 
@@ -372,7 +374,7 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
-            moveHandler.move(move, currentPlayer);
+            moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             boolean nextIsMaximizing = nextPlayer.equals(boardManager.getPlayerPlayingAs());

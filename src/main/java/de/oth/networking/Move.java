@@ -30,9 +30,9 @@ public class Move {
         }
     }
 
-    private int x, y;
-    private SpecialStoneType specialStone;
-    private int playerID;
+    private final int x, y;
+    private final SpecialStoneType specialStone;
+    private final int playerID;
 
     public Move(int x, int y, SpecialStoneType specialStone, int playerID) {
         this.x = x;

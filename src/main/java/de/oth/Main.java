@@ -1,16 +1,12 @@
 package de.oth;
 
 import de.oth.board.BoardEvaluator;
-import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
-import de.oth.board.Player;
 import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 import java.util.*;
 
 public class Main {
-
-    private static Client client;
 
     // Key = argument id (-p, -h, ...), Value = value
     private static HashMap<String, String> arguments;
@@ -27,64 +23,8 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        boolean runLocal = false;
-        if (!runLocal) {
-            // code fürs spielen mit dem Server
-
-            Client client = new de.oth.networking.Client();
-            client.connect(ip, port);
-            client.destroyYourEnemies();
-        }
-
-        else {
-
-            // Code fürs lokale testen ohne server
-
-            String mapString = "2\n" +
-                    "0\n" +
-                    "1 0\n" +
-                    "11 13\n" +
-                    "i c 0 0 0 0 0 0 - - - - - \n" +
-                    "c i 0 0 0 0 0 0 - - - - - \n" +
-                    "0 0 b 0 0 0 0 0 - - - - - \n" +
-                    "0 0 0 b 2 0 2 0 - - - - - \n" +
-                    "0 0 0 2 2 2 2 0 - - - - - \n" +
-                    "0 0 0 0 0 1 2 2 2 0 0 0 0 \n" +
-                    "0 0 0 0 0 2 1 2 0 0 0 0 0 \n" +
-                    "- - - - - - 2 1 2 b 0 0 0 \n" +
-                    "- - - - - - 0 2 1 0 b 0 0 \n" +
-                    "- - - - - - 0 0 0 0 0 i c \n" +
-                    "- - - - - - 0 0 0 0 0 c i\n" +
-                    "7 4 2 <-> 8 5 0\n" +
-                    "5 6 4 <-> 6 7 6\n" +
-                    "4 6 4 <-> 6 8 6\n" +
-                    "7 3 2 <-> 9 5 0";
-
-            boardManager = new BoardManager(mapString, 2);
-            boardEvaluator = new BoardEvaluator(boardManager.getBoard());
-
-            moveHandler = new MoveHandler(boardManager);
-
-            HashSet<BoardField> validMoves = moveHandler.getMoves(boardManager.getPlayerPlayingAs().getId(),
-                    boardManager.getPlayerPlayingAs().getPositions());
-
-            boardManager.getBoard().print();
-            System.out.println("Valid moves: " + validMoves);
-            System.out.println("Overrides: " + boardManager.getPlayerPlayingAs().getOverrideStoneCount());
-            System.out.println("Current positions: " + moveHandler.getBoard().getPlayer(2).getPositions());
-
-            //BoardField result = moveHandler.minimax(2, boardManager.getPlayerPlayingAs(), moveHandler);
-            //System.out.println(result);
-
-            moveHandler.move(boardManager.getBoard().get(3, 3), boardManager.getPlayerPlayingAs());
-
-            boardManager.getBoard().print();
-            System.out.println("Current positions: " + moveHandler.getBoard().getPlayer(1).getPositions());
-
-            for (Map.Entry<Integer, Player> entry : boardManager.getBoard().getPlayers().entrySet()) {
-                System.out.println("Player " + entry.getKey() + " has " + entry.getValue().getOverrideStoneCount() + " Overrides!");
-            }
-        }
+        Client client = new Client(ip, port);
+        client.listening();
     }
 
     public static HashMap<String, String> parseProgrammOption(String[] args) {
@@ -133,9 +73,5 @@ public class Main {
 
     public static void setBoardEvaluator(BoardEvaluator boardEvaluator) {
         Main.boardEvaluator = boardEvaluator;
-    }
-
-    public static Client getClient() {
-        return client;
     }
 }

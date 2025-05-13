@@ -76,7 +76,7 @@ public class BoardManager {
                     if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
                         int playerId = Character.getNumericValue(currentCharacter);
 
-                        currentField.getFieldProcessor().setMessageContent((char) ('0' + playerId));
+                        //currentField.getFieldProcessor().setMessageContent((char) ('0' + playerId));
                         FieldProcessor.getProcessor(currentCharacter).setTrigger((char) ('0' + playerId));
 
                         board.getPlayer(playerId).addPosition(currentField);
