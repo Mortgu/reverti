@@ -327,6 +327,7 @@ public class MoveHandler {
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
         MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
         Board boardCopy = copyMoveHandler.getBoard();
+        BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
@@ -345,7 +346,7 @@ public class MoveHandler {
         for (BoardField move : validMoves) {
             copyMoveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), boardCopy, copyMoveHandler, alpha, beta, false);
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), boardCopy, copyMoveHandler, copyEvaluator, alpha, beta, false);
 
             copyMoveHandler.undoMove();
 
@@ -372,15 +373,15 @@ public class MoveHandler {
         return true;
     }
 
-    private int minimaxRecursive(int depth, Player currentPlayer, Board board, MoveHandler moveHandler, int alpha, int beta, boolean isMaximizing) {
+    private int minimaxRecursive(int depth, Player currentPlayer, Board board, MoveHandler moveHandler, BoardEvaluator boardEvaluator, int alpha, int beta, boolean isMaximizing) {
         totalNodes++;
         if (depth == 0 || isGameOver()) {
             leafNodes++;
-            return Main.getBoardEvaluator().getScore(boardManager.getPlayerPlayingAs());
+            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
 
         if (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
-            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board, moveHandler, alpha, beta, isMaximizing);
+            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board, moveHandler, boardEvaluator, alpha, beta, isMaximizing);
         }
         interiorNodes++;
 
@@ -395,7 +396,7 @@ public class MoveHandler {
             boolean nextIsMaximizing = nextPlayer.equals(boardManager.getPlayerPlayingAs());
 
             int result = minimaxRecursive(depth - 1, nextPlayer,
-                    board, moveHandler, alpha, beta, nextIsMaximizing);
+                    board, moveHandler, boardEvaluator, alpha, beta, nextIsMaximizing);
 
             moveHandler.undoMove();
 
