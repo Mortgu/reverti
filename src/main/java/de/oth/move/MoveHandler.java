@@ -325,8 +325,8 @@ public class MoveHandler {
     }
 
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
-        Board boardCopy = new Board(boardManager.getBoard());
         MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
+        Board boardCopy = copyMoveHandler.getBoard();
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
