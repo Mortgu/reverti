@@ -60,7 +60,8 @@ public class MoveHandler {
      * @param positions the current positions of the player
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      *
-     * TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen sich Positionen und id herauslesen!
+     *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
+     *         sich Positionen und id herauslesen!
      */
     public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
         HashSet<BoardField> moves = new HashSet<>();
@@ -98,7 +99,8 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones() && neighbour.isFieldOfPlayer(player)) {
+                if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
+                        && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
                     updateCapturePotential(neighbour, count);
                     neighbour.setScore(accumulatedScore);
@@ -189,7 +191,7 @@ public class MoveHandler {
             return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
-        //snapshot.setField(field);
+        // snapshot.setField(field);
 
         // Save all players
         // TODO: Optimize so that only affected players are saved.
@@ -213,7 +215,8 @@ public class MoveHandler {
         // gespeichert!
         board.get(field).setInteger(player.getId());
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
+        // erweitern
         // snapshot.setPlayerPositions(board.getPositionsOf(player));
         player.addPosition(field);
 
@@ -244,9 +247,9 @@ public class MoveHandler {
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
         if (fieldTrigger != null) {
-            //System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
-            HashMap<Integer, HashSet<BoardField>> triggerSnapshot =
-                    fieldTrigger.execute(boardManager, player, snapshot.getField().getFieldProcessor().getMessageContent());
+            // System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
+            HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger.execute(boardManager, player,
+                    snapshot.getField().getFieldProcessor().getMessageContent());
 
             snapshot.setTriggerSnapshot(triggerSnapshot);
         }
@@ -275,13 +278,13 @@ public class MoveHandler {
         board.set(snapshot.getField());
 
         // Undo enclosed
-        //snapshot.getEnclosedPreviousOwners().forEach(board::set);
+        // snapshot.getEnclosedPreviousOwners().forEach(board::set);
         snapshot.getEnclosedPreviousOwners().forEach((field) -> {
             board.set(field.getRow(), field.getColumn(), field);
         });
 
         // Undo Players
-        //board.setPlayers(snapshot.getPlayers());
+        // board.setPlayers(snapshot.getPlayers());
 
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
             entry.getValue().getPositions().clear();
@@ -324,7 +327,21 @@ public class MoveHandler {
         return board.get(randomRow, randomColumn);
     }
 
+    // TODO: Bessere Lösung finden um zu bestimmen ob ein Spielende im Baum erreicht
+    // wurde. Zum Beispiel durch eine
+    // Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug
+    // gefunden wurde. (evt. hasValidMove)
+    private boolean isGameOver() {
+        for (Player player : board.getPlayers().values()) {
+            if (!player.isDisqualified() && !getMoves(player.getId(), player.getPositions()).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
+        startTime = System.nanoTime();
         MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
         Board boardCopy = copyMoveHandler.getBoard();
         BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
@@ -337,16 +354,15 @@ public class MoveHandler {
         int alpha = Integer.MIN_VALUE;
         int beta = Integer.MAX_VALUE;
 
-        startTime = System.nanoTime();
-
-        totalNodes = 0;
+        totalNodes = 1;
         leafNodes = 0;
         interiorNodes = 1;
 
         for (BoardField move : validMoves) {
             copyMoveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), boardCopy, copyMoveHandler, copyEvaluator, alpha, beta, false);
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), boardCopy, copyMoveHandler,
+                    copyEvaluator, alpha, beta, false);
 
             copyMoveHandler.undoMove();
 
@@ -362,26 +378,18 @@ public class MoveHandler {
         return bestMove;
     }
 
-    // TODO: Bessere Lösung finden um zu bestimmen ob ein Spielende im Baum erreicht wurde. Zum Beispiel durch eine
-    //  Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug gefunden wurde. (evt. hasValidMove)
-    private boolean isGameOver() {
-        for (Player player : board.getPlayers().values()) {
-            if (!player.isDisqualified() && !getMoves(player.getId(), player.getPositions()).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private int minimaxRecursive(int depth, Player currentPlayer, Board board, MoveHandler moveHandler, BoardEvaluator boardEvaluator, int alpha, int beta, boolean isMaximizing) {
+    private int minimaxRecursive(int depth, Player currentPlayer, Board board, MoveHandler moveHandler,
+            BoardEvaluator boardEvaluator, int alpha, int beta, boolean isMaximizing) {
         totalNodes++;
         if (depth == 0 || isGameOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
 
-        if (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
-            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board, moveHandler, boardEvaluator, alpha, beta, isMaximizing);
+        if (currentPlayer.isDisqualified()
+                || moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
+            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board, moveHandler,
+                    boardEvaluator, alpha, beta, isMaximizing);
         }
         interiorNodes++;
 
@@ -419,18 +427,22 @@ public class MoveHandler {
     private void printStatistics() {
         long totalTimeNano = System.nanoTime() - startTime;
         double totalTimeMs = totalTimeNano / 1_000_000.0;
-        double timePerStateUs = totalTimeNano / (double) totalNodes / 1_000.0;
+
+        double timePerStateUs = (totalNodes == 0) ? 0 : totalTimeNano / (double) totalNodes / 1_000.0;
 
         double branchingFactor = (interiorNodes == 0) ? 0 : (totalNodes - 1.0) / interiorNodes;
-        //double branchingFactor = (interiorNodes == 0) ? 0 : (double) (totalNodes - leafNodes) / interiorNodes;
+        // double branchingFactor = (interiorNodes == 0) ? 0 : (double) (totalNodes -
+        // leafNodes) / interiorNodes;
 
+        System.out.println("");
         System.out.println("===== Minimax Statistics =====");
         System.out.printf("Total nodes: %d, Interior: %d, Leaf: %d\n",
                 totalNodes, interiorNodes, leafNodes);
         System.out.printf("Branching factor: %.3f\n", branchingFactor);
-        System.out.printf("Time per state: %.3f\n", timePerStateUs);
+        System.out.printf("Time per state (us): %.3f\n", timePerStateUs);
         System.out.printf("Total computation time (ms): %3f\n", totalTimeMs);
         System.out.println("==============================");
+        System.out.println("");
     }
 
     public int getTotalNodes() {
