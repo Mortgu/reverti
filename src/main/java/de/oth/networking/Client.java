@@ -8,6 +8,7 @@ import java.net.Socket;
 import de.oth.Main;
 import de.oth.board.*;
 import de.oth.move.MoveHandler;
+import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
 
@@ -148,6 +149,7 @@ public class Client {
 
             BoardField field = board.get(row, column);
 
+            field.getFieldProcessor().setMessageContent(move.getSpecialStoneType().getValue());
             Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()),
                     move.getSpecialStoneType().getValue());
 

@@ -25,15 +25,15 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-        Client client = new Client(ip, port);
+         Client client = new Client(ip, port);
         client.listening();
 //*/
-        /*String mapString = "2\n" +
+       /*  String mapString = "2\n" +
                 "0\n" +
                 "1 0\n" +
                 "11 13\n" +
-                "i c 0 0 0 0 0 0 - - - - - \n" +
-                "c i 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+                "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
                 "0 0 b 0 0 0 0 0 - - - - - \n" +
                 "0 0 0 i 2 0 2 0 - - - - - \n" +
                 "0 0 0 2 2 2 2 0 - - - - - \n" +
