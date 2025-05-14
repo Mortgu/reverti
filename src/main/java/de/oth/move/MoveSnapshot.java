@@ -52,6 +52,29 @@ public class MoveSnapshot {
         }
     }
 
+    public void setAffectedPlayers(HashMap<Integer, Player> allPlayers, HashSet<Integer> affectedPlayerIds) {
+        this.players = new HashMap<>();
+
+        for (int playerId : affectedPlayerIds) {
+            Player original = allPlayers.get(playerId);
+
+            if (original != null) {
+                Player playerCopy = new Player(original.getId());
+
+                playerCopy.setOverrideStoneCount(original.getOverrideStoneCount());
+                playerCopy.setBombStoneCount(original.getBombStoneCount());
+
+                //playerCopy.getPositions().addAll(original.getPositions());
+
+                for (BoardField position : original.getPositions()) {
+                    playerCopy.addPosition(new BoardField(position));
+                }
+
+                this.players.put(playerId, playerCopy);
+            }
+        }
+    }
+
     public HashMap<Integer, Player> getPlayers() {
         return players;
     }

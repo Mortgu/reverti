@@ -103,7 +103,8 @@ public class BoardField {
 
     @Override
     public int hashCode() {
-        return Objects.hash(row, column);
+        // -> Objects.hash(row, column); ineffizent? 1,550 ms
+        return 31 * row + column;
     }
 
     public BoardField(int row, int column) {
