@@ -391,6 +391,7 @@ public class MoveHandler {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
+        // isGameOver sollte eigener Fall sein
 
         if (currentPlayer.isDisqualified()
                 || moveHandler.getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
@@ -426,7 +427,7 @@ public class MoveHandler {
                 beta = Math.min(beta, extremeEval);
             }
 
-            if (beta <= alpha) {
+            if ((beta <= alpha) && Main.getArguments().get("-ab") != null) {
                 break;
             }
         }

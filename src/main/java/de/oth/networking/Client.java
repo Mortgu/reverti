@@ -153,7 +153,9 @@ public class Client {
             Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()),
                     move.getSpecialStoneType().getValue());
 
-            // board.print();
+            System.out.println("");
+            System.out.println("Enemy Move:");
+            board.print();
         }
     }
 
@@ -240,7 +242,7 @@ public class Client {
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
 
-        System.out.println("[Client] Board after move " + chosenMove + " was executed: ");
+        System.out.println("[Client] Board after own move " + chosenMove + " was executed: ");
         System.out.println("");
         board.print();
         System.out.println("");

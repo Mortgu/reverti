@@ -25,61 +25,70 @@ public class Main {
         String ip = arguments.getOrDefault("-h", "localhost");
         int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
 
-         Client client = new Client(ip, port);
+        Client client = new Client(ip, port);
         client.listening();
-//*/
-       /*  String mapString = "2\n" +
-                "0\n" +
-                "1 0\n" +
-                "11 13\n" +
-                "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
-                "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
-                "0 0 b 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 i 2 0 2 0 - - - - - \n" +
-                "0 0 0 2 2 2 2 0 - - - - - \n" +
-                "0 0 0 0 0 1 2 2 2 0 0 0 0 \n" +
-                "0 0 0 0 0 2 1 2 0 0 0 0 0 \n" +
-                "- - - - - - 2 1 2 b 0 0 0 \n" +
-                "- - - - - - 0 2 1 0 b 0 0 \n" +
-                "- - - - - - 0 0 0 0 0 i c \n" +
-                "- - - - - - 0 0 0 0 0 c i\n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0";
-
-        boardManager = new BoardManager(mapString, 1);
-        boardEvaluator = new BoardEvaluator(boardManager.getBoard());
-
-        moveHandler = new MoveHandler(boardManager);
-
-        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
-
-        HashSet<BoardField> validMoves = moveHandler.getMoves(boardManager.getPlayerPlayingAs(),
-                player.getPositions());
-
-        boardManager.getBoard().print();
-        System.out.println("Valid moves: " + validMoves);
-        System.out.println("Overrides: " + player.getOverrideStoneCount());
-        System.out.println("Current positions: " + player.getPositions());
-        System.out.println("Player 2 positions: " + boardManager.getBoard().getPlayer(2).getPositions());
-
-        BoardField result = moveHandler.minimax(3, player, moveHandler);
-
-        moveHandler.move(boardManager.getBoard().get(3, 3), player, 20);
-
-        boardManager.getBoard().print();
-        System.out.println("Current positions: " + player.getPositions());
-        System.out.println("Player 2 positions: " + boardManager.getBoard().getPlayer(2).getPositions());
-
-        moveHandler.undoMove();
-        boardManager.getBoard().print();
-        System.out.println("Current positions: " + player.getPositions());
-        System.out.println("Player 2 positions: " + boardManager.getBoard().getPlayer(2).getPositions());
-
-        for (Map.Entry<Integer, Player> entry : boardManager.getBoard().getPlayers().entrySet()) {
-            System.out.println("Player " + entry.getKey() + " has " + entry.getValue().getOverrideStoneCount() + " Overrides!");
-        }//*/
+        // */
+        /*
+         * String mapString = "2\n" +
+         * "0\n" +
+         * "1 0\n" +
+         * "11 13\n" +
+         * "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+         * "0 0 0 0 0 - - - - - 0 0 0 0 0 \n" +
+         * "0 0 b 0 0 0 0 0 - - - - - \n" +
+         * "0 0 0 i 2 0 2 0 - - - - - \n" +
+         * "0 0 0 2 2 2 2 0 - - - - - \n" +
+         * "0 0 0 0 0 1 2 2 2 0 0 0 0 \n" +
+         * "0 0 0 0 0 2 1 2 0 0 0 0 0 \n" +
+         * "- - - - - - 2 1 2 b 0 0 0 \n" +
+         * "- - - - - - 0 2 1 0 b 0 0 \n" +
+         * "- - - - - - 0 0 0 0 0 i c \n" +
+         * "- - - - - - 0 0 0 0 0 c i\n" +
+         * "7 4 2 <-> 8 5 0\n" +
+         * "5 6 4 <-> 6 7 6\n" +
+         * "4 6 4 <-> 6 8 6\n" +
+         * "7 3 2 <-> 9 5 0";
+         * 
+         * boardManager = new BoardManager(mapString, 1);
+         * boardEvaluator = new BoardEvaluator(boardManager.getBoard());
+         * 
+         * moveHandler = new MoveHandler(boardManager);
+         * 
+         * Player player =
+         * boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
+         * 
+         * HashSet<BoardField> validMoves =
+         * moveHandler.getMoves(boardManager.getPlayerPlayingAs(),
+         * player.getPositions());
+         * 
+         * boardManager.getBoard().print();
+         * System.out.println("Valid moves: " + validMoves);
+         * System.out.println("Overrides: " + player.getOverrideStoneCount());
+         * System.out.println("Current positions: " + player.getPositions());
+         * System.out.println("Player 2 positions: " +
+         * boardManager.getBoard().getPlayer(2).getPositions());
+         * 
+         * BoardField result = moveHandler.minimax(3, player, moveHandler);
+         * 
+         * moveHandler.move(boardManager.getBoard().get(3, 3), player, 20);
+         * 
+         * boardManager.getBoard().print();
+         * System.out.println("Current positions: " + player.getPositions());
+         * System.out.println("Player 2 positions: " +
+         * boardManager.getBoard().getPlayer(2).getPositions());
+         * 
+         * moveHandler.undoMove();
+         * boardManager.getBoard().print();
+         * System.out.println("Current positions: " + player.getPositions());
+         * System.out.println("Player 2 positions: " +
+         * boardManager.getBoard().getPlayer(2).getPositions());
+         * 
+         * for (Map.Entry<Integer, Player> entry :
+         * boardManager.getBoard().getPlayers().entrySet()) {
+         * System.out.println("Player " + entry.getKey() + " has " +
+         * entry.getValue().getOverrideStoneCount() + " Overrides!");
+         * }//
+         */
     }
 
     public static HashMap<String, String> parseProgrammOption(String[] args) {
