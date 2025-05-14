@@ -296,6 +296,7 @@ public class MoveHandler {
                 board.getPlayer(entry.getKey()).addPosition(position);
             }
             board.getPlayer(entry.getKey()).setOverrideStoneCount(entry.getValue().getOverrideStoneCount());
+            board.getPlayer(entry.getKey()).setBombStoneCount(entry.getValue().getBombStoneCount());
         }
 
     }
@@ -359,13 +360,14 @@ public class MoveHandler {
         interiorNodes = 1;
 
         for (BoardField move : validMoves) {
-            //MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
-            //Board boardCopy = copyMoveHandler.getBoard();
-            //BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
+            // MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
+            // Board boardCopy = copyMoveHandler.getBoard();
+            // BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
 
             moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler.getBoard(), moveHandler,
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler.getBoard(),
+                    moveHandler,
                     Main.getBoardEvaluator(), alpha, beta, false);
 
             moveHandler.undoMove();
@@ -402,9 +404,9 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
-            //MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
-            //Board boardCopy = copyMoveHandler.getBoard();
-            //BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
+            // MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
+            // Board boardCopy = copyMoveHandler.getBoard();
+            // BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
 
             moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
 
