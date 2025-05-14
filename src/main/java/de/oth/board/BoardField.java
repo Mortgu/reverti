@@ -242,6 +242,10 @@ public class BoardField {
         this.score = score;
     }
 
+    public void addToScore(int value) {
+        this.score += value;
+    }
+
     public FieldProcessor getFieldProcessor() {
         return fieldProcessor;
     }

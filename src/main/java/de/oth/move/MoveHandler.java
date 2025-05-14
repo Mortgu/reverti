@@ -8,6 +8,7 @@ import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * The 'MoveHandler' class manages player moves on the game board. It provides
@@ -78,7 +79,6 @@ public class MoveHandler {
                 }
 
                 int count = 0;
-                int accumulatedScore = 0;
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
                     if (board.getPlayers().get(player).hasOverrideStones() && count > 0) {
@@ -96,21 +96,20 @@ public class MoveHandler {
                     }
 
                     count++;
-                    accumulatedScore += neighbour.getScore();
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
                 if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
                         && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
-                    //updateCapturePotential(neighbour, count);
-                    neighbour.setScore(accumulatedScore);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    //updateCapturePotential(neighbour, count);
-                    neighbour.setScore(accumulatedScore);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
             }
         }
@@ -365,6 +364,13 @@ public class MoveHandler {
         undoStack.clear();
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
+        //long startTime = System.nanoTime();
+        // TODO: Schauen wie lange das sortieren braucht, besonders bei großen karten mit überschreibsteinen
+        List<BoardField> sortedMoves = validMoves.stream()
+                .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
+                .toList();
+        //long duration = System.nanoTime() - startTime;
+        //System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
@@ -378,7 +384,7 @@ public class MoveHandler {
 
         boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
 
-        for (BoardField move : validMoves) {
+        for (BoardField move : sortedMoves) {
             // MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
             // Board boardCopy = copyMoveHandler.getBoard();
             // BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
@@ -453,7 +459,7 @@ public class MoveHandler {
                 beta = Math.min(beta, extremeEval);
             }
 
-            if ((beta <= alpha) && Main.getArguments().get("-ab") != null) {
+            if ((beta <= alpha)) {
                 break;
             }
         }

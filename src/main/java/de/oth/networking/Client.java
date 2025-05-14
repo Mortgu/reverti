@@ -247,7 +247,7 @@ public class Client {
 
         //System.out.println("[Client] Board after own move " + chosenMove + " was executed: ");
         System.out.println(" ");
-        board.print();
+        //board.print();
         System.out.println(" ");
         System.out.println("[Client] Player positions: " + player.getPositions());
         System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
@@ -264,25 +264,29 @@ public class Client {
 
         Player player = board.getPlayer(boardManager.getPlayerPlayingAs());
 
-        if (player.getBombStoneCount() > 0) {
-            System.out.println("[Client] Throwing Bomb!");
-
-            BoardField randomBombPosition = Main.getMoveHandler().getRandomBombPosition();
-            System.out.println("[Client] Player " + player.getId() + " throwing bomb on (x, y) = "
-                    + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
-
-            // Sending message to server.
-            Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-            answer.setMoveAnswer(randomBombPosition);
-            answer.send(output);
-
-            Main.getMoveHandler().throwBomb(randomBombPosition);
-
-            player.decreaseBombCount();
-        } else {
+        if (player.getBombStoneCount() <= 0) {
             System.out.println("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
-            //System.out.println("[Client] No bombs left to throw! Game has ended! bye.");
-            //stop();
+            System.out.println("[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+
+            throwBomb();
+        } else {
+            throwBomb();
+            player.decreaseBombCount();
         }
+    }
+
+    private void throwBomb() {
+        BoardField randomBombPosition = Main.getMoveHandler().getRandomBombPosition();
+        // Keinen CHOICE oder BONUS senden -> sonst disqualifiziert. TODO: Reicht es hier das auf 0 zu setzen??
+        randomBombPosition.getFieldProcessor().setMessageContent(0);
+
+        System.out.println("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
+
+        // Sending message to server.
+        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+        answer.setMoveAnswer(randomBombPosition);
+        answer.send(output);
+
+        Main.getMoveHandler().throwBomb(randomBombPosition);
     }
 }
