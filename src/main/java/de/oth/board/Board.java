@@ -47,12 +47,6 @@ public class Board {
      * @param board The board to copy.
      */
     public Board(Board board) {
-        this.players = new HashMap<>();
-
-        for (Map.Entry<Integer, Player> player : board.getPlayers().entrySet()) {
-            this.players.put(player.getKey(), new Player(player.getValue()));
-        }
-
         this.width = board.getWidth();
         this.height = board.getHeight();
 
@@ -64,10 +58,15 @@ public class Board {
             }
         }
 
-        this.players = board.getPlayers();
         this.bombCount = board.getBombCount();
         this.bombStrength = board.getBombStrength();
         this.playerCount = board.getPlayerCount();
+
+        this.players = new HashMap<>();
+
+        for (Map.Entry<Integer, Player> player : board.getPlayers().entrySet()) {
+            this.players.put(player.getKey(), new Player(player.getValue()));
+        }
     }
 
     /**
@@ -104,36 +103,10 @@ public class Board {
      * Prints the board to the console, including player positions and field states.
      */
     public void print() {
-        // Print column numbers
-        System.out.println();
-        System.out.print("   ");
-        for (int column = 0; column < map[0].length; column++) {
-            System.out.printf("%1d ", column);
-        }
-        System.out.println();
-
         for (int row = 0; row < map.length; row++) {
-            // Print row number
-            System.out.printf("%2d  ", (row));
             for (int column = 0; column < map[0].length; column++) {
                 char character = map[row][column].getCharacter();
-                if (character == '1')
-                    System.out.printf(TerminalColors.ANSI_RED + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '2')
-                    System.out.printf(TerminalColors.ANSI_BLUE + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '3')
-                    System.out.printf(TerminalColors.ANSI_GREEN + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '4')
-                    System.out.printf(TerminalColors.ANSI_PURPLE + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '5')
-                    System.out.printf(TerminalColors.ANSI_PURPLE + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '6')
-                    System.out.printf(TerminalColors.ANSI_PURPLE + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '7')
-                    System.out.printf(TerminalColors.ANSI_PURPLE + "%1c " + TerminalColors.ANSI_RESET, character);
-                else if (character == '8')
-                    System.out.printf(TerminalColors.ANSI_PURPLE + "%1c " + TerminalColors.ANSI_RESET, character);
-                else System.out.printf("%1c ", character);
+                System.out.print(character + " ");
             }
             System.out.println();
         }

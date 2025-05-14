@@ -153,9 +153,9 @@ public class Client {
             Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()),
                     move.getSpecialStoneType().getValue());
 
-            System.out.println("");
-            System.out.println("Enemy Move:");
-            board.print();
+            //System.out.println("");
+            //System.out.println("Enemy Move:");
+            //board.print();
         }
     }
 
@@ -171,10 +171,13 @@ public class Client {
         BoardManager boardManager = Main.getBoardManager();
         Board board = boardManager.getBoard();
 
-        running = false;
-
         board.getPlayer(message.getPlayerID()).setDisqualified(true);
         board.getPlayer(message.getPlayerID()).getPositions().clear();
+
+        if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
+            System.out.println("[Client] We got disqualified! :(");
+            running = false;
+        }
     }
 
     public void receiveFirstPhaseEnding() {
@@ -216,6 +219,8 @@ public class Client {
         // moveHandler.getMoves(player.getId(), player.getPositions()));
         // System.out.println("[Client] Player positions: " + player.getPositions());
         BoardField chosenMove = moveHandler.minimax(depth, player, moveHandler);
+        moveHandler.getUndoStack().clear();
+
         // BoardField chosenMove =
         // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
         // player.getPositions()));
@@ -228,8 +233,6 @@ public class Client {
             System.exit(1);
         }
 
-        System.out.println("[Client] Board before move " + chosenMove + " was executed: ");
-        // board.print();
         System.out.println("[Client] Player positions: " + player.getPositions());
         System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
                 + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
@@ -242,10 +245,10 @@ public class Client {
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
 
-        System.out.println("[Client] Board after own move " + chosenMove + " was executed: ");
-        System.out.println("");
+        //System.out.println("[Client] Board after own move " + chosenMove + " was executed: ");
+        System.out.println(" ");
         board.print();
-        System.out.println("");
+        System.out.println(" ");
         System.out.println("[Client] Player positions: " + player.getPositions());
         System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
                 + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
@@ -277,8 +280,9 @@ public class Client {
 
             player.decreaseBombCount();
         } else {
-            System.out.println("[Client] No bombs left to throw! Game has ended! bye.");
-            stop();
+            System.out.println("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
+            //System.out.println("[Client] No bombs left to throw! Game has ended! bye.");
+            //stop();
         }
     }
 }

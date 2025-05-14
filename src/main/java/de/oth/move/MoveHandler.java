@@ -103,13 +103,13 @@ public class MoveHandler {
                 if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
                         && neighbour.isFieldOfPlayer(player)) {
                     moves.add(neighbour);
-                    updateCapturePotential(neighbour, count);
+                    //updateCapturePotential(neighbour, count);
                     neighbour.setScore(accumulatedScore);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    updateCapturePotential(neighbour, count);
+                    //updateCapturePotential(neighbour, count);
                     neighbour.setScore(accumulatedScore);
                 }
             }
@@ -195,8 +195,11 @@ public class MoveHandler {
         // snapshot.setField(field);
 
         // Save all players
-        // TODO: Optimize so that only affected players are saved.
+        // TODO: Optimize so that only affected players are saved. BRAUCH 2,730 ms zum executen
         snapshot.setPlayers(board.getPlayers());
+
+        //HashSet<Integer> affectedPlayers = new HashSet<>();
+        //affectedPlayers.add(player.getId()); // Spieler der den Zug gemacht hat
 
         // Schließt auch expansions steine ein
         if (field.isAFieldOfAPlayer()) {
@@ -236,6 +239,9 @@ public class MoveHandler {
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
                 board.getPlayer(previousOwner).removePosition(enclosedField);
+
+                // Betroffenen Spieler in der 'affectedPlayers' liste speichern
+                //affectedPlayers.add(previousOwner);
             }
 
             // Feld setzen
@@ -244,6 +250,9 @@ public class MoveHandler {
             // Position hinzufügen
             player.addPositions(enclosedFields);
         }
+
+        // Nur betroffene Spieler Kopieren
+        //snapshot.setAffectedPlayers(board.getPlayers(), affectedPlayers);
 
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
@@ -299,6 +308,14 @@ public class MoveHandler {
             board.getPlayer(entry.getKey()).setBombStoneCount(entry.getValue().getBombStoneCount());
         }
 
+        /*for (Map.Entry<Integer, Player> entry : snapshot.getPlayers().entrySet()) {
+            Player currentPlayer = board.getPlayer(entry.getKey());
+            currentPlayer.getPositions().clear();
+            currentPlayer.getPositions().addAll(entry.getValue().getPositions());
+
+            currentPlayer.setOverrideStoneCount(entry.getValue().getOverrideStoneCount());
+            currentPlayer.setBombStoneCount(entry.getValue().getBombStoneCount());
+        }*/
     }
 
     /**
@@ -525,5 +542,9 @@ public class MoveHandler {
 
     public Board getBoard() {
         return board;
+    }
+
+    public Stack<MoveSnapshot> getUndoStack() {
+        return undoStack;
     }
 }
