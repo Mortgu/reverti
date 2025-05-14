@@ -280,7 +280,7 @@ public class MoveHandler {
         // Undo enclosed
         // snapshot.getEnclosedPreviousOwners().forEach(board::set);
         snapshot.getEnclosedPreviousOwners().forEach((field) -> {
-            board.set(field.getRow(), field.getColumn(), field);
+            board.set(field);
         });
 
         // Undo Players
@@ -294,6 +294,7 @@ public class MoveHandler {
             for (BoardField position : entry.getValue().getPositions()) {
                 board.getPlayer(entry.getKey()).addPosition(position);
             }
+            board.getPlayer(entry.getKey()).setOverrideStoneCount(entry.getValue().getOverrideStoneCount());
         }
 
     }
@@ -342,9 +343,7 @@ public class MoveHandler {
 
     public BoardField minimax(int depth, Player player, MoveHandler moveHandler) {
         startTime = System.nanoTime();
-        MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
-        Board boardCopy = copyMoveHandler.getBoard();
-        BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
+        undoStack.clear();
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player.getId(), player.getPositions());
 
@@ -359,12 +358,16 @@ public class MoveHandler {
         interiorNodes = 1;
 
         for (BoardField move : validMoves) {
-            copyMoveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+            //MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
+            //Board boardCopy = copyMoveHandler.getBoard();
+            //BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
 
-            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), boardCopy, copyMoveHandler,
-                    copyEvaluator, alpha, beta, false);
+            moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-            copyMoveHandler.undoMove();
+            int result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), moveHandler.getBoard(), moveHandler,
+                    Main.getBoardEvaluator(), alpha, beta, false);
+
+            moveHandler.undoMove();
 
             if (result > bestScore) {
                 bestScore = result;
@@ -398,10 +401,14 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
+            //MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
+            //Board boardCopy = copyMoveHandler.getBoard();
+            //BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
+
             moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-            boolean nextIsMaximizing = nextPlayer.equals(boardManager.getPlayerPlayingAs());
+            boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
 
             int result = minimaxRecursive(depth - 1, nextPlayer,
                     board, moveHandler, boardEvaluator, alpha, beta, nextIsMaximizing);
