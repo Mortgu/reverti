@@ -23,6 +23,7 @@ public class MoveHandler {
     private int totalNodes = 0;
     private int interiorNodes = 0;
     private int leafNodes = 0;
+    private int totalMoves = 0;
 
     private long startTime;
 
@@ -436,6 +437,7 @@ public class MoveHandler {
 
         System.out.println("");
         System.out.println("===== Minimax Statistics =====");
+        System.out.println("Move " + ++totalMoves);
         System.out.printf("Total nodes: %d, Interior: %d, Leaf: %d\n",
                 totalNodes, interiorNodes, leafNodes);
         System.out.printf("Branching factor: %.3f\n", branchingFactor);
