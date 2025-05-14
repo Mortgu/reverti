@@ -1,5 +1,7 @@
 package de.oth.board;
 
+import de.oth.utils.TerminalColors;
+
 public class BoardEvaluator {
 
     private final Board board;

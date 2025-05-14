@@ -1,4 +1,4 @@
-package de.oth.board;
+package de.oth.utils;
 
 /**
  * This Class is only for colored system outputs.

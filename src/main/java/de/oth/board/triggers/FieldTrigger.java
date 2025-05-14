@@ -2,6 +2,7 @@ package de.oth.board.triggers;
 
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.Player;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,18 +13,6 @@ import java.util.HashSet;
  * targeted execution for specific player interactions.
  */
 public class FieldTrigger {
-
-    /**
-     * Executes a general action on the board triggered by a specific player.
-     *
-     * @param boardManager the '{@link de.oth.board.BoardManager BoardManager}' instance managing the current game board
-     * @param executor the identifier of the player triggering the action
-     * @return a 'HashMap' where the key is the player identifier and the value is a
-     *         'HashSet' of '{@link de.oth.board.BoardField BoardField}' objects affected by the action
-     */
-    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor) {
-        return new HashMap<>();
-    }
 
     /**
      * Executes a targeted action on the board triggered by a specific player, affecting
@@ -39,7 +28,7 @@ public class FieldTrigger {
      * @return a 'HashMap' where the key is the player identifier and the value is a
      *         'HashSet' of '{@link de.oth.board.BoardField BoardField}' objects affected by the action
      */
-    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor, int target) {
+    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor, int payload) {
         return new HashMap<>();
     }
 }

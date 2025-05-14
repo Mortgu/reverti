@@ -2,6 +2,7 @@ package de.oth.board.triggers;
 
 import de.oth.board.BoardField;
 import de.oth.board.BoardManager;
+import de.oth.board.Player;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -9,11 +10,11 @@ import java.util.HashSet;
 public class BonusField extends FieldTrigger {
 
     @Override
-    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, int executor, int target) {
-        if (target == 20) {
-            boardManager.getBoard().getPlayer(executor).increaseBombCount();
-        } else if (target == 21) {
-            boardManager.getBoard().getPlayer(executor).increaseOverrideStoneCount();
+    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor, int payload) {
+        if (payload == 20) {
+            executor.increaseBombCount();
+        } else if (payload == 21) {
+            executor.increaseOverrideStoneCount();
         }
 
         return new HashMap<>();

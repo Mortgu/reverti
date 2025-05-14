@@ -1,8 +1,8 @@
 package de.oth.board;
 
 import de.oth.Main;
+import de.oth.utils.TerminalColors;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -69,15 +69,6 @@ public class Board {
         this.bombStrength = board.getBombStrength();
         this.playerCount = board.getPlayerCount();
     }
-
-    /*public int getPlayerById(int id) {
-        for (Player p : playerPositions.keySet()) {
-            if (p.getId() == id) {
-                return p;
-            }
-        }
-        return null;
-    }*
 
     /**
      * Adds a player's position to the board.
@@ -198,6 +189,14 @@ public class Board {
     public void set(BoardField field) {
         // ??? Nicht die übergebene reference setzen, sondern bestehendes feld aktualisieren
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
+    }
+
+    /*public void set(BoardField field) {
+        map[field.getRow()][field.getColumn()] = field;
+    }*/
+
+    public void set(int row, int column, BoardField field) {
+        map[row][column] = field;
     }
 
     /**
