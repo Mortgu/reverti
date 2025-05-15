@@ -2,10 +2,12 @@ package de.oth.board;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Represents a game board consisting of fields, players, and game-related properties.
+ * Represents a game board consisting of fields, players, and game-related
+ * properties.
  */
 public class Board {
 
@@ -71,8 +73,8 @@ public class Board {
     /**
      * Adds a player's position to the board.
      *
-     * @param player    The player identifier.
-     * @param position  The position to add.
+     * @param player   The player identifier.
+     * @param position The position to add.
      */
     public void addPlayerPosition(int player, BoardField position) {
         this.players.get(player).getPositions().add(position);
@@ -139,7 +141,8 @@ public class Board {
      * @return The field at the specified position, or null if out of bounds.
      */
     public BoardField get(int row, int column) {
-        if (!inBounds(row, column)) return null;
+        if (!inBounds(row, column))
+            return null;
         return map[row][column];
     }
 
@@ -159,13 +162,16 @@ public class Board {
      * @param field The field to update.
      */
     public void set(BoardField field) {
-        // ??? Nicht die übergebene reference setzen, sondern bestehendes feld aktualisieren
+        // ??? Nicht die übergebene reference setzen, sondern bestehendes feld
+        // aktualisieren
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
     }
 
-    /*public void set(BoardField field) {
-        map[field.getRow()][field.getColumn()] = field;
-    }*/
+    /*
+     * public void set(BoardField field) {
+     * map[field.getRow()][field.getColumn()] = field;
+     * }
+     */
 
     public void set(int row, int column, BoardField field) {
         map[row][column] = field;
@@ -181,7 +187,6 @@ public class Board {
     public boolean inBounds(int row, int column) {
         return column >= 0 && column < width && row >= 0 && row < height;
     }
-
 
     /**
      * Gets the board's map of fields.
@@ -232,6 +237,13 @@ public class Board {
         }
 
         return nextPlayer;
+    }
+
+    public Player[] getActivePlayersAsArray() {
+        return players.values().stream()
+                .filter(player -> !player.isDisqualified())
+                .toArray(Player[]::new);
+
     }
 
     public HashMap<Integer, Player> getPlayers() {

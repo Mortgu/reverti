@@ -113,7 +113,6 @@ public class MoveHandler {
                 }
             }
         }
-
         if (board.getPlayers().get(player).hasOverrideStones()) {
             moves.addAll(board.getPositionsOf(9));
         }
@@ -349,6 +348,61 @@ public class MoveHandler {
         return true;
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    public boolean GameIsOver() {
+        Player[] activePlayers = board.getActivePlayersAsArray();
+        for (Player player : activePlayers) {
+            if (player.getOverrideStoneCount() > 0) {
+                return false;
+                // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
+            }
+        }
+
+        for (Player player : activePlayers) {
+            HashSet<BoardField> positions = player.getPositions();
+
+            // aaaaa
+
+            for (BoardField position : positions) {
+                for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                    DirectionPair directionPair = entry.getKey();
+                    int direction = directionPair.getOutDir();
+                    BoardField neighbour = position.getNeighbour(direction);
+
+                    if (boardManager.hasTransition(position.getRow(), position.getColumn(),
+                            directionPair.getOutDir())) {
+                        direction = directionPair.getInDir();
+                    }
+                    int count = 0;
+                    while (neighbour != null && neighbour.isEnemyOf(player.getId())) {
+                        if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                            DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                    neighbour.getNeighbour(direction));
+                            neighbour = neighbour.getNeighbour(direction);
+                            if (dirPair != null)
+                                direction = dirPair.getInDir();
+                            count++;
+                            continue;
+                        }
+                        count++;
+                        neighbour = neighbour.getNeighbour(direction);
+                    }
+                    if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                        return false;
+
+                    }
+                }
+            }
+            // bbbbbb
+
+        }
+
+        return true;
+    }
+
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     public BoardField minimax(int depth, Player player) {
         startTime = System.nanoTime();
         undoStack.clear();
@@ -405,7 +459,8 @@ public class MoveHandler {
         return bestMove;
     }
 
-    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing) {
+    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
+            boolean isMaximizing) {
         totalNodes++;
         if (depth == 0 || isGameOver()) {
             leafNodes++;
@@ -415,7 +470,8 @@ public class MoveHandler {
 
         if (currentPlayer.isDisqualified()
                 || getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing);
+            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
+                    isMaximizing);
         }
         interiorNodes++;
 
