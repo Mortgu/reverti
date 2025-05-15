@@ -5,7 +5,6 @@ import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class BoardField {
 
