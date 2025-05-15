@@ -141,6 +141,11 @@ public class BoardField {
                 isFieldProcessor(FieldProcessor.EXPANSION);
     }
 
+    public boolean isEnemyOf(Player player) {
+        return (isFieldProcessor(FieldProcessor.PLAYER) && Character.getNumericValue(character) != player.getId())
+                || isFieldProcessor(FieldProcessor.EXPANSION);
+    }
+
     public HashMap<DirectionPair, BoardField> getNeighbours() {
         return neighbours;
     }
@@ -211,6 +216,10 @@ public class BoardField {
 
     public boolean isFieldProcessor(FieldProcessor fieldProcessor) {
         return this.fieldProcessor == fieldProcessor;
+    }
+
+    public boolean isFieldState(FieldState state) {
+        return this.fieldProcessor.isFieldState(state);
     }
 
     public char getCharacter() {

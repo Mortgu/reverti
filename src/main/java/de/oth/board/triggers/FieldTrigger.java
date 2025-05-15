@@ -24,7 +24,7 @@ public class FieldTrigger {
      *
      * @param boardManager the '{@link de.oth.board.BoardManager BoardManager}' instance managing the current game board
      * @param executor the identifier of the player triggering the action
-     * @param target the identifier of the target player affected by the action
+     * @param payload the identifier of the target player affected by the action
      * @return a 'HashMap' where the key is the player identifier and the value is a
      *         'HashSet' of '{@link de.oth.board.BoardField BoardField}' objects affected by the action
      */
