@@ -362,8 +362,6 @@ public class MoveHandler {
         for (Player player : activePlayers) {
             HashSet<BoardField> positions = player.getPositions();
 
-            // aaaaa
-
             for (BoardField position : positions) {
                 for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                     DirectionPair directionPair = entry.getKey();
@@ -374,30 +372,33 @@ public class MoveHandler {
                             directionPair.getOutDir())) {
                         direction = directionPair.getInDir();
                     }
-                    int count = 0;
-                    while (neighbour != null && neighbour.isEnemyOf(player.getId())) {
+                    boolean hasEnemy = false;
+
+                    while (neighbour != null) {
+                        if (neighbour.isEnemyOf(player.getId())) {
+                            hasEnemy = true; // angrenzender ist Gegner
+                        } else if (hasEnemy && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                            return false; // valid move gefunden
+                        } else {
+                            break; // kein Zug in die Richtung
+                        }
+
                         if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
                             DirectionPair dirPair = neighbour.getDirectionPair(direction,
                                     neighbour.getNeighbour(direction));
                             neighbour = neighbour.getNeighbour(direction);
-                            if (dirPair != null)
+                            if (dirPair != null) {
                                 direction = dirPair.getInDir();
-                            count++;
-                            continue;
+                            }
+                        } else {
+                            neighbour = neighbour.getNeighbour(direction);
                         }
-                        count++;
-                        neighbour = neighbour.getNeighbour(direction);
-                    }
-                    if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
-                        return false;
-
                     }
                 }
+
             }
-            // bbbbbb
 
         }
-
         return true;
     }
 
@@ -462,7 +463,7 @@ public class MoveHandler {
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
             boolean isMaximizing) {
         totalNodes++;
-        if (depth == 0 || isGameOver()) {
+        if (depth == 0 || GameIsOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
@@ -512,7 +513,7 @@ public class MoveHandler {
 
     private int minimaxRecursive(int depth, Player currentPlayer, Board board, boolean isMaximizing) {
         totalNodes++;
-        if (depth == 0 || isGameOver()) {
+        if (depth == 0 || GameIsOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
