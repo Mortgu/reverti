@@ -1,8 +1,5 @@
 package de.oth.board;
 
-import de.oth.Main;
-import de.oth.utils.TerminalColors;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -17,6 +14,8 @@ public class Board {
 
     private int playerCount;
     private int bombCount, bombStrength;
+
+    // private BoardManager boardManager;
 
     private HashMap<Integer, Player> players;
 
@@ -224,12 +223,12 @@ public class Board {
     }
 
     public Player getNextNotDisqualified(Player player) {
-        int nextId = (player.getId() % Main.getBoardManager().getBoard().getPlayerCount()) + 1;
-        Player nextPlayer = Main.getBoardManager().getBoard().getPlayer(nextId);
+        int nextId = (player.getId() % getPlayerCount()) + 1;
+        Player nextPlayer = getPlayer(nextId);
 
         while (nextPlayer.isDisqualified()) {
-            nextId = (nextPlayer.getId() % Main.getBoardManager().getBoard().getPlayerCount()) + 1;
-            nextPlayer = Main.getBoardManager().getBoard().getPlayer(nextId);
+            nextId = (nextPlayer.getId() % getPlayerCount()) + 1;
+            nextPlayer = getPlayer(nextId);
         }
 
         return nextPlayer;

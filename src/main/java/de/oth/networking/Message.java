@@ -3,9 +3,6 @@ package de.oth.networking;
 import de.oth.board.BoardField;
 import de.oth.networking.Move.SpecialStoneType;
 
-import java.io.IOException;
-import java.io.OutputStream;
-
 public class Message {
     public enum MessageType {
         GROUP_NUMBER(1),
@@ -221,14 +218,5 @@ public class Message {
         content[3] = extractByteFromInt(y, 3);
 
         content[4] = extractByteFromInt(field.getFieldProcessor().getMessageContent(), 3);
-    }
-
-    public void send(OutputStream output) {
-        try {
-            output.write(this.toByteArray());
-        } catch (IOException e) {
-            System.err.println("[Client] Failed to send message to server with error: " + e.getMessage());
-            System.exit(1);
-        }
     }
 }

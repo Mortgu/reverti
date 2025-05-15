@@ -5,12 +5,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 
-import de.oth.Main;
 import de.oth.board.*;
 import de.oth.move.MoveHandler;
-import de.oth.utils.BoardUtilities;
-
-import java.util.HashSet;
 
 public class Client {
 
@@ -27,23 +23,34 @@ public class Client {
     private String boardString;
     private boolean running;
 
-    public Client(String ip, int port) {
+    private BoardManager boardManager;
+    private MoveHandler moveHandler;
+
+    private boolean moveSorting, alphaBetaEnabled;
+
+    public Client(boolean moveSorting, boolean alphaBetaEnabled) {
+        this.moveSorting = moveSorting;
+        this.alphaBetaEnabled = alphaBetaEnabled;
+        this.currentPhase = GamePhase.PLAYING;
+        this.running = true;
+    }
+
+    public void connect(String IP, int port) {
         try {
-            socket = new Socket(ip, port);
+            socket = new Socket(IP, port);
             System.out.println("[Client] Client connected successfully!");
 
             output = socket.getOutputStream();
             input = socket.getInputStream();
-            currentPhase = GamePhase.PLAYING;
-            running = true;
 
-            new Message(Message.MessageType.GROUP_NUMBER).setGroupNumber(3)
-                    .send(output);
+            Message groupMessage = new Message(Message.MessageType.GROUP_NUMBER).setGroupNumber(3);
+            sendMessage(groupMessage);
 
         } catch (IOException e) {
             System.err.println("[Client] Failed to connect to server with error: " + e);
             System.exit(0);
         }
+
     }
 
     public void stop() {
@@ -117,15 +124,8 @@ public class Client {
     }
 
     public void receivePlayerNumber(Message message) {
-        BoardManager boardManager = new BoardManager(boardString, message.getPlayerID());
-        Board board = boardManager.getBoard();
-
-        Main.setBoardManager(boardManager);
-
-        // Initialize Board Evaluator static evaluation
-        Main.setBoardEvaluator(new BoardEvaluator(board));
-
-        Main.setMoveHandler(new MoveHandler(Main.getBoardManager()));
+        boardManager = new BoardManager(boardString, message.getPlayerID());
+        moveHandler = new MoveHandler(boardManager);
     }
 
     public void receiveMove(Message message) {
@@ -136,8 +136,6 @@ public class Client {
     }
 
     public void receiveNormalMove(Move move) {
-        BoardManager boardManager = Main.getBoardManager();
-        Board board = boardManager.getBoard();
 
         int row = move.getY(), column = move.getX();
 
@@ -147,32 +145,29 @@ public class Client {
             // System.out.printf("[Client] Player %d moving to x,y = %d,%d\n",
             // move.getPlayerID(), column, row);
 
-            BoardField field = board.get(row, column);
+            BoardField field = boardManager.getBoard().get(row, column);
 
             field.getFieldProcessor().setMessageContent(move.getSpecialStoneType().getValue());
-            Main.getMoveHandler().move(field, board.getPlayer(move.getPlayerID()),
+            moveHandler.move(field, boardManager.getBoard().getPlayer(move.getPlayerID()),
                     move.getSpecialStoneType().getValue());
 
-            //System.out.println("");
-            //System.out.println("Enemy Move:");
-            //board.print();
+            // System.out.println("");
+            // System.out.println("Enemy Move:");
+            // board.print();
         }
     }
 
     public void receiveBombMove(Move move) {
         System.out
                 .println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
-        Main.getMoveHandler().throwBomb(Main.getBoardManager().getBoard().get(move.getY(), move.getX()));
+        moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
         // TODO:
         // Main.getBoardManager().getBoard().getPlayer(move.getPlayerID()).decreaseBombCount();
     }
 
     public void receiveDisqualify(Message message) {
-        BoardManager boardManager = Main.getBoardManager();
-        Board board = boardManager.getBoard();
-
-        board.getPlayer(message.getPlayerID()).setDisqualified(true);
-        board.getPlayer(message.getPlayerID()).getPositions().clear();
+        boardManager.getBoard().getPlayer(message.getPlayerID()).setDisqualified(true);
+        boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
 
         if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
             System.out.println("[Client] We got disqualified! :(");
@@ -208,17 +203,12 @@ public class Client {
     public void sendNormalMove(Message serverMessage) {
         int depth = serverMessage.getMaximumSearchDepth();
 
-        BoardManager boardManager = Main.getBoardManager();
-        Board board = boardManager.getBoard();
-
-        MoveHandler moveHandler = Main.getMoveHandler();
-
-        Player player = board.getPlayer(boardManager.getPlayerPlayingAs());
+        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
         // board.print();
         // System.out.println("[Client] Valid moves: " +
         // moveHandler.getMoves(player.getId(), player.getPositions()));
         // System.out.println("[Client] Player positions: " + player.getPositions());
-        BoardField chosenMove = moveHandler.minimax(depth, player, moveHandler);
+        BoardField chosenMove = moveHandler.minimax(depth, player);
         moveHandler.getUndoStack().clear();
 
         // BoardField chosenMove =
@@ -241,13 +231,14 @@ public class Client {
         // wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
-        answer.send(output);
+        sendMessage(answer);
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
 
-        //System.out.println("[Client] Board after own move " + chosenMove + " was executed: ");
+        // System.out.println("[Client] Board after own move " + chosenMove + " was
+        // executed: ");
         System.out.println(" ");
-        //board.print();
+        // board.print();
         System.out.println(" ");
         System.out.println("[Client] Player positions: " + player.getPositions());
         System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
@@ -259,14 +250,12 @@ public class Client {
      * board
      */
     public void sendBombMove() {
-        BoardManager boardManager = Main.getBoardManager();
-        Board board = boardManager.getBoard();
-
-        Player player = board.getPlayer(boardManager.getPlayerPlayingAs());
+        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
         if (player.getBombStoneCount() <= 0) {
             System.out.println("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
-            System.out.println("[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+            System.out.println(
+                    "[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
             throwBomb();
         } else {
@@ -276,17 +265,28 @@ public class Client {
     }
 
     private void throwBomb() {
-        BoardField randomBombPosition = Main.getMoveHandler().getRandomBombPosition();
-        // Keinen CHOICE oder BONUS senden -> sonst disqualifiziert. TODO: Reicht es hier das auf 0 zu setzen??
+        BoardField randomBombPosition = moveHandler.getRandomBombPosition();
+        // Keinen CHOICE oder BONUS senden -> sonst disqualifiziert. TODO: Reicht es
+        // hier das auf 0 zu setzen??
         randomBombPosition.getFieldProcessor().setMessageContent(0);
 
-        System.out.println("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
+        System.out.println("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
+                + randomBombPosition.getRow());
 
         // Sending message to server.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(randomBombPosition);
-        answer.send(output);
+        sendMessage(answer);
 
-        Main.getMoveHandler().throwBomb(randomBombPosition);
+        moveHandler.throwBomb(randomBombPosition);
+    }
+
+    public void sendMessage(Message m) {
+        try {
+            output.write(m.toByteArray());
+        } catch (IOException e) {
+            System.err.println("[Client] Failed to send message to server with error: " + e.getMessage());
+            System.exit(1);
+        }
     }
 }

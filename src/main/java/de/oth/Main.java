@@ -1,136 +1,58 @@
 package de.oth;
 
-import de.oth.board.BoardEvaluator;
-import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
-import de.oth.board.Player;
-import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
-
-import java.util.*;
 
 public class Main {
 
-    // Key = argument id (-p, -h, ...), Value = value
-    private static HashMap<String, String> arguments;
-
-    public static BoardManager boardManager;
-    public static BoardEvaluator boardEvaluator;
-
-    public static MoveHandler moveHandler;
+    public static void printHelp() {
+        System.out.println("--- Available parameters ---\n");
+        System.out.println("-i\tThe IP address of the server that the client connects to (default: localhost)");
+        System.out.println("-p\tThe port of the server that the client connects to (default: 7777)");
+    }
 
     public static void main(String[] args) {
         // handle command line arguments
-        arguments = parseProgrammOption(args);
+        // handle command line arguments
+        String IP = "localhost";
+        int port = 7777;
+        boolean moveSorting = true;
+        boolean quietMode = false;
+        boolean alphaBetaEnabled = true;
 
-        String ip = arguments.getOrDefault("-h", "localhost");
-        int port = Integer.parseInt(arguments.getOrDefault("-p", "7777"));
-
-        Client client = new Client(ip, port);
-        client.listening();
-        // */
-
-        /*String mapString = "2\n" +
-                "0\n" +
-                "2 0\n" +
-                "11 13\n" +
-                "i c 0 0 0 0 0 0 - - - - - \n" +
-                "c i 0 0 0 0 0 0 - - - - - \n" +
-                "0 0 b 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 b 0 0 0 0 - - - - - \n" +
-                "0 0 0 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
-                "- - - - - - 0 0 2 b 0 0 0 \n" +
-                "- - - - - - 0 0 1 0 b 0 0 \n" +
-                "- - - - - - 0 0 0 0 0 i c \n" +
-                "- - - - - - 0 0 0 0 0 c i \n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0";
-
-        boardManager = new BoardManager(mapString, 1);
-        moveHandler = new MoveHandler(boardManager);
-        boardEvaluator = new BoardEvaluator(boardManager.getBoard());
-
-
-        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
-
-        HashSet<BoardField> validMoves =
-                moveHandler.getMoves(boardManager.getPlayerPlayingAs(),
-                        player.getPositions());
-
-        boardManager.getBoard().print();
-        System.out.println("Valid moves: " + validMoves);
-        System.out.println("Overrides: " + player.getOverrideStoneCount());
-        System.out.println("Current positions: " + player.getPositions());
-        System.out.println("Player 2 positions: " +
-                boardManager.getBoard().getPlayer(2).getPositions());
-
-        BoardField result = moveHandler.minimax(3, player, moveHandler);
-
-        moveHandler.move(boardManager.getBoard().get(3, 3), player, 20);
-
-        boardManager.getBoard().print();
-        System.out.println("Current positions: " + player.getPositions());
-        System.out.println("Player 2 positions: " +
-                boardManager.getBoard().getPlayer(2).getPositions());
-
-        moveHandler.undoMove();
-        boardManager.getBoard().print();
-        System.out.println("Current positions: " + player.getPositions());
-        System.out.println("Player 2 positions: " +
-                boardManager.getBoard().getPlayer(2).getPositions());
-
-        //*/
-    }
-
-    public static HashMap<String, String> parseProgrammOption(String[] args) {
-        if (args.length == 0)
-            return new HashMap<>();
-
-        HashMap<String, String> arguments = new HashMap<>();
-
-        for (int i = 0; i < args.length; i++) {
-            if (args[i].startsWith("-") && (i + 1) < args.length) {
-                arguments.put(args[i], args[i + 1]);
-                i++;
+        if (args.length > 0) {
+            for (int i = 0; i < args.length; i++) {
+                String currentArg = args[i];
+                if (currentArg.startsWith("-")) {
+                    switch (currentArg) {
+                        case "-h":
+                            printHelp();
+                            return;
+                        case "-i":
+                            IP = args[i + 1];
+                            break;
+                        case "-p":
+                            port = Integer.parseInt(args[i + 1]);
+                            break;
+                        case "-n":
+                            moveSorting = false;
+                            break;
+                        case "-ab":
+                            alphaBetaEnabled = false;
+                            break;
+                        case "-q":
+                            quietMode = true;
+                            break;
+                        default:
+                            System.out.println("Not a valid parameter!");
+                            printHelp();
+                            break;
+                    }
+                }
             }
         }
 
-        return arguments;
-    }
-
-    public static String getProgramArgument(String key) {
-        return arguments.getOrDefault(key, null);
-    }
-
-    public static HashMap<String, String> getArguments() {
-        return arguments;
-    }
-
-    public static BoardManager getBoardManager() {
-        return boardManager;
-    }
-
-    public static void setBoardManager(BoardManager boardManager) {
-        Main.boardManager = boardManager;
-    }
-
-    public static MoveHandler getMoveHandler() {
-        return moveHandler;
-    }
-
-    public static void setMoveHandler(MoveHandler moveHandler) {
-        Main.moveHandler = moveHandler;
-    }
-
-    public static BoardEvaluator getBoardEvaluator() {
-        return boardEvaluator;
-    }
-
-    public static void setBoardEvaluator(BoardEvaluator boardEvaluator) {
-        Main.boardEvaluator = boardEvaluator;
+        Client client = new Client(moveSorting, alphaBetaEnabled);
+        client.connect(IP, port);
+        client.listening();
     }
 }

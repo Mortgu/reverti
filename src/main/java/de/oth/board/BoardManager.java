@@ -132,9 +132,6 @@ public class BoardManager {
 
                 DirectionPair scrDirectionPair = new DirectionPair(src_output, dest_input);
                 srcField.setNeighbour(scrDirectionPair, destField);
-
-                DirectionPair destDirectionPair = new DirectionPair(dest_input, src_output);
-                //destField.setNeighbour(destDirectionPair, srcField);
             }
 
             // TODO: MAP RATING??
