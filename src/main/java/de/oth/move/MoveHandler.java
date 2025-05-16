@@ -59,7 +59,6 @@ public class MoveHandler {
      * Calculates all valid moves for a player based on their current positions.
      *
      * @param player    the player identifier
-     * @param positions the current positions of the player
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      *
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen

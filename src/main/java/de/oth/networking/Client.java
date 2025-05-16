@@ -212,7 +212,7 @@ public class Client {
             // board.print();
 
             // Backup implementation?
-            HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player.getId(), player.getPositions());
+            HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
 
             if (randomValidMoves == null || randomValidMoves.isEmpty()) {
                 System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
