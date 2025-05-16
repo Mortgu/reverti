@@ -61,7 +61,7 @@ public class MoveHandler {
      * @param player    the player identifier
      * @param positions the current positions of the player
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     *
+     * <p>
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
@@ -298,7 +298,7 @@ public class MoveHandler {
          * Player currentPlayer = board.getPlayer(entry.getKey());
          * currentPlayer.getPositions().clear();
          * currentPlayer.getPositions().addAll(entry.getValue().getPositions());
-         * 
+         *
          * currentPlayer.setOverrideStoneCount(entry.getValue().getOverrideStoneCount())
          * ;
          * currentPlayer.setBombStoneCount(entry.getValue().getBombStoneCount());
@@ -339,24 +339,20 @@ public class MoveHandler {
     // wurde. Zum Beispiel durch eine
     // Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug
     // gefunden wurde. (evt. hasValidMove)
-    private boolean isGameOver() {
+    /*private boolean isGameOver() {
         for (Player player : board.getPlayers().values()) {
             if (!player.isDisqualified() && !getMoves(player.getId(), player.getPositions()).isEmpty()) {
                 return false;
             }
         }
         return true;
-    }
-
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    }*/
 
     public boolean GameIsOver() {
         Player[] activePlayers = board.getActivePlayersAsArray();
         for (Player player : activePlayers) {
-            if (player.getOverrideStoneCount() > 0) {
-                return false;
-                // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
-            }
+            // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
+            return !player.hasOverrideStones();
         }
 
         for (Player player : activePlayers) {
@@ -395,14 +391,10 @@ public class MoveHandler {
                         }
                     }
                 }
-
             }
-
         }
         return true;
     }
-
-    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     public BoardField minimax(int depth, Player player) {
         startTime = System.nanoTime();
@@ -414,9 +406,10 @@ public class MoveHandler {
         // mit überschreibsteinen
         List<BoardField> sortedMoves = validMoves.stream()
                 .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
+                .limit(20)
                 .toList();
-        // long duration = System.nanoTime() - startTime;
-        // System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
+        long duration = System.nanoTime() - startTime;
+        System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
@@ -461,7 +454,7 @@ public class MoveHandler {
     }
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-            boolean isMaximizing) {
+                                        boolean isMaximizing) {
         totalNodes++;
         if (depth == 0 || GameIsOver()) {
             leafNodes++;

@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.util.HashSet;
 
 import de.oth.board.*;
 import de.oth.move.MoveHandler;
+import de.oth.utils.BoardUtilities;
 
 public class Client {
 
@@ -216,33 +218,33 @@ public class Client {
         // player.getPositions()));
 
         if (chosenMove == null) {
-            System.err.println("[Client] This is fatal!! Received move prompt but found no valid move!");
+            System.out.println("[Client] This is fatal!! Received move prompt but found no valid move!");
+            System.out.println("[Client] Trying to make random move...");
             // board.print();
-            System.out.println("[Client] Valid moves: " + moveHandler.getMoves(player.getId(), player.getPositions()));
+
+            // Backup implementation?
+            HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player.getId(), player.getPositions());
+
+            if (randomValidMoves == null || randomValidMoves.isEmpty()) {
+                System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
+                System.exit(1);
+            }
+
+            System.out.println("[Client] Recalculated valid moves: " + randomValidMoves);
             System.out.println("[Client] Player positions: " + player.getPositions());
-            System.exit(1);
+
+            chosenMove = BoardUtilities.getRandomStone(randomValidMoves);
+            System.out.println("[Client] Sending backup random move -> " + chosenMove);
         }
 
-        System.out.println("[Client] Player positions: " + player.getPositions());
-        System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
-                + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
-
-        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
-        // wird.
+        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
 
-        // System.out.println("[Client] Board after own move " + chosenMove + " was
-        // executed: ");
-        System.out.println(" ");
-        // board.print();
-        System.out.println(" ");
-        System.out.println("[Client] Player positions: " + player.getPositions());
-        System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
-                + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
+        System.out.println("[Client] Move send.");
     }
 
     /**
