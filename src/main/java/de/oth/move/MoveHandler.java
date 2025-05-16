@@ -158,11 +158,14 @@ public class MoveHandler {
 
                 // Wen das Feld eine position von uns ist.
                 if (player.getPositions().contains(neighbour.getNeighbour(direction))) {
-                    moves.add(neighbour);
+                    moves.add(neighbour.getNeighbour(direction));
                     continue;
                 }
             }
         }
+
+        // Expansion stones als valide positionen hinzufügen
+        moves.addAll(board.getPositionsOf(9));
 
         return moves;
     }
@@ -501,18 +504,8 @@ public class MoveHandler {
 
     public BoardField minimax(int depth, Player player) {
         startTime = System.nanoTime();
-        undoStack.clear();
 
         HashSet<BoardField> validMoves = getMoves(player);
-        // long startTime = System.nanoTime();
-        // TODO: Schauen wie lange das sortieren braucht, besonders bei großen karten
-        // mit überschreibsteinen
-        List<BoardField> sortedMoves = validMoves.stream()
-                .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
-                .limit(20)
-                .toList();
-        long duration = System.nanoTime() - startTime;
-        System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
@@ -526,11 +519,7 @@ public class MoveHandler {
 
         // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
 
-        for (BoardField move : sortedMoves) {
-            // MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
-            // Board boardCopy = copyMoveHandler.getBoard();
-            // BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
-
+        for (BoardField move : validMoves) {
             move(move, player, move.getFieldProcessor().getMessageContent());
 
             int result;

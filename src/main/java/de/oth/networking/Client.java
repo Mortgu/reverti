@@ -160,10 +160,11 @@ public class Client {
     }
 
     public void receiveDisqualify(Message message) {
-        boardManager.getBoard().getPlayer(message.getPlayerID()).setDisqualified(true);
-        boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
+        Player disqualifiedPlayer = boardManager.getBoard().getPlayer(message.getPlayerID());
+        disqualifiedPlayer.setDisqualified(true);
+        disqualifiedPlayer.getPositions().clear();
 
-        if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
+        if (disqualifiedPlayer.getId() == boardManager.getPlayerPlayingAs()) {
             System.out.println("[Client] We got disqualified! :(");
             running = false;
         }
@@ -199,16 +200,19 @@ public class Client {
         System.out.printf("time limit for move is %d sec., depth limit %d", timeLimit, depth);
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
-        // board.print();
+        System.out.println("Board before minimax");
+        boardManager.getBoard().print();
         BoardField chosenMove = moveHandler.minimax(depth, player);
         moveHandler.getUndoStack().clear();
+        System.out.println("Board before move " + chosenMove);
+        boardManager.getBoard().print();
 
         // BoardField chosenMove =
         // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
         // player.getPositions()));
 
         if (chosenMove == null) {
-            System.out.println("[Client] This is fatal!! Received move prompt but found no valid move!");
+            System.out.println("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
             System.out.println("[Client] Trying to make random move...");
             // board.print();
 
@@ -217,7 +221,7 @@ public class Client {
 
             if (randomValidMoves == null || randomValidMoves.isEmpty()) {
                 System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
-                System.exit(1);
+                stop();
             }
 
             System.out.println("[Client] Recalculated valid moves: " + randomValidMoves);
@@ -233,6 +237,9 @@ public class Client {
         sendMessage(answer);
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
+
+        System.out.println("Board after move " + chosenMove);
+        boardManager.getBoard().print();
 
         System.out.println("[Client] Move send.");
     }
