@@ -65,10 +65,10 @@ public class MoveHandler {
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
-    public HashSet<BoardField> getMoves(int player, HashSet<BoardField> positions) {
+    public HashSet<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
 
-        for (BoardField position : positions) {
+        for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
@@ -81,7 +81,123 @@ public class MoveHandler {
                 int count = 0;
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    if (board.getPlayers().get(player).hasOverrideStones() && count > 0) {
+                    /*if (board.getPlayers().get(player).hasOverrideStones() && count > 0) {
+                        moves.add(neighbour);
+                    }*/
+
+                    if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                neighbour.getNeighbour(direction));
+                        neighbour = neighbour.getNeighbour(direction);
+                        if (dirPair != null)
+                            direction = dirPair.getInDir();
+                        count++;
+                        continue;
+                    }
+
+                    count++;
+                    neighbour = neighbour.getNeighbour(direction);
+                }
+
+                /*if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
+                        && neighbour.isFieldOfPlayer(player)) {
+                    moves.add(neighbour);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                }*/
+
+                if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                    moves.add(neighbour);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                }
+            }
+        }
+
+        /*if (board.getPlayers().get(player).hasOverrideStones()) {
+            moves.addAll(board.getPositionsOf(9));
+        }*/
+
+        if (moves.isEmpty() && player.hasOverrideStones()) {
+            return getOverrideMoves(player);
+        }
+
+        return moves;
+    }
+
+    /**
+     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
+     * @return
+     */
+    public HashSet<BoardField> getOverrideMoves(Player player) {
+        HashSet<BoardField> moves = new HashSet<>();
+
+        for (BoardField position : player.getPositions()) {
+            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                if (entry.getValue().isFieldState(FieldState.FREE)) continue;
+
+                DirectionPair directionPair = entry.getKey();
+                int direction = directionPair.getOutDir();
+                BoardField neighbour = position.getNeighbour(direction);
+
+                if (boardManager.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
+                    direction = directionPair.getInDir();
+                }
+
+                int count = 0;
+
+                while (neighbour != null && neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
+                    if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                neighbour.getNeighbour(direction));
+                        neighbour = neighbour.getNeighbour(direction);
+                        if (dirPair != null)
+                            direction = dirPair.getInDir();
+                        count++;
+                        continue;
+                    }
+
+                    count++;
+                    neighbour = neighbour.getNeighbour(direction);
+                }
+
+                if (neighbour == null || count <= 0) {
+                    continue;
+                }
+
+                if (neighbour.getNeighbour(direction) == null) {
+                    moves.add(neighbour);
+                    continue;
+                }
+
+                // Wen das Feld eine position von uns ist.
+                if (player.getPositions().contains(neighbour.getNeighbour(direction))) {
+                    moves.add(neighbour);
+                    continue;
+                }
+            }
+        }
+
+        return moves;
+    }
+
+    public HashSet<BoardField> getAllMoves(Player player) {
+        HashSet<BoardField> moves = new HashSet<>();
+
+        for (BoardField position : player.getPositions()) {
+            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                DirectionPair directionPair = entry.getKey();
+                int direction = directionPair.getOutDir();
+                BoardField neighbour = position.getNeighbour(direction);
+
+                if (boardManager.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
+                    direction = directionPair.getInDir();
+                }
+
+                int count = 0;
+
+                while (neighbour != null && neighbour.isEnemyOf(player)) {
+                    if (player.hasOverrideStones() && count > 0) {
                         moves.add(neighbour);
                     }
 
@@ -99,8 +215,8 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
-                        && neighbour.isFieldOfPlayer(player)) {
+                if (neighbour != null && count > 0 && player.hasOverrideStones()
+                        && player.getPositions().contains(neighbour)) {
                     moves.add(neighbour);
                     neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
@@ -114,7 +230,7 @@ public class MoveHandler {
             }
         }
 
-        if (board.getPlayers().get(player).hasOverrideStones()) {
+        if (player.hasOverrideStones()) {
             moves.addAll(board.getPositionsOf(9));
         }
 
@@ -340,9 +456,9 @@ public class MoveHandler {
     // wurde. Zum Beispiel durch eine
     // Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug
     // gefunden wurde. (evt. hasValidMove)
-    private boolean isGameOver() {
+    public boolean isGameOver() {
         for (Player player : board.getPlayers().values()) {
-            if (!player.isDisqualified() && !getMoves(player.getId(), player.getPositions()).isEmpty()) {
+            if (!player.isDisqualified() && !getMoves(player).isEmpty()) {
                 return false;
             }
         }
@@ -353,7 +469,7 @@ public class MoveHandler {
         startTime = System.nanoTime();
         undoStack.clear();
 
-        HashSet<BoardField> validMoves = getMoves(player.getId(), player.getPositions());
+        HashSet<BoardField> validMoves = getMoves(player);
         // long startTime = System.nanoTime();
         // TODO: Schauen wie lange das sortieren braucht, besonders bei großen karten
         // mit überschreibsteinen
@@ -414,12 +530,12 @@ public class MoveHandler {
         // isGameOver sollte eigener Fall sein
 
         if (currentPlayer.isDisqualified()
-                || getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
+                || getMoves(currentPlayer).isEmpty()) {
             return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing);
         }
         interiorNodes++;
 
-        HashSet<BoardField> validMoves = getMoves(currentPlayer.getId(), currentPlayer.getPositions());
+        HashSet<BoardField> validMoves = getMoves(currentPlayer);
 
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
@@ -463,13 +579,13 @@ public class MoveHandler {
         // isGameOver sollte eigener Fall sein
 
         if (currentPlayer.isDisqualified()
-                || getMoves(currentPlayer.getId(), currentPlayer.getPositions()).isEmpty()) {
+                || getMoves(currentPlayer).isEmpty()) {
             return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board,
                     isMaximizing);
         }
         interiorNodes++;
 
-        HashSet<BoardField> validMoves = getMoves(currentPlayer.getId(), currentPlayer.getPositions());
+        HashSet<BoardField> validMoves = getMoves(currentPlayer);
 
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
@@ -538,5 +654,9 @@ public class MoveHandler {
 
     public Stack<MoveSnapshot> getUndoStack() {
         return undoStack;
+    }
+
+    public BoardEvaluator getBoardEvaluator() {
+        return boardEvaluator;
     }
 }

@@ -24,7 +24,7 @@ public class BoardEvaluator {
         long duration = System.nanoTime() - startTime;
         System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
-        printMap(evaluationMap);
+        //printMap(evaluationMap);
     }
 
     public int getScore(int playerId) {

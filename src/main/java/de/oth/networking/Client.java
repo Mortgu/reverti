@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.util.Arrays;
 
 import de.oth.board.*;
 import de.oth.move.MoveHandler;
+import de.oth.move.Tree;
 
 public class Client {
 
@@ -42,6 +44,8 @@ public class Client {
 
             output = socket.getOutputStream();
             input = socket.getInputStream();
+            currentPhase = GamePhase.PLAYING;
+            running = true;
 
             Message groupMessage = new Message(Message.MessageType.GROUP_NUMBER).setGroupNumber(3);
             sendMessage(groupMessage);
@@ -50,7 +54,6 @@ public class Client {
             System.err.println("[Client] Failed to connect to server with error: " + e);
             System.exit(0);
         }
-
     }
 
     public void stop() {
@@ -136,33 +139,22 @@ public class Client {
     }
 
     public void receiveNormalMove(Move move) {
-
         int row = move.getY(), column = move.getX();
 
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
         if (move.getPlayerID() != boardManager.getPlayerPlayingAs()) {
-            // System.out.printf("[Client] Player %d moving to x,y = %d,%d\n",
-            // move.getPlayerID(), column, row);
-
             BoardField field = boardManager.getBoard().get(row, column);
 
             field.getFieldProcessor().setMessageContent(move.getSpecialStoneType().getValue());
             moveHandler.move(field, boardManager.getBoard().getPlayer(move.getPlayerID()),
                     move.getSpecialStoneType().getValue());
-
-            // System.out.println("");
-            // System.out.println("Enemy Move:");
-            // board.print();
         }
     }
 
     public void receiveBombMove(Move move) {
-        System.out
-                .println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
+        System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
         moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
-        // TODO:
-        // Main.getBoardManager().getBoard().getPlayer(move.getPlayerID()).decreaseBombCount();
     }
 
     public void receiveDisqualify(Message message) {
@@ -176,12 +168,10 @@ public class Client {
     }
 
     public void receiveFirstPhaseEnding() {
-        // System.out.println("Building phase has ended! Bomb phase starts now!");
         currentPhase = GamePhase.ELIMINATION;
     }
 
     public void receiveSecondPhaseEnding() {
-        // System.out.println("Elimination phase has ended! Game is over now!");
         running = false;
     }
 
@@ -202,6 +192,9 @@ public class Client {
      */
     public void sendNormalMove(Message serverMessage) {
         int depth = serverMessage.getMaximumSearchDepth();
+        long timeLimit = serverMessage.getTimeLimit();
+
+        System.out.printf("time limit for move is %d sec., depth limit %d", timeLimit, depth);
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
         // board.print();
@@ -209,6 +202,8 @@ public class Client {
         // moveHandler.getMoves(player.getId(), player.getPositions()));
         // System.out.println("[Client] Player positions: " + player.getPositions());
         BoardField chosenMove = moveHandler.minimax(depth, player);
+        //Tree tree = new Tree(depth, timeLimit);
+        //BoardField chosenMove = tree.iterativeDeepening(player, moveHandler);
         moveHandler.getUndoStack().clear();
 
         // BoardField chosenMove =
@@ -217,15 +212,8 @@ public class Client {
 
         if (chosenMove == null) {
             System.err.println("[Client] This is fatal!! Received move prompt but found no valid move!");
-            // board.print();
-            System.out.println("[Client] Valid moves: " + moveHandler.getMoves(player.getId(), player.getPositions()));
-            System.out.println("[Client] Player positions: " + player.getPositions());
             System.exit(1);
         }
-
-        System.out.println("[Client] Player positions: " + player.getPositions());
-        System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
-                + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
 
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
         // wird.
@@ -234,15 +222,6 @@ public class Client {
         sendMessage(answer);
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
-
-        // System.out.println("[Client] Board after own move " + chosenMove + " was
-        // executed: ");
-        System.out.println(" ");
-        // board.print();
-        System.out.println(" ");
-        System.out.println("[Client] Player positions: " + player.getPositions());
-        System.out.println("[Client] Valid moves (" + moveHandler.getMoves(player.getId(), player.getPositions()).size()
-                + "): " + moveHandler.getMoves(player.getId(), player.getPositions()));
     }
 
     /**
@@ -254,8 +233,7 @@ public class Client {
 
         if (player.getBombStoneCount() <= 0) {
             System.out.println("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
-            System.out.println(
-                    "[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+            System.out.println("[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
             throwBomb();
         } else {
@@ -266,8 +244,6 @@ public class Client {
 
     private void throwBomb() {
         BoardField randomBombPosition = moveHandler.getRandomBombPosition();
-        // Keinen CHOICE oder BONUS senden -> sonst disqualifiziert. TODO: Reicht es
-        // hier das auf 0 zu setzen??
         randomBombPosition.getFieldProcessor().setMessageContent(0);
 
         System.out.println("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
