@@ -172,11 +172,14 @@ public class MoveHandler {
 
                 // Wen das Feld eine position von uns ist.
                 if (player.getPositions().contains(neighbour.getNeighbour(direction))) {
-                    moves.add(neighbour);
+                    moves.add(neighbour.getNeighbour(direction));
                     continue;
                 }
             }
         }
+
+        // Expansion stones als valide positionen hinzufügen
+        moves.addAll(board.getPositionsOf(9));
 
         return moves;
     }
