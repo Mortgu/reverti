@@ -401,7 +401,7 @@ public class MoveHandler {
          * Player currentPlayer = board.getPlayer(entry.getKey());
          * currentPlayer.getPositions().clear();
          * currentPlayer.getPositions().addAll(entry.getValue().getPositions());
-         *
+         * 
          * currentPlayer.setOverrideStoneCount(entry.getValue().getOverrideStoneCount())
          * ;
          * currentPlayer.setBombStoneCount(entry.getValue().getBombStoneCount());
@@ -451,6 +451,54 @@ public class MoveHandler {
         return true;
     }
 
+    public boolean GameIsOver() {
+        Player[] activePlayers = board.getActivePlayersAsArray();
+        for (Player player : activePlayers) {
+            // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
+            return !player.hasOverrideStones();
+        }
+
+        for (Player player : activePlayers) {
+            HashSet<BoardField> positions = player.getPositions();
+
+            for (BoardField position : positions) {
+                for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                    DirectionPair directionPair = entry.getKey();
+                    int direction = directionPair.getOutDir();
+                    BoardField neighbour = position.getNeighbour(direction);
+
+                    if (boardManager.hasTransition(position.getRow(), position.getColumn(),
+                            directionPair.getOutDir())) {
+                        direction = directionPair.getInDir();
+                    }
+                    boolean hasEnemy = false;
+
+                    while (neighbour != null) {
+                        if (neighbour.isEnemyOf(player.getId())) {
+                            hasEnemy = true; // angrenzender ist Gegner
+                        } else if (hasEnemy && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                            return false; // valid move gefunden
+                        } else {
+                            break; // kein Zug in die Richtung
+                        }
+
+                        if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                            DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                    neighbour.getNeighbour(direction));
+                            neighbour = neighbour.getNeighbour(direction);
+                            if (dirPair != null) {
+                                direction = dirPair.getInDir();
+                            }
+                        } else {
+                            neighbour = neighbour.getNeighbour(direction);
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     public BoardField minimax(int depth, Player player) {
         startTime = System.nanoTime();
         undoStack.clear();
@@ -461,9 +509,10 @@ public class MoveHandler {
         // mit überschreibsteinen
         List<BoardField> sortedMoves = validMoves.stream()
                 .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
+                .limit(20)
                 .toList();
-        // long duration = System.nanoTime() - startTime;
-        // System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
+        long duration = System.nanoTime() - startTime;
+        System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
@@ -510,22 +559,13 @@ public class MoveHandler {
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing) {
         totalNodes++;
 
-        long hash = board.getZobristHash();
-        CacheEntry cache = transpositionTable.get(hash);
-        if (cache != null && cache.getDepth() >= depth) {
-            return cache.getScore();
-        }
-
         if (depth == 0 || isGameOver()) {
             leafNodes++;
-            int score = boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
-            transpositionTable.put(hash, new CacheEntry(score, depth));
-            return score;
+            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
-
         // isGameOver sollte eigener Fall sein
-        if (currentPlayer.isDisqualified()
-                || getMoves(currentPlayer).isEmpty()) {
+
+        if (currentPlayer.isDisqualified() || getMoves(currentPlayer).isEmpty()) {
             return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing);
         }
         interiorNodes++;
@@ -562,13 +602,12 @@ public class MoveHandler {
             }
         }
 
-        transpositionTable.put(hash, new CacheEntry(extremeEval, depth));
         return extremeEval;
     }
 
     private int minimaxRecursive(int depth, Player currentPlayer, Board board, boolean isMaximizing) {
         totalNodes++;
-        if (depth == 0 || isGameOver()) {
+        if (depth == 0 || GameIsOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
