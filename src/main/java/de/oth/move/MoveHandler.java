@@ -28,6 +28,7 @@ public class MoveHandler {
     private long startTime;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
+    private Map<Long, CacheEntry> transpositionTable = new HashMap<>();
 
     /**
      * Constructs a 'MoveHandler' with the given '{@link de.oth.board.BoardManager
@@ -58,10 +59,9 @@ public class MoveHandler {
     /**
      * Calculates all valid moves for a player based on their current positions.
      *
-     * @param player    the player identifier
-     * @param positions the current positions of the player
+     * @param player    the player
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     *
+     * <p>
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
@@ -81,10 +81,6 @@ public class MoveHandler {
                 int count = 0;
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    /*if (board.getPlayers().get(player).hasOverrideStones() && count > 0) {
-                        moves.add(neighbour);
-                    }*/
-
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction,
                                 neighbour.getNeighbour(direction));
@@ -99,13 +95,6 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                /*if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
-                        && neighbour.isFieldOfPlayer(player)) {
-                    moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                }*/
-
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
                     neighbour.addToScore(count * 10);
@@ -113,10 +102,6 @@ public class MoveHandler {
                 }
             }
         }
-
-        /*if (board.getPlayers().get(player).hasOverrideStones()) {
-            moves.addAll(board.getPositionsOf(9));
-        }*/
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
             return getOverrideMoves(player);
@@ -127,6 +112,7 @@ public class MoveHandler {
 
     /**
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
+     *
      * @return
      */
     public HashSet<BoardField> getOverrideMoves(Player player) {
@@ -415,7 +401,7 @@ public class MoveHandler {
          * Player currentPlayer = board.getPlayer(entry.getKey());
          * currentPlayer.getPositions().clear();
          * currentPlayer.getPositions().addAll(entry.getValue().getPositions());
-         * 
+         *
          * currentPlayer.setOverrideStoneCount(entry.getValue().getOverrideStoneCount())
          * ;
          * currentPlayer.setBombStoneCount(entry.getValue().getBombStoneCount());
@@ -523,12 +509,21 @@ public class MoveHandler {
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing) {
         totalNodes++;
+
+        long hash = board.getZobristHash();
+        CacheEntry cache = transpositionTable.get(hash);
+        if (cache != null && cache.getDepth() >= depth) {
+            return cache.getScore();
+        }
+
         if (depth == 0 || isGameOver()) {
             leafNodes++;
-            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
+            int score = boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
+            transpositionTable.put(hash, new CacheEntry(score, depth));
+            return score;
         }
-        // isGameOver sollte eigener Fall sein
 
+        // isGameOver sollte eigener Fall sein
         if (currentPlayer.isDisqualified()
                 || getMoves(currentPlayer).isEmpty()) {
             return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing);
@@ -567,6 +562,7 @@ public class MoveHandler {
             }
         }
 
+        transpositionTable.put(hash, new CacheEntry(extremeEval, depth));
         return extremeEval;
     }
 

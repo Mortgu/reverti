@@ -1,10 +1,9 @@
 package de.oth;
 
-import de.oth.board.BoardEvaluator;
-import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
-import de.oth.board.Player;
+import de.oth.board.*;
+import de.oth.move.DeepeningTree;
 import de.oth.move.MoveHandler;
+import de.oth.move.Tree2;
 import de.oth.networking.Client;
 
 import java.util.HashSet;
@@ -51,56 +50,45 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+
+       /* Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-       /* String mapString = "4\n" +
-                "1\n" +
-                "0 0\n" +
-                "33 33\n" +
-                "0 0 0 0 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 0 0 2 0 0 0\n" +
-                "0 0 0 0 0 0 0 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 2 4 4 4 4 4 4 0 0 0\n" +
-                "1 1 1 1 1 1 1 4 4 4 2 4 1 1 1 4 2 4 4 1 1 1 2 2 4 4 2 2 0 0 0 0 0\n" +
-                "1 1 1 1 1 1 1 4 4 4 4 2 4 2 1 2 4 1 4 4 2 2 2 2 4 4 2 0 0 b 0 0 0\n" +
-                "0 0 0 0 - - - 4 4 4 4 4 2 4 2 2 2 4 2 4 4 1 2 2 4 4 - - - 0 0 0 0\n" +
-                "3 0 0 0 - - - 4 4 2 4 2 4 2 2 2 2 2 4 1 4 4 1 2 4 4 - - - 0 0 0 0\n" +
-                "2 3 0 0 - - - 4 2 4 4 4 4 4 4 4 2 1 2 4 2 4 4 2 4 4 - - - 0 0 0 4\n" +
-                "0 2 3 0 0 4 0 4 0 2 4 4 4 4 4 2 4 1 1 1 4 1 4 4 4 4 0 0 0 0 0 4 0\n" +
-                "2 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 2 4 4 4 4 4 4 4 4 4 0 0 0 0 4 0 0\n" +
-                "0 2 0 2 2 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 2 4 4 4 4 4 4 4 4 4 4 4 4\n" +
-                "0 0 2 0 2 4 0 2 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 0 0 0 0 4 0 0 0 0\n" +
-                "0 0 0 2 0 4 3 0 4 4 4 4 2 2 2 2 2 2 4 2 2 4 2 0 4 0 0 4 2 0 0 0 0\n" +
-                "4 2 1 0 2 4 4 2 4 2 4 4 4 2 2 2 2 2 2 4 4 2 0 1 0 0 4 2 2 0 0 0 4\n" +
-                "0 2 4 0 4 4 2 4 2 2 4 2 4 2 - - - - - - 4 2 0 0 0 4 2 0 2 0 0 4 0\n" +
-                "1 4 4 4 4 4 4 2 4 2 4 4 2 2 - - - - - - 4 4 0 4 4 4 0 0 2 0 4 0 4\n" +
-                "4 4 4 2 4 4 4 2 4 2 4 2 2 2 - - - - - - 4 4 4 4 2 4 4 2 2 2 0 4 0\n" +
-                "4 4 4 2 4 4 4 4 4 2 4 2 2 2 - - - - - - 4 4 4 4 2 4 2 4 2 0 4 0 2 \n" +
-                "4 4 4 2 2 4 4 4 4 2 4 2 4 2 - - - - - - 4 2 2 4 2 4 2 2 2 4 0 2 0\n" +
-                "4 2 4 4 2 4 4 4 4 2 2 4 4 3 - - - - - - 4 2 4 2 2 2 4 4 4 4 4 4 0 \n" +
-                "4 2 2 4 2 4 2 4 4 4 2 2 4 4 2 2 2 2 2 4 2 2 2 4 2 4 4 4 2 4 4 4 0\n" +
-                "4 2 2 2 4 2 4 4 4 4 4 2 2 2 4 2 2 2 4 2 4 2 2 2 2 2 4 4 2 4 2 4 2\n" +
-                "4 2 4 2 2 4 2 4 4 4 4 4 4 2 4 4 2 4 2 3 2 4 4 4 2 4 4 4 2 4 2 4 2\n" +
-                "4 2 4 4 2 2 4 4 3 4 4 4 2 4 2 4 4 2 4 2 4 2 2 4 2 4 4 3 2 4 4 4 2\n" +
-                "4 2 4 4 2 2 4 4 4 3 4 4 4 2 4 4 2 4 2 3 2 4 4 2 2 2 2 4 2 4 2 4 2\n" +
-                "4 2 4 2 3 2 2 4 2 4 3 2 4 3 4 2 2 2 4 3 3 4 2 3 2 3 2 3 2 4 2 4 2\n" +
-                "4 2 2 4 2 2 2 2 4 2 4 2 4 4 2 4 2 2 4 4 4 2 4 2 2 2 2 2 2 4 2 4 2\n" +
-                "4 2 4 4 - - - 2 4 4 2 4 4 2 4 2 2 2 2 4 2 2 2 4 2 2 - - - 4 4 4 2\n" +
-                "4 4 4 4 - - - 4 2 4 4 4 2 3 2 4 4 4 2 2 4 4 4 2 2 2 - - - 4 0 4 2\n" +
-                "4 2 4 4 - - - 4 4 2 4 2 2 2 3 4 4 4 2 2 2 4 4 2 2 2 - - - 4 0 0 2\n" +
-                "4 4 2 4 2 4 3 4 4 4 2 4 2 3 4 4 4 2 4 4 4 2 4 4 2 4 4 4 2 4 4 4 2\n" +
-                "4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 2 \n" +
-                "4 2 2 2 2 2 2 2 2 4 2 2 2 4 4 2 4 4 4 2 4 2 4 2 2 4 2 4 4 4 4 2 2 \n" +
-                "4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 2 2 ";
+        String mapString = "2\n" +
+                "0\n" +
+                "2 0\n" +
+                "11 13\n" +
+                "i c 0 0 0 0 0 0 - - - - - \n" +
+                "c i 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 b 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 b 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
+                "- - - - - - 0 0 0 b 0 0 0 \n" +
+                "- - - - - - 0 0 0 0 b 0 0 \n" +
+                "- - - - - - 0 0 0 0 0 i c \n" +
+                "- - - - - - 0 0 0 0 0 c i \n" +
+                "7 4 2 <-> 8 5 0\n" +
+                "5 6 4 <-> 6 7 6\n" +
+                "4 6 4 <-> 6 8 6\n" +
+                "7 3 2 <-> 9 5 0";
 
-        BoardManager boardManager = new BoardManager(mapString, 1);
+        BoardManager boardManager = new BoardManager(mapString, 2);
+        Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
         MoveHandler moveHandler = new MoveHandler(boardManager);
-        BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
+
+        DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
+        BoardField bestMove = deepeningTree.iterativeDeepening(150);
+        System.out.println("Calculated best move " + bestMove);
+
+
+       /* BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
         HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
-
 
         long startTime = System.nanoTime();
         System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);
@@ -115,6 +103,20 @@ public class Main {
         HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
         System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
         System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+
+        //BoardField bestMove = moveHandler.minimax(3, player);
+        Tree2 tree2 = new Tree2();
+        BoardField bestMove;
+
+        while ((bestMove = tree2.iterativeDeepening(1000, player, moveHandler)) != null) {
+            System.out.println("Executed: " + bestMove);
+            moveHandler.move(bestMove, player, bestMove.getFieldProcessor().getMessageContent());
+            System.out.println(bestMove);
+        }
+
+        boardManager.getBoard().print();
+        System.out.println("hash: " + boardManager.getBoard().getZobristHash());
+
         //*/
     }
 

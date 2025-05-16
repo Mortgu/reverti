@@ -72,7 +72,7 @@ public class Tree {
         }
 
         if (depth == 0 || moveHandler.isGameOver()) {
-            return moveHandler.getBoardEvaluator().getScore(moveHandler.getBoardManager().getPlayerPlayingAs());
+            return moveHandler.getBoardEvaluator().getScore(player.getId());
         }
 
         if (player.getId() == moveHandler.getBoardManager().getPlayerPlayingAs()) {

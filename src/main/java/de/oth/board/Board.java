@@ -1,5 +1,7 @@
 package de.oth.board;
 
+import de.oth.move.ZobristHasher;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -17,7 +19,12 @@ public class Board {
 
     // private BoardManager boardManager;
 
+    private static ZobristHasher hasher;
     private HashMap<Integer, Player> players;
+
+    public static void initHasher(int width, int height) {
+        hasher = new ZobristHasher(width, height);
+    }
 
     /**
      * Creates a new board with the specified width and height.
@@ -301,5 +308,9 @@ public class Board {
      */
     public void setBombStrength(int bombStrength) {
         this.bombStrength = bombStrength;
+    }
+
+    public long getZobristHash() {
+        return hasher.hash(this);
     }
 }

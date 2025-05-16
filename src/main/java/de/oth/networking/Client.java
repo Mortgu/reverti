@@ -128,6 +128,7 @@ public class Client {
 
     public void receivePlayerNumber(Message message) {
         boardManager = new BoardManager(boardString, message.getPlayerID());
+        Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
         moveHandler = new MoveHandler(boardManager);
     }
 
