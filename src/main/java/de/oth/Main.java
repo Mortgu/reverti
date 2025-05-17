@@ -51,11 +51,11 @@ public class Main {
         }
 
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+     /*   Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-       /* String mapString = "2\n" +
+        String mapString = "2\n" +
                 "0\n" +
                 "2 0\n" +
                 "11 13\n" +
@@ -63,7 +63,7 @@ public class Main {
                 "c i 0 0 0 0 0 0 - - - - - \n" +
                 "0 0 b 0 0 0 0 0 - - - - - \n" +
                 "0 0 0 b 0 0 0 0 - - - - - \n" +
-                "0 0 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 0 0 1 - - - - - \n" +
                 "0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
                 "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
                 "- - - - - - 0 0 0 b 0 0 0 \n" +
@@ -79,10 +79,12 @@ public class Main {
         Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
         MoveHandler moveHandler = new MoveHandler(boardManager);
 
+        long startTime = System.currentTimeMillis();
         DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
-        BoardField bestMove = deepeningTree.iterativeDeepening(150);
-        System.out.println("Calculated best move " + bestMove);
-
+        BoardField bestMove = deepeningTree.iterativeDeepening(5000);
+        System.out.println("\nCalculated best move " + bestMove);
+        System.out.println("calculation took: " + (System.currentTimeMillis() - startTime) + "ms");
+        boardManager.getBoard().print();
 
        /* BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
 
