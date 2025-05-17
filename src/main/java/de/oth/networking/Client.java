@@ -5,10 +5,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.util.Arrays;
+import java.util.HashSet;
 
 import de.oth.board.*;
 import de.oth.move.MoveHandler;
 import de.oth.move.Tree;
+import de.oth.utils.BoardUtilities;
 
 public class Client {
 
@@ -197,31 +199,49 @@ public class Client {
         System.out.printf("time limit for move is %d sec., depth limit %d", timeLimit, depth);
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
-        // board.print();
-        // System.out.println("[Client] Valid moves: " +
-        // moveHandler.getMoves(player.getId(), player.getPositions()));
-        // System.out.println("[Client] Player positions: " + player.getPositions());
+        System.out.println("Board before minimax");
+        boardManager.getBoard().print();
         BoardField chosenMove = moveHandler.minimax(depth, player);
-        //Tree tree = new Tree(depth, timeLimit);
-        //BoardField chosenMove = tree.iterativeDeepening(player, moveHandler);
         moveHandler.getUndoStack().clear();
+        System.out.println("Board before move " + chosenMove);
+        boardManager.getBoard().print();
 
         // BoardField chosenMove =
         // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
         // player.getPositions()));
 
         if (chosenMove == null) {
-            System.err.println("[Client] This is fatal!! Received move prompt but found no valid move!");
-            System.exit(1);
+            System.out.println("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
+            System.out.println("[Client] Trying to make random move...");
+            // board.print();
+
+            // Backup implementation?
+            HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
+            chosenMove = BoardUtilities.getRandomStone(randomValidMoves);
+
+            if (randomValidMoves == null || randomValidMoves.isEmpty() || chosenMove == null) {
+                System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
+                stop();
+            }
+
+            System.out.println("[Client] Recalculated valid moves: " + randomValidMoves);
+            System.out.println("[Client] Player positions: " + player.getPositions());
+
+            System.out.println("[Client] Sending backup random move -> " + chosenMove);
         }
 
-        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
-        // wird.
+        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
+
+        System.out.println("Board after move " + chosenMove);
+        boardManager.getBoard().print();
+
+        System.out.println("[Client] Move send.");
+
     }
 
     /**

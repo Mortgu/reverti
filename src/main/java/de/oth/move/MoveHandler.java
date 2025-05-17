@@ -144,6 +144,10 @@ public class MoveHandler {
                     direction = directionPair.getInDir();
                 }
 
+                if (neighbour == null || !neighbour.isEnemyOf(player)) {
+                    continue;
+                }
+
                 int count = 0;
 
                 while (neighbour != null && neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
