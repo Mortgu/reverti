@@ -58,8 +58,7 @@ public class MoveHandler {
     /**
      * Calculates all valid moves for a player based on their current positions.
      *
-     * @param player    the player identifier
-     * @param positions the current positions of the player
+     * @param player    the player object reference
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
      *
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
@@ -81,10 +80,6 @@ public class MoveHandler {
                 int count = 0;
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    /*if (board.getPlayers().get(player).hasOverrideStones() && count > 0) {
-                        moves.add(neighbour);
-                    }*/
-
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction,
                                 neighbour.getNeighbour(direction));
@@ -99,13 +94,6 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                /*if (neighbour != null && count > 0 && board.getPlayer(player).hasOverrideStones()
-                        && neighbour.isFieldOfPlayer(player)) {
-                    moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                }*/
-
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
                     neighbour.addToScore(count * 10);
@@ -113,10 +101,6 @@ public class MoveHandler {
                 }
             }
         }
-
-        /*if (board.getPlayers().get(player).hasOverrideStones()) {
-            moves.addAll(board.getPositionsOf(9));
-        }*/
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
             return getOverrideMoves(player);
@@ -148,9 +132,9 @@ public class MoveHandler {
                     continue;
                 }
 
-                int count = 0;
+                int count = 1;
 
-                while (neighbour != null && neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
+                while (neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction,
                                 neighbour.getNeighbour(direction));
@@ -165,7 +149,12 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (neighbour == null || count <= 0) {
+                if (count <= 0 || neighbour.getNeighbour(direction) == null) {
+                    continue;
+                }
+
+                if (neighbour.getNeighbour(direction).isFieldOfPlayer(player.getId())) {
+                    moves.add(neighbour.getNeighbour(direction));
                     continue;
                 }
 
