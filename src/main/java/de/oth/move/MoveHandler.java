@@ -5,7 +5,9 @@ import de.oth.board.types.FieldProcessor;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.utils.BoardUtilities;
 
+import java.sql.Time;
 import java.util.*;
 
 /**
@@ -58,9 +60,9 @@ public class MoveHandler {
     /**
      * Calculates all valid moves for a player based on their current positions.
      *
-     * @param player    the player object reference
+     * @param player the player object reference
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     *
+     * <p>
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
@@ -111,6 +113,7 @@ public class MoveHandler {
 
     /**
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
+     *
      * @return
      */
     public HashSet<BoardField> getOverrideMoves(Player player) {
@@ -411,7 +414,7 @@ public class MoveHandler {
          * Player currentPlayer = board.getPlayer(entry.getKey());
          * currentPlayer.getPositions().clear();
          * currentPlayer.getPositions().addAll(entry.getValue().getPositions());
-         * 
+         *
          * currentPlayer.setOverrideStoneCount(entry.getValue().getOverrideStoneCount())
          * ;
          * currentPlayer.setBombStoneCount(entry.getValue().getBombStoneCount());
@@ -466,14 +469,10 @@ public class MoveHandler {
         undoStack.clear();
 
         HashSet<BoardField> validMoves = getMoves(player);
-        // long startTime = System.nanoTime();
-        // TODO: Schauen wie lange das sortieren braucht, besonders bei großen karten
-        // mit überschreibsteinen
+
         List<BoardField> sortedMoves = validMoves.stream()
                 .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
                 .toList();
-        // long duration = System.nanoTime() - startTime;
-        // System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
@@ -488,17 +487,12 @@ public class MoveHandler {
         // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
 
         for (BoardField move : sortedMoves) {
-            // MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
-            // Board boardCopy = copyMoveHandler.getBoard();
-            // BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
-
             move(move, player, move.getFieldProcessor().getMessageContent());
 
             int result;
 
             if (true) {
-                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha,
-                        beta, false);
+                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha, beta, false);
             } else {
                 result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), getBoard(), false);
             }
@@ -519,6 +513,7 @@ public class MoveHandler {
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing) {
         totalNodes++;
+
         if (depth == 0 || isGameOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
@@ -536,17 +531,12 @@ public class MoveHandler {
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
-            // MoveHandler copyMoveHandler = new MoveHandler(moveHandler);
-            // Board boardCopy = copyMoveHandler.getBoard();
-            // BoardEvaluator copyEvaluator = new BoardEvaluator(boardCopy);
-
             move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
 
-            int result = minimaxRecursivePruning(depth - 1, nextPlayer,
-                    board, alpha, beta, nextIsMaximizing);
+            int result = minimaxRecursivePruning(depth - 1, nextPlayer, getBoard(), alpha, beta, nextIsMaximizing);
 
             undoMove();
 

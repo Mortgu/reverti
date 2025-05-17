@@ -196,15 +196,16 @@ public class Client {
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
-        System.out.printf("time limit for move is %d sec., depth limit %d", timeLimit, depth);
+        System.out.printf("time limit for move is %d sec., depth limit %d\n", timeLimit, depth);
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
         System.out.println("Board before minimax");
         boardManager.getBoard().print();
+
         BoardField chosenMove = moveHandler.minimax(depth, player);
         moveHandler.getUndoStack().clear();
-        System.out.println("Board before move " + chosenMove);
-        boardManager.getBoard().print();
+        //System.out.println("Board before move " + chosenMove);
+        //boardManager.getBoard().print();
 
         // BoardField chosenMove =
         // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
@@ -216,18 +217,7 @@ public class Client {
             // board.print();
 
             // Backup implementation?
-            HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
-            chosenMove = BoardUtilities.getRandomStone(randomValidMoves);
-
-            if (randomValidMoves == null || randomValidMoves.isEmpty() || chosenMove == null) {
-                System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
-                stop();
-            }
-
-            System.out.println("[Client] Recalculated valid moves: " + randomValidMoves);
-            System.out.println("[Client] Player positions: " + player.getPositions());
-
-            System.out.println("[Client] Sending backup random move -> " + chosenMove);
+            chosenMove = returnBackupRandomMove(player);
         }
 
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht wird.
@@ -237,11 +227,28 @@ public class Client {
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
 
-        System.out.println("Board after move " + chosenMove);
-        boardManager.getBoard().print();
+        //System.out.println("Board after move " + chosenMove);
+        //boardManager.getBoard().print();
 
         System.out.println("[Client] Move send.");
 
+    }
+
+    private BoardField returnBackupRandomMove(Player player) {
+        boardManager.getBoard().print();
+        HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
+        BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
+
+        if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
+            System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
+            stop();
+        }
+
+        System.out.println("[Client] Recalculated valid moves: " + randomValidMoves);
+        System.out.println("[Client] Player positions: " + player.getPositions());
+        System.out.println("[Client] Calculated random backup move: " + randomMove);
+
+        return randomMove;
     }
 
     /**

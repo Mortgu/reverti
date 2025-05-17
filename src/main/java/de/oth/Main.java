@@ -51,11 +51,11 @@ public class Main {
             }
         }
 
-    /*    Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "2\n" +
+     /*   String mapString = "2\n" +
                 "10\n" +
                 "0 0\n" +
                 "9 11\n" +
