@@ -104,7 +104,7 @@ public class Main {
 
         BoardField bestMove;
         try {
-            bestMove = deepeningTree.iterativeDeepening(player, 2000);
+            bestMove = deepeningTree.iterativeDeepening(player, 1500);
         } catch (DeepeningTree.TimeLimitExceeded exception) {
             bestMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player));
         }
