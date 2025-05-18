@@ -56,27 +56,45 @@ public class Main {
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "2\n" +
+        String mapString = "4\n" +
                 "0\n" +
-                "2 0\n" +
-                "11 13\n" +
-                "i c 0 0 0 0 0 0 - - - - - \n" +
-                "c i 0 0 0 0 0 0 - - - - - \n" +
-                "0 0 b 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 b 0 0 0 0 - - - - - \n" +
-                "0 0 0 0 0 0 0 1 - - - - - \n" +
-                "0 0 0 0 0 0 2 1 1 1 0 0 0 \n" +
-                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
-                "- - - - - - 0 0 0 b 0 0 0 \n" +
-                "- - - - - - 0 0 0 0 b 0 0 \n" +
-                "- - - - - - 0 0 0 0 0 i c \n" +
-                "- - - - - - 0 0 0 0 0 c i \n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0";
+                "0 0\n" +
+                "33 33\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 2 2 0 2 2 2 2 2 0 0 0 0 0 2 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 2 1 1 1 1 2 0 0 0 0 1 2 4 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 1 2 2 1 0 0 1 1 1 4 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 b 0 0 0 0 0 0 0 0 0 0 1 2 2 1 1 1 1 1 1 4 0 1 0 0 0 b 0 0 0\n" +
+                "0 0 0 0 - - - 0 0 0 0 0 1 1 1 2 2 1 1 1 1 1 4 1 1 0 - - - 0 0 0 0\n" +
+                "0 0 0 0 - - - 0 0 0 0 0 0 1 2 2 1 1 2 2 1 4 1 1 1 2 - - - 0 0 0 0\n" +
+                "0 0 0 0 - - - 0 0 0 0 0 0 1 1 1 2 2 2 2 4 1 2 1 1 1 - - - 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 b 0 0 0 0 0 1 1 1 1 1 2 4 1 2 1 1 1 1 1 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 2 2 4 1 1 1 1 1 1 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 2 4 1 0 1 1 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 4 1 1 0 1 1 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 1 0 1 0 4 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 1 1 4 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 1 0 0 0 0 0 4 - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 1 0 0 1 0 0 0 4 1 - - - - - - 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 1 1 0 0 0 1 0 4 0 1 - - - - - - 0 0 0 0 0 0 0 3 3 3 0 0 0\n" +
+                "0 0 0 0 1 1 0 0 0 0 1 0 1 0 - - - - - - 0 0 0 0 0 0 0 2 2 3 2 2 0 \n" +
+                "0 0 0 1 0 0 0 0 0 0 0 1 1 3 - - - - - - 0 0 0 0 0 0 0 0 0 3 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 1 0 1 3 - - - - - - 0 0 0 0 3 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 3 3 1 3 3 3 3 3 3 3 0 0 3 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 4 1 4 1 4 3 3 4 0 0 0 3 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 4 4 4 4 4 4 1 4 4 1 4 4 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 4 3 1 4 4 4 1 4 4 4 3 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 4 4 1 1 1 1 1 1 1 4 1 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 4 1 3 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 b 0 0 4 4 1 4 4 1 3 3 1 4 4 4 1 0 0 b 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 - - - 0 0 0 4 4 1 4 4 4 1 1 4 4 4 1 4 0 0 0 - - - 0 0 0 0\n" +
+                "0 0 0 0 - - - 0 0 0 4 4 1 3 3 4 1 1 4 4 1 4 4 0 0 0 - - - 0 0 0 0\n" +
+                "0 0 0 0 - - - 0 0 0 0 4 3 4 3 1 4 4 1 1 4 4 0 0 0 0 - - - 0 0 0 0\n" +
+                "0 0 0 b 0 0 0 0 0 0 0 3 1 3 1 1 1 4 1 4 0 4 0 0 0 0 0 0 0 b 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 3 3 3 3 3 3 3 3 3 3 3 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 0 3 1 4 4 4 4 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
+                "0 0 0 0 0 0 0 0 0 0 3 0 1 0 3 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0";
 
-        BoardManager boardManager = new BoardManager(mapString, 2);
+        BoardManager boardManager = new BoardManager(mapString, 3);
         Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
         MoveHandler moveHandler = new MoveHandler(boardManager);
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
@@ -86,14 +104,18 @@ public class Main {
 
         BoardField bestMove;
         try {
-            bestMove = deepeningTree.iterativeDeepening(player, 1000);
+            bestMove = deepeningTree.iterativeDeepening(player, 2000);
         } catch (DeepeningTree.TimeLimitExceeded exception) {
             bestMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player));
         }
 
-
         System.out.println("\nCalculated best move " + bestMove);
         System.out.println("calculation took: " + (System.currentTimeMillis() - startTime) + "ms");
+        boardManager.getBoard().print();
+
+        moveHandler.move(bestMove, player, bestMove.getFieldProcessor().getMessageContent());
+
+        System.out.println(" ");
         boardManager.getBoard().print();
 
        /* BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());

@@ -24,35 +24,65 @@ public class DeepeningTree {
         BoardField bestMove = null;
         int bestValue = Integer.MIN_VALUE;
 
-        //System.out.println("Root hash " + moveHandler.getBoard().getZobristHash());
-
         int depth = 0;
         long timeLeft, startTime = System.currentTimeMillis();
-        while ((timeLeft = timeLimit - (System.currentTimeMillis() - startTime) * 2) >= 100) {
-            System.out.println("Current depth: " + depth); // Ausgabe der aktuellen Tiefe
+        long previousNeededTime;
+        while ((timeLeft = timeLimit - (System.currentTimeMillis() - startTime)) >= 100) {
+            previousNeededTime = timeLimit - timeLeft;
+            System.out.println(previousNeededTime);
+            System.out.println(timeLeft);
+
+            if (previousNeededTime > timeLeft) {
+                throw new TimeLimitExceeded();
+            }
+
+            BoardField currentBestMove = null;
+            int currentBestValue = Integer.MIN_VALUE;
+
+            System.out.println("Current depth: " + depth);
 
             int alpha = Integer.MIN_VALUE;
             int beta = Integer.MAX_VALUE;
+
+            boolean moveFound = false;
 
             for (BoardField move : moveHandler.getMoves(player)) {
                 checkTime(startTime, timeLimit);
 
                 moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
-                int value = alphaBetaPruning(moveHandler.getBoard().getNextNotDisqualified(player),
-                        depth, move, alpha, beta, false);
+                try {
+                    int value = alphaBetaPruning(
+                            moveHandler.getBoard().getNextNotDisqualified(player),
+                            depth - 1,
+                            move,
+                            alpha,
+                            beta,
+                            false
+                    );
 
-                moveHandler.undoMove();
+                    if (value > currentBestValue) {
+                        currentBestValue = value;
+                        currentBestMove = move;
+                    }
 
-                if (value > bestValue) {
-                    bestValue = value;
-                    bestMove = move;
+                    alpha = Math.max(alpha, value);
+                } finally {
+                    // Board zurücksetzen
+                    moveHandler.undoMove();
                 }
 
-                alpha = Math.max(alpha, value);
+                // Zeit nach der Wiederherstellung prüfen
+                checkTime(startTime, timeLimit);
             }
 
-            //alphaBetaPruning(player, 1);
+            // Wenn in dieser Tiefe gültige Züge bewertet wurden, übernehmen
+            if (currentBestMove != null) {
+                bestMove = currentBestMove;
+            } else {
+                break; // Keine weiteren Züge möglich
+            }
+
             depth++;
         }
 
