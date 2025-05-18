@@ -5,6 +5,7 @@ import de.oth.move.DeepeningTree;
 import de.oth.move.MoveHandler;
 import de.oth.move.Tree2;
 import de.oth.networking.Client;
+import de.oth.utils.BoardUtilities;
 
 import java.util.HashSet;
 
@@ -78,10 +79,19 @@ public class Main {
         BoardManager boardManager = new BoardManager(mapString, 2);
         Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
         MoveHandler moveHandler = new MoveHandler(boardManager);
+        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
         long startTime = System.currentTimeMillis();
         DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
-        BoardField bestMove = deepeningTree.iterativeDeepening(5000);
+
+        BoardField bestMove;
+        try {
+            bestMove = deepeningTree.iterativeDeepening(player, 5000);
+        } catch (DeepeningTree.TimeLimitExceeded exception) {
+            bestMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player));
+        }
+
+
         System.out.println("\nCalculated best move " + bestMove);
         System.out.println("calculation took: " + (System.currentTimeMillis() - startTime) + "ms");
         boardManager.getBoard().print();

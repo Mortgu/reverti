@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 
 import de.oth.board.*;
+import de.oth.move.DeepeningTree;
 import de.oth.move.MoveHandler;
 import de.oth.move.Tree;
 import de.oth.utils.BoardUtilities;
@@ -203,7 +204,12 @@ public class Client {
         System.out.println("Board before minimax");
         boardManager.getBoard().print();
 
-        BoardField chosenMove = moveHandler.minimax(depth, player);
+        BoardField chosenMove = null;
+        try {
+            chosenMove = moveHandler.minimax(depth, player, 10000);
+        } catch (DeepeningTree.TimeLimitExceeded e) {
+            throw new RuntimeException(e);
+        }
         moveHandler.getUndoStack().clear();
         //System.out.println("Board before move " + chosenMove);
         //boardManager.getBoard().print();

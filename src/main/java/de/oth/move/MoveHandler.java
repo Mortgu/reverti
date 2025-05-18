@@ -9,6 +9,7 @@ import de.oth.utils.BoardUtilities;
 
 import java.sql.Time;
 import java.util.*;
+import java.util.concurrent.ScheduledExecutorService;
 
 /**
  * The 'MoveHandler' class manages player moves on the game board. It provides
@@ -466,8 +467,9 @@ public class MoveHandler {
         return true;
     }
 
-    public BoardField minimax(int depth, Player player) {
+    public BoardField minimax(int depth, Player player, long timeLimit) throws DeepeningTree.TimeLimitExceeded {
         startTime = System.nanoTime();
+        long startTime2 = System.currentTimeMillis();
         undoStack.clear();
 
         HashSet<BoardField> validMoves = getMoves(player);
@@ -489,12 +491,14 @@ public class MoveHandler {
         // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
 
         for (BoardField move : sortedMoves) {
+            DeepeningTree.checkTime(startTime2, timeLimit);
+
             move(move, player, move.getFieldProcessor().getMessageContent());
 
             int result;
 
             if (true) {
-                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha, beta, false);
+                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha, beta, false, startTime2, timeLimit);
             } else {
                 result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), getBoard(), false);
             }
@@ -509,14 +513,14 @@ public class MoveHandler {
             alpha = Math.max(alpha, result);
         }
 
-        printStatistics();
+        printStatistics(depth);
         return bestMove;
     }
 
-    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing) {
+    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing, long startTime, long timeLimit) throws DeepeningTree.TimeLimitExceeded {
         totalNodes++;
 
-        if (depth == 0 || isGameOver()) {
+        if (depth <= 0 || isGameOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
@@ -524,7 +528,7 @@ public class MoveHandler {
 
         if (currentPlayer.isDisqualified()
                 || getMoves(currentPlayer).isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing);
+            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing, startTime, timeLimit);
         }
         interiorNodes++;
 
@@ -538,7 +542,7 @@ public class MoveHandler {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
 
-            int result = minimaxRecursivePruning(depth - 1, nextPlayer, getBoard(), alpha, beta, nextIsMaximizing);
+            int result = minimaxRecursivePruning(depth - 1, nextPlayer, getBoard(), alpha, beta, nextIsMaximizing, startTime, timeLimit);
 
             undoMove();
 
@@ -602,7 +606,7 @@ public class MoveHandler {
         return extremeEval;
     }
 
-    private void printStatistics() {
+    private void printStatistics(int depth) {
         long totalTimeNano = System.nanoTime() - startTime;
         double totalTimeMs = totalTimeNano / 1_000_000.0;
 
@@ -613,8 +617,8 @@ public class MoveHandler {
         // leafNodes) / interiorNodes;
 
         System.out.println("");
-        System.out.println("===== Minimax Statistics =====");
-        System.out.println("Move " + ++totalMoves);
+        System.out.println("===== Minimax Statistics " + depth + " =====");
+        System.out.println("Move " + (++totalMoves));
         System.out.printf("Total nodes: %d, Interior: %d, Leaf: %d\n",
                 totalNodes, interiorNodes, leafNodes);
         System.out.printf("Branching factor: %.3f\n", branchingFactor);
