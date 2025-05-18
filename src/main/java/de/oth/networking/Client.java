@@ -161,7 +161,8 @@ public class Client {
 
     public void receiveDisqualify(Message message) {
         boardManager.getBoard().getPlayer(message.getPlayerID()).setDisqualified(true);
-        boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
+        // Dürfen wir nicht, da wir im falle einer rotation die Positionen noch brauchen!
+        //boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
 
         if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
             System.out.println("[Client] We got disqualified! :(");
@@ -230,7 +231,7 @@ public class Client {
         //System.out.println("Board after move " + chosenMove);
         //boardManager.getBoard().print();
 
-        System.out.println("[Client] Move send.");
+        System.out.println("[Client] Move send. " + chosenMove);
 
     }
 
