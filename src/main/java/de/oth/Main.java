@@ -65,7 +65,7 @@ public class Main {
                 "0 0 b 0 0 0 0 0 - - - - - \n" +
                 "0 0 0 b 0 0 0 0 - - - - - \n" +
                 "0 0 0 0 0 0 0 1 - - - - - \n" +
-                "0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 2 1 1 1 0 0 0 \n" +
                 "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
                 "- - - - - - 0 0 0 b 0 0 0 \n" +
                 "- - - - - - 0 0 0 0 b 0 0 \n" +
@@ -86,7 +86,7 @@ public class Main {
 
         BoardField bestMove;
         try {
-            bestMove = deepeningTree.iterativeDeepening(player, 5000);
+            bestMove = deepeningTree.iterativeDeepening(player, 1000);
         } catch (DeepeningTree.TimeLimitExceeded exception) {
             bestMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player));
         }
