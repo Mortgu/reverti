@@ -51,21 +51,21 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+      /*  Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-     /*   String mapString = "2\n" +
+        String mapString = "2\n" +
                 "10\n" +
                 "0 0\n" +
                 "9 11\n" +
                 "- - - - - - - - - - -\n" +
-                "- - 1 0 0 - - - 0 0 0\n" +
-                "- - 1 1 1 - - - 1 0 0\n" +
+                "- - 0 0 1 - - - 0 0 0\n" +
+                "- - 0 1 1 - - - 0 0 0\n" +
                 "- - 1 1 1 - - - 0 0 0\n" +
                 "- - - - - - - - - - -\n" +
-                "- - 0 - - - - - - - 0\n" +
-                "- - 2 2 2 - - - 2 2 2\n" +
+                "- - 1 - - - - - - - 2 \n" +
+                "- - 1 1 2 - - - 2 2 2\n" +
                 "- - 1 1 1 1 1 1 1 1 1\n" +
                 "- - - - 2 2 2 2 2 - -\n" +
                 "4 1 2 <-> 8 1 6\n" +
@@ -74,7 +74,7 @@ public class Main {
                 "3 3 4 <-> 9 3 4\n" +
                 "3 1 0 <-> 9 1 0";
 
-        BoardManager boardManager = new BoardManager(mapString, 2);
+        BoardManager boardManager = new BoardManager(mapString, 1);
         MoveHandler moveHandler = new MoveHandler(boardManager);
         BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
 

@@ -156,12 +156,14 @@ public class MoveHandler {
                     continue;
                 }
 
+
+
                 if (neighbour.getNeighbour(direction).isFieldOfPlayer(player.getId())) {
                     moves.add(neighbour.getNeighbour(direction));
                     continue;
                 }
 
-                if (neighbour.getNeighbour(direction) == null) {
+                if (neighbour.getNeighbour(direction) == null || (count > 1 && neighbour.getNeighbour(direction).isFieldProcessor(FieldProcessor.WALL))) {
                     moves.add(neighbour);
                     continue;
                 }
