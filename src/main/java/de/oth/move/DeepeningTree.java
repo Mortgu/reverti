@@ -27,49 +27,42 @@ public class DeepeningTree {
         int depth = 0;
         long timeLeft, startTime = System.currentTimeMillis();
         long previousNeededTime = 0;
-        while ((timeLeft = timeLimit - (System.currentTimeMillis() - startTime)) >= 100) {
+        while ((timeLeft = timeLimit - (System.currentTimeMillis() - startTime)) >= 300) {
             previousNeededTime += timeLimit - timeLeft;
-            System.out.println(previousNeededTime);
             System.out.println(timeLeft);
-
-            if (previousNeededTime > timeLeft) {
-                throw new TimeLimitExceeded();
-            }
 
             BoardField currentBestMove = null;
             int currentBestValue = Integer.MIN_VALUE;
+
+            if (previousNeededTime > timeLeft) {
+                break;
+            }
 
             System.out.println("Current depth: " + depth);
 
             int alpha = Integer.MIN_VALUE;
             int beta = Integer.MAX_VALUE;
 
-            boolean moveFound = false;
-
             for (BoardField move : moveHandler.getMoves(player)) {
                 checkTime(startTime, timeLimit);
 
                 moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
+                int value = alphaBetaPruning(moveHandler.getBoard().getNextNotDisqualified(player),
+                        depth - 1, move, alpha, beta, false);
+
+                if (value > currentBestValue) {
+                    currentBestValue = value;
+                    currentBestMove = move;
+                }
+
+                alpha = Math.max(alpha, value);
+                moveHandler.undoMove();
+
                 try {
-                    int value = alphaBetaPruning(
-                            moveHandler.getBoard().getNextNotDisqualified(player),
-                            depth - 1,
-                            move,
-                            alpha,
-                            beta,
-                            false
-                    );
 
-                    if (value > currentBestValue) {
-                        currentBestValue = value;
-                        currentBestMove = move;
-                    }
-
-                    alpha = Math.max(alpha, value);
                 } finally {
                     // Board zurücksetzen
-                    moveHandler.undoMove();
                 }
 
                 // Zeit nach der Wiederherstellung prüfen
@@ -80,7 +73,7 @@ public class DeepeningTree {
             if (currentBestMove != null) {
                 bestMove = currentBestMove;
             } else {
-                break; // Keine weiteren Züge möglich
+                //break; // Keine weiteren Züge möglich
             }
 
             depth++;
@@ -99,7 +92,7 @@ public class DeepeningTree {
         long boardHash = moveHandler.getBoard().getZobristHash();
 
         if (treeCache.containsKey(boardHash) && !treeCache.get(boardHash).isEmpty()) {
-            //System.out.println("Reconstructing state " + boardHash);
+            System.out.println("Reconstructing state " + boardHash);
 
             for (int cachedMove : treeCache.get(boardHash)) {
                 int[] moveCoordinates = BoardField.intToObj(cachedMove);

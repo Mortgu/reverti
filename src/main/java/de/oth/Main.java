@@ -94,7 +94,7 @@ public class Main {
                 "0 0 0 0 0 0 0 0 0 0 0 3 1 4 4 4 4 0 0 4 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
                 "0 0 0 0 0 0 0 0 0 0 3 0 1 0 3 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0";
 
-        BoardManager boardManager = new BoardManager(mapString, 3);
+        BoardManager boardManager = new BoardManager(mapString, 1);
         Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
         MoveHandler moveHandler = new MoveHandler(boardManager);
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
@@ -104,8 +104,9 @@ public class Main {
 
         BoardField bestMove;
         try {
-            bestMove = deepeningTree.iterativeDeepening(player, 1500);
+            bestMove = deepeningTree.iterativeDeepening(player, 5000);
         } catch (DeepeningTree.TimeLimitExceeded exception) {
+            System.out.println("Time limit exceeded");
             bestMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player));
         }
 
