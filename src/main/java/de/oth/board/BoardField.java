@@ -121,7 +121,7 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) < 8) ||
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) <= 8) ||
                 isFieldProcessor(FieldProcessor.EXPANSION);
     }
 

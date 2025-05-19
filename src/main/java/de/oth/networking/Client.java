@@ -214,6 +214,7 @@ public class Client {
 
         if (chosenMove == null) {
             System.out.println("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
+            System.out.println("[Client] Override stone count: " + player.getOverrideStoneCount() + ", BombCount: " + player.getBombStoneCount());
             System.out.println("[Client] Trying to make random move...");
             // board.print();
 

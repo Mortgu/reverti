@@ -152,11 +152,14 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (count <= 0 || neighbour.getNeighbour(direction) == null) {
+                if (neighbour.getNeighbour(direction) == null && count >= 1) {
+                    moves.add(neighbour);
                     continue;
                 }
 
-
+                if (count <= 0 || neighbour.getNeighbour(direction) == null) {
+                    continue;
+                }
 
                 if (neighbour.getNeighbour(direction).isFieldOfPlayer(player.getId())) {
                     moves.add(neighbour.getNeighbour(direction));
