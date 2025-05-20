@@ -8,9 +8,8 @@ import java.util.Arrays;
 import java.util.HashSet;
 
 import de.oth.board.*;
-import de.oth.move.DeepeningTree;
+import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
-import de.oth.move.Tree;
 import de.oth.utils.BoardUtilities;
 
 public class Client {
@@ -29,7 +28,9 @@ public class Client {
     private boolean running;
 
     private BoardManager boardManager;
+
     private MoveHandler moveHandler;
+    private ArtificialIntelligence ai;
 
     private boolean moveSorting, alphaBetaEnabled;
 
@@ -131,7 +132,10 @@ public class Client {
 
     public void receivePlayerNumber(Message message) {
         boardManager = new BoardManager(boardString, message.getPlayerID());
+        Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
+
         moveHandler = new MoveHandler(boardManager);
+        ai = new ArtificialIntelligence(moveHandler);
     }
 
     public void receiveMove(Message message) {
@@ -205,16 +209,10 @@ public class Client {
         boardManager.getBoard().print();
 
         long startTime = System.currentTimeMillis();
-        DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
+        //DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
         BoardField chosenMove = null;
 
-        try {
-            chosenMove = deepeningTree.iterativeDeepening(player, timeLimit);
-        } catch (DeepeningTree.TimeLimitExceeded exception) {
-            System.out.println("Time limit exceeded");
-            boardManager.getBoard().print();
-            chosenMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
-        }
+        chosenMove = ai.iterativeDeepening(player, timeLimit);
 
         moveHandler.getUndoStack().clear();
         //System.out.println("Board before move " + chosenMove);
@@ -249,7 +247,7 @@ public class Client {
 
     private BoardField returnBackupRandomMove(Player player) {
         boardManager.getBoard().print();
-        HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
+        HashSet<BoardField> randomValidMoves = moveHandler.getAllMoves(player);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {

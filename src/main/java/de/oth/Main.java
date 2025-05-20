@@ -1,9 +1,8 @@
 package de.oth;
 
 import de.oth.board.*;
-import de.oth.move.DeepeningTree;
+import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
-import de.oth.move.Tree2;
 import de.oth.networking.Client;
 import de.oth.utils.BoardUtilities;
 
@@ -56,7 +55,7 @@ public class Main {
         client.connect(IP, port);
         client.listening();
         //*/
-     /*   String mapString = "4\n" +
+      /*  String mapString = "4\n" +
                 "0\n" +
                 "0 0\n" +
                 "33 33\n" +
@@ -138,19 +137,6 @@ public class Main {
         HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
         System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
         System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-
-        //BoardField bestMove = moveHandler.minimax(3, player);
-        Tree2 tree2 = new Tree2();
-        BoardField bestMove;
-
-        while ((bestMove = tree2.iterativeDeepening(1000, player, moveHandler)) != null) {
-            System.out.println("Executed: " + bestMove);
-            moveHandler.move(bestMove, player, bestMove.getFieldProcessor().getMessageContent());
-            System.out.println(bestMove);
-        }
-
-        boardManager.getBoard().print();
-        System.out.println("hash: " + boardManager.getBoard().getZobristHash());
 
         //*/
     }

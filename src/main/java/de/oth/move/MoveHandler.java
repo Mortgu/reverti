@@ -3,6 +3,7 @@ package de.oth.move;
 import de.oth.board.*;
 import de.oth.board.types.FieldProcessor;
 import de.oth.board.types.FieldState;
+import de.oth.move.ArtificialIntelligence.TimeLimitExceeded;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
@@ -22,13 +23,6 @@ public class MoveHandler {
     private final BoardManager boardManager;
     private final Board board;
     private final BoardEvaluator boardEvaluator;
-
-    private int totalNodes = 0;
-    private int interiorNodes = 0;
-    private int leafNodes = 0;
-    private int totalMoves = 0;
-
-    private long startTime;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
@@ -55,7 +49,6 @@ public class MoveHandler {
         this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
         this.board = new Board(moveHandler.getBoard());
         this.undoStack = new Stack<>();
-        this.totalNodes = moveHandler.getTotalNodes();
         moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
                 new MoveSnapshot(snapshot)));
     }
@@ -101,7 +94,7 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    //neighbour.addToScore(count * 10);
+                    neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
             }
@@ -158,8 +151,6 @@ public class MoveHandler {
                 if (count <= 0 || neighbour.getNeighbour(direction) == null) {
                     continue;
                 }
-
-
 
                 if (neighbour.getNeighbour(direction).isFieldOfPlayer(player.getId())) {
                     moves.add(neighbour.getNeighbour(direction));
@@ -222,13 +213,13 @@ public class MoveHandler {
                 if (neighbour != null && count > 0 && player.hasOverrideStones()
                         && player.getPositions().contains(neighbour)) {
                     moves.add(neighbour);
-                    //neighbour.addToScore(count * 10);
+                    neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    //neighbour.addToScore(count * 10);
+                    neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
             }
@@ -467,175 +458,6 @@ public class MoveHandler {
             }
         }
         return true;
-    }
-
-    public BoardField minimax(int depth, Player player, long startTime2, long timeLimit) throws DeepeningTree.TimeLimitExceeded {
-        DeepeningTree.checkTime(startTime2, timeLimit);
-        startTime = System.nanoTime();
-        undoStack.clear();
-
-        HashSet<BoardField> validMoves = getMoves(player);
-
-        List<BoardField> sortedMoves = validMoves.stream()
-                .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
-                .toList();
-
-        BoardField bestMove = null;
-        int bestScore = Integer.MIN_VALUE;
-
-        int alpha = Integer.MIN_VALUE;
-        int beta = Integer.MAX_VALUE;
-
-        totalNodes = 1;
-        leafNodes = 0;
-        interiorNodes = 1;
-
-        // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
-
-        for (BoardField move : sortedMoves) {
-            move(move, player, move.getFieldProcessor().getMessageContent());
-
-            int result;
-
-            if (true) {
-                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha, beta, false, startTime2, timeLimit);
-            } else {
-                result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), getBoard(), false);
-            }
-
-            undoMove();
-            DeepeningTree.checkTime(startTime2, timeLimit);
-
-            if (result > bestScore) {
-                bestScore = result;
-                bestMove = move;
-            }
-
-            alpha = Math.max(alpha, result);
-        }
-
-        printStatistics(depth);
-        return bestMove;
-    }
-
-    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-                                        boolean isMaximizing, long startTime, long timeLimit) throws DeepeningTree.TimeLimitExceeded {
-        totalNodes++;
-
-        if (depth <= 0 || isGameOver()) {
-            leafNodes++;
-            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
-        }
-        // isGameOver sollte eigener Fall sein
-
-        if (currentPlayer.isDisqualified()
-                || getMoves(currentPlayer).isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing, startTime, timeLimit);
-        }
-        interiorNodes++;
-
-        HashSet<BoardField> validMoves = getMoves(currentPlayer);
-
-        int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
-
-        for (BoardField move : validMoves) {
-            if (System.currentTimeMillis() - startTime > (timeLimit - 400)) {
-                return 0;
-            }
-            //DeepeningTree.checkTime(startTime, timeLimit);
-            move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
-
-            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-            boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
-
-            int result = minimaxRecursivePruning(depth - 1, nextPlayer, getBoard(), alpha, beta, nextIsMaximizing, startTime, timeLimit);
-
-            undoMove();
-
-            if (isMaximizing) {
-                extremeEval = Math.max(extremeEval, result);
-                alpha = Math.max(alpha, extremeEval);
-            } else {
-                extremeEval = Math.min(extremeEval, result);
-                beta = Math.min(beta, extremeEval);
-            }
-
-            if ((beta <= alpha)) {
-                break;
-            }
-        }
-
-        return extremeEval;
-    }
-
-    private int minimaxRecursive(int depth, Player currentPlayer, Board board, boolean isMaximizing) {
-        totalNodes++;
-        if (depth == 0 || isGameOver()) {
-            leafNodes++;
-            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
-        }
-        // isGameOver sollte eigener Fall sein
-
-        if (currentPlayer.isDisqualified()
-                || getMoves(currentPlayer).isEmpty()) {
-            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board,
-                    isMaximizing);
-        }
-        interiorNodes++;
-
-        HashSet<BoardField> validMoves = getMoves(currentPlayer);
-
-        int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
-
-        for (BoardField move : validMoves) {
-            move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
-
-            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-            boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
-
-            int result = minimaxRecursive(depth - 1, nextPlayer,
-                    board, nextIsMaximizing);
-
-            undoMove();
-
-            if (isMaximizing) {
-                extremeEval = Math.max(extremeEval, result);
-            } else {
-                extremeEval = Math.min(extremeEval, result);
-            }
-        }
-
-        return extremeEval;
-    }
-
-    private void printStatistics(int depth) {
-        long totalTimeNano = System.nanoTime() - startTime;
-        double totalTimeMs = totalTimeNano / 1_000_000.0;
-
-        double timePerStateUs = (totalNodes == 0) ? 0 : totalTimeNano / (double) totalNodes / 1_000.0;
-
-        double branchingFactor = (interiorNodes == 0) ? 0 : (totalNodes - 1.0) / interiorNodes;
-        // double branchingFactor = (interiorNodes == 0) ? 0 : (double) (totalNodes -
-        // leafNodes) / interiorNodes;
-
-        System.out.println("");
-        System.out.println("===== Minimax Statistics " + depth + " =====");
-        System.out.println("Move " + (++totalMoves));
-        System.out.printf("Total nodes: %d, Interior: %d, Leaf: %d\n",
-                totalNodes, interiorNodes, leafNodes);
-        System.out.printf("Branching factor: %.3f\n", branchingFactor);
-        System.out.printf("Time per state (us): %.3f\n", timePerStateUs);
-        System.out.printf("Total computation time (ms): %3f\n", totalTimeMs);
-        System.out.println("==============================");
-        System.out.println("");
-    }
-
-    public int getTotalNodes() {
-        return totalNodes;
-    }
-
-    public void increaseCount() {
-        totalNodes++;
     }
 
     public BoardManager getBoardManager() {
