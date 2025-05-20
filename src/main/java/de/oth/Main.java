@@ -31,8 +31,6 @@ public class Main {
         logger.addHandler(consoleHandler);
         // LOGGER CONFIG END
 
-        logger.fine("this is a FINE log");
-
         if (args.length > 0) {
             for (int i = 0; i < args.length; i++) {
                 String currentArg = args[i];
@@ -55,9 +53,10 @@ public class Main {
                             break;
                         case "-q":
                             logger.setLevel(Level.OFF);
+                            consoleHandler.setLevel(Level.OFF);
                             break;
                         default:
-                            System.out.println("Not a valid parameter!");
+                            logger.info("Not a valid parameter!");
                             printHelp();
                             break;
                     }
@@ -98,18 +97,18 @@ public class Main {
 
 
         long startTime = System.nanoTime();
-        System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        logger.info("all moves (" + allValidMoves.size() + "): " + allValidMoves);
+        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 
         startTime = System.nanoTime();
         HashSet<BoardField> validMoves = moveHandler.getMoves(player);
-        System.out.println("normal moves (" + validMoves.size() + "): " + validMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        logger.info("normal moves (" + validMoves.size() + "): " + validMoves);
+        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 
         startTime = System.nanoTime();
         HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
-        System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        logger.info("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
+        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
         //*/
     }
 

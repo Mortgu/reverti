@@ -3,12 +3,15 @@ package de.oth.board;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.logging.Logger;
 
 /**
- * Represents a game board consisting of fields, players, and game-related properties.
+ * Represents a game board consisting of fields, players, and game-related
+ * properties.
  */
 public class Board {
 
+    private final Logger logger = Logger.getLogger("Bob");
     private final int width, height;
     private final BoardField[][] map;
 
@@ -71,8 +74,8 @@ public class Board {
     /**
      * Adds a player's position to the board.
      *
-     * @param player    The player identifier.
-     * @param position  The position to add.
+     * @param player   The player identifier.
+     * @param position The position to add.
      */
     public void addPlayerPosition(int player, BoardField position) {
         this.players.get(player).getPositions().add(position);
@@ -102,13 +105,15 @@ public class Board {
      * Prints the board to the console, including player positions and field states.
      */
     public void print() {
+        String output = "";
         for (int row = 0; row < map.length; row++) {
             for (int column = 0; column < map[0].length; column++) {
                 char character = map[row][column].getCharacter();
-                System.out.print(character + " ");
+                output += character + " ";
             }
-            System.out.println();
+            output +="\n";
         }
+        logger.info(output);
     }
 
     /**
@@ -139,7 +144,8 @@ public class Board {
      * @return The field at the specified position, or null if out of bounds.
      */
     public BoardField get(int row, int column) {
-        if (!inBounds(row, column)) return null;
+        if (!inBounds(row, column))
+            return null;
         return map[row][column];
     }
 
@@ -159,13 +165,16 @@ public class Board {
      * @param field The field to update.
      */
     public void set(BoardField field) {
-        // ??? Nicht die übergebene reference setzen, sondern bestehendes feld aktualisieren
+        // ??? Nicht die übergebene reference setzen, sondern bestehendes feld
+        // aktualisieren
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
     }
 
-    /*public void set(BoardField field) {
-        map[field.getRow()][field.getColumn()] = field;
-    }*/
+    /*
+     * public void set(BoardField field) {
+     * map[field.getRow()][field.getColumn()] = field;
+     * }
+     */
 
     public void set(int row, int column, BoardField field) {
         map[row][column] = field;
@@ -181,7 +190,6 @@ public class Board {
     public boolean inBounds(int row, int column) {
         return column >= 0 && column < width && row >= 0 && row < height;
     }
-
 
     /**
      * Gets the board's map of fields.
