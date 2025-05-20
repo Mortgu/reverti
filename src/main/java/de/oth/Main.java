@@ -117,5 +117,9 @@ public class Main {
         System.out.println("--- Available parameters ---\n");
         System.out.println("-i\tThe IP address of the server that the client connects to (default: localhost)");
         System.out.println("-p\tThe port of the server that the client connects to (default: 7777)");
+        System.out.println("-q\tSupress ALL console outputs to improve performance (default: false)");
+        System.out.println("-ab\tDisable alpha beta pruning in minimax (default: false)");
+        System.out.println("-n\tDisable move sorting in minimax (default: false)");
+        System.out.println("-h\tShow this help message");
     }
 }
