@@ -204,12 +204,18 @@ public class Client {
         System.out.println("Board before minimax");
         boardManager.getBoard().print();
 
+        long startTime = System.currentTimeMillis();
+        DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
         BoardField chosenMove = null;
+
         try {
-            chosenMove = moveHandler.minimax(depth, player, 10000);
-        } catch (DeepeningTree.TimeLimitExceeded e) {
-            throw new RuntimeException(e);
+            chosenMove = deepeningTree.iterativeDeepening(player, timeLimit);
+        } catch (DeepeningTree.TimeLimitExceeded exception) {
+            System.out.println("Time limit exceeded");
+            boardManager.getBoard().print();
+            chosenMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
         }
+
         moveHandler.getUndoStack().clear();
         //System.out.println("Board before move " + chosenMove);
         //boardManager.getBoard().print();

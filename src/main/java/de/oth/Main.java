@@ -52,11 +52,11 @@ public class Main {
         }
 
 
-     /*   Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "4\n" +
+     /*   String mapString = "4\n" +
                 "0\n" +
                 "0 0\n" +
                 "33 33\n" +
@@ -104,10 +104,10 @@ public class Main {
 
         BoardField bestMove;
         try {
-            bestMove = deepeningTree.iterativeDeepening(player, 5000);
+            bestMove = deepeningTree.iterativeDeepening(player, 3000);
         } catch (DeepeningTree.TimeLimitExceeded exception) {
             System.out.println("Time limit exceeded");
-            bestMove = BoardUtilities.getRandomStone(moveHandler.getMoves(player));
+            bestMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
         }
 
         System.out.println("\nCalculated best move " + bestMove);
