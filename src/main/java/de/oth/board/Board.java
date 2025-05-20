@@ -105,7 +105,7 @@ public class Board {
      * Prints the board to the console, including player positions and field states.
      */
     public void print() {
-        String output = "";
+        String output = "\n";
         for (int row = 0; row < map.length; row++) {
             for (int column = 0; column < map[0].length; column++) {
                 char character = map[row][column].getCharacter();

@@ -24,6 +24,7 @@ public class Main {
 
         // LOGGER CONFIG START
         Logger logger = Logger.getLogger("Bob");
+        System.setProperty("java.util.logging.SimpleFormatter.format", "|%1$tT| %5$s%n");
         logger.setUseParentHandlers(false);
         logger.setLevel(Level.FINE);
         ConsoleHandler consoleHandler = new ConsoleHandler();
