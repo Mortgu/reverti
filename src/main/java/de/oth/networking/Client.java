@@ -240,8 +240,8 @@ public class Client {
     }
 
     private BoardField returnBackupRandomMove(Player player) {
-        // boardManager.getBoard().print();
-        HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
+        boardManager.getBoard().print();
+        HashSet<BoardField> randomValidMoves = moveHandler.getAllMoves(player);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
