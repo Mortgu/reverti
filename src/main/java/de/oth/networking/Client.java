@@ -136,6 +136,8 @@ public class Client {
 
         moveHandler = new MoveHandler(boardManager);
         ai = new ArtificialIntelligence(moveHandler);
+        ai.setAlphaBetaEnabled(alphaBetaEnabled);
+        ai.setMoveSorting(moveSorting);
     }
 
     public void receiveMove(Message message) {

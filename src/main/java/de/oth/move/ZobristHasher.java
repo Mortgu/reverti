@@ -5,6 +5,7 @@ import de.oth.board.BoardField;
 
 import java.util.Random;
 
+// Aktuell nicht verwendet, nur wenn wir die andere implementierung für deepening machen.
 public class ZobristHasher {
 
     private final long[][][] zobristTable;

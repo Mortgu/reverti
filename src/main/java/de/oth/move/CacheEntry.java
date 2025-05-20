@@ -1,5 +1,6 @@
 package de.oth.move;
 
+// Aktuell nicht verwendet, nur wenn wir die andere implementierung für deepening machen.
 public class CacheEntry {
 
     private final int depth;

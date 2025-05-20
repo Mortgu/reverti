@@ -26,6 +26,9 @@ public class ArtificialIntelligence {
 
     private long startTime; 
 
+    private boolean isAlphaBetaEnabled = true;
+    private boolean isMoveSortingEnabled = true;
+
     public ArtificialIntelligence(MoveHandler moveHandler) {
         this.moveHandler = moveHandler;
         this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
@@ -53,9 +56,12 @@ public class ArtificialIntelligence {
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player);
 
-        List<BoardField> sortedMoves = validMoves.stream()
+        List<BoardField> sortedMoves = validMoves.stream().toList();
+        if (isMoveSortingEnabled) {
+            sortedMoves = validMoves.stream()
                 .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
                 .toList();
+        } 
 
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
@@ -74,7 +80,7 @@ public class ArtificialIntelligence {
 
             int result;
 
-            if (true) {
+            if (isAlphaBetaEnabled) {
                 result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), board, alpha, beta, false, startTime2, timeLimit);
             } else {
                 result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), board, false);
@@ -245,6 +251,13 @@ public class ArtificialIntelligence {
         totalNodes++;
     }
 
+    public void setMoveSorting(boolean value) {
+        this.isMoveSortingEnabled = value;
+    }
+
+    public void setAlphaBetaEnabled(boolean value) {
+        this.isAlphaBetaEnabled = value;
+    }
 
     public MoveHandler getMoveHandler() {
         return moveHandler;
