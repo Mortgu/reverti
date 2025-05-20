@@ -7,6 +7,10 @@ import de.oth.board.Player;
 import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.ConsoleHandler;
+
 import java.util.HashSet;
 
 public class Main {
@@ -16,8 +20,18 @@ public class Main {
         String IP = "localhost";
         int port = 7777;
         boolean moveSorting = true;
-        boolean quietMode = false;
         boolean alphaBetaEnabled = true;
+
+        // LOGGER CONFIG START
+        Logger logger = Logger.getLogger("Bob");
+        logger.setUseParentHandlers(false);
+        logger.setLevel(Level.FINE);
+        ConsoleHandler consoleHandler = new ConsoleHandler();
+        consoleHandler.setLevel(Level.FINE);
+        logger.addHandler(consoleHandler);
+        // LOGGER CONFIG END
+
+        logger.fine("this is a FINE log");
 
         if (args.length > 0) {
             for (int i = 0; i < args.length; i++) {
@@ -40,7 +54,7 @@ public class Main {
                             alphaBetaEnabled = false;
                             break;
                         case "-q":
-                            quietMode = true;
+                            logger.setLevel(Level.OFF);
                             break;
                         default:
                             System.out.println("Not a valid parameter!");
