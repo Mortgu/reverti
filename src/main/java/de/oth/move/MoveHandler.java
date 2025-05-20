@@ -50,13 +50,14 @@ public class MoveHandler {
      *
      * @param moveHandler the 'MoveHandler' instance to copy
      */
-    // public MoveHandler(MoveHandler moveHandler) {
-    // this.boardManager = new BoardManager(moveHandler.getBoardManager());
-    // this.board = new Board(moveHandler.getBoard());
-    // this.undoStack = new Stack<>();
-    // this.totalNodes = moveHandler.getTotalNodes();
-    // moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(snapshot));
-    // }
+    public MoveHandler(MoveHandler moveHandler) {
+        this.boardManager = new BoardManager(moveHandler.getBoardManager());
+        this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
+        this.board = new Board(moveHandler.getBoard());
+        this.undoStack = new Stack<>();
+        this.totalNodes = moveHandler.getTotalNodes();
+        moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(snapshot));
+    }
 
     /**
      * Calculates all valid moves for a player based on their current positions.
