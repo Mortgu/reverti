@@ -205,7 +205,7 @@ public class BoardField {
 
         //this.setCharacterType(CharacterType.getType(character));
         this.setFieldProcessor(FieldProcessor.getProcessor(character));
-        //System.out.println(this + " character changed to " + FieldProcessor.getProcessor(character));
+        //logger.info(this + " character changed to " + FieldProcessor.getProcessor(character));
 
         setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }

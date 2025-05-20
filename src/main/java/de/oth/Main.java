@@ -7,6 +7,10 @@ import de.oth.board.Player;
 import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.ConsoleHandler;
+
 import java.util.HashSet;
 
 public class Main {
@@ -16,8 +20,17 @@ public class Main {
         String IP = "localhost";
         int port = 7777;
         boolean moveSorting = true;
-        boolean quietMode = false;
         boolean alphaBetaEnabled = true;
+
+        // LOGGER CONFIG START
+        Logger logger = Logger.getLogger("Bob");
+        System.setProperty("java.util.logging.SimpleFormatter.format", "|%1$tT| %5$s%n");
+        logger.setUseParentHandlers(false);
+        logger.setLevel(Level.FINE);
+        ConsoleHandler consoleHandler = new ConsoleHandler();
+        consoleHandler.setLevel(Level.FINE);
+        logger.addHandler(consoleHandler);
+        // LOGGER CONFIG END
 
         if (args.length > 0) {
             for (int i = 0; i < args.length; i++) {
@@ -40,10 +53,11 @@ public class Main {
                             alphaBetaEnabled = false;
                             break;
                         case "-q":
-                            quietMode = true;
+                            logger.setLevel(Level.OFF);
+                            consoleHandler.setLevel(Level.OFF);
                             break;
                         default:
-                            System.out.println("Not a valid parameter!");
+                            logger.info("Not a valid parameter!");
                             printHelp();
                             break;
                     }
@@ -84,18 +98,18 @@ public class Main {
 
 
         long startTime = System.nanoTime();
-        System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        logger.info("all moves (" + allValidMoves.size() + "): " + allValidMoves);
+        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 
         startTime = System.nanoTime();
         HashSet<BoardField> validMoves = moveHandler.getMoves(player);
-        System.out.println("normal moves (" + validMoves.size() + "): " + validMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        logger.info("normal moves (" + validMoves.size() + "): " + validMoves);
+        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 
         startTime = System.nanoTime();
         HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
-        System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        logger.info("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
+        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
         //*/
     }
 
@@ -103,5 +117,9 @@ public class Main {
         System.out.println("--- Available parameters ---\n");
         System.out.println("-i\tThe IP address of the server that the client connects to (default: localhost)");
         System.out.println("-p\tThe port of the server that the client connects to (default: 7777)");
+        System.out.println("-q\tSupress ALL console outputs to improve performance (default: false)");
+        System.out.println("-ab\tDisable alpha beta pruning in minimax (default: false)");
+        System.out.println("-n\tDisable move sorting in minimax (default: false)");
+        System.out.println("-h\tShow this help message");
     }
 }

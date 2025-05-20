@@ -11,6 +11,7 @@ import de.oth.board.*;
 import de.oth.move.MoveHandler;
 import de.oth.move.Tree;
 import de.oth.utils.BoardUtilities;
+import java.util.logging.Logger;
 
 public class Client {
 
@@ -18,6 +19,8 @@ public class Client {
         PLAYING, // Phase 1 = Playing Phase
         ELIMINATION, // Phase 2 = Bomb Phase
     }
+
+    private final Logger logger = Logger.getLogger("Bob");
 
     private Socket socket;
     private OutputStream output;
@@ -42,7 +45,7 @@ public class Client {
     public void connect(String IP, int port) {
         try {
             socket = new Socket(IP, port);
-            System.out.println("[Client] Client connected successfully!");
+            logger.info("[Client] Client connected successfully!");
 
             output = socket.getOutputStream();
             input = socket.getInputStream();
@@ -53,7 +56,7 @@ public class Client {
             sendMessage(groupMessage);
 
         } catch (IOException e) {
-            System.err.println("[Client] Failed to connect to server with error: " + e);
+            logger.severe("[Client] Failed to connect to server with error: " + e.getMessage());
             System.exit(0);
         }
     }
@@ -64,10 +67,10 @@ public class Client {
             output.close();
             input.close();
 
-            System.out.println("[Client] Client disconnected successfully!");
+            logger.info("[Client] Client disconnected successfully!");
             System.exit(0);
         } catch (IOException e) {
-            System.err.println("[Client] Failed to stop client with error: " + e.getMessage());
+            logger.severe("[Client] Failed to stop client with error: " + e.getMessage());
             System.exit(1);
         }
     }
@@ -155,7 +158,7 @@ public class Client {
     }
 
     public void receiveBombMove(Move move) {
-        System.out.println("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
+        logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
         moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
     }
 
@@ -165,7 +168,7 @@ public class Client {
         //boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
 
         if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
-            System.out.println("[Client] We got disqualified! :(");
+            logger.info("[Client] We got disqualified! :(");
             running = false;
         }
     }
@@ -197,15 +200,15 @@ public class Client {
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
-        System.out.printf("time limit for move is %d sec., depth limit %d\n", timeLimit, depth);
+        logger.info(String.format("time limit for move is %d sec., depth limit %d\n", timeLimit, depth));
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
-        System.out.println("Board before minimax");
+        logger.info("Board before minimax");
         boardManager.getBoard().print();
 
         BoardField chosenMove = moveHandler.minimax(depth, player);
         moveHandler.getUndoStack().clear();
-        //System.out.println("Board before move " + chosenMove);
+        //logger.info("Board before move " + chosenMove);
         //boardManager.getBoard().print();
 
         // BoardField chosenMove =
@@ -213,9 +216,9 @@ public class Client {
         // player.getPositions()));
 
         if (chosenMove == null) {
-            System.out.println("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
-            System.out.println("[Client] Override stone count: " + player.getOverrideStoneCount() + ", BombCount: " + player.getBombStoneCount());
-            System.out.println("[Client] Trying to make random move...");
+            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
+            logger.info("[Client] Override stone count: " + player.getOverrideStoneCount() + ", BombCount: " + player.getBombStoneCount());
+            logger.info("[Client] Trying to make random move...");
             // board.print();
 
             // Backup implementation?
@@ -229,10 +232,10 @@ public class Client {
 
         moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
 
-        //System.out.println("Board after move " + chosenMove);
-        //boardManager.getBoard().print();
+        logger.info("Board after move " + chosenMove);
+        boardManager.getBoard().print();
 
-        System.out.println("[Client] Move send. " + chosenMove);
+        logger.info("[Client] Move send. " + chosenMove);
 
     }
 
@@ -242,13 +245,13 @@ public class Client {
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
-            System.err.println("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
+            logger.severe("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
             stop();
         }
 
-        System.out.println("[Client] Recalculated valid moves: " + randomValidMoves);
-        System.out.println("[Client] Player positions: " + player.getPositions());
-        System.out.println("[Client] Calculated random backup move: " + randomMove);
+        logger.info("[Client] Recalculated valid moves: " + randomValidMoves);
+        logger.info("[Client] Player positions: " + player.getPositions());
+        logger.info("[Client] Calculated random backup move: " + randomMove);
 
         return randomMove;
     }
@@ -261,8 +264,8 @@ public class Client {
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
         if (player.getBombStoneCount() <= 0) {
-            System.out.println("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
-            System.out.println("[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+            logger.info("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
+            logger.info("[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
             throwBomb();
         } else {
@@ -275,7 +278,7 @@ public class Client {
         BoardField randomBombPosition = moveHandler.getRandomBombPosition();
         randomBombPosition.getFieldProcessor().setMessageContent(0);
 
-        System.out.println("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
+        logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
                 + randomBombPosition.getRow());
 
         // Sending message to server.
@@ -290,7 +293,7 @@ public class Client {
         try {
             output.write(m.toByteArray());
         } catch (IOException e) {
-            System.err.println("[Client] Failed to send message to server with error: " + e.getMessage());
+            logger.severe("[Client] Failed to send message to server with error: " + e.getMessage());
             System.exit(1);
         }
     }

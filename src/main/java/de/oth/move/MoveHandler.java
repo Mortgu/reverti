@@ -6,6 +6,7 @@ import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
+import java.util.logging.Logger;
 
 import java.sql.Time;
 import java.util.*;
@@ -18,6 +19,7 @@ import java.util.*;
  */
 public class MoveHandler {
 
+    private final Logger logger = Logger.getLogger("Bob");
     private final BoardManager boardManager;
     private final Board board;
     private final BoardEvaluator boardEvaluator;
@@ -363,7 +365,7 @@ public class MoveHandler {
         FieldTrigger fieldTrigger = snapshot.getField().getFieldProcessor().getFieldTrigger();
 
         if (fieldTrigger != null) {
-            // System.out.println("move: " + field + ", field trigger: " + fieldTrigger);
+            // logger.info("move: " + field + ", field trigger: " + fieldTrigger);
             HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger.execute(boardManager, player,
                     snapshot.getField().getFieldProcessor().getMessageContent());
 
@@ -615,16 +617,15 @@ public class MoveHandler {
         // double branchingFactor = (interiorNodes == 0) ? 0 : (double) (totalNodes -
         // leafNodes) / interiorNodes;
 
-        System.out.println("");
-        System.out.println("===== Minimax Statistics =====");
-        System.out.println("Move " + ++totalMoves);
-        System.out.printf("Total nodes: %d, Interior: %d, Leaf: %d\n",
-                totalNodes, interiorNodes, leafNodes);
-        System.out.printf("Branching factor: %.3f\n", branchingFactor);
-        System.out.printf("Time per state (us): %.3f\n", timePerStateUs);
-        System.out.printf("Total computation time (ms): %3f\n", totalTimeMs);
-        System.out.println("==============================");
-        System.out.println("");
+        String stats = """
+                === Minimax Statistics ===
+                Move: %d
+                Total nodes: %d, Interior: %d, Leaf: %d
+                Branching factor: %.3f
+                Time per state (us): %.3f
+                Total computation time (ms): %3f
+                ===========================""".formatted(++totalMoves, totalNodes, interiorNodes, leafNodes, branchingFactor, timePerStateUs, totalTimeMs);
+        logger.info(stats);
     }
 
     public int getTotalNodes() {

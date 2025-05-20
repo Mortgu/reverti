@@ -1,10 +1,12 @@
 package de.oth.move;
 
+import java.util.logging.Logger;
+
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 
 public class Tree {
-
+    private final Logger logger = Logger.getLogger("Bob");
     private final int maxDepth;
     private final long timeLimit;
 
@@ -31,7 +33,7 @@ public class Tree {
 
                 lastBestMove = pruningRoot(depth, startTime, player, moveHandler);
             } catch (TimeLimitExceeded exception) {
-                System.err.println("TimeLimitExeceeded");
+                logger.severe("TimeLimitExeceeded");
                 exception.printStackTrace();
                 break;
             }

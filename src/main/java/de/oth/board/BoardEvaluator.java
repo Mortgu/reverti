@@ -2,11 +2,13 @@ package de.oth.board;
 
 import de.oth.board.types.FieldProcessor;
 import de.oth.utils.TerminalColors;
+import java.util.logging.Logger;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
 
 public class BoardEvaluator {
 
+    private final Logger logger = Logger.getLogger("Bob");
     private final Board board;
 
     public BoardEvaluator(Board board) {
@@ -22,9 +24,9 @@ public class BoardEvaluator {
         }
 
         long duration = System.nanoTime() - startTime;
-        System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
+        logger.info("duration: " + (duration / 1_000_000.0) + "ms.");
 
-        //printMap(evaluationMap);
+        // printMap(evaluationMap);
     }
 
     public int getScore(int playerId) {
@@ -45,7 +47,10 @@ public class BoardEvaluator {
         return score;
     }
 
-    /* Erstellt eine statische, über das Spiel gleichbleibende, Bewertungsarray, welches als Grundlage für die Dynamischen maps fungiert. */
+    /*
+     * Erstellt eine statische, über das Spiel gleichbleibende, Bewertungsarray,
+     * welches als Grundlage für die Dynamischen maps fungiert.
+     */
     public int[][] initialize() {
         int height = board.getHeight();
         int width = board.getWidth();
@@ -54,7 +59,8 @@ public class BoardEvaluator {
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
                 BoardField currentField = board.get(row, column);
-                if (currentField.isFieldProcessor(FieldProcessor.WALL)) continue;
+                if (currentField.isFieldProcessor(FieldProcessor.WALL))
+                    continue;
 
                 int walls = 0;
                 for (int direction = 0; direction < 8; direction++) {
@@ -62,11 +68,13 @@ public class BoardEvaluator {
                     int nextRow = row + delta[0], nextCol = column + delta[1];
                     BoardField neighbour = currentField.getNeighbour(direction);
 
-                    if (!board.inBounds(nextRow, nextCol) || (neighbour != null && neighbour.isFieldProcessor(FieldProcessor.WALL))) {
+                    if (!board.inBounds(nextRow, nextCol)
+                            || (neighbour != null && neighbour.isFieldProcessor(FieldProcessor.WALL))) {
                         walls++;
                         continue;
                     }
-                    if (neighbour == null) continue;
+                    if (neighbour == null)
+                        continue;
 
                     if (neighbour.isFieldProcessor(FieldProcessor.PLAYER)) {
                         map[neighbour.getRow()][neighbour.getColumn()] += 4;
@@ -89,24 +97,31 @@ public class BoardEvaluator {
     }
 
     private void reduceSurrounding(int row, int column, int[][] map) {
-        if (!board.inBounds(row, column)) return;
+        if (!board.inBounds(row, column))
+            return;
         for (int direction = 0; direction < 8; direction++) {
             int[] delta = directionToDelta(direction);
-            if (!board.inBounds(row + delta[0], column + delta[1])) return;
+            if (!board.inBounds(row + delta[0], column + delta[1]))
+                return;
             map[row + delta[0]][column + delta[1]] += -2;
         }
     }
 
     public void printMap(int[][] map) {
+        String output = "";
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
                 int score = map[row][column];
-                if (score == 0) System.out.printf("%03d ", score);
-                else if (score > 0)
-                    System.out.printf(TerminalColors.ANSI_GREEN + "%03d" + TerminalColors.ANSI_RESET + " ", score);
-                else System.out.printf(TerminalColors.ANSI_RED + "%03d" + TerminalColors.ANSI_RESET + " ", score);
+                if (score == 0) {
+                    output += "%03d".formatted(score);
+                } else if (score > 0) {
+                    output += "%s%03d%s".formatted(TerminalColors.ANSI_GREEN, score, TerminalColors.ANSI_RESET);
+                } else {
+                    output += "%s%03d%s".formatted(TerminalColors.ANSI_GREEN, score, TerminalColors.ANSI_RESET);
+                }
             }
-            System.out.println(" ");
+            output += " \n";
         }
+        logger.info(output);
     }
 }
