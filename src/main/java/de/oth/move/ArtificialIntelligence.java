@@ -3,6 +3,7 @@ package de.oth.move;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.logging.Logger;
 
 import de.oth.board.Board;
 import de.oth.board.BoardEvaluator;
@@ -12,8 +13,9 @@ import de.oth.board.Player;
 
 public class ArtificialIntelligence {
 
+    private final Logger logger = Logger.getLogger("Bob");
     private final MoveHandler moveHandler;
-    
+
     private final BoardEvaluator boardEvaluator;
 
     private final BoardManager boardManager;
@@ -24,7 +26,7 @@ public class ArtificialIntelligence {
     private int leafNodes = 0;
     private int totalMoves = 0;
 
-    private long startTime; 
+    private long startTime;
 
     private boolean isAlphaBetaEnabled = true;
     private boolean isMoveSortingEnabled = true;
@@ -36,7 +38,7 @@ public class ArtificialIntelligence {
         this.board = moveHandler.getBoard();
     }
 
-        // TODO: Bessere Lösung finden um zu bestimmen ob ein Spielende im Baum erreicht
+    // TODO: Bessere Lösung finden um zu bestimmen ob ein Spielende im Baum erreicht
     // wurde. Zum Beispiel durch eine
     // Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug
     // gefunden wurde. (evt. hasValidMove)
@@ -49,7 +51,8 @@ public class ArtificialIntelligence {
         return true;
     }
 
-    public BoardField minimax(int depth, Player player, long startTime2, long timeLimit) throws ArtificialIntelligence.TimeLimitExceeded {
+    public BoardField minimax(int depth, Player player, long startTime2, long timeLimit)
+            throws ArtificialIntelligence.TimeLimitExceeded {
         ArtificialIntelligence.checkTime(startTime2, timeLimit);
         startTime = System.nanoTime();
         moveHandler.getUndoStack().clear();
@@ -74,7 +77,8 @@ public class ArtificialIntelligence {
             int result;
 
             if (isAlphaBetaEnabled) {
-                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), board, alpha, beta, false, startTime2, timeLimit);
+                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), board, alpha, beta,
+                        false, startTime2, timeLimit);
             } else {
                 result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), board, false);
             }
@@ -93,7 +97,7 @@ public class ArtificialIntelligence {
     }
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-                                        boolean isMaximizing, long startTime, long timeLimit) throws ArtificialIntelligence.TimeLimitExceeded {
+            boolean isMaximizing, long startTime, long timeLimit) throws ArtificialIntelligence.TimeLimitExceeded {
         totalNodes++;
 
         if (depth <= 0 || isGameOver()) {
@@ -103,18 +107,19 @@ public class ArtificialIntelligence {
         // isGameOver sollte eigener Fall sein
         HashSet<BoardField> validMoves;
         if (currentPlayer.isDisqualified() || (validMoves = moveHandler.getMoves(currentPlayer)).isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing, startTime, timeLimit);
+            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
+                    isMaximizing, startTime, timeLimit);
         }
         List<BoardField> sortedMoves = validMoves.stream().toList();
         if (isMoveSortingEnabled) {
             if (isMaximizing) {
                 sortedMoves = validMoves.stream()
-                .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
-                .toList();
+                        .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
+                        .toList();
             } else {
                 sortedMoves = validMoves.stream()
-                .sorted(Comparator.comparingInt(field -> field.getScore())) // Aufsteigend sortieren
-                .toList();
+                        .sorted(Comparator.comparingInt(field -> field.getScore())) // Aufsteigend sortieren
+                        .toList();
             }
         }
 
@@ -126,13 +131,14 @@ public class ArtificialIntelligence {
             if (System.currentTimeMillis() - startTime > (timeLimit - 250)) {
                 return extremeEval;
             }
-            //DeepeningTree.checkTime(startTime, timeLimit);
+            // DeepeningTree.checkTime(startTime, timeLimit);
             moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
 
-            int result = minimaxRecursivePruning(depth - 1, nextPlayer, board, alpha, beta, nextIsMaximizing, startTime, timeLimit);
+            int result = minimaxRecursivePruning(depth - 1, nextPlayer, board, alpha, beta, nextIsMaximizing, startTime,
+                    timeLimit);
 
             moveHandler.undoMove();
 
@@ -192,7 +198,7 @@ public class ArtificialIntelligence {
         return extremeEval;
     }
 
-    public BoardField iterativeDeepening(Player player, long timeLimit){
+    public BoardField iterativeDeepening(Player player, long timeLimit) {
         BoardField bestMove = null;
 
         int depth = 0;
@@ -203,22 +209,22 @@ public class ArtificialIntelligence {
             try {
                 checkTime(startTime, timeLimit);
                 bestMove = minimax(depth, player, startTime, timeLimit);
-                System.out.println("bestMove for depth " + depth + " is " + bestMove);
-                System.out.println(bestMove + ", " + bestMove.getScore() + ", " + depth + ", " + player.getId());
+                logger.info("bestMove for depth " + depth + " is " + bestMove);
+                logger.info(bestMove + ", " + bestMove.getScore() + ", " + depth + ", " + player.getId());
             } catch (TimeLimitExceeded e) {
+                logger.info("[DeepeningTree] Time limit exceeded! Returning best move so far!");
                 printStatistics(depth);
                 return bestMove;
-            } 
-            //moveHandler.getBoard().print();
+            }
+            // moveHandler.getBoard().print();
         }
         printStatistics(depth);
-        
+
         return bestMove;
     }
 
     public static void checkTime(long startTime, long timeLimit) throws TimeLimitExceeded {
         if (System.currentTimeMillis() - startTime > (timeLimit - 250)) {
-            System.out.println("[DeepeningTree] Time limit exceeded! Returning best move so far!");
             throw new TimeLimitExceeded();
         }
     }
@@ -233,19 +239,21 @@ public class ArtificialIntelligence {
         // double branchingFactor = (interiorNodes == 0) ? 0 : (double) (totalNodes -
         // leafNodes) / interiorNodes;
 
-        System.out.println("");
-        System.out.println("===== Minimax Statistics " + depth + " =====");
-        System.out.println("Move " + (++totalMoves));
-        System.out.printf("Total nodes: %d, Interior: %d, Leaf: %d\n",
-                totalNodes, interiorNodes, leafNodes);
-        System.out.printf("Branching factor: %.3f\n", branchingFactor);
-        System.out.printf("Time per state (us): %.3f\n", timePerStateUs);
-        System.out.printf("Total computation time (ms): %3f\n", totalTimeMs);
-        System.out.println("==============================");
-        System.out.println("");
+        String stats = """
+                === Minimax Statistics ===
+                Move: %d
+                Total nodes: %d, Interior: %d, Leaf: %d
+                Branching factor: %.3f
+                Time per state (us): %.3f
+                Total computation time (ms): %3f
+                ===========================""".formatted(++totalMoves, totalNodes, interiorNodes, leafNodes,
+                branchingFactor, timePerStateUs, totalTimeMs);
+        logger.info(stats);
+
     }
 
-    public static class TimeLimitExceeded extends Exception { }
+    public static class TimeLimitExceeded extends Exception {
+    }
 
     public int getTotalNodes() {
         return totalNodes;

@@ -221,7 +221,7 @@ public class Client {
         try {
             chosenMove = ai.minimax(depth, player, startTime, timeLimit);
         } catch (TimeLimitExceeded exceeded) {
-            System.out.println("NULL");
+            logger.info("NULL");
             chosenMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
         }
 
