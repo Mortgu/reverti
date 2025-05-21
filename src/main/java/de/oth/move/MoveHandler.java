@@ -3,14 +3,9 @@ package de.oth.move;
 import de.oth.board.*;
 import de.oth.board.types.FieldProcessor;
 import de.oth.board.types.FieldState;
-import de.oth.move.ArtificialIntelligence.TimeLimitExceeded;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.utils.BoardUtilities;
-
-import java.sql.Time;
 import java.util.*;
-import java.util.concurrent.ScheduledExecutorService;
 
 /**
  * The 'MoveHandler' class manages player moves on the game board. It provides
@@ -148,7 +143,7 @@ public class MoveHandler {
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (count <= 0 || neighbour.getNeighbour(direction) == null) {
+                if (count <= 0) {
                     continue;
                 }
 
@@ -213,13 +208,13 @@ public class MoveHandler {
                 if (neighbour != null && count > 0 && player.hasOverrideStones()
                         && player.getPositions().contains(neighbour)) {
                     moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
+                    //neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
+                    //neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
             }

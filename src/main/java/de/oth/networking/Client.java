@@ -10,6 +10,7 @@ import java.util.HashSet;
 import de.oth.board.*;
 import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
+import de.oth.move.ArtificialIntelligence.TimeLimitExceeded;
 import de.oth.utils.BoardUtilities;
 
 public class Client {
@@ -214,7 +215,12 @@ public class Client {
         //DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
         BoardField chosenMove = null;
 
-        chosenMove = ai.iterativeDeepening(player, timeLimit);
+        try {
+            chosenMove = ai.minimax(depth, player, startTime, timeLimit);
+        } catch (TimeLimitExceeded exceeded) {
+            System.out.println("NULL");
+            chosenMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
+        }
 
         moveHandler.getUndoStack().clear();
         //System.out.println("Board before move " + chosenMove);

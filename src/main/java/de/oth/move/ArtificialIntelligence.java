@@ -56,13 +56,6 @@ public class ArtificialIntelligence {
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player);
 
-        List<BoardField> sortedMoves = validMoves.stream().toList();
-        if (isMoveSortingEnabled) {
-            sortedMoves = validMoves.stream()
-                .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
-                .toList();
-        } 
-
         BoardField bestMove = null;
         int bestScore = Integer.MIN_VALUE;
 
@@ -75,7 +68,7 @@ public class ArtificialIntelligence {
 
         // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
 
-        for (BoardField move : sortedMoves) {
+        for (BoardField move : validMoves) {
             moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
 
             int result;
@@ -112,13 +105,26 @@ public class ArtificialIntelligence {
         if (currentPlayer.isDisqualified() || (validMoves = moveHandler.getMoves(currentPlayer)).isEmpty()) {
             return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing, startTime, timeLimit);
         }
+        List<BoardField> sortedMoves = validMoves.stream().toList();
+        if (isMoveSortingEnabled) {
+            if (isMaximizing) {
+                sortedMoves = validMoves.stream()
+                .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
+                .toList();
+            } else {
+                sortedMoves = validMoves.stream()
+                .sorted(Comparator.comparingInt(field -> field.getScore())) // Aufsteigend sortieren
+                .toList();
+            }
+        }
+
         interiorNodes++;
 
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
-        for (BoardField move : validMoves) {
+        for (BoardField move : sortedMoves) {
             if (System.currentTimeMillis() - startTime > (timeLimit - 250)) {
-                return 0;
+                return extremeEval;
             }
             //DeepeningTree.checkTime(startTime, timeLimit);
             moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
@@ -192,19 +198,17 @@ public class ArtificialIntelligence {
         int depth = 0;
         long timeLeft;
         long startTime = System.currentTimeMillis();
-        //while ((System.currentTimeMillis() - startTime) < timeLimit) {
-            
-        //}
 
         for (depth = 0; depth <= 20; depth++) {
             try {
                 checkTime(startTime, timeLimit);
                 bestMove = minimax(depth, player, startTime, timeLimit);
+                System.out.println("bestMove for depth " + depth + " is " + bestMove);
                 System.out.println(bestMove + ", " + bestMove.getScore() + ", " + depth + ", " + player.getId());
             } catch (TimeLimitExceeded e) {
                 printStatistics(depth);
                 return bestMove;
-            }
+            } 
             //moveHandler.getBoard().print();
         }
         printStatistics(depth);
