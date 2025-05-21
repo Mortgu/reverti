@@ -51,9 +51,8 @@ public class ArtificialIntelligence {
         return true;
     }
 
-    public BoardField minimax(int depth, Player player, long startTime2, long timeLimit)
-            throws ArtificialIntelligence.TimeLimitExceeded {
-        ArtificialIntelligence.checkTime(startTime2, timeLimit);
+    public BoardField minimax(int depth, Player player, long startTime2, long timeLimit) throws TimeLimitExceeded {
+        checkTime(startTime2, timeLimit);
         startTime = System.nanoTime();
         moveHandler.getUndoStack().clear();
 
@@ -97,7 +96,7 @@ public class ArtificialIntelligence {
     }
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-            boolean isMaximizing, long startTime, long timeLimit) throws ArtificialIntelligence.TimeLimitExceeded {
+            boolean isMaximizing, long startTime, long timeLimit) {
         totalNodes++;
 
         if (depth <= 0 || isGameOver()) {
@@ -131,7 +130,6 @@ public class ArtificialIntelligence {
             if (System.currentTimeMillis() - startTime > (timeLimit - 250)) {
                 return extremeEval;
             }
-            // DeepeningTree.checkTime(startTime, timeLimit);
             moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
@@ -207,7 +205,6 @@ public class ArtificialIntelligence {
 
         for (depth = 0; depth <= 20; depth++) {
             try {
-                checkTime(startTime, timeLimit);
                 bestMove = minimax(depth, player, startTime, timeLimit);
                 logger.info("bestMove for depth " + depth + " is " + bestMove);
                 logger.info(bestMove + ", " + bestMove.getScore() + ", " + depth + ", " + player.getId());
