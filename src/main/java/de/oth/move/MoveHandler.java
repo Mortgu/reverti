@@ -64,7 +64,7 @@ public class MoveHandler {
      *
      * @param player the player object reference
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     * <p>
+     *         <p>
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
@@ -114,7 +114,8 @@ public class MoveHandler {
     }
 
     /**
-     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
+     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
+     * auch nur einen Zug pro Richtung?
      *
      * @return
      */
@@ -123,7 +124,8 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                if (entry.getValue().isFieldState(FieldState.FREE)) continue;
+                if (entry.getValue().isFieldState(FieldState.FREE))
+                    continue; ////////////////////// WHAT
 
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
@@ -139,7 +141,8 @@ public class MoveHandler {
 
                 int count = 1;
 
-                while (neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
+                while (neighbour.getNeighbour(direction) != null
+                        && neighbour.getNeighbour(direction).isEnemyOf(player)) {
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction,
                                 neighbour.getNeighbour(direction));
@@ -168,7 +171,8 @@ public class MoveHandler {
                     continue;
                 }
 
-                if (neighbour.getNeighbour(direction) == null || (count > 1 && neighbour.getNeighbour(direction).isFieldProcessor(FieldProcessor.WALL))) {
+                if (neighbour.getNeighbour(direction) == null
+                        || (count > 1 && neighbour.getNeighbour(direction).isFieldProcessor(FieldProcessor.WALL))) {
                     moves.add(neighbour);
                     continue;
                 }
@@ -499,7 +503,8 @@ public class MoveHandler {
             int result;
 
             if (true) {
-                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha, beta, false);
+                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), getBoard(), alpha,
+                        beta, false);
             } else {
                 result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), getBoard(), false);
             }
@@ -518,7 +523,8 @@ public class MoveHandler {
         return bestMove;
     }
 
-    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta, boolean isMaximizing) {
+    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
+            boolean isMaximizing) {
         totalNodes++;
 
         if (depth == 0 || isGameOver()) {
@@ -529,7 +535,8 @@ public class MoveHandler {
 
         if (currentPlayer.isDisqualified()
                 || getMoves(currentPlayer).isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing);
+            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
+                    isMaximizing);
         }
         interiorNodes++;
 
@@ -624,7 +631,8 @@ public class MoveHandler {
                 Branching factor: %.3f
                 Time per state (us): %.3f
                 Total computation time (ms): %3f
-                ===========================""".formatted(++totalMoves, totalNodes, interiorNodes, leafNodes, branchingFactor, timePerStateUs, totalTimeMs);
+                ===========================""".formatted(++totalMoves, totalNodes, interiorNodes, leafNodes,
+                branchingFactor, timePerStateUs, totalTimeMs);
         logger.info(stats);
     }
 
