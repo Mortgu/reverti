@@ -665,11 +665,13 @@ public class MoveHandler {
     }
 
     public void bombIt(int strengthRemaining, BoardField field) {
-        field.setFieldProcessor(FieldProcessor.WALL);
+        field.setCharacter('-');
+        System.out.println("Nächster Schritt: ");
+        boardManager.getBoard().print();
         if (strengthRemaining == 0) {
             return;
         }
-
+        System.out.println(field.getPlayableNeighbors().length);
         for (BoardField neighbor : field.getPlayableNeighbors()) {
             bombIt(strengthRemaining - 1, neighbor);
         }

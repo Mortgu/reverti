@@ -31,86 +31,74 @@ public class Main {
         consoleHandler.setLevel(Level.FINE);
         logger.addHandler(consoleHandler);
         // LOGGER CONFIG END
+        /*
+         * if (args.length > 0) {
+         * for (int i = 0; i < args.length; i++) {
+         * String currentArg = args[i];
+         * if (currentArg.startsWith("-")) {
+         * switch (currentArg) {
+         * case "-h":
+         * printHelp();
+         * return;
+         * case "-i":
+         * IP = args[i + 1];
+         * break;
+         * case "-p":
+         * port = Integer.parseInt(args[i + 1]);
+         * break;
+         * case "-n":
+         * moveSorting = false;
+         * break;
+         * case "-ab":
+         * alphaBetaEnabled = false;
+         * break;
+         * case "-q":
+         * logger.setLevel(Level.OFF);
+         * consoleHandler.setLevel(Level.OFF);
+         * break;
+         * default:
+         * logger.info("Not a valid parameter!");
+         * printHelp();
+         * break;
+         * }
+         * }
+         * }
+         * }
+         * 
+         * Client client = new Client(moveSorting, alphaBetaEnabled);
+         * client.connect(IP, port);
+         * client.listening();
+         */
 
-        if (args.length > 0) {
-            for (int i = 0; i < args.length; i++) {
-                String currentArg = args[i];
-                if (currentArg.startsWith("-")) {
-                    switch (currentArg) {
-                        case "-h":
-                            printHelp();
-                            return;
-                        case "-i":
-                            IP = args[i + 1];
-                            break;
-                        case "-p":
-                            port = Integer.parseInt(args[i + 1]);
-                            break;
-                        case "-n":
-                            moveSorting = false;
-                            break;
-                        case "-ab":
-                            alphaBetaEnabled = false;
-                            break;
-                        case "-q":
-                            logger.setLevel(Level.OFF);
-                            consoleHandler.setLevel(Level.OFF);
-                            break;
-                        default:
-                            logger.info("Not a valid parameter!");
-                            printHelp();
-                            break;
-                    }
-                }
-            }
-        }
-
-        Client client = new Client(moveSorting, alphaBetaEnabled);
-        client.connect(IP, port);
-        client.listening();
-        //*/
-     /*   String mapString = "2\n" +
-                "10\n" +
-                "0 0\n" +
-                "9 11\n" +
-                "- - - - - - - - - - - \n" +
-                "- - 1 0 1 - - - 0 0 0 \n" +
-                "- - 1 1 1 - - - 1 1 0 \n" +
-                "- - 1 1 1 - - - 0 0 0 \n" +
-                "- - - - - - - - - - - \n" +
-                "- - 2 - - - - - - - 1 \n" +
-                "- - 2 2 2 - - - 1 1 1 \n" +
-                "- - 1 1 1 1 1 1 1 1 1 \n" +
-                "- - - - 1 1 1 1 1 - - \n" +
-                "4 1 2 <-> 8 1 6\n" +
-                "4 2 2 <-> 8 2 6\n" +
-                "4 3 2 <-> 8 3 6\n" +
-                "3 3 4 <-> 9 3 4\n" +
-                "3 1 0 <-> 9 1 0";
+        String mapString = "2\n" +
+                "0\n" +
+                "1 4\n" +
+                "11 13\n" +
+                "- - - - - - - - - - - - - \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 1 0 0 0 0 0 0 0 0 0 0 2 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "4 1 0 <-> 12 1 0\n" +
+                "12 1 2 <-> 12 8 2\n";
 
         BoardManager boardManager = new BoardManager(mapString, 2);
         MoveHandler moveHandler = new MoveHandler(boardManager);
-        BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
-        HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
-
-
-        long startTime = System.nanoTime();
-        logger.info("all moves (" + allValidMoves.size() + "): " + allValidMoves);
-        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-
-        startTime = System.nanoTime();
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player);
-        logger.info("normal moves (" + validMoves.size() + "): " + validMoves);
-        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-
-        startTime = System.nanoTime();
-        HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
-        logger.info("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
-        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-        //*/
+        System.out.println("before bombing: ");
+        boardManager.getBoard().print();
+        moveHandler.bombPattern(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(2, 4));
+        System.out.println("After the Bombing: ");
+        boardManager.getBoard().print();
+        // */
     }
 
     public static void printHelp() {
