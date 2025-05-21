@@ -101,7 +101,7 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMoves(player);
+            return getAllMoves(player);
         }
 
         return moves;
