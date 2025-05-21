@@ -109,22 +109,24 @@ public class Client {
      * @return The <code> Message </code> object
      */
     public Message decodeMessage() {
+        byte[] messageHeaderBytes = new byte[5];
+        byte[] messageContentBytes;
+        Message serverMessage = null;
         try {
-            byte[] messageHeaderBytes = new byte[5];
-            byte[] messageContentBytes;
 
             input.readNBytes(messageHeaderBytes, 0, 5);
-            Message message = new Message(messageHeaderBytes);
+            serverMessage = new Message(messageHeaderBytes);
 
-            int messageLength = message.getLength();
+            int messageLength = serverMessage.getLength();
 
             messageContentBytes = new byte[messageLength];
             input.readNBytes(messageContentBytes, 0, messageLength);
-            message.setMessageContent(messageContentBytes);
-            return message;
+            serverMessage.setMessageContent(messageContentBytes);
         } catch (IOException e) {
-            throw new Error(e.getMessage());
+            logger.severe("[Client] Failed to send message with error: " + e.getMessage());
+            System.exit(1);
         }
+        return serverMessage;
     }
 
     /*
@@ -172,8 +174,9 @@ public class Client {
 
     public void receiveDisqualify(Message message) {
         boardManager.getBoard().getPlayer(message.getPlayerID()).setDisqualified(true);
-        // Dürfen wir nicht, da wir im falle einer rotation die Positionen noch brauchen!
-        //boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
+        // Dürfen wir nicht, da wir im falle einer rotation die Positionen noch
+        // brauchen!
+        // boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
 
         if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
             logger.info("[Client] We got disqualified! :(");
@@ -215,27 +218,22 @@ public class Client {
         boardManager.getBoard().print();
 
         long startTime = System.currentTimeMillis();
-        //DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
-        BoardField chosenMove = null;
-
-        try {
-            chosenMove = ai.minimax(depth, player, startTime, timeLimit);
-        } catch (TimeLimitExceeded exceeded) {
-            logger.info("NULL");
-            chosenMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
-        }
+        // DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
+        BoardField chosenMove = ai.iterativeDeepening(player, timeLimit);;
 
         moveHandler.getUndoStack().clear();
-        //logger.info("Board before move " + chosenMove);
-        //boardManager.getBoard().print();
+        // logger.info("Board before move " + chosenMove);
+        // boardManager.getBoard().print();
 
         // BoardField chosenMove =
         // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
         // player.getPositions()));
 
         if (chosenMove == null) {
-            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
-            logger.info("[Client] Override stone count: " + player.getOverrideStoneCount() + ", BombCount: " + player.getBombStoneCount());
+            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax="
+                    + chosenMove);
+            logger.info("[Client] Override stone count: " + player.getOverrideStoneCount() + ", BombCount: "
+                    + player.getBombStoneCount());
             logger.info("[Client] Trying to make random move...");
             // board.print();
 
@@ -243,7 +241,8 @@ public class Client {
             chosenMove = returnBackupRandomMove(player);
         }
 
-        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht wird.
+        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
+        // wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
@@ -283,7 +282,8 @@ public class Client {
 
         if (player.getBombStoneCount() <= 0) {
             logger.info("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
-            logger.info("[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+            logger.info(
+                    "[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
             throwBomb();
         } else {
