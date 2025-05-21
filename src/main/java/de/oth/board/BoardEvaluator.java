@@ -14,7 +14,6 @@ public class BoardEvaluator {
     public BoardEvaluator(Board board) {
         this.board = board;
 
-        long startTime = System.nanoTime();
         int[][] evaluationMap = initialize();
 
         for (int row = 0; row < evaluationMap.length; row++) {
@@ -22,11 +21,10 @@ public class BoardEvaluator {
                 board.get(row, column).setScore(evaluationMap[row][column]);
             }
         }
+       // long duration = System.nanoTime() - startTime;
+       // System.out.println("duration: " + (duration / 1_000_000.0) + "ms.");
 
-        long duration = System.nanoTime() - startTime;
-        logger.info("duration: " + (duration / 1_000_000.0) + "ms.");
-
-        // printMap(evaluationMap);
+        //printMap(evaluationMap);
     }
 
     public int getScore(int playerId) {

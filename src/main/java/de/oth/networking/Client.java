@@ -8,8 +8,9 @@ import java.util.Arrays;
 import java.util.HashSet;
 
 import de.oth.board.*;
+import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
-import de.oth.move.Tree;
+import de.oth.move.ArtificialIntelligence.TimeLimitExceeded;
 import de.oth.utils.BoardUtilities;
 import java.util.logging.Logger;
 
@@ -31,7 +32,9 @@ public class Client {
     private boolean running;
 
     private BoardManager boardManager;
+
     private MoveHandler moveHandler;
+    private ArtificialIntelligence ai;
 
     private boolean moveSorting, alphaBetaEnabled;
 
@@ -133,7 +136,12 @@ public class Client {
 
     public void receivePlayerNumber(Message message) {
         boardManager = new BoardManager(boardString, message.getPlayerID());
+        Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
+
         moveHandler = new MoveHandler(boardManager);
+        ai = new ArtificialIntelligence(moveHandler);
+        ai.setAlphaBetaEnabled(alphaBetaEnabled);
+        ai.setMoveSorting(moveSorting);
     }
 
     public void receiveMove(Message message) {
@@ -206,7 +214,17 @@ public class Client {
         logger.info("Board before minimax");
         boardManager.getBoard().print();
 
-        BoardField chosenMove = moveHandler.minimax(depth, player);
+        long startTime = System.currentTimeMillis();
+        //DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
+        BoardField chosenMove = null;
+
+        try {
+            chosenMove = ai.minimax(depth, player, startTime, timeLimit);
+        } catch (TimeLimitExceeded exceeded) {
+            System.out.println("NULL");
+            chosenMove = BoardUtilities.getRandomStone(moveHandler.getAllMoves(player));
+        }
+
         moveHandler.getUndoStack().clear();
         //logger.info("Board before move " + chosenMove);
         //boardManager.getBoard().print();

@@ -1,11 +1,10 @@
 package de.oth;
 
-import de.oth.board.BoardEvaluator;
-import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
-import de.oth.board.Player;
+import de.oth.board.*;
+import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
+import de.oth.utils.BoardUtilities;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -69,26 +68,26 @@ public class Main {
         client.connect(IP, port);
         client.listening();
         //*/
-     /*   String mapString = "2\n" +
+       /* String mapString = "2\n" +
                 "10\n" +
                 "0 0\n" +
                 "9 11\n" +
-                "- - - - - - - - - - - \n" +
-                "- - 1 0 1 - - - 0 0 0 \n" +
-                "- - 1 1 1 - - - 1 1 0 \n" +
-                "- - 1 1 1 - - - 0 0 0 \n" +
-                "- - - - - - - - - - - \n" +
-                "- - 2 - - - - - - - 1 \n" +
-                "- - 2 2 2 - - - 1 1 1 \n" +
-                "- - 1 1 1 1 1 1 1 1 1 \n" +
-                "- - - - 1 1 1 1 1 - - \n" +
+                "- - - - - - - - - - -\n" +
+                "- - 0 0 1 - - - 0 0 0\n" +
+                "- - 0 1 1 - - - 0 0 0\n" +
+                "- - 1 1 1 - - - 0 0 0\n" +
+                "- - - - - - - - - - -\n" +
+                "- - 1 - - - - - - - 2 \n" +
+                "- - 1 1 2 - - - 2 2 2\n" +
+                "- - 1 1 1 1 1 1 1 1 1\n" +
+                "- - - - 2 2 2 2 2 - -\n" +
                 "4 1 2 <-> 8 1 6\n" +
                 "4 2 2 <-> 8 2 6\n" +
                 "4 3 2 <-> 8 3 6\n" +
                 "3 3 4 <-> 9 3 4\n" +
                 "3 1 0 <-> 9 1 0";
 
-        BoardManager boardManager = new BoardManager(mapString, 2);
+        BoardManager boardManager = new BoardManager(mapString, 1);
         MoveHandler moveHandler = new MoveHandler(boardManager);
         BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
 
@@ -98,18 +97,18 @@ public class Main {
 
 
         long startTime = System.nanoTime();
-        logger.info("all moves (" + allValidMoves.size() + "): " + allValidMoves);
-        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);
+        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 
         startTime = System.nanoTime();
         HashSet<BoardField> validMoves = moveHandler.getMoves(player);
-        logger.info("normal moves (" + validMoves.size() + "): " + validMoves);
-        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        System.out.println("normal moves (" + validMoves.size() + "): " + validMoves);
+        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 
         startTime = System.nanoTime();
         HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
-        logger.info("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
-        logger.info("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
+        System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
+        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
         //*/
     }
 
