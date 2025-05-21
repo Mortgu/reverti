@@ -661,20 +661,28 @@ public class MoveHandler {
     }
 
     public void bombPattern(int strength, BoardField center) {
+        center.setCharacter('-');
         bombIt(strength, center);
     }
 
     public void bombIt(int strengthRemaining, BoardField field) {
-        field.setCharacter('-');
-        System.out.println("Nächster Schritt: ");
-        boardManager.getBoard().print();
-        if (strengthRemaining == 0) {
+//        boardManager.getBoard().print();
+        if (strengthRemaining <= 0) {
             return;
         }
-        System.out.println(field.getPlayableNeighbors().length);
-        for (BoardField neighbor : field.getPlayableNeighbors()) {
-            bombIt(strengthRemaining - 1, neighbor);
+
+        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+            DirectionPair directionPair = entry.getKey();
+            int direction = directionPair.getOutDir();
+            BoardField neighbour = field.getNeighbour(direction);
+
+            if (boardManager.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
+                direction = directionPair.getInDir();
+            }
+
+            neighbour.setCharacter('-');
+
+            bombIt(strengthRemaining - 1, neighbour);
         }
     }
-
 }
