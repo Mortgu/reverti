@@ -659,4 +659,20 @@ public class MoveHandler {
     public BoardEvaluator getBoardEvaluator() {
         return boardEvaluator;
     }
+
+    public void bombPattern(int strength, BoardField center) {
+        bombIt(strength, center);
+    }
+
+    public void bombIt(int strengthRemaining, BoardField field) {
+        field.setFieldProcessor(FieldProcessor.WALL);
+        if (strengthRemaining == 0) {
+            return;
+        }
+
+        for (BoardField neighbor : field.getPlayableNeighbors()) {
+            bombIt(strengthRemaining - 1, neighbor);
+        }
+    }
+
 }
