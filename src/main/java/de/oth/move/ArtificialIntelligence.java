@@ -89,6 +89,10 @@ public class ArtificialIntelligence {
                 bestMove = move;
             }
 
+            if (bestMove == null) {
+                bestMove = move;
+            }
+
             alpha = Math.max(alpha, result);
         }
 
