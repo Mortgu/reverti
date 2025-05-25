@@ -44,6 +44,7 @@ public class ArtificialIntelligence {
     // gefunden wurde. (evt. hasValidMove)
     public boolean isGameOver() {
         for (Player player : board.getPlayers().values()) {
+            if (player.getId() == 9) continue;
             if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
                 return false;
             }
