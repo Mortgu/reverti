@@ -45,7 +45,7 @@ public class ArtificialIntelligence {
     public boolean isGameOver() {
         for (Player player : board.getPlayers().values()) {
             if (player.getId() == 9) continue;
-            if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
+            if (!player.isDisqualified() && !moveHandler.getAllMoves(player).isEmpty()) {
                 return false;
             }
         }
