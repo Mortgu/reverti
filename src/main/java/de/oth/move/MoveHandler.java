@@ -24,6 +24,13 @@ public class MoveHandler {
     private final Board board;
     private final BoardEvaluator boardEvaluator;
 
+    private int totalNodes = 0;
+    private int interiorNodes = 0;
+    private int leafNodes = 0;
+    private int totalMoves = 0;
+
+    private long startTime;
+
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
     /**
@@ -44,21 +51,20 @@ public class MoveHandler {
      *
      * @param moveHandler the 'MoveHandler' instance to copy
      */
-    public MoveHandler(MoveHandler moveHandler) {
-        this.boardManager = new BoardManager(moveHandler.getBoardManager());
-        this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
-        this.board = new Board(moveHandler.getBoard());
-        this.undoStack = new Stack<>();
-        moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
-                new MoveSnapshot(snapshot)));
-    }
+    // public MoveHandler(MoveHandler moveHandler) {
+    // this.boardManager = new BoardManager(moveHandler.getBoardManager());
+    // this.board = new Board(moveHandler.getBoard());
+    // this.undoStack = new Stack<>();
+    // this.totalNodes = moveHandler.getTotalNodes();
+    // moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(snapshot));
+    // }
 
     /**
      * Calculates all valid moves for a player based on their current positions.
      *
      * @param player the player object reference
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     *         <p>
+     * <p>
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
@@ -101,15 +107,14 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getAllMoves(player);
+            return getOverrideMoves(player);
         }
 
         return moves;
     }
 
     /**
-     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
-     * auch nur einen Zug pro Richtung?
+     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
      *
      * @return
      */
@@ -118,8 +123,7 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                if (entry.getValue().isFieldState(FieldState.FREE))
-                    continue;
+                if (entry.getValue().isFieldState(FieldState.FREE)) continue;
 
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();

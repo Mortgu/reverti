@@ -14,7 +14,7 @@ import java.util.HashSet;
 
 public class Main {
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         // handle command line arguments
         String IP = "localhost";
         int port = 7777;
@@ -64,39 +64,40 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+       /* Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-       /* String mapString = "2\n" +
-                "10\n" +
+        String mapString = "2\n" +
+                "0\n" +
                 "0 0\n" +
-                "9 11\n" +
-                "- - - - - - - - - - -\n" +
-                "- - 0 0 1 - - - 0 0 0\n" +
-                "- - 0 1 1 - - - 0 0 0\n" +
-                "- - 1 1 1 - - - 0 0 0\n" +
-                "- - - - - - - - - - -\n" +
-                "- - 1 - - - - - - - 2 \n" +
-                "- - 1 1 2 - - - 2 2 2\n" +
-                "- - 1 1 1 1 1 1 1 1 1\n" +
-                "- - - - 2 2 2 2 2 - -\n" +
-                "4 1 2 <-> 8 1 6\n" +
-                "4 2 2 <-> 8 2 6\n" +
-                "4 3 2 <-> 8 3 6\n" +
-                "3 3 4 <-> 9 3 4\n" +
-                "3 1 0 <-> 9 1 0";
+                "11 13\n" +
+                "i c 0 0 0 0 0 0 - - - - - \n" +
+                "c i 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 b 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 b 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 0 2 0 - - - - - \n" +
+                "0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
+                "- - - - - - 0 0 0 b 0 0 0 \n" +
+                "- - - - - - 0 0 0 0 b 0 0 \n" +
+                "- - - - - - 0 0 0 0 0 i c \n" +
+                "- - - - - - 0 0 0 0 0 c i \n" +
+                "7 4 2 <-> 8 5 0\n" +
+                "5 6 4 <-> 6 7 6\n" +
+                "4 6 4 <-> 6 8 6\n" +
+                "7 3 2 <-> 9 5 0\n";
 
         BoardManager boardManager = new BoardManager(mapString, 1);
         MoveHandler moveHandler = new MoveHandler(boardManager);
         BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
+        ArtificialIntelligence ai = new ArtificialIntelligence(moveHandler);
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
         HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
 
-
-        long startTime = System.nanoTime();
+        /*long startTime = System.nanoTime();
         System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);
         System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
 

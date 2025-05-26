@@ -169,7 +169,8 @@ public class Client {
 
     public void receiveBombMove(Move move) {
         logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
-        moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
+        //moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
+        ai.bombIt(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(move.getY(), move.getX()));
     }
 
     public void receiveDisqualify(Message message) {
@@ -293,7 +294,7 @@ public class Client {
     }
 
     private void throwBomb() {
-        BoardField randomBombPosition = moveHandler.getRandomBombPosition();
+        BoardField randomBombPosition = ai.findBestBombPositionDetailed();
         randomBombPosition.getFieldProcessor().setMessageContent(0);
 
         logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
@@ -304,7 +305,7 @@ public class Client {
         answer.setMoveAnswer(randomBombPosition);
         sendMessage(answer);
 
-        moveHandler.throwBomb(randomBombPosition);
+        moveHandler.bombIt(boardManager.getBoard().getBombStrength(), randomBombPosition);
     }
 
     public void sendMessage(Message m) {
