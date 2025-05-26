@@ -136,8 +136,7 @@ public class BoardManager {
 
             // TODO: MAP RATING??
         } catch (IOException exception) {
-            // TODO: HANDLE EXCEPTIONS
-            throw new Error(exception.getMessage());
+            exception.printStackTrace();
         }
     }
 

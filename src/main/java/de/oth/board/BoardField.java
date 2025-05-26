@@ -3,6 +3,7 @@ package de.oth.board;
 import de.oth.board.types.FieldProcessor;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -112,6 +113,22 @@ public class BoardField {
     public int hashCode() {
         // -> Objects.hash(row, column); ineffizent? 1,550 ms
         return 31 * row + column;
+    }
+
+    public int getInt(int player) {
+        return ((row & 0xFF) << 16)
+                + ((column & 0xFF) << 8)
+                + (player & 0xFF);
+    }
+
+    public static int[] intToObj(int i) {
+        int[] b = new int[]{
+                (i >> 16) & 0xFF,
+                (i >> 8) & 0xFF,
+                i & 0xFF,
+        };
+
+        return b;
     }
 
     public BoardField(int row, int column) {

@@ -3,6 +3,9 @@ package de.oth.move;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldState;
+import de.oth.networking.Move;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -23,6 +26,30 @@ public class MoveSnapshot {
 
     public MoveSnapshot(BoardField field) {
         this.field = new BoardField(field);
+    }
+
+    public MoveSnapshot(MoveSnapshot moveSnapshot) {
+        this.field = new BoardField(moveSnapshot.field);
+
+        this.players = new HashMap<>();
+        for (Map.Entry<Integer, Player> entry : moveSnapshot.players.entrySet()) {
+            this.players.put(entry.getKey(), new Player(entry.getValue()));
+        }
+
+        this.enclosedPreviousOwners = new HashSet<>();
+        for (BoardField boardField : moveSnapshot.enclosedPreviousOwners) {
+            this.enclosedPreviousOwners.add(new BoardField(boardField));
+        }
+
+        this.triggerSnapshot = new HashMap<>();
+        for (Map.Entry<Integer, HashSet<BoardField>> entry : moveSnapshot.triggerSnapshot.entrySet()) {
+            for (BoardField boardField : entry.getValue()) {
+                this.triggerSnapshot.computeIfAbsent(entry.getKey(), k -> new HashSet<>()).add(new BoardField(boardField));
+            }
+        }
+
+        this.fieldProcessor = moveSnapshot.fieldProcessor;
+
     }
 
     public void setField(BoardField field) {
