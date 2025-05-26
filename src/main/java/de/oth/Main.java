@@ -70,32 +70,64 @@ public class Main {
         //*/
         String mapString = "2\n" +
                 "0\n" +
-                "0 0\n" +
+                "1 4\n" +
                 "11 13\n" +
-                "i c 0 0 0 0 0 0 - - - - - \n" +
-                "c i 0 0 0 0 0 0 - - - - - \n" +
-                "0 0 b 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 b 0 0 0 0 - - - - - \n" +
-                "0 0 0 0 0 0 2 0 - - - - - \n" +
-                "0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
-                "- - - - - - 0 0 0 b 0 0 0 \n" +
-                "- - - - - - 0 0 0 0 b 0 0 \n" +
-                "- - - - - - 0 0 0 0 0 i c \n" +
-                "- - - - - - 0 0 0 0 0 c i \n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0\n";
+                "- - - - - - - - - - - - - \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 1 2 2 2 2 2 0 0 0 0 0 2 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "4 1 0 <-> 12 1 0\n" +
+                "12 1 2 <-> 12 8 2\n";
 
         BoardManager boardManager = new BoardManager(mapString, 1);
         MoveHandler moveHandler = new MoveHandler(boardManager);
         BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
+        //boardEvaluator.initialize();
         ArtificialIntelligence ai = new ArtificialIntelligence(moveHandler);
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
-        HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
+        /*logger.info("before bombing: ");
+        boardManager.getBoard().print();
+        moveHandler.bombPattern(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(2, 4));
+        logger.info("After the Bombing: ");
+        boardManager.getBoard().print();*/
+
+       // HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
+
+        try {
+            BoardField field = ai.minimax(2, player, System.currentTimeMillis(), 1000);
+            System.out.println(field);
+        } catch (ArtificialIntelligence.TimeLimitExceeded e) {
+            throw new RuntimeException(e);
+        }
+
+        //BoardField field = ai.iterativeDeepening(player, 800);
+        /*BoardField move = boardManager.getBoard().get(1, 1);
+        moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+
+        logger.info("" + boardEvaluator.getScore(player.getId()));
+        boardManager.getBoard().print();
+
+        moveHandler.undoMove();
+
+        move = boardManager.getBoard().get(4, 5);
+        moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+
+        logger.info("" + boardEvaluator.getScore(player.getId()));
+        boardManager.getBoard().print();
+
+        moveHandler.undoMove();
+
+        logger.info("" + boardEvaluator.getScore(player.getId()));
+        boardManager.getBoard().print();
 
         /*long startTime = System.nanoTime();
         System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);

@@ -52,96 +52,110 @@ public class ArtificialIntelligence {
         return true;
     }
 
-    public BoardField minimax(int depth, Player player, long startTime2, long timeLimit) throws TimeLimitExceeded {
-        checkTime(startTime2, timeLimit);
-        startTime = System.nanoTime();
-        moveHandler.getUndoStack().clear();
+    // Korrigierte Version der kritischen Methoden
 
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player);
-
+    public BoardField iterativeDeepening(Player player, long timeLimit) {
         BoardField bestMove = null;
-        int bestScore = Integer.MIN_VALUE;
+        long globalStartTime = System.currentTimeMillis(); // Globale Startzeit
 
-        int alpha = Integer.MIN_VALUE;
-        int beta = Integer.MAX_VALUE;
+        // Sicherheitsmaßnahme: Erst einen gültigen Zug finden
+        List<BoardField> validMoves = moveHandler.getMoves(player);
 
-        totalNodes = 1;
-        leafNodes = 0;
-        interiorNodes = 1;
+        if (validMoves.isEmpty()) {
+            return null;
+        }
+        bestMove = validMoves.iterator().next(); // Fallback-Zug
 
-        // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
+        for (int depth = 1; depth <= 20; depth++) { // Start bei 1, nicht 0
+            try {
+                // Prüfe Zeit BEVOR der nächste Minimax-Aufruf
+                long elapsed = System.currentTimeMillis() - globalStartTime;
+                if (elapsed > timeLimit - 500) { // Mehr Puffer
+                    logger.info("Time limit approaching, stopping at depth " + (depth - 1));
+                    break;
+                }
 
-        for (BoardField move : validMoves) {
-            moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+                BoardField currentBest = minimax(depth, player, globalStartTime, timeLimit);
+                if (currentBest != null) {
+                    bestMove = currentBest;
+                    logger.info("Completed depth " + depth + " with move: " + bestMove);
+                }
 
-            int result;
-
-            if (isAlphaBetaEnabled) {
-                result = minimaxRecursivePruning(depth - 1, board.getNextNotDisqualified(player), board, alpha, beta,
-                        false, startTime2, timeLimit);
-            } else {
-                result = minimaxRecursive(depth - 1, board.getNextNotDisqualified(player), board, false);
+            } catch (TimeLimitExceeded e) {
+                logger.info("Time limit exceeded at depth " + depth + ", using best move from depth " + (depth - 1));
+                break;
             }
-
-            moveHandler.undoMove();
-
-            if (result > bestScore) {
-                bestScore = result;
-                bestMove = move;
-            }
-
-            if (bestMove == null) {
-                bestMove = move;
-            }
-
-            alpha = Math.max(alpha, result);
+            printStatistics(depth);
         }
 
         return bestMove;
     }
 
-    private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-                                        boolean isMaximizing, long startTime, long timeLimit) {
-        totalNodes++;
+    public BoardField minimax(int depth, Player player, long globalStartTime, long timeLimit) throws TimeLimitExceeded {
+        BoardField bestMove = null;
 
-        if (depth <= 0 || isGameOver()) {
-            leafNodes++;
-            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
-        }
-        // isGameOver sollte eigener Fall sein
-        HashSet<BoardField> validMoves;
-        if (currentPlayer.isDisqualified() || (validMoves = moveHandler.getMoves(currentPlayer)).isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
-                    isMaximizing, startTime, timeLimit);
-        }
-        List<BoardField> sortedMoves = validMoves.stream().toList();
-        if (isMoveSortingEnabled) {
-            if (isMaximizing) {
-                sortedMoves = validMoves.stream().sorted(Comparator.comparingInt(field -> -field.getCapturedStonesCount())) // Absteigend sortieren
-                        .toList();
-            } else {
-                sortedMoves = validMoves.stream().sorted(Comparator.comparingInt(BoardField::getCapturedStonesCount)) // Aufsteigend sortieren
-                        .toList();
-            }
+        List<BoardField> validMoves = moveHandler.getMoves(player).stream()
+                .sorted(Comparator.comparingInt(k -> -k.getCapturedStonesCount())).toList();
+
+        if (depth <= 0) {
+            return validMoves.get(0);
         }
 
-        interiorNodes++;
+        if (validMoves.isEmpty()) {
+            return null;
+        }
+
+        int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
+
+        for (BoardField move : validMoves) {
+            moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+
+            logger.info("move " + move + " executer " + player.getId());
+            boardManager.getBoard().print();
+
+            int evaluation = minimaxRecursivePruning(depth - 1,
+                    board.getNextNotDisqualified(player), alpha, beta, false, globalStartTime, timeLimit);
+
+            System.out.println(move + " " + evaluation);
+
+            moveHandler.undoMove();
+        }
+
+        return bestMove;
+    }
+
+    private int minimaxRecursivePruning(int depth, Player executingPlayer, int alpha, int beta, boolean isMaximizing, long globalStartTime, long timeLimit) {
+        if (depth <= 0) {
+            int score = boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
+            return score;
+        }
+
+        List<BoardField> validMoves = moveHandler.getMoves(executingPlayer);
+
+        if (isMaximizing) {
+            validMoves = validMoves.stream().sorted(Comparator.comparingInt(k -> -k.getCapturedStonesCount())).toList();
+        } else {
+            validMoves = validMoves.stream().sorted(Comparator.comparingInt(BoardField::getCapturedStonesCount)).toList();
+        }
+
+        if (validMoves.isEmpty()) {
+            Player nextPlayer = board.getNextNotDisqualified(executingPlayer);
+            return minimaxRecursivePruning(depth, nextPlayer, alpha, beta,
+                    nextPlayer.getId() == boardManager.getPlayerPlayingAs(), globalStartTime, timeLimit);
+        }
 
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
-        for (BoardField move : sortedMoves) {
-            if (System.currentTimeMillis() - startTime > (timeLimit - 250)) {
-                return extremeEval;
-            }
-            moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
+        for (BoardField move : validMoves) {
+            moveHandler.move(move, executingPlayer, move.getFieldProcessor().getMessageContent());
 
-            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-            boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
+            //logger.info("Board after move: " + move + " from player " + executingPlayer.getId() + " depth: " +depth);
+            //boardManager.getBoard().print();
 
-            int result = minimaxRecursivePruning(depth - 1, nextPlayer, board, alpha, beta, nextIsMaximizing, startTime,
-                    timeLimit);
-
-            moveHandler.undoMove();
+            Player nextPlayer = board.getNextNotDisqualified(executingPlayer);
+            int result = minimaxRecursivePruning(depth - 1, nextPlayer, alpha, beta,
+                    nextPlayer.getId() == boardManager.getPlayerPlayingAs(), globalStartTime, timeLimit);
+            //logger.info("Score for this situation: " + result);
 
             if (isMaximizing) {
                 extremeEval = Math.max(extremeEval, result);
@@ -154,6 +168,10 @@ public class ArtificialIntelligence {
             if ((beta <= alpha)) {
                 break;
             }
+
+            //logger.info("extrem eval: " + extremeEval);
+
+            moveHandler.undoMove();
         }
 
         return extremeEval;
@@ -167,14 +185,12 @@ public class ArtificialIntelligence {
         }
         // isGameOver sollte eigener Fall sein
 
-        if (currentPlayer.isDisqualified()
-                || moveHandler.getMoves(currentPlayer).isEmpty()) {
-            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board,
-                    isMaximizing);
+        if (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty()) {
+            return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board, isMaximizing);
         }
         interiorNodes++;
 
-        HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
+        List<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
 
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
@@ -197,30 +213,6 @@ public class ArtificialIntelligence {
         }
 
         return extremeEval;
-    }
-
-    public BoardField iterativeDeepening(Player player, long timeLimit) {
-        BoardField bestMove = null;
-
-        int depth = 0;
-        long timeLeft;
-        long startTime = System.currentTimeMillis();
-
-        for (depth = 0; depth <= 20; depth++) {
-            try {
-                bestMove = minimax(depth, player, startTime, timeLimit);
-                logger.info("bestMove for depth " + depth + " is " + bestMove);
-                logger.info(bestMove + ", " + bestMove.getScore() + ", " + depth + ", " + player.getId());
-            } catch (TimeLimitExceeded e) {
-                logger.info("[DeepeningTree] Time limit exceeded! Returning best move so far!");
-                printStatistics(depth);
-                return bestMove;
-            }
-            // moveHandler.getBoard().print();
-        }
-        printStatistics(depth);
-
-        return bestMove;
     }
 
     public static void checkTime(long startTime, long timeLimit) throws TimeLimitExceeded {

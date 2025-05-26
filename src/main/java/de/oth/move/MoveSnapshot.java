@@ -49,7 +49,6 @@ public class MoveSnapshot {
         }
 
         this.fieldProcessor = moveSnapshot.fieldProcessor;
-
     }
 
     public void setField(BoardField field) {

@@ -11,7 +11,7 @@ public class BoardField {
 
     private final int row, column;
     private char character;
-    private int score = 0;
+    private int staticScore = 0, dynamicScore = 0;
 
     // private CharacterType characterType;
 
@@ -54,7 +54,8 @@ public class BoardField {
         this.column = other.getColumn();
 
         this.character = other.getCharacter();
-        this.score = other.getScore();
+        this.staticScore = other.getStaticScore();
+        this.dynamicScore = other.getDynamicScore();
 
         // this.characterType = other.getCharacterType();
         this.fieldProcessor = other.getFieldProcessor();
@@ -272,16 +273,17 @@ public class BoardField {
         this.reachable = reachable;
     }
 
-    public int getScore() {
-        return score;
+    public int getStaticScore() {
+        return staticScore;
     }
 
-    public void setScore(int score) {
-        this.score = score;
+    public void setStaticScore(int staticScore) {
+        this.staticScore = staticScore;
+        this.dynamicScore = staticScore;
     }
 
     public void addToScore(int value) {
-        this.score += value;
+        this.staticScore += value;
     }
 
     public FieldProcessor getFieldProcessor() {
@@ -313,5 +315,13 @@ public class BoardField {
                 .filter(neighbour -> neighbour != null) // Ensure the neighbor exists
                 .filter(neighbour -> !neighbour.isFieldProcessor(FieldProcessor.WALL)) // Exclude walls
                 .toArray(BoardField[]::new); // Collect the filtered neighbors into an array
+    }
+
+    public int getDynamicScore() {
+        return dynamicScore;
+    }
+
+    public void setDynamicScore(int dynamicScore) {
+        this.dynamicScore = dynamicScore;
     }
 }

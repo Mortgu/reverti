@@ -6,6 +6,7 @@ import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.utils.BoardUtilities;
+
 import java.util.logging.Logger;
 
 import java.sql.Time;
@@ -24,14 +25,7 @@ public class MoveHandler {
     private final Board board;
     private final BoardEvaluator boardEvaluator;
 
-    private int totalNodes = 0;
-    private int interiorNodes = 0;
-    private int leafNodes = 0;
-    private int totalMoves = 0;
-
-    private long startTime;
-
-    private Stack<MoveSnapshot> undoStack = new Stack<>();
+    private final Stack<MoveSnapshot> undoStack = new Stack<>();
 
     /**
      * Constructs a 'MoveHandler' with the given '{@link de.oth.board.BoardManager
@@ -68,8 +62,14 @@ public class MoveHandler {
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
-    public HashSet<BoardField> getMoves(Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
+    public List<BoardField> getMoves(Player player) {
+        List<BoardField> moves = new ArrayList<>();
+
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int col = 0; col < board.getWidth(); col++) {
+                board.get(row, col).setCapturedStonesCount(0);
+            }
+        }
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
@@ -100,14 +100,15 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+
+                    neighbour.setCapturedStonesCount(
+                            neighbour.getCapturedStonesCount() + count);
                 }
             }
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMoves(player);
+            return getAllMoves(player);
         }
 
         return moves;
@@ -118,8 +119,8 @@ public class MoveHandler {
      *
      * @return
      */
-    public HashSet<BoardField> getOverrideMoves(Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
+    public List<BoardField> getOverrideMoves(Player player) {
+        List<BoardField> moves = new ArrayList<>();
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
@@ -187,8 +188,8 @@ public class MoveHandler {
         return moves;
     }
 
-    public HashSet<BoardField> getAllMoves(Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
+    public List<BoardField> getAllMoves(Player player) {
+        List<BoardField> moves = new ArrayList<>();
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
@@ -204,7 +205,9 @@ public class MoveHandler {
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
                     if (player.hasOverrideStones() && count > 0) {
-                        moves.add(neighbour);
+                        if (!moves.contains(neighbour)) {
+                            moves.add(neighbour);
+                        }
                     }
 
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
@@ -223,15 +226,15 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && player.hasOverrideStones()
                         && player.getPositions().contains(neighbour)) {
-                    moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                    if (!moves.contains(neighbour)) {
+                        moves.add(neighbour);
+                    }
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
-                    moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                    if (!moves.contains(neighbour)) {
+                        moves.add(neighbour);
+                    }
                 }
             }
         }
@@ -394,11 +397,13 @@ public class MoveHandler {
 
         // Undo field
         board.set(snapshot.getField());
+        snapshot.getField().setCapturedStonesCount(0);
 
         // Undo enclosed
         // snapshot.getEnclosedPreviousOwners().forEach(board::set);
         snapshot.getEnclosedPreviousOwners().forEach((field) -> {
             board.set(field);
+            field.setCapturedStonesCount(0);
         });
 
         // Undo Players

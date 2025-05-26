@@ -12,6 +12,8 @@ import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
 import de.oth.move.ArtificialIntelligence.TimeLimitExceeded;
 import de.oth.utils.BoardUtilities;
+
+import java.util.List;
 import java.util.logging.Logger;
 
 public class Client {
@@ -259,7 +261,7 @@ public class Client {
 
     private BoardField returnBackupRandomMove(Player player) {
         boardManager.getBoard().print();
-        HashSet<BoardField> randomValidMoves = moveHandler.getAllMoves(player);
+        List<BoardField> randomValidMoves = moveHandler.getAllMoves(player);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
