@@ -217,6 +217,6 @@ public class Message {
         content[2] = extractByteFromInt(y, 2);
         content[3] = extractByteFromInt(y, 3);
 
-        content[4] = extractByteFromInt(field.getFieldProcessor().getMessageContent(), 3);
+        content[4] = extractByteFromInt(field.getFieldType().getMessageContent(), 3);
     }
 }

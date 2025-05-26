@@ -1,7 +1,7 @@
 package de.oth.board.triggers;
 
+import de.oth.board.Board;
 import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
 import de.oth.board.Player;
 
 import java.util.HashMap;
@@ -22,13 +22,13 @@ public class FieldTrigger {
      * with another player's fields. The target player is identified by the 'target'
      * parameter, which corresponds to the player identifier.</p>
      *
-     * @param boardManager the '{@link de.oth.board.BoardManager BoardManager}' instance managing the current game board
+     * @param board the '{@link de.oth.board.Board Board}' instance managing the current game board
      * @param executor the identifier of the player triggering the action
      * @param payload the identifier of the target player affected by the action
      * @return a 'HashMap' where the key is the player identifier and the value is a
      *         'HashSet' of '{@link de.oth.board.BoardField BoardField}' objects affected by the action
      */
-    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor, int payload) {
+    public HashMap<Integer, HashSet<BoardField>> execute(Board board, Player executor, int payload) {
         return new HashMap<>();
     }
 }

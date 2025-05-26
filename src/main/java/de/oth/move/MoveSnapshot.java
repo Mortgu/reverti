@@ -2,9 +2,7 @@ package de.oth.move;
 
 import de.oth.board.BoardField;
 import de.oth.board.Player;
-import de.oth.board.types.FieldProcessor;
-import de.oth.board.types.FieldState;
-import de.oth.networking.Move;
+import de.oth.board.types.FieldType;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,7 +20,7 @@ public class MoveSnapshot {
     private HashSet<BoardField> enclosedPreviousOwners;
 
     private HashMap<Integer, HashSet<BoardField>> triggerSnapshot = new HashMap<>();
-    private FieldProcessor fieldProcessor;
+    private FieldType fieldType;
 
     public MoveSnapshot(BoardField field) {
         this.field = new BoardField(field);
@@ -48,7 +46,7 @@ public class MoveSnapshot {
             }
         }
 
-        this.fieldProcessor = moveSnapshot.fieldProcessor;
+        this.fieldType = moveSnapshot.fieldType;
     }
 
     public void setField(BoardField field) {
@@ -113,12 +111,12 @@ public class MoveSnapshot {
         this.triggerSnapshot = triggerSnapshot;
     }
 
-    public FieldProcessor getFieldProcessor() {
-        return fieldProcessor;
+    public FieldType getFieldProcessor() {
+        return fieldType;
     }
 
-    public void setFieldProcessor(FieldProcessor fieldProcessor) {
-        this.fieldProcessor = fieldProcessor;
+    public void setFieldProcessor(FieldType fieldType) {
+        this.fieldType = fieldType;
     }
 
 }

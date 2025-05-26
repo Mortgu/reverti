@@ -1,7 +1,8 @@
 package de.oth.board;
 
-import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldType;
 import de.oth.utils.TerminalColors;
+
 import java.util.logging.Logger;
 import java.util.Map;
 
@@ -151,7 +152,7 @@ public class BoardEvaluator {
             // Zähle geschützte Seiten (Wände oder eigene Steine)
             for (BoardField neighbor : field.getNeighbours().values()) {
                 if (neighbor == null ||
-                        neighbor.isFieldProcessor(FieldProcessor.WALL) ||
+                        neighbor.isFieldType(FieldType.WALL) ||
                         player.getPositions().contains(neighbor)) {
                     protectedSides++;
                 }
@@ -216,7 +217,7 @@ public class BoardEvaluator {
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
                 BoardField currentField = board.get(row, column);
-                if (currentField.isFieldProcessor(FieldProcessor.WALL))
+                if (currentField.isFieldType(FieldType.WALL))
                     continue;
 
                 int walls = 0;
@@ -226,19 +227,18 @@ public class BoardEvaluator {
                     BoardField neighbour = currentField.getNeighbour(direction);
 
                     if (!board.inBounds(nextRow, nextCol)
-                            || (neighbour != null && neighbour.isFieldProcessor(FieldProcessor.WALL))) {
+                            || (neighbour != null && neighbour.isFieldType(FieldType.WALL))) {
                         walls++;
                         continue;
                     }
                     if (neighbour == null)
                         continue;
 
-                    if (neighbour.isFieldProcessor(FieldProcessor.EXPANSION)) {
+                    if (neighbour.isFieldType(FieldType.EXPANSION)) {
                         map[row][column] += 5; // Expansion stones sind wertvoll
                     }
-                    if (neighbour.isFieldProcessor(FieldProcessor.BONUS) ||
-                            neighbour.isFieldProcessor(FieldProcessor.CHOICE) ||
-                            neighbour.isFieldProcessor(FieldProcessor.INVERSION)) {
+                    if (neighbour.isFieldType(FieldType.BONUS) || neighbour.isFieldType(FieldType.CHOICE) ||
+                            neighbour.isFieldType(FieldType.INVERSION)) {
                         reduceSurrounding(nextRow, nextCol, map);
                         map[nextRow][nextCol] = 15; // Erhöht von 10 auf 15
                     }
