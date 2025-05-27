@@ -10,6 +10,7 @@ import de.oth.board.BoardManager;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldState;
 
 public class ArtificialIntelligence {
 
@@ -44,11 +45,63 @@ public class ArtificialIntelligence {
     // gefunden wurde. (evt. hasValidMove)
     public boolean isGameOver() {
         for (Player player : board.getPlayers().values()) {
-            if (player.getId() == 9) continue;
+            if (player.getId() == 9)
+                continue;
             if (!player.isDisqualified() && !moveHandler.getAllMoves(player).isEmpty()) {
                 return false;
             }
         }
+        return true;
+    }
+
+    public boolean GameIsOver() {
+        Player[] activePlayers = board.getActivePlayersAsArray();
+        for (Player player : activePlayers) {
+            // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
+            if (player.getOverrideStoneCount() > 0) {
+                return false;
+            }
+        }
+
+        for (Player player : activePlayers) {
+            HashSet<BoardField> positions = player.getPositions();
+
+            for (BoardField position : positions) {
+                for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                    DirectionPair directionPair = entry.getKey();
+                    int direction = directionPair.getOutDir();
+                    BoardField neighbour = position.getNeighbour(direction);
+
+                    if (boardManager.hasTransition(position.getRow(), position.getColumn(),
+                            directionPair.getOutDir())) {
+                        direction = directionPair.getInDir();
+                    }
+                    boolean hasEnemy = false;
+
+                    while (neighbour != null) {
+                        if (neighbour.isEnemyOf(player.getId())) {
+                            hasEnemy = true; // angrenzender ist Gegner
+                        } else if (hasEnemy && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                            return false; // valid move gefunden
+                        } else {
+                            break; // kein Zug in die Richtung
+                        }
+
+                        if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                            DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                    neighbour.getNeighbour(direction));
+                            neighbour = neighbour.getNeighbour(direction);
+                            if (dirPair != null) {
+                                direction = dirPair.getInDir();
+                            }
+                        } else {
+                            neighbour = neighbour.getNeighbour(direction);
+                        }
+                    }
+                }
+            }
+        }
+
         return true;
     }
 
@@ -124,7 +177,8 @@ public class ArtificialIntelligence {
         return bestMove;
     }
 
-    private int minimaxRecursivePruning(int depth, Player executingPlayer, int alpha, int beta, boolean isMaximizing, long globalStartTime, long timeLimit) {
+    private int minimaxRecursivePruning(int depth, Player executingPlayer, int alpha, int beta, boolean isMaximizing,
+            long globalStartTime, long timeLimit) {
         if (depth <= 0) {
             int score = boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
             return score;
@@ -135,7 +189,8 @@ public class ArtificialIntelligence {
         if (isMaximizing) {
             validMoves = validMoves.stream().sorted(Comparator.comparingInt(k -> -k.getCapturedStonesCount())).toList();
         } else {
-            validMoves = validMoves.stream().sorted(Comparator.comparingInt(BoardField::getCapturedStonesCount)).toList();
+            validMoves = validMoves.stream().sorted(Comparator.comparingInt(BoardField::getCapturedStonesCount))
+                    .toList();
         }
 
         if (validMoves.isEmpty()) {
@@ -149,13 +204,14 @@ public class ArtificialIntelligence {
         for (BoardField move : validMoves) {
             moveHandler.move(move, executingPlayer, move.getFieldProcessor().getMessageContent());
 
-            //logger.info("Board after move: " + move + " from player " + executingPlayer.getId() + " depth: " +depth);
-            //boardManager.getBoard().print();
+            // logger.info("Board after move: " + move + " from player " +
+            // executingPlayer.getId() + " depth: " +depth);
+            // boardManager.getBoard().print();
 
             Player nextPlayer = board.getNextNotDisqualified(executingPlayer);
             int result = minimaxRecursivePruning(depth - 1, nextPlayer, alpha, beta,
                     nextPlayer.getId() == boardManager.getPlayerPlayingAs(), globalStartTime, timeLimit);
-            //logger.info("Score for this situation: " + result);
+            // logger.info("Score for this situation: " + result);
 
             if (isMaximizing) {
                 extremeEval = Math.max(extremeEval, result);
@@ -169,7 +225,7 @@ public class ArtificialIntelligence {
                 break;
             }
 
-            //logger.info("extrem eval: " + extremeEval);
+            // logger.info("extrem eval: " + extremeEval);
 
             moveHandler.undoMove();
         }
@@ -179,7 +235,7 @@ public class ArtificialIntelligence {
 
     private int minimaxRecursive(int depth, Player currentPlayer, Board board, boolean isMaximizing) {
         totalNodes++;
-        if (depth == 0 || isGameOver()) {
+        if (depth == 0 || GameIsOver()) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
@@ -318,7 +374,7 @@ public class ArtificialIntelligence {
 
         // Score formula: prioritize enemy destruction, penalize own losses
         // Adjust weights as needed for your strategy
-        double enemyWeight = 10.0;  // High value for destroying enemies
+        double enemyWeight = 10.0; // High value for destroying enemies
         double ownLossWeight = -5.0; // Penalty for destroying own stones
 
         return (enemiesDestroyed * enemyWeight) + (ownStonesDestroyed * ownLossWeight);
@@ -370,7 +426,8 @@ public class ArtificialIntelligence {
             int playerId = playerEntry.getKey();
             Player player = playerEntry.getValue();
 
-            if (playerId == 9) continue; // Skip neutral
+            if (playerId == 9)
+                continue; // Skip neutral
 
             int stonesHit = (int) affectedFields.stream()
                     .distinct()
@@ -466,7 +523,7 @@ public class ArtificialIntelligence {
     }
 
     public void bombIt(int strengthRemaining, BoardField field) {
-//        boardManager.getBoard().print();
+        // boardManager.getBoard().print();
         if (strengthRemaining <= 0) {
             return;
         }
@@ -490,7 +547,8 @@ public class ArtificialIntelligence {
         BoardField position = null;
         List<Player> sortedPlayers = new ArrayList<>();
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
-            if (entry.getKey() == 9) continue;
+            if (entry.getKey() == 9)
+                continue;
             sortedPlayers.add(entry.getValue());
         }
 
@@ -498,7 +556,8 @@ public class ArtificialIntelligence {
                 .sorted(Comparator.comparingInt(positions -> -positions.getPositions().size())).toList();
 
         if (sortedPlayers.isEmpty())
-            position = board.getNextNotDisqualified(board.getPlayer(boardManager.getPlayerPlayingAs())).getPositions().stream().findFirst().get();
+            position = board.getNextNotDisqualified(board.getPlayer(boardManager.getPlayerPlayingAs())).getPositions()
+                    .stream().findFirst().get();
 
         position = sortedPlayers.get(0).getPositions().stream().findFirst().get();
 
