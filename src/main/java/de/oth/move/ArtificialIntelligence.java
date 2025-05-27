@@ -500,12 +500,13 @@ public class ArtificialIntelligence {
         }
     }
 
-    private void throwSingleFieldBomb() {
+    public BoardField throwSingleFieldBomb() {
         BoardField position = null;
         List<Player> sortedPlayers = new ArrayList<>();
+
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
-            if (entry.getKey() == 9)
-                continue;
+            // Skip Expansionstones
+            if (entry.getKey() == 9) continue;
             sortedPlayers.add(entry.getValue());
         }
 
@@ -513,14 +514,13 @@ public class ArtificialIntelligence {
                 .sorted(Comparator.comparingInt(positions -> -positions.getPositions().size())).toList();
 
         if (sortedPlayers.isEmpty())
-            position = board.getNextNotDisqualified(board.getPlayer(boardManager.getPlayerPlayingAs())).getPositions()
-                    .stream().findFirst().get();
+            position = board.getNextNotDisqualified(boardManager.getPlayerPlayingAs()).getPositions().iterator().next();
 
-        position = sortedPlayers.get(0).getPositions().stream().findFirst().get();
+        else position = sortedPlayers.get(0).getPositions().iterator().next();
 
-        System.out.println(position);
+        board.getPlayer(Character.getNumericValue(position.getCharacter())).removePosition(position);
 
-        position.setCharacter('-');
+        return position;
     }
 
     public void calculateSurroundingFieldCoordinates(int strengthRemaining, BoardField field, List<BoardField> list) {
