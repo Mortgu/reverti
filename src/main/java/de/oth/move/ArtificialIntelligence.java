@@ -109,21 +109,20 @@ public class ArtificialIntelligence {
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
         // isGameOver sollte eigener Fall sein
-        HashSet<BoardField> validMoves;
-        if (currentPlayer.isDisqualified() || (validMoves = moveHandler.getMoves(currentPlayer)).isEmpty()) {
+        HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
+
+        if (currentPlayer.isDisqualified() || validMoves.isEmpty()) {
             return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
                     isMaximizing, startTime, timeLimit);
         }
-        List<BoardField> sortedMoves = validMoves.stream().toList();
+
+        List<BoardField> sortedMoves = new ArrayList<>(validMoves);
+
         if (isMoveSortingEnabled) {
             if (isMaximizing) {
-                sortedMoves = validMoves.stream()
-                        .sorted(Comparator.comparingInt(field -> -field.getScore())) // Absteigend sortieren
-                        .toList();
+                sortedMoves.sort(Comparator.comparingInt(k -> -k.getCapturedStonesCount()));
             } else {
-                sortedMoves = validMoves.stream()
-                        .sorted(Comparator.comparingInt(field -> field.getScore())) // Aufsteigend sortieren
-                        .toList();
+                sortedMoves.sort(Comparator.comparingInt(BoardField::getCapturedStonesCount));
             }
         }
 
