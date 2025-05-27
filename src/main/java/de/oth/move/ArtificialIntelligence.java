@@ -531,7 +531,9 @@ public class ArtificialIntelligence {
         if (sortedPlayers.isEmpty())
             position = board.getNextNotDisqualified(board.getPlayerPlayingAs()).getPositions().iterator().next();
 
-        position = sortedPlayers.get(0).getPositions().iterator().next();
+        else position = sortedPlayers.get(0).getPositions().iterator().next();
+
+        board.getPlayer(Character.getNumericValue(position.getCharacter())).removePosition(position);
 
         return position;
     }
