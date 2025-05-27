@@ -64,11 +64,11 @@ public class Main {
             }
         }
 
-       /* Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "2\n" +
+       /* String mapString = "2\n" +
                 "0\n" +
                 "1 4\n" +
                 "11 13\n" +
@@ -94,13 +94,13 @@ public class Main {
 
         Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
-        /*logger.info("before bombing: ");
+        logger.info("before bombing: ");
         boardManager.getBoard().print();
         moveHandler.bombPattern(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(2, 4));
         logger.info("After the Bombing: ");
-        boardManager.getBoard().print();*/
+        boardManager.getBoard().print();
 
-       // HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
+        HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
 
         try {
             BoardField field = ai.minimax(2, player, System.currentTimeMillis(), 1000);

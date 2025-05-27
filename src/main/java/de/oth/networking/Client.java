@@ -4,13 +4,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-import java.util.Arrays;
-import java.util.HashSet;
 
 import de.oth.board.*;
 import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
-import de.oth.move.ArtificialIntelligence.TimeLimitExceeded;
 import de.oth.utils.BoardUtilities;
 
 import java.util.List;

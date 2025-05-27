@@ -1,0 +1,25 @@
+package de.oth.move;
+
+
+public class TimeLimitExceeded extends Exception {
+
+    private int result = 0;
+
+    public TimeLimitExceeded(int result) {
+        super("Search time limit exceeded");
+        this.result = result;
+    }
+
+    public TimeLimitExceeded() {
+        super("Search time limit exceeded");
+    }
+
+    public TimeLimitExceeded(String message, int result) {
+        super(message);
+        this.result = result;
+    }
+
+    public int getResult() {
+        return result;
+    }
+}

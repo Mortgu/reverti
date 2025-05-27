@@ -62,8 +62,8 @@ public class MoveHandler {
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
-    public List<BoardField> getMoves(Player player) {
-        List<BoardField> moves = new ArrayList<>();
+    public HashSet<BoardField> getMoves(Player player) {
+        HashSet<BoardField> moves = new HashSet<>();
 
         for (int row = 0; row < board.getHeight(); row++) {
             for (int col = 0; col < board.getWidth(); col++) {
@@ -108,7 +108,8 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getAllMoves(player);
+            logger.info("override stones: " + player.getOverrideStoneCount());
+            return getOverrideMoves(player);
         }
 
         return moves;
@@ -119,66 +120,48 @@ public class MoveHandler {
      *
      * @return
      */
-    public List<BoardField> getOverrideMoves(Player player) {
-        List<BoardField> moves = new ArrayList<>();
+    public HashSet<BoardField> getOverrideMoves(Player player) {
+        HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                if (entry.getValue().isFieldState(FieldState.FREE)) continue;
-
                 DirectionPair directionPair = entry.getKey();
+                BoardField neighbour = entry.getValue();
+
+                if (neighbour.isFieldProcessor(FieldProcessor.WALL) ||
+                        neighbour.isFieldProcessor(FieldProcessor.EMPTY) || !neighbour.isEnemyOf(player))
+                    continue;
+
+
                 int direction = directionPair.getOutDir();
-                BoardField neighbour = position.getNeighbour(direction);
 
                 if (boardManager.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
                     direction = directionPair.getInDir();
-                }
-
-                if (neighbour == null || !neighbour.isEnemyOf(player)) {
-                    continue;
                 }
 
                 int count = 1;
 
                 while (neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                neighbour.getNeighbour(direction));
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
+
                         neighbour = neighbour.getNeighbour(direction);
+
                         if (dirPair != null)
                             direction = dirPair.getInDir();
+
                         count++;
                         continue;
                     }
 
                     count++;
+
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (neighbour.getNeighbour(direction) == null && count >= 1) {
-                    moves.add(neighbour);
-                    continue;
-                }
+                if (count <= 1) continue;
 
-                if (count <= 0 || neighbour.getNeighbour(direction) == null) {
-                    continue;
-                }
-
-                if (neighbour.getNeighbour(direction).isFieldOfPlayer(player.getId())) {
-                    moves.add(neighbour.getNeighbour(direction));
-                    continue;
-                }
-
-                if (neighbour.getNeighbour(direction) == null || (count > 1 && neighbour.getNeighbour(direction).isFieldProcessor(FieldProcessor.WALL))) {
-                    moves.add(neighbour);
-                    continue;
-                }
-
-                // Wen das Feld eine position von uns ist.
-                if (player.getPositions().contains(neighbour.getNeighbour(direction))) {
-                    moves.add(neighbour.getNeighbour(direction));
-                    continue;
-                }
+                moves.add(neighbour);
             }
         }
 
