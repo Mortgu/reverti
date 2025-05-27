@@ -72,23 +72,23 @@ public class BoardField {
         /*
          * // Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
          * originalToCopyMap.put(other, this);
-         * 
+         *
          * // Kopiere die Nachbarn unter Verwendung der Map
          * for (Map.Entry<DirectionPair, BoardField> entry :
          * other.neighbours.entrySet()) {
          * DirectionPair originalDirection = entry.getKey();
          * BoardField originalNeighbour = entry.getValue();
-         * 
+         *
          * // Verwende die Kopie des Nachbarn, falls vorhanden
          * BoardField copiedNeighbour = originalToCopyMap.get(originalNeighbour);
          * if (copiedNeighbour == null) {
          * // Erstelle eine neue Kopie (rekursiv)
          * copiedNeighbour = new BoardField(originalNeighbour, originalToCopyMap);
          * }
-         * 
+         *
          * // Kopiere den DirectionPair
          * DirectionPair copiedDirection = new DirectionPair(originalDirection);
-         * 
+         *
          * // Füge den kopierten Nachbarn hinzu
          * this.neighbours.put(copiedDirection, copiedNeighbour);
          * }
