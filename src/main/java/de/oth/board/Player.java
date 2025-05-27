@@ -1,8 +1,7 @@
 package de.oth.board;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Objects;
 
 public class Player {
 
@@ -39,24 +38,19 @@ public class Player {
 
     @Override
     public boolean equals(Object obj) {
+        /* if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Player player = (Player) obj;
+        return id == player.id;
+
+         */
         return (obj instanceof Player) && ((Player) obj).id == this.id;
     }
 
     @Override
     public int hashCode() {
+        //return Objects.hash(id);
         return this.id;
-    }
-
-    @Override
-    public String toString() {
-        return "Player{" +
-                "id=" + id +
-                ", overrideStoneCount=" + overrideStoneCount +
-                ", bombStoneCount=" + bombStoneCount +
-                ", bombStrength=" + bombStrength +
-                ", disqualified=" + disqualified +
-                ", positions=" + positions +
-                '}';
     }
 
     public int getId() {
@@ -126,10 +120,6 @@ public class Player {
     }
 
     public void setBombStoneCount(int bombStoneCount) {
-        this.bombStoneCount = bombStoneCount;
-    }
-
-    public void setBombCount(int bombStoneCount) {
         this.bombStoneCount = bombStoneCount;
     }
 

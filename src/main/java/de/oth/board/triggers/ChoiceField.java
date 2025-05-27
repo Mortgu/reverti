@@ -2,6 +2,7 @@ package de.oth.board.triggers;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.BoardManager;
 import de.oth.board.Player;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -9,7 +10,7 @@ import java.util.HashSet;
 public class ChoiceField extends FieldTrigger {
 
     @Override
-    public HashMap<Integer, HashSet<BoardField>> execute(Board board, Player executor, int payload) {
+    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor, int payload) {
         // logger.info("Choice: " + payload + "; executor=" + executor.getId());
 
         if (executor.getId() == payload) {
@@ -17,6 +18,7 @@ public class ChoiceField extends FieldTrigger {
         }
 
         HashMap<Integer, HashSet<BoardField>> snapshot = new HashMap<>();
+        Board board = boardManager.getBoard();
 
         Player target = board.getPlayer(payload);
 

@@ -2,6 +2,7 @@ package de.oth.board.triggers;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.BoardManager;
 import de.oth.board.Player;
 
 import java.util.HashMap;
@@ -12,9 +13,10 @@ import java.util.Set;
 public class InversionField extends FieldTrigger {
 
     @Override
-    public HashMap<Integer, HashSet<BoardField>> execute(Board board, Player executor, int payload) {
+    public HashMap<Integer, HashSet<BoardField>> execute(BoardManager boardManager, Player executor, int payload) {
         HashMap<Integer, HashSet<BoardField>> snapshot = new HashMap<>();
 
+        Board board = boardManager.getBoard();
         int playerCount = board.getPlayerCount();
 
         // 1. Erstelle Deep Copies aller Spielerpositionen

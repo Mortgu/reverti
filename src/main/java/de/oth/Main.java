@@ -64,21 +64,21 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+       /* Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-       /* String mapString = "2\n" +
+        String mapString = "2\n" +
                 "0\n" +
                 "1 4\n" +
                 "11 13\n" +
                 "- - - - - - - - - - - - - \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 1 2 2 2 2 2 0 0 0 0 0 2 \n" +
-                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
@@ -86,25 +86,25 @@ public class Main {
                 "4 1 0 <-> 12 1 0\n" +
                 "12 1 2 <-> 12 8 2\n";
 
-        Board board = new Board(mapString);
-        board.setPlayerPlayingAsId(1);
-
-        MoveHandler moveHandler = new MoveHandler(board);
-        BoardEvaluator boardEvaluator = new BoardEvaluator(board);
+        BoardManager boardManager = new BoardManager(mapString, 1);
+        MoveHandler moveHandler = new MoveHandler(boardManager);
+        BoardEvaluator boardEvaluator = new BoardEvaluator(boardManager.getBoard());
         //boardEvaluator.initialize();
         ArtificialIntelligence ai = new ArtificialIntelligence(moveHandler);
+
+        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
 
         /*logger.info("before bombing: ");
         boardManager.getBoard().print();
         moveHandler.bombPattern(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(2, 4));
         logger.info("After the Bombing: ");
-        boardManager.getBoard().print();
+        boardManager.getBoard().print();*/
 
        // HashSet<BoardField> allValidMoves = moveHandler.getAllMoves(player);
 
         try {
-            BoardField field = ai.minimax(2, board.getPlayerPlayingAs(), System.currentTimeMillis(), 1000);
-            logger.info("move: " + field);
+            BoardField field = ai.minimax(2, player, System.currentTimeMillis(), 1000);
+            System.out.println(field);
         } catch (ArtificialIntelligence.TimeLimitExceeded e) {
             throw new RuntimeException(e);
         }

@@ -9,7 +9,7 @@ import de.oth.board.triggers.InversionField;
  * The 'FieldProcessor' enum defines various field types on the game board and their associated properties,
  * such as state and trigger logic. It provides methods for processing and identifying fields based on their symbols.
  */
-public enum FieldType {
+public enum FieldProcessor {
     /**
      * Inversion field: Rotates all player stones.
      */
@@ -57,7 +57,7 @@ public enum FieldType {
      * @param fieldState the state of the field (free or blocked)
      * @param fieldTrigger the logic executed when the field is triggered
      */
-    FieldType(char trigger, FieldState fieldState, FieldTrigger fieldTrigger, int messageContent) {
+    FieldProcessor(char trigger, FieldState fieldState, FieldTrigger fieldTrigger, int messageContent) {
         this.trigger = trigger;
         this.fieldState = fieldState;
         this.fieldTrigger = fieldTrigger;
@@ -70,11 +70,11 @@ public enum FieldType {
      * @param trigger the symbol of the field
      * @return the corresponding 'FieldProcessor', or 'WALL' if no match is found
      */
-    public static FieldType getProcessor(char trigger) {
+    public static FieldProcessor getProcessor(char trigger) {
         if (Character.isDigit(trigger) && Character.getNumericValue(trigger) > 0)
             return PLAYER;
 
-        for (FieldType processor : values())
+        for (FieldProcessor processor : values())
             if (processor.trigger == trigger) return processor;
         // Default value if no match is found
         return WALL;
@@ -90,7 +90,7 @@ public enum FieldType {
         if (Character.isDigit(trigger) && Character.getNumericValue(trigger) > 0)
             return PLAYER.getFieldTrigger();
 
-        for (FieldType processor : values())
+        for (FieldProcessor processor : values())
             if (processor.trigger == trigger) return processor.getFieldTrigger();
         // Default trigger if no match is found
         return new FieldTrigger();
