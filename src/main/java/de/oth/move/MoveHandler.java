@@ -105,7 +105,7 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMoves(player);
+            return getAllMoves(player);
         }
 
         return moves.stream().toList();
@@ -114,58 +114,76 @@ public class MoveHandler {
     /**
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
      *
+     * @return
      */
     public List<BoardField> getOverrideMoves(Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
+        List<BoardField> moves = new ArrayList<>();
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                if (entry.getValue().isFieldState(FieldState.FREE)) continue;
+
                 DirectionPair directionPair = entry.getKey();
-                BoardField neighbour = entry.getValue();
-
-                // Skip directions that starts with an empty a wall or is not a enemy neighbour
-                if (neighbour.isFieldType(FieldType.WALL) ||
-                        neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
-                    continue;
-
                 int direction = directionPair.getOutDir();
+                BoardField neighbour = position.getNeighbour(direction);
 
-                if (board.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
+                if (board.hasTransition(position, directionPair.getOutDir())) {
                     direction = directionPair.getInDir();
+                }
+
+                if (neighbour == null || !neighbour.isEnemyOf(player)) {
+                    continue;
                 }
 
                 int count = 1;
 
                 while (neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
-                    if (board.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
-
+                    if (board.hasTransition(neighbour, direction)) {
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                neighbour.getNeighbour(direction));
                         neighbour = neighbour.getNeighbour(direction);
-
                         if (dirPair != null)
                             direction = dirPair.getInDir();
-
                         count++;
                         continue;
                     }
 
                     count++;
-
                     neighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (count <= 1) continue;
+                if (neighbour.getNeighbour(direction) == null && count >= 1) {
+                    moves.add(neighbour);
+                    continue;
+                }
 
-                moves.add(neighbour);
+                if (count <= 0 || neighbour.getNeighbour(direction) == null) {
+                    continue;
+                }
+
+                if (neighbour.getNeighbour(direction).isFieldOfPlayer(player.getId())) {
+                    moves.add(neighbour.getNeighbour(direction));
+                    continue;
+                }
+
+                if (neighbour.getNeighbour(direction) == null || (count > 1 && neighbour.getNeighbour(direction).isFieldType(FieldType.WALL))) {
+                    moves.add(neighbour);
+                    continue;
+                }
+
+                // Wen das Feld eine position von uns ist.
+                if (player.getPositions().contains(neighbour.getNeighbour(direction))) {
+                    moves.add(neighbour.getNeighbour(direction));
+                    continue;
+                }
             }
         }
 
         // Expansion stones als valide positionen hinzufügen
         moves.addAll(board.getPositionsOf(9));
 
-        return moves.stream().toList();
+        return moves;
     }
-
 
     public List<BoardField> getAllMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
