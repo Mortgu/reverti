@@ -11,14 +11,16 @@ public class BoardField {
 
     private final int row, column;
     private char character;
-    private int score = 0;
+    private int staticScore = 0, dynamicScore = 0;
 
-    //private CharacterType characterType;
+    // private CharacterType characterType;
 
     // Replacement for CharacterType which will be removed
     private FieldProcessor fieldProcessor;
 
-    /* Empty decides if a field is playable, meaning that a player can place on it  */
+    /*
+     * Empty decides if a field is playable, meaning that a player can place on it
+     */
     private boolean empty = true, reachable = false;
 
     private int threateningMovesCount = 0;
@@ -33,13 +35,13 @@ public class BoardField {
         this.column = column;
         this.character = character;
 
-        //this.characterType = CharacterType.getType(character);
+        // this.characterType = CharacterType.getType(character);
         this.fieldProcessor = FieldProcessor.getProcessor(character);
 
         this.neighbours = new NeighbourMap();
 
         // Set empty to true if it is a placeable, free field type
-        //TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
+        // TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
         setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }
 
@@ -52,9 +54,10 @@ public class BoardField {
         this.column = other.getColumn();
 
         this.character = other.getCharacter();
-        this.score = other.getScore();
+        this.staticScore = other.getStaticScore();
+        this.dynamicScore = other.getDynamicScore();
 
-        //this.characterType = other.getCharacterType();
+        // this.characterType = other.getCharacterType();
         this.fieldProcessor = other.getFieldProcessor();
         this.threateningMovesCount = other.getThreateningMovesCount();
         this.capturedStonesCount = other.getCapturedStonesCount();
@@ -62,30 +65,34 @@ public class BoardField {
         this.empty = other.isEmpty();
         this.reachable = other.isReachable();
 
-        // Initialisiere die NeighbourMap. Die orginalen verlinkungen bleiben bestehen. Keine Deep Copy
+        // Initialisiere die NeighbourMap. Die orginalen verlinkungen bleiben bestehen.
+        // Keine Deep Copy
         this.neighbours = other.neighbours;
 
-        /*// Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
-        originalToCopyMap.put(other, this);
-
-        // Kopiere die Nachbarn unter Verwendung der Map
-        for (Map.Entry<DirectionPair, BoardField> entry : other.neighbours.entrySet()) {
-            DirectionPair originalDirection = entry.getKey();
-            BoardField originalNeighbour = entry.getValue();
-
-            // Verwende die Kopie des Nachbarn, falls vorhanden
-            BoardField copiedNeighbour = originalToCopyMap.get(originalNeighbour);
-            if (copiedNeighbour == null) {
-                // Erstelle eine neue Kopie (rekursiv)
-                copiedNeighbour = new BoardField(originalNeighbour, originalToCopyMap);
-            }
-
-            // Kopiere den DirectionPair
-            DirectionPair copiedDirection = new DirectionPair(originalDirection);
-
-            // Füge den kopierten Nachbarn hinzu
-            this.neighbours.put(copiedDirection, copiedNeighbour);
-        }*/
+        /*
+         * // Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
+         * originalToCopyMap.put(other, this);
+         *
+         * // Kopiere die Nachbarn unter Verwendung der Map
+         * for (Map.Entry<DirectionPair, BoardField> entry :
+         * other.neighbours.entrySet()) {
+         * DirectionPair originalDirection = entry.getKey();
+         * BoardField originalNeighbour = entry.getValue();
+         *
+         * // Verwende die Kopie des Nachbarn, falls vorhanden
+         * BoardField copiedNeighbour = originalToCopyMap.get(originalNeighbour);
+         * if (copiedNeighbour == null) {
+         * // Erstelle eine neue Kopie (rekursiv)
+         * copiedNeighbour = new BoardField(originalNeighbour, originalToCopyMap);
+         * }
+         *
+         * // Kopiere den DirectionPair
+         * DirectionPair copiedDirection = new DirectionPair(originalDirection);
+         *
+         * // Füge den kopierten Nachbarn hinzu
+         * this.neighbours.put(copiedDirection, copiedNeighbour);
+         * }
+         */
     }
 
     @Override
@@ -95,8 +102,10 @@ public class BoardField {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
         BoardField field = (BoardField) obj;
         return column == field.column && row == field.row;
     }
@@ -138,13 +147,14 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) <= 8) ||
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0
+                && Character.getNumericValue(character) <= 8) ||
                 isFieldProcessor(FieldProcessor.EXPANSION);
     }
 
     public boolean isFieldOfPlayer(int player) {
         // TODO: DOSE MOVE MANAGER WORK IF THIS IS NOT CHECKED?
-        //if (isCharacterType(CharacterType.EXPANSION)) return true;
+        // if (isCharacterType(CharacterType.EXPANSION)) return true;
 
         if (!isFieldProcessor(FieldProcessor.PLAYER) || !Character.isDigit(character))
             return false;
@@ -154,7 +164,8 @@ public class BoardField {
     }
 
     public boolean isEnemyOf(int player) {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) ||
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0
+                && Character.getNumericValue(character) != player) ||
                 isFieldProcessor(FieldProcessor.EXPANSION);
     }
 
@@ -177,7 +188,8 @@ public class BoardField {
     }
 
     /**
-     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld beschreibt.
+     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld
+     * beschreibt.
      */
     public DirectionPair getDirectionPair(BoardField neighbour) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
@@ -198,7 +210,8 @@ public class BoardField {
     }
 
     /**
-     * Gibt das Nachbarfeld zurück, das über die angegebene Eingangsrichtung (inDir) verbunden ist.
+     * Gibt das Nachbarfeld zurück, das über die angegebene Eingangsrichtung (inDir)
+     * verbunden ist.
      */
     public BoardField getNeighbourByInDir(int inDir) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
@@ -220,9 +233,10 @@ public class BoardField {
     public void setCharacter(char character) {
         this.character = character;
 
-        //this.setCharacterType(CharacterType.getType(character));
+        // this.setCharacterType(CharacterType.getType(character));
         this.setFieldProcessor(FieldProcessor.getProcessor(character));
-        //logger.info(this + " character changed to " + FieldProcessor.getProcessor(character));
+        // logger.info(this + " character changed to " +
+        // FieldProcessor.getProcessor(character));
 
         setEmpty(FieldProcessor.getProcessor(character).isFieldState(FieldState.FREE));
     }
@@ -259,16 +273,17 @@ public class BoardField {
         this.reachable = reachable;
     }
 
-    public int getScore() {
-        return score;
+    public int getStaticScore() {
+        return staticScore;
     }
 
-    public void setScore(int score) {
-        this.score = score;
+    public void setStaticScore(int staticScore) {
+        this.staticScore = staticScore;
+        this.dynamicScore = staticScore;
     }
 
     public void addToScore(int value) {
-        this.score += value;
+        this.staticScore += value;
     }
 
     public FieldProcessor getFieldProcessor() {
@@ -293,5 +308,20 @@ public class BoardField {
 
     public void setCapturedStonesCount(int capturedStonesCount) {
         this.capturedStonesCount = capturedStonesCount;
+    }
+
+    public BoardField[] getPlayableNeighbors() {
+        return neighbours.values().stream()
+                .filter(neighbour -> neighbour != null) // Ensure the neighbor exists
+                .filter(neighbour -> !neighbour.isFieldProcessor(FieldProcessor.WALL)) // Exclude walls
+                .toArray(BoardField[]::new); // Collect the filtered neighbors into an array
+    }
+
+    public int getDynamicScore() {
+        return dynamicScore;
+    }
+
+    public void setDynamicScore(int dynamicScore) {
+        this.dynamicScore = dynamicScore;
     }
 }

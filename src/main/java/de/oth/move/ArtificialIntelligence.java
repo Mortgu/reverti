@@ -158,9 +158,9 @@ public class ArtificialIntelligence {
 
         if (isMoveSortingEnabled) {
             if (isMaximizing) {
-                sortedMoves.sort(Comparator.comparingInt(k -> -k.getCapturedStonesCount()));
+                sortedMoves.sort(Comparator.comparingInt(k -> -(k.getStaticScore() + k.getDynamicScore())));
             } else {
-                sortedMoves.sort(Comparator.comparingInt(BoardField::getCapturedStonesCount));
+                sortedMoves.sort(Comparator.comparingInt(k -> (k.getStaticScore() + k.getDynamicScore())));
             }
         }
 
@@ -249,7 +249,7 @@ public class ArtificialIntelligence {
             try {
                 bestMove = minimax(depth, player, startTime, timeLimit);
                 logger.info("bestMove for depth " + depth + " is " + bestMove);
-                logger.info(bestMove + ", " + bestMove.getScore() + ", " + depth + ", " + player.getId());
+                logger.info(bestMove + ", " + bestMove.getStaticScore() + ", " + depth + ", " + player.getId());
             } catch (TimeLimitExceeded e) {
                 logger.info("[DeepeningTree] Time limit exceeded! Returning best move so far!");
                 printStatistics(depth);

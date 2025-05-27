@@ -66,6 +66,12 @@ public class MoveHandler {
     public HashSet<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
 
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int col = 0; col < board.getWidth(); col++) {
+                board.get(row, col).setCapturedStonesCount(0);
+            }
+        }
+
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
@@ -94,9 +100,10 @@ public class MoveHandler {
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
-                    moves.add(neighbour);
-                    neighbour.addToScore(count * 10);
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                    neighbour.setDynamicScore(50 * count);
+
+                    moves.add(neighbour);
                 }
             }
         }
@@ -153,6 +160,8 @@ public class MoveHandler {
 
                 if (count <= 1) continue;
 
+                neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                neighbour.setDynamicScore(80 * count);
                 moves.add(neighbour);
             }
         }
@@ -254,7 +263,6 @@ public class MoveHandler {
                 neighbour = neighbour.getNeighbour(direction);
             }
 
-            // TODO: isFieldOfPlayer Korrekt?
             if (neighbour != null && neighbour.isFieldOfPlayer(player) && !neighbour.equals(start)) {
                 enclosed.addAll(enclosedDirection);
                 for (BoardField enclosedField : enclosedDirection) {
