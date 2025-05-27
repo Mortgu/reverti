@@ -10,6 +10,7 @@ import de.oth.board.BoardManager;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldState;
 
 public class ArtificialIntelligence {
 
@@ -38,17 +39,54 @@ public class ArtificialIntelligence {
         this.board = moveHandler.getBoard();
     }
 
-    // TODO: Bessere Lösung finden um zu bestimmen ob ein Spielende im Baum erreicht
-    // wurde. Zum Beispiel durch eine
-    // Funktion ähnlich zu getMoves die aber true return sobald auch nur 1 Zug
-    // gefunden wurde. (evt. hasValidMove)
     public boolean isGameOver() {
-        for (Player player : board.getPlayers().values()) {
-            if (player.getId() == 9) continue;
-            if (!player.isDisqualified() && !moveHandler.getAllMoves(player).isEmpty()) {
+        Player[] activePlayers = board.getActivePlayersAsArray();
+        for (Player player : activePlayers) {
+            // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
+            if (player.getOverrideStoneCount() > 0) {
                 return false;
             }
         }
+
+        for (Player player : activePlayers) {
+            HashSet<BoardField> positions = player.getPositions();
+
+            for (BoardField position : positions) {
+                for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                    DirectionPair directionPair = entry.getKey();
+                    int direction = directionPair.getOutDir();
+                    BoardField neighbour = position.getNeighbour(direction);
+
+                    if (boardManager.hasTransition(position.getRow(), position.getColumn(),
+                            directionPair.getOutDir())) {
+                        direction = directionPair.getInDir();
+                    }
+                    boolean hasEnemy = false;
+
+                    while (neighbour != null) {
+                        if (neighbour.isEnemyOf(player.getId())) {
+                            hasEnemy = true; // angrenzender ist Gegner
+                        } else if (hasEnemy && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                            return false; // valid move gefunden
+                        } else {
+                            break; // kein Zug in die Richtung
+                        }
+
+                        if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                            DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                    neighbour.getNeighbour(direction));
+                            neighbour = neighbour.getNeighbour(direction);
+                            if (dirPair != null) {
+                                direction = dirPair.getInDir();
+                            }
+                        } else {
+                            neighbour = neighbour.getNeighbour(direction);
+                        }
+                    }
+                }
+            }
+        }
+
         return true;
     }
 
@@ -101,7 +139,7 @@ public class ArtificialIntelligence {
     }
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-            boolean isMaximizing, long startTime, long timeLimit) {
+                                        boolean isMaximizing, long startTime, long timeLimit) {
         totalNodes++;
 
         if (depth <= 0 || isGameOver()) {
