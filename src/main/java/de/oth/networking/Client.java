@@ -1,16 +1,18 @@
 package de.oth.networking;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.Socket;
-
-import de.oth.board.*;
+import de.oth.board.Board;
+import de.oth.board.BoardField;
+import de.oth.board.BoardManager;
+import de.oth.board.Player;
 import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
 import de.oth.utils.BoardUtilities;
 
-import java.util.List;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.Socket;
+import java.util.HashSet;
 import java.util.logging.Logger;
 
 public class Client {
@@ -169,6 +171,11 @@ public class Client {
     public void receiveBombMove(Move move) {
         logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
         //moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
+        BoardField field = boardManager.getBoard().get(move.getY(), move.getX());
+        if (field.isAFieldOfAPlayer())
+            boardManager.getBoard().getPlayer(Character.getNumericValue(field.getCharacter()))
+                    .removePosition(field);
+
         ai.bombIt(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(move.getY(), move.getX()));
     }
 
@@ -258,7 +265,7 @@ public class Client {
 
     private BoardField returnBackupRandomMove(Player player) {
         boardManager.getBoard().print();
-        List<BoardField> randomValidMoves = moveHandler.getAllMoves(player);
+        HashSet<BoardField> randomValidMoves = moveHandler.getAllMoves(player);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
@@ -293,7 +300,13 @@ public class Client {
     }
 
     private void throwBomb() {
-        BoardField randomBombPosition = ai.findBestBombPositionDetailed();
+        BoardField randomBombPosition;
+        if (boardManager.getBoard().getBombStrength() <= 0) {
+            randomBombPosition = ai.throwSingleFieldBomb();
+        } else {
+            randomBombPosition = ai.findBestBombPositionDetailed();
+        }
+
         randomBombPosition.getFieldProcessor().setMessageContent(0);
 
         logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
@@ -304,7 +317,7 @@ public class Client {
         answer.setMoveAnswer(randomBombPosition);
         sendMessage(answer);
 
-        moveHandler.bombIt(boardManager.getBoard().getBombStrength(), randomBombPosition);
+        moveHandler.throwBomb(randomBombPosition);
     }
 
     public void sendMessage(Message m) {

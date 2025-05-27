@@ -25,7 +25,7 @@ public class MoveHandler {
     private final Board board;
     private final BoardEvaluator boardEvaluator;
 
-    private final Stack<MoveSnapshot> undoStack = new Stack<>();
+    private Stack<MoveSnapshot> undoStack = new Stack<>();
 
     /**
      * Constructs a 'MoveHandler' with the given '{@link de.oth.board.BoardManager
@@ -45,13 +45,14 @@ public class MoveHandler {
      *
      * @param moveHandler the 'MoveHandler' instance to copy
      */
-    // public MoveHandler(MoveHandler moveHandler) {
-    // this.boardManager = new BoardManager(moveHandler.getBoardManager());
-    // this.board = new Board(moveHandler.getBoard());
-    // this.undoStack = new Stack<>();
-    // this.totalNodes = moveHandler.getTotalNodes();
-    // moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(snapshot));
-    // }
+    public MoveHandler(MoveHandler moveHandler) {
+        this.boardManager = new BoardManager(moveHandler.getBoardManager());
+        this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
+        this.board = new Board(moveHandler.getBoard());
+        this.undoStack = new Stack<>();
+        moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
+                new MoveSnapshot(snapshot)));
+    }
 
     /**
      * Calculates all valid moves for a player based on their current positions.
@@ -64,12 +65,6 @@ public class MoveHandler {
      */
     public HashSet<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
-
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int col = 0; col < board.getWidth(); col++) {
-                board.get(row, col).setCapturedStonesCount(0);
-            }
-        }
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
@@ -100,15 +95,13 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
                     moves.add(neighbour);
-
-                    neighbour.setCapturedStonesCount(
-                            neighbour.getCapturedStonesCount() + count);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
             }
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            logger.info("override stones: " + player.getOverrideStoneCount());
             return getOverrideMoves(player);
         }
 
@@ -116,9 +109,8 @@ public class MoveHandler {
     }
 
     /**
-     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt. auch nur einen Zug pro Richtung?
-     *
-     * @return
+     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
+     * auch nur einen Zug pro Richtung?
      */
     public HashSet<BoardField> getOverrideMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
@@ -171,8 +163,9 @@ public class MoveHandler {
         return moves;
     }
 
-    public List<BoardField> getAllMoves(Player player) {
-        List<BoardField> moves = new ArrayList<>();
+    /// @deprecated fallback funktion
+    public HashSet<BoardField> getAllMoves(Player player) {
+        HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
@@ -188,9 +181,7 @@ public class MoveHandler {
 
                 while (neighbour != null && neighbour.isEnemyOf(player)) {
                     if (player.hasOverrideStones() && count > 0) {
-                        if (!moves.contains(neighbour)) {
-                            moves.add(neighbour);
-                        }
+                        moves.add(neighbour);
                     }
 
                     if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
@@ -209,15 +200,15 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && player.hasOverrideStones()
                         && player.getPositions().contains(neighbour)) {
-                    if (!moves.contains(neighbour)) {
-                        moves.add(neighbour);
-                    }
+                    moves.add(neighbour);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
 
                 if (neighbour != null && count > 0 && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
-                    if (!moves.contains(neighbour)) {
-                        moves.add(neighbour);
-                    }
+                    moves.add(neighbour);
+                    neighbour.addToScore(count * 10);
+                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 }
             }
         }
@@ -380,13 +371,11 @@ public class MoveHandler {
 
         // Undo field
         board.set(snapshot.getField());
-        snapshot.getField().setCapturedStonesCount(0);
 
         // Undo enclosed
         // snapshot.getEnclosedPreviousOwners().forEach(board::set);
         snapshot.getEnclosedPreviousOwners().forEach((field) -> {
             board.set(field);
-            field.setCapturedStonesCount(0);
         });
 
         // Undo Players
@@ -473,31 +462,5 @@ public class MoveHandler {
 
     public BoardEvaluator getBoardEvaluator() {
         return boardEvaluator;
-    }
-
-    public void bombPattern(int strength, BoardField center) {
-        center.setCharacter('-');
-        bombIt(strength, center);
-    }
-
-    public void bombIt(int strengthRemaining, BoardField field) {
-//        boardManager.getBoard().print();
-        if (strengthRemaining <= 0) {
-            return;
-        }
-
-        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
-            DirectionPair directionPair = entry.getKey();
-            int direction = directionPair.getOutDir();
-            BoardField neighbour = field.getNeighbour(direction);
-
-            if (boardManager.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
-                direction = directionPair.getInDir();
-            }
-
-            neighbour.setCharacter('-');
-
-            bombIt(strengthRemaining - 1, neighbour);
-        }
     }
 }

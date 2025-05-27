@@ -250,6 +250,10 @@ public class Board {
         return nextPlayer;
     }
 
+    public Player getNextNotDisqualified(int playerIdentifier) {
+        return this.getNextNotDisqualified(getPlayer(playerIdentifier));
+    }
+
     public Player[] getActivePlayersAsArray() {
         return players.values().stream()
                 .filter(player -> !player.isDisqualified())
