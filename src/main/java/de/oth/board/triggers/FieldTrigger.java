@@ -2,7 +2,6 @@ package de.oth.board.triggers;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
 import de.oth.board.Player;
 
 import java.util.HashMap;
