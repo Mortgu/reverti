@@ -1,4 +1,4 @@
-package de.oth.move;
+package de.oth.game;
 
 public class TimeLimitExceeded extends Exception {
 

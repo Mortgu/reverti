@@ -1,7 +1,6 @@
 package de.oth.game;
 
 import de.oth.board.BoardField;
-import de.oth.move.TimeLimitExceeded;
 
 import java.util.logging.Logger;
 

@@ -2,7 +2,6 @@ package de.oth.board;
 
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
-import de.oth.move.ZobristHasher;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
@@ -10,7 +9,6 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
 
@@ -31,16 +29,11 @@ public class Board {
 
     private int playerCount, bombStrength;
 
-    private static ZobristHasher hasher;
     private HashMap<Integer, Player> players;
 
     private int playerPlayingAsId;
 
-    private HashMap<Integer, Integer> transitions;
-
     public Board(String mapString) {
-        this.transitions = new HashMap<>();
-
         try (StringReader stringReader = new StringReader(mapString);
              BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
@@ -126,40 +119,15 @@ public class Board {
                 int src_column = parseInt(left[0]), src_row = parseInt(left[1]), src_output = parseInt(left[2]);
                 int dest_column = parseInt(right[0]), dest_row = parseInt(right[1]), dest_output = parseInt(right[2]);
 
-                int key = (src_column + src_row * width) * 10 + src_output;
-                int value = (dest_column + dest_row * width) * 10 + dest_output;
-
-
-                transitions.put(key, value);
-                transitions.put(value, key);
-
-                /*BoardField srcField = get(src_row, src_column);
+                BoardField srcField = get(src_row, src_column);
                 BoardField destField = get(dest_row, dest_column);
 
                 DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
                 DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
 
                 srcField.setNeighbour(srcDirectionPair, destField);
-                destField.setNeighbour(destDirectionPair, srcField);*/
+                destField.setNeighbour(destDirectionPair, srcField);
             }
-
-            hasher = new ZobristHasher(width, height);
-
-            // Linking fields over transitions!
-            for (int transition : transitions.keySet()) {
-                int[] src = calculateTransitionCoordinates(transition);
-                int[] dest = calculateTransitionCoordinates(transitions.get(transition));
-
-                int src_row = src[0], src_column = src[1], src_output = src[2];
-                int dest_row = dest[0], dest_column = dest[1], dest_input = invertDirection(dest[2]);
-
-                BoardField srcField = get(src_row, src_column);
-                BoardField destField = get(dest_row, dest_column);
-
-                DirectionPair scrDirectionPair = new DirectionPair(src_output, dest_input);
-                srcField.setNeighbour(scrDirectionPair, destField);
-            }
-
 
         } catch (IOException exception) {
             System.err.println("[BoardHandler] Failed to read mapString and initialize board!");
@@ -195,9 +163,6 @@ public class Board {
         for (Map.Entry<Integer, Player> entry : other.getPlayers().entrySet()) {
             this.players.put(entry.getKey(), new Player(entry.getValue()));
         }
-
-        this.transitions = new HashMap<>();
-        this.transitions.putAll(other.transitions);
     }
 
     /**
@@ -407,9 +372,6 @@ public class Board {
         return bombStrength;
     }
 
-    public long getZobristHash() {
-        return hasher.hash(this);
-    }
 
     /**
      * Checks if a transition exists for the given row, column, and direction.
@@ -420,93 +382,23 @@ public class Board {
      * @return True if a transition exists, false otherwise.
      */
     public boolean hasTransition(int row, int column, int direction) {
-        return transitions.containsKey(getTransitionKey(row, column, direction));
+        BoardField field = get(row, column);
+        return hasTransition(field, direction);
     }
 
     public boolean hasTransition(BoardField field, int direction) {
-        return this.hasTransition(field.getRow(), field.getColumn(), direction);
-    }
+        if (field.getNeighbour(direction) == null) return false;
 
-    /**
-     * Checks if a transition exists for the given row, column, and delta direction.
-     *
-     * @param row            The row of the field.
-     * @param column         The column of the field.
-     * @param deltaDirection The delta direction to check for a transition.
-     * @return True if a transition exists, false otherwise.
-     */
-    public boolean hasTransition(int row, int column, int[] deltaDirection) {
-        return hasTransition(row, column, deltaToDirection(deltaDirection));
-    }
+        if (Math.abs(field.getRow() - field.getNeighbour(direction).getRow()) > 1)
+            return true;
+        if (Math.abs(field.getColumn() - field.getNeighbour(direction).getColumn()) > 1)
+            return true;
 
-    public boolean hasTransition(BoardField field, int[] deltaDirection) {
-        return hasTransition(field.getRow(), field.getColumn(), deltaToDirection(deltaDirection));
-    }
+        DirectionPair directionPair = field.getDirectionPair(direction, field.getNeighbour(direction));
+        if (directionPair == null) return false;
 
-    /** @deprecated
-     * Gets the destination of a transition for the given row, column, and direction.
-     *
-     * @param row       The row of the field.
-     * @param column    The column of the field.
-     * @param direction The direction of the transition.
-     * @return An array containing the destination row, column, and inverted direction.
-     */
-    public int[] getTransitionDestination(int row, int column, int direction) {
-        int[] dest = calculateTransitionCoordinates(getTransition(row, column, direction));
-        return new int[]{dest[0], dest[1], invertDirection(dest[2])};
+        return directionPair.getInDir() != directionPair.getOutDir();
     }
-
-    /** @deprecated
-     * Gets the destination of a transition for the given row, column, and delta direction.
-     *
-     * @param row            The row of the field.
-     * @param column         The column of the field.
-     * @param deltaDirection The delta direction of the transition.
-     * @return An array containing the destination row, column, and inverted direction.
-     */
-    public int[] getTransitionDestination(int row, int column, int[] deltaDirection) {
-        return getTransitionDestination(row, column, deltaToDirection(deltaDirection));
-    }
-
-    /** @deprecated
-     * Gets the transition value for the given row, column, and direction.
-     *
-     * @param row       The row of the field.
-     * @param column    The column of the field.
-     * @param direction The direction of the transition.
-     * @return The transition value, or -1 if no transition exists.
-     */
-    private int getTransition(int row, int column, int direction) {
-        if (!hasTransition(row, column, direction)) return -1;
-        return this.transitions.get(getTransitionKey(row, column, direction));
-    }
-
-    /**
-     * Gets the transition key for the given row, column, and direction.
-     *
-     * @param row       The row of the field.
-     * @param column    The column of the field.
-     * @param direction The direction of the transition.
-     * @return The transition key.
-     */
-    private int getTransitionKey(int row, int column, int direction) {
-        return 10 * (row * width + column) + direction;
-    }
-
-    /**
-     * Calculates the transition coordinates from a given key.
-     *
-     * @param key The transition key.
-     * @return An array containing the row, column, and direction of the transition.
-     */
-    private int[] calculateTransitionCoordinates(int key) {
-        int direction = key % 10;
-        int position = key / 10;
-        int column = position % width;
-        int row = position / width;
-        return new int[]{row, column, direction};
-    }
-
 
     public int getPlayerPlayingAsId() {
         return playerPlayingAsId;

@@ -9,7 +9,7 @@ import de.oth.board.types.FieldState;
 import de.oth.game.IntelligenceEngine;
 import de.oth.game.TreeStatistics;
 import de.oth.move.MoveHandler;
-import de.oth.move.TimeLimitExceeded;
+import de.oth.game.TimeLimitExceeded;
 
 import java.util.*;
 import java.util.logging.Logger;

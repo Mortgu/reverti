@@ -1,7 +1,6 @@
 package de.oth.game;
 
 import de.oth.board.BoardField;
-import de.oth.move.TimeLimitExceeded;
 
 public class IntelligenceEngine {
 

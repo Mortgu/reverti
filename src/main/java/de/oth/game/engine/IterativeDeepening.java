@@ -4,7 +4,7 @@ import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.game.IntelligenceEngine;
 import de.oth.move.MoveHandler;
-import de.oth.move.TimeLimitExceeded;
+import de.oth.game.TimeLimitExceeded;
 
 import java.util.logging.Logger;
 

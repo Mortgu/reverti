@@ -6,7 +6,7 @@ import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.game.IntelligenceEngine;
-import de.oth.move.TimeLimitExceeded;
+import de.oth.game.TimeLimitExceeded;
 
 import java.util.ArrayList;
 import java.util.List;
