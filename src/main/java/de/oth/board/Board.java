@@ -2,10 +2,7 @@ package de.oth.board;
 
 import de.oth.move.ZobristHasher;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.logging.Logger;
 
 /**
@@ -254,11 +251,16 @@ public class Board {
         return this.getNextNotDisqualified(getPlayer(playerIdentifier));
     }
 
-    public Player[] getActivePlayersAsArray() {
-        return players.values().stream()
-                .filter(player -> !player.isDisqualified())
-                .toArray(Player[]::new);
+    public List<Player> getActivePlayersAsArray() {
+        List<Player> activePlayers = new ArrayList<>();
 
+        for (Player player : players.values()) {
+            if (player.isDisqualified()) continue;
+            if (player.getId() == 9) continue;
+            activePlayers.add(player);
+        }
+
+        return activePlayers;
     }
 
     public HashMap<Integer, Player> getPlayers() {

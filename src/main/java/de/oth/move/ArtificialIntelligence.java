@@ -40,15 +40,17 @@ public class ArtificialIntelligence {
     }
 
     public boolean isGameOver() {
-        Player[] activePlayers = board.getActivePlayersAsArray();
-        for (Player player : activePlayers) {
+        for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
+            Player player = entry.getValue();
+            if (entry.getKey() == 9) continue;
             // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
             if (player.getOverrideStoneCount() > 0) {
                 return false;
             }
         }
 
-        for (Player player : activePlayers) {
+        for (Map.Entry<Integer, Player> playerEntry : board.getPlayers().entrySet()) {
+            Player player = playerEntry.getValue();
             HashSet<BoardField> positions = player.getPositions();
 
             for (BoardField position : positions) {
@@ -142,16 +144,19 @@ public class ArtificialIntelligence {
                                         boolean isMaximizing, long startTime, long timeLimit) {
         totalNodes++;
 
-        if (depth <= 0 || isGameOver()) {
+        if (depth <= 0) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
-        // isGameOver sollte eigener Fall sein
+
+        if (currentPlayer.isDisqualified()) {
+            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing, startTime, timeLimit);
+        }
+
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
 
-        if (currentPlayer.isDisqualified() || validMoves.isEmpty()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
-                    isMaximizing, startTime, timeLimit);
+        if (validMoves.isEmpty()) {
+            currentPlayer = board.getNextNotDisqualified(currentPlayer);
         }
 
         List<BoardField> sortedMoves = new ArrayList<>(validMoves);
@@ -200,7 +205,7 @@ public class ArtificialIntelligence {
 
     private int minimaxRecursive(int depth, Player currentPlayer, Board board, boolean isMaximizing) {
         totalNodes++;
-        if (depth == 0 || isGameOver()) {
+        if (depth == 0) {
             leafNodes++;
             return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
         }
