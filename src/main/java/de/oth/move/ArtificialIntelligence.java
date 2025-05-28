@@ -42,7 +42,8 @@ public class ArtificialIntelligence {
     public boolean isGameOver() {
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
             Player player = entry.getValue();
-            if (entry.getKey() == 9) continue;
+            if (entry.getKey() == 9)
+                continue;
             // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
             if (player.getOverrideStoneCount() > 0) {
                 return false;
@@ -141,7 +142,7 @@ public class ArtificialIntelligence {
     }
 
     private int minimaxRecursivePruning(int depth, Player currentPlayer, Board board, int alpha, int beta,
-                                        boolean isMaximizing, long startTime, long timeLimit) {
+            boolean isMaximizing, long startTime, long timeLimit) {
         totalNodes++;
 
         if (depth <= 0) {
@@ -150,7 +151,8 @@ public class ArtificialIntelligence {
         }
 
         if (currentPlayer.isDisqualified()) {
-            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta, isMaximizing, startTime, timeLimit);
+            return minimaxRecursivePruning(depth, board.getNextNotDisqualified(currentPlayer), board, alpha, beta,
+                    isMaximizing, startTime, timeLimit);
         }
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
@@ -305,37 +307,10 @@ public class ArtificialIntelligence {
             return;
         }
 
-        BoardField bestBombSpot = findBestBombPositionDetailed();
+        BoardField bestBombSpot = findBestBombPosition();
 
         bombIt(board.getBombStrength(), bestBombSpot);
         board.print();
-    }
-
-    public BoardField findBestBombPosition() {
-        BoardField bestPosition = null;
-        double bestScore = Double.NEGATIVE_INFINITY;
-
-        // Check every position on the board
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int column = 0; column < board.getWidth(); column++) {
-                BoardField position = board.get(row, column);
-
-                // Skip walls - can't throw bombs there
-                if (position == null || position.isFieldProcessor(FieldProcessor.WALL)) {
-                    continue;
-                }
-
-                // Calculate score for bombing this position
-                double score = calculateBombScore(position);
-
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestPosition = position;
-                }
-            }
-        }
-
-        return bestPosition;
     }
 
     private double calculateBombScore(BoardField bombPosition) {
@@ -379,101 +354,8 @@ public class ArtificialIntelligence {
         return (enemiesDestroyed * enemyWeight) + (ownStonesDestroyed * ownLossWeight);
     }
 
-    // Alternative version with more detailed scoring
-    public BoardField findBestBombPositionDetailed() {
-        BoardField bestPosition = null;
-        BombResult bestResult = null;
-        double bestScore = Double.NEGATIVE_INFINITY;
-
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int column = 0; column < board.getWidth(); column++) {
-                BoardField position = board.get(row, column);
-
-                if (position == null || position.isFieldProcessor(FieldProcessor.WALL)) {
-                    continue;
-                }
-
-                BombResult result = simulateBomb(position);
-                double score = calculateDetailedScore(result);
-
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestPosition = position;
-                    bestResult = result;
-                }
-            }
-        }
-
-        // Optional: Print details of the best choice
-        if (bestResult != null) {
-            System.out.println("Best bomb position: " + bestPosition);
-            System.out.println("Enemies destroyed: " + bestResult.enemiesDestroyed);
-            System.out.println("Own stones lost: " + bestResult.ownStonesDestroyed);
-            System.out.println("Score: " + bestScore);
-        }
-
-        return bestPosition;
-    }
-
-    private BombResult simulateBomb(BoardField position) {
-        List<BoardField> affectedFields = new ArrayList<>();
-        calculateSurroundingFieldCoordinates(board.getBombStrength(), position, affectedFields);
-
-        BombResult result = new BombResult();
-
-        for (Map.Entry<Integer, Player> playerEntry : board.getPlayers().entrySet()) {
-            int playerId = playerEntry.getKey();
-            Player player = playerEntry.getValue();
-
-            if (playerId == 9)
-                continue; // Skip neutral
-
-            int stonesHit = (int) affectedFields.stream()
-                    .distinct()
-                    .filter(field -> player.getPositions().contains(field))
-                    .count();
-
-            if (playerId == boardManager.getPlayerPlayingAs()) {
-                result.ownStonesDestroyed = stonesHit;
-            } else {
-                result.enemiesDestroyed += stonesHit;
-                result.enemyPlayersHit += (stonesHit > 0) ? 1 : 0;
-            }
-        }
-
-        return result;
-    }
-
-    private double calculateDetailedScore(BombResult result) {
-        // Advanced scoring that considers multiple factors
-        double score = 0;
-
-        // Base points for each enemy stone destroyed
-        score += result.enemiesDestroyed * 10;
-
-        // Bonus for hitting multiple players (disrupts multiple opponents)
-        score += result.enemyPlayersHit * 5;
-
-        // Penalty for destroying own stones
-        score -= result.ownStonesDestroyed * 5;
-
-        // Big penalty if we destroy too many of our own stones
-        if (result.ownStonesDestroyed > 2) {
-            score -= result.ownStonesDestroyed * 3; // Additional penalty
-        }
-
-        return score;
-    }
-
-    // Helper class to store bomb simulation results
-    private static class BombResult {
-        int enemiesDestroyed = 0;
-        int ownStonesDestroyed = 0;
-        int enemyPlayersHit = 0;
-    }
-
     // Optimized version that early-exits for obviously bad positions
-    public BoardField findBestBombPositionOptimized() {
+    public BoardField findBestBombPosition() {
         BoardField bestPosition = null;
         double bestScore = Double.NEGATIVE_INFINITY;
 
@@ -548,7 +430,8 @@ public class ArtificialIntelligence {
 
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
             // Skip Expansionstones
-            if (entry.getKey() == 9) continue;
+            if (entry.getKey() == 9)
+                continue;
             sortedPlayers.add(entry.getValue());
         }
 
@@ -558,7 +441,8 @@ public class ArtificialIntelligence {
         if (sortedPlayers.isEmpty())
             position = board.getNextNotDisqualified(boardManager.getPlayerPlayingAs()).getPositions().iterator().next();
 
-        else position = sortedPlayers.get(0).getPositions().iterator().next();
+        else
+            position = sortedPlayers.get(0).getPositions().iterator().next();
 
         board.getPlayer(Character.getNumericValue(position.getCharacter())).removePosition(position);
 
@@ -585,6 +469,10 @@ public class ArtificialIntelligence {
 
             calculateSurroundingFieldCoordinates(strengthRemaining - 1, neighbour, list);
         }
+    }
+
+    public void searchBestBombSpot(int strength) {
+
     }
 
     public int getTotalNodes() {

@@ -170,7 +170,7 @@ public class Client {
 
     public void receiveBombMove(Move move) {
         logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
-        //moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
+        // moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
         BoardField field = boardManager.getBoard().get(move.getY(), move.getX());
         if (field.isAFieldOfAPlayer())
             boardManager.getBoard().getPlayer(Character.getNumericValue(field.getCharacter()))
@@ -226,7 +226,8 @@ public class Client {
 
         long startTime = System.currentTimeMillis();
         // DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
-        BoardField chosenMove = ai.iterativeDeepening(player, timeLimit);;
+        BoardField chosenMove = ai.iterativeDeepening(player, timeLimit);
+        ;
 
         moveHandler.getUndoStack().clear();
         // logger.info("Board before move " + chosenMove);
@@ -304,7 +305,7 @@ public class Client {
         if (boardManager.getBoard().getBombStrength() <= 0) {
             randomBombPosition = ai.throwSingleFieldBomb();
         } else {
-            randomBombPosition = ai.findBestBombPositionDetailed();
+            randomBombPosition = ai.findBestBombPosition();
         }
 
         randomBombPosition.getFieldProcessor().setMessageContent(0);
