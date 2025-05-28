@@ -1,6 +1,7 @@
 package de.oth.game;
 
 import de.oth.board.BoardField;
+import de.oth.move.TimeLimitExceeded;
 
 import java.util.logging.Logger;
 
@@ -25,8 +26,12 @@ public class ArtificialIntelligence {
         return engine.run(depthLimit);
     }
 
-    public BoardField bomb(int timeLimit) {
-        return engine.run(timeLimit);
+    public BoardField bomb(long timeLimit) {
+        try {
+            return engine.run(timeLimit, 200);
+        } catch (TimeLimitExceeded e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public ArtificialIntelligence setPruningEnabled(boolean value) {

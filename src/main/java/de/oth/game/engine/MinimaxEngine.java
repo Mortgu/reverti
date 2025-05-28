@@ -22,8 +22,10 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private boolean pruningEnabled = true;
     private boolean moveSortingEnabled = true;
+
     private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
+    private double buffer = 0;
 
     private final Player maximizingPlayer;
 
@@ -63,6 +65,7 @@ public class MinimaxEngine extends IntelligenceEngine {
     @Override
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
+        this.buffer = buffer;
 
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
@@ -98,7 +101,7 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
-        if (timeLimit > 0 && System.currentTimeMillis() - startTime >= timeLimit) {
+        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded during search", depth);
         }
 
@@ -172,5 +175,13 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     public long getTimeLimit() {
         return timeLimit;
+    }
+
+    public double getBuffer() {
+        return buffer;
+    }
+
+    public void setBuffer(double buffer) {
+        this.buffer = buffer;
     }
 }

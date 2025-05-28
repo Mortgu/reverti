@@ -18,6 +18,10 @@ public class TimeLimitExceeded extends Exception {
         this.result = result;
     }
 
+    public TimeLimitExceeded(String message) {
+        super(message);
+    }
+
     public int getResult() {
         return result;
     }

@@ -104,7 +104,9 @@ public class Main {
 
         BombEngine bombEngine = new BombEngine();
         artificialIntelligence.switchEngine(bombEngine);
+        startTime = System.currentTimeMillis();
         BoardField bestBomb = artificialIntelligence.bomb(5000);
+        System.out.println("duration: " + (System.currentTimeMillis() - startTime) + "ms");
 
         logger.info("" + bestBomb);
 
