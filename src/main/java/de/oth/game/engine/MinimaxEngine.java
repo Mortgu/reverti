@@ -24,6 +24,7 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private boolean pruningEnabled = true;
     private boolean moveSortingEnabled = true;
+    private boolean killerHeuristikEnabled = true;
 
     private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
@@ -32,6 +33,8 @@ public class MinimaxEngine extends IntelligenceEngine {
     private final Player maximizingPlayer;
 
     private final TreeStatistics statistics;
+    Map<Integer, List<BoardField>> killerMoves;
+    private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
 
     public MinimaxEngine(MoveHandler moveHandler, BoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
@@ -40,6 +43,7 @@ public class MinimaxEngine extends IntelligenceEngine {
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
 
         this.statistics = new TreeStatistics();
+        this.killerMoves = new HashMap<>();
     }
 
     public MinimaxEngine setPruningEnabled(boolean pruningEnabled) {
@@ -49,6 +53,11 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     public MinimaxEngine setMoveSortingEnabled(boolean moveSortingEnabled) {
         this.moveSortingEnabled = moveSortingEnabled;
+        return this;
+    }
+
+    public MinimaxEngine setKillerHeuristikEnabled(boolean killerHeuristikEnabled) {
+        this.killerHeuristikEnabled = killerHeuristikEnabled;
         return this;
     }
 
@@ -68,6 +77,9 @@ public class MinimaxEngine extends IntelligenceEngine {
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
         this.buffer = buffer;
+
+        // Clear killer moves for new search
+        killerMoves.clear();
 
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
@@ -104,11 +116,14 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
-        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
+        long currentTime = System.currentTimeMillis(); // Lokale Variable
+        long elapsedTime = currentTime - startTime;
+        long maxTime = Math.max(0, timeLimit - (long) buffer);
+
+        if (elapsedTime >= maxTime) {
             throw new TimeLimitExceeded("Time limit exceeded during search", depth);
         }
 
-        // isGameOver()
         if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer.getId());
@@ -121,19 +136,15 @@ public class MinimaxEngine extends IntelligenceEngine {
         if (currentPlayer.isDisqualified()) {
             return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
-
         List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
+
 
         if (validMoves.isEmpty()) {
             return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
 
-        if (moveSortingEnabled) {
-            validMoves.sort((a, b) -> {
-                int scoreA = a.getStaticScore() + a.getDynamicScore();
-                int scoreB = b.getStaticScore() + b.getDynamicScore();
-                return isMaximizingPlayer ? Integer.compare(scoreB, scoreA) : Integer.compare(scoreA, scoreB);
-            });
+        if (moveSortingEnabled || killerHeuristikEnabled) {
+            sortMoves(validMoves, depth, isMaximizingPlayer);
         }
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
@@ -154,11 +165,56 @@ public class MinimaxEngine extends IntelligenceEngine {
             }
 
             if (pruningEnabled && beta <= alpha) {
+                if (killerHeuristikEnabled) {
+                    storeKillerMove(move, depth);
+                }
                 break;
             }
         }
 
         return extremEval;
+    }
+
+    private void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
+        List<BoardField> killersAtDepth = killerMoves.get(depth);
+
+        moves.sort((a, b) -> {
+            if (killerHeuristikEnabled && killersAtDepth != null) {
+                boolean aIsKiller = killersAtDepth.contains(a);
+                boolean bIsKiller = killersAtDepth.contains(b);
+
+                if (aIsKiller && !bIsKiller) return -1;
+                if (!aIsKiller && bIsKiller) return 1;
+
+                if (aIsKiller && bIsKiller) {
+                    return Integer.compare(killersAtDepth.indexOf(a), killersAtDepth.indexOf(b));
+                }
+            }
+
+            if (moveSortingEnabled) {
+                int scoreA = a.getStaticScore() + a.getDynamicScore();
+                int scoreB = b.getStaticScore() + b.getDynamicScore();
+
+                return isMaximizingPlayer ? Integer.compare(scoreB, scoreA) : Integer.compare(scoreA, scoreB);
+            }
+
+            return 0;
+        });
+    }
+
+    private void storeKillerMove(BoardField move, int depth) {
+        List<BoardField> killersAtDepth = killerMoves.computeIfAbsent(depth, k -> new ArrayList<>());
+
+        if (killersAtDepth.contains(move))
+            return;
+
+        killersAtDepth.add(0, move);
+
+        if (killersAtDepth.size() > MAX_KILLER_MOVES_PER_DEPTH) {
+            killersAtDepth.remove(killersAtDepth.size() - 1);
+        }
+
+        logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: " + killersAtDepth.size() + ")");
     }
 
     public boolean isGameOver() {

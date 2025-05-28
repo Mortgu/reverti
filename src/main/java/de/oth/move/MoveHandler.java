@@ -69,6 +69,8 @@ public class MoveHandler {
         }
 
         for (BoardField position : player.getPositions()) {
+            //logger.info("a");
+
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
@@ -79,9 +81,9 @@ public class MoveHandler {
                 }
 
                 int count = 0;
-
                 while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
                     BoardField nextNeighbour = neighbour.getNeighbour(direction);
+                    //logger.info("" + neighbour);
 
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
@@ -107,6 +109,7 @@ public class MoveHandler {
                     moves.add(neighbour);
                 }
 
+                //logger.info("v");
             }
         }
 
@@ -141,8 +144,8 @@ public class MoveHandler {
 
                 int count = 1;
 
-                while (neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
-                    BoardField nextNeighbour = neighbour.getNeighbour(direction);
+                BoardField nextNeighbour = neighbour.getNeighbour(direction);
+                while (nextNeighbour != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(neighbour)) {
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
                         neighbour = nextNeighbour;

@@ -26,8 +26,8 @@ public class IterativeDeepening extends IntelligenceEngine {
     public BoardField run(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
-        MinimaxEngine minimaxEngine = new MinimaxEngine(
-                new MoveHandler(moveHandler), evaluator);
+        MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
+                .setKillerHeuristikEnabled(false);
 
         BoardField bestMove = null;
 
@@ -43,13 +43,14 @@ public class IterativeDeepening extends IntelligenceEngine {
                 if (completedDepths > 0) {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
                     long lastDuration = minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime();
-                    estimatedTime = lastDuration * avgBranchingFactor;
+                    estimatedTime = (lastDuration * avgBranchingFactor);
+                    logger.info( lastDuration + ", " + avgBranchingFactor + " = " + (lastDuration/totalBranchingFactor) * avgBranchingFactor);
                 }
 
                 double buffer = estimatedTime * 0.1;
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
-                    logger.info("Stopping at depth " + (depth-1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + estimatedTime);
+                    logger.info("Stopping at depth " + (depth-1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
 
@@ -63,6 +64,7 @@ public class IterativeDeepening extends IntelligenceEngine {
 
                 logger.info("Depth " + depth + " completed in " + duration + "ms");
                 logger.info("Average branching factor: " + avgBranchingFactor);
+                logger.info("calculated time for this move was: " + (minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime()) * (totalBranchingFactor / completedDepths));
 
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded: " + e.getMessage());

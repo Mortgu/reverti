@@ -67,11 +67,11 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+        /*Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        /*String mapString = "3\n" +
+        String mapString = "3\n" +
                 "6\n" +
                 "3 2\n" +
                 "15 15\n" +
@@ -102,8 +102,7 @@ public class Main {
         long startTime = System.currentTimeMillis();
 
         IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator);
-        ArtificialIntelligence artificialIntelligence = new ArtificialIntelligence(iterativeDeepening)
-                .setPruningEnabled(true).setMoveSortingEnabled(true);
+        ArtificialIntelligence artificialIntelligence = new ArtificialIntelligence(iterativeDeepening);
 
         long timeLimit = 2000;
 

@@ -192,6 +192,7 @@ public class BoardField {
             if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
                 return entry.getKey();
             }
+
         }
         return null;
     }

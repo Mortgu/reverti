@@ -10,6 +10,7 @@ public class ArtificialIntelligence {
 
     private boolean pruningEnabled = true;
     private boolean moveSortingEnabled = true;
+    private boolean killerHeuristikEnabled = true;
 
     private IntelligenceEngine engine;
 
@@ -55,5 +56,13 @@ public class ArtificialIntelligence {
 
     public boolean isMoveSortingEnabled() {
         return moveSortingEnabled;
+    }
+
+    public boolean isKillerHeuristikEnabled() {
+        return killerHeuristikEnabled;
+    }
+
+    public void setKillerHeuristikEnabled(boolean killerHeuristikEnabled) {
+        this.killerHeuristikEnabled = killerHeuristikEnabled;
     }
 }
