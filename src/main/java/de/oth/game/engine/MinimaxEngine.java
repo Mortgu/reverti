@@ -73,9 +73,7 @@ public class MinimaxEngine extends IntelligenceEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        logger.info("18");
         HashSet<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
-        logger.info("19");
 
         BoardField bestMove = validMoves.iterator().next();
 
@@ -125,12 +123,10 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
-        logger.info("26");
 
         if (validMoves.isEmpty()) {
             return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
-        logger.info("27");
 
         if (moveSortingEnabled) {
             validMoves.sort((a, b) -> {
@@ -141,11 +137,9 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
-        logger.info("28");
 
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
-            logger.info("29");
 
             int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta);
 
@@ -163,7 +157,6 @@ public class MinimaxEngine extends IntelligenceEngine {
                 break;
             }
         }
-        logger.info("30");
 
         return extremEval;
     }

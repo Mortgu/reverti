@@ -223,8 +223,8 @@ public class Client {
 
         logger.info(String.format("time limit for move is %d sec., depth limit %d\n", timeLimit, depth));
 
-        logger.info("Board before minimax");
-        board.print();
+        //logger.info("Board before minimax");
+        //board.print();
 
         BoardField chosenMove = artificialIntelligence.iterativeDeepening(timeLimit);
 
@@ -248,8 +248,8 @@ public class Client {
 
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
-        logger.info("Board after move " + chosenMove);
-        board.print();
+        //logger.info("Board after move " + chosenMove);
+        //board.print();
 
         logger.info("[Client] Move send. " + chosenMove);
 
