@@ -1,9 +1,13 @@
 package de.oth;
 
-import de.oth.board.*;
+import de.oth.board.Board;
+import de.oth.board.BoardEvaluator;
+import de.oth.board.BoardField;
 import de.oth.game.ArtificialIntelligence;
-import de.oth.game.ai.IterativeDeepening;
+import de.oth.game.engine.BombEngine;
+import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.MoveHandler;
+import de.oth.networking.Client;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -61,7 +65,7 @@ public class Main {
             }
         }
 
-       /* Client client = new Client(moveSorting, alphaBetaEnabled);
+        /*Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
@@ -72,10 +76,10 @@ public class Main {
                 "- - - - - - - - - - - - - \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 2 0 0 2 2 2 2 0 0 0 0 0 \n" +
-                "- 1 2 2 2 2 1 1 0 0 0 0 2 \n" +
-                "- 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 2 0 0 0 0 0 0 \n" +
+                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 1 2 2 2 2 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                 "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
@@ -90,25 +94,19 @@ public class Main {
         BoardEvaluator boardEvaluator = new BoardEvaluator(board);
         //boardEvaluator.initialize();
 
-        Player player = board.getPlayerPlayingAs();
-        System.out.println(player);
-        player.setDisqualified(true);
-
-        player = board.getNextNotDisqualified(player);
-        System.out.println(player);
-        player.setDisqualified(true);
-
-        player = board.getNextNotDisqualified(player);
-        System.out.println(player);
-        player.setDisqualified(true);
-
-        player = board.getNextNotDisqualified(player);
-        System.out.println(player);
-        //IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator);
+        IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator);
+        ArtificialIntelligence artificialIntelligence = new ArtificialIntelligence(iterativeDeepening)
+                .setPruningEnabled(true).setMoveSortingEnabled(true);
 
         long startTime = System.currentTimeMillis();
-        //BoardField bestMove = iterativeDeepening.run(10);
-       // System.out.println("Best move: " + bestMove + ", time: " + (System.currentTimeMillis() - startTime));
+        BoardField bestMove = artificialIntelligence.iterativeDeepening(500);
+        logger.info("Best move: " + bestMove + ", time left: " + (System.currentTimeMillis() - startTime) + "ms");
+
+        BombEngine bombEngine = new BombEngine();
+        artificialIntelligence.switchEngine(bombEngine);
+        BoardField bestBomb = artificialIntelligence.bomb(5000);
+
+        logger.info("" + bestBomb);
 
         /*BoardField move = boardManager.getBoard().get(1, 1);
         moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());

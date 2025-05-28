@@ -2,25 +2,53 @@ package de.oth.game;
 
 import de.oth.board.BoardField;
 
-public class ArtificialIntelligence<T> {
+import java.util.logging.Logger;
 
-    private final IntelligenceEngine<T> engine;
+public class ArtificialIntelligence {
 
-    private BoardField result;
+    private final Logger logger = Logger.getLogger("Bob");
 
-    public ArtificialIntelligence(IntelligenceEngine<T> engine) {
+    private boolean pruningEnabled = true;
+    private boolean moveSortingEnabled = true;
+
+    private IntelligenceEngine engine;
+
+    public ArtificialIntelligence(IntelligenceEngine engine) {
         this.engine = engine;
     }
 
-    public void run(T option) {
-        result = engine.run(option);
+    public BoardField iterativeDeepening(long timeLimit) {
+        return engine.run(timeLimit);
     }
 
-    public BoardField getResult() {
-        return result;
+    public BoardField minimax(int depthLimit) {
+        return engine.run(depthLimit);
     }
 
-    public IntelligenceEngine<?> getEngine() {
-        return engine;
+    public BoardField bomb(int timeLimit) {
+        return engine.run(timeLimit);
+    }
+
+    public ArtificialIntelligence setPruningEnabled(boolean value) {
+        this.pruningEnabled = value;
+        return this;
+    }
+
+    public ArtificialIntelligence setMoveSortingEnabled(boolean value) {
+        this.moveSortingEnabled = value;
+        return this;
+    }
+
+    public void switchEngine(IntelligenceEngine engine) {
+        logger.info("[ArtificialIntelligence] Engine switched to " + engine.getClass().getName());
+        this.engine = engine;
+    }
+
+    public boolean isPruningEnabled() {
+        return pruningEnabled;
+    }
+
+    public boolean isMoveSortingEnabled() {
+        return moveSortingEnabled;
     }
 }

@@ -3,7 +3,9 @@ package de.oth.networking;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
-import de.oth.move.ArtificialIntelligence;
+import de.oth.game.ArtificialIntelligence;
+import de.oth.game.engine.BombEngine;
+import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.MoveHandler;
 import de.oth.utils.BoardUtilities;
 
@@ -33,7 +35,9 @@ public class Client {
 
     private Board board;
     private MoveHandler moveHandler;
-    private ArtificialIntelligence ai;
+
+    private ArtificialIntelligence artificialIntelligence;
+    private IterativeDeepening iterativeDeepening;
 
     private boolean moveSorting, alphaBetaEnabled;
 
@@ -140,9 +144,9 @@ public class Client {
         board.setPlayerPlayingAsId(message.getPlayerID());
 
         moveHandler = new MoveHandler(board);
-        ai = new ArtificialIntelligence(moveHandler);
-        ai.setAlphaBetaEnabled(alphaBetaEnabled);
-        ai.setMoveSorting(moveSorting);
+
+        artificialIntelligence = new ArtificialIntelligence(new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator()))
+                .setMoveSortingEnabled(moveSorting).setPruningEnabled(alphaBetaEnabled);
     }
 
     public void receiveMove(Message message) {
@@ -173,7 +177,7 @@ public class Client {
             board.getPlayer(Character.getNumericValue(field.getCharacter()))
                     .removePosition(field);
 
-        ai.bombIt(board.getBombStrength(), board.get(move.getY(), move.getX()));
+        //ai.bombIt(board.getBombStrength(), board.get(move.getY(), move.getX()));
     }
 
     public void receiveDisqualify(Message message) {
@@ -190,6 +194,8 @@ public class Client {
 
     public void receiveFirstPhaseEnding() {
         currentPhase = GamePhase.ELIMINATION;
+
+        artificialIntelligence.switchEngine(new BombEngine());
     }
 
     public void receiveSecondPhaseEnding() {
@@ -220,18 +226,9 @@ public class Client {
         logger.info("Board before minimax");
         board.print();
 
-        long startTime = System.currentTimeMillis();
-        // DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
-        BoardField chosenMove = ai.iterativeDeepening(board.getPlayerPlayingAs(), timeLimit);
-        ;
+        BoardField chosenMove = artificialIntelligence.iterativeDeepening(timeLimit);
 
         moveHandler.getUndoStack().clear();
-        // logger.info("Board before move " + chosenMove);
-        // board.getBoard().print();
-
-        // BoardField chosenMove =
-        // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
-        // player.getPositions()));
 
         if (chosenMove == null) {
             logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax="
@@ -298,22 +295,21 @@ public class Client {
     private void throwBomb() {
         BoardField randomBombPosition;
         if (board.getBombStrength() <= 0) {
-            randomBombPosition = ai.throwSingleFieldBomb();
+            //randomBombPosition = ai.throwSingleFieldBomb();
         } else {
-            randomBombPosition = ai.findBestBombPosition();
+            //randomBombPosition = ai.findBestBombPosition();
         }
 
-        randomBombPosition.setMessageContent(0);
+        // randomBombPosition.setMessageContent(0);
 
-        logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
-                + randomBombPosition.getRow());
+        //logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
 
         // Sending message to server.
-        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-        answer.setMoveAnswer(randomBombPosition);
-        sendMessage(answer);
+        // Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+        // answer.setMoveAnswer(randomBombPosition);
+        // sendMessage(answer);
 
-        moveHandler.throwBomb(randomBombPosition);
+        // moveHandler.throwBomb(randomBombPosition);
     }
 
     public void sendMessage(Message m) {

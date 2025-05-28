@@ -97,7 +97,7 @@ public class MoveHandler {
 
                 if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                    neighbour.setDynamicScore(50 * count);
+                    neighbour.setDynamicScore(20 * count);
 
                     moves.add(neighbour);
                 }
@@ -157,7 +157,7 @@ public class MoveHandler {
                 if (count <= 1) continue;
 
                 neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                neighbour.setDynamicScore(80 * count);
+                neighbour.setDynamicScore(20 * count);
                 moves.add(neighbour);
             }
         }

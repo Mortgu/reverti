@@ -1,6 +1,5 @@
 package de.oth.move;
 
-
 public class TimeLimitExceeded extends Exception {
 
     private int result = 0;

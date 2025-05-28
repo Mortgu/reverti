@@ -247,7 +247,7 @@ public class BoardEvaluator {
 
                 // Wände können Schutz bieten, aber zu viele sind schlecht
                 map[row][column] += Math.min(walls * 5, 25); // Gekappt bei 25
-                reduceSurrounding(row, column, map);
+                //reduceSurrounding(row, column, map);
 
                 // Ecken und Kanten bewerten
                 if (isCornerPosition(row, column)) {
