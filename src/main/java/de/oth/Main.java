@@ -67,11 +67,11 @@ public class Main {
             }
         }
 
-        /*Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "3\n" +
+        /*String mapString = "3\n" +
                 "6\n" +
                 "3 2\n" +
                 "15 15\n" +
