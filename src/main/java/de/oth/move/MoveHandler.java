@@ -69,10 +69,13 @@ public class MoveHandler {
         }
 
         for (BoardField position : player.getPositions()) {
+            logger.info("position: " + position);
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
-                BoardField neighbour = position.getNeighbour(direction);
+                BoardField neighbour = entry.getValue();
+
+                logger.info("neighbour: " + neighbour);
 
                 if (board.hasTransition(position, directionPair.getOutDir())) {
                     direction = directionPair.getInDir();
@@ -80,11 +83,12 @@ public class MoveHandler {
 
                 int count = 0;
 
-                while (neighbour != null && neighbour.isEnemyOf(player)) {
+                while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
+                    BoardField nextNeighbour = neighbour.getNeighbour(direction);
+
                     if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                neighbour.getNeighbour(direction));
-                        neighbour = neighbour.getNeighbour(direction);
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
+                        neighbour = nextNeighbour;
                         if (dirPair != null)
                             direction = dirPair.getInDir();
                         count++;
@@ -92,7 +96,11 @@ public class MoveHandler {
                     }
 
                     count++;
-                    neighbour = neighbour.getNeighbour(direction);
+                    neighbour = nextNeighbour;
+                }
+
+                if (neighbour != null && neighbour.equals(position)) {
+                    break;
                 }
 
                 if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
@@ -101,12 +109,14 @@ public class MoveHandler {
 
                     moves.add(neighbour);
                 }
+
             }
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
             return getOverrideMoves(player);
         }
+        logger.info("20");
 
         return moves;
     }
@@ -127,7 +137,6 @@ public class MoveHandler {
                         neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
                     continue;
 
-
                 int direction = directionPair.getOutDir();
 
                 if (board.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
@@ -137,10 +146,10 @@ public class MoveHandler {
                 int count = 1;
 
                 while (neighbour.getNeighbour(direction) != null && neighbour.getNeighbour(direction).isEnemyOf(player)) {
+                    BoardField nextNeighbour = neighbour.getNeighbour(direction);
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
-
-                        neighbour = neighbour.getNeighbour(direction);
+                        neighbour = nextNeighbour;
 
                         if (dirPair != null)
                             direction = dirPair.getInDir();
@@ -150,20 +159,32 @@ public class MoveHandler {
                     }
 
                     count++;
-
-                    neighbour = neighbour.getNeighbour(direction);
+                    neighbour = nextNeighbour;
                 }
 
-                if (count <= 1) continue;
+                logger.info("8");
+
+                if (count <= 1) {
+                    logger.info("22 " + neighbour);
+                    continue;
+                }
+
+                logger.info("9");
 
                 neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 neighbour.setDynamicScore(20 * count);
                 moves.add(neighbour);
+
+                logger.info("10");
             }
+            logger.info("23");
         }
+
+        logger.info("24");
 
         // Expansion stones als valide positionen hinzufügen
         moves.addAll(board.getPositionsOf(9));
+        logger.info("25");
 
         return moves;
     }
@@ -239,7 +260,7 @@ public class MoveHandler {
                 direction = directionPair.getInDir();
             }
 
-            while (neighbour != null && neighbour.isEnemyOf(player)) {
+            while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(start)) {
                 if (board.hasTransition(neighbour, direction)) {
                     DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
                     BoardField oldNeighbour = neighbour;
@@ -313,6 +334,7 @@ public class MoveHandler {
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
         HashSet<BoardField> enclosedFields = enclose(player.getId(), field);
+
         // Speichere ursprüngliche Felder
         snapshot.setEnclosedPreviousOwners(enclosedFields);
 

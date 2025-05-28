@@ -3,12 +3,14 @@ package de.oth;
 import de.oth.board.Board;
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
+import de.oth.board.Player;
 import de.oth.game.ArtificialIntelligence;
 import de.oth.game.engine.BombEngine;
 import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 
+import java.util.HashSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.ConsoleHandler;
@@ -69,25 +71,27 @@ public class Main {
         client.connect(IP, port);
         client.listening();
         //*/
-        /*String mapString = "2\n" +
-                "0\n" +
-                "2 2\n" +
-                "11 13\n" +
-                "i 0 0 0 0 0 0 0 - - - - - \n" +
-                "0 i 0 0 0 0 0 0 - - - - - \n" +
-                "0 0 b 0 0 0 0 0 - - - - - \n" +
-                "0 0 0 b 0 0 0 1 - - - - - \n" +
-                "0 0 0 0 0 2 2 1 - - - - - \n" +
-                "0 0 0 0 0 2 1 1 0 0 0 0 0 \n" +
-                "0 0 0 0 2 0 2 1 0 0 0 0 0 \n" +
-                "- - - - - - 0 2 1 1 0 0 0 \n" +
-                "- - - - - - 0 0 2 1 b 0 0 \n" +
-                "- - - - - - 0 0 0 1 1 i 0 \n" +
-                "- - - - - - 0 0 0 0 0 1 i\n" +
-                "7 4 2 <-> 8 5 0\n" +
-                "5 6 4 <-> 6 7 6\n" +
-                "4 6 4 <-> 6 8 6\n" +
-                "7 3 2 <-> 9 5 0";
+        /*String mapString = "3\n" +
+                "6\n" +
+                "3 2\n" +
+                "15 15\n" +
+                "1 3 2 2 2 - - - - - 0 0 0 0 i \n" +
+                "1 1 3 2 2 - - - - - 3 0 0 0 0 \n" +
+                "1 1 1 3 2 - - - - - 3 0 3 0 0 \n" +
+                "1 2 2 1 3 - - - - - 3 3 3 0 0 \n" +
+                "1 2 2 1 1 3 - - - 1 3 3 3 3 3 \n" +
+                "- - - - 1 1 3 1 1 3 3 - - - - \n" +
+                "- - - - - 1 1 3 3 3 - - - - - \n" +
+                "- - - - - 3 3 1 3 3 - - - - - \n" +
+                "- - - - - 1 3 3 1 1 - - - - - \n" +
+                "- - - - 1 3 3 1 2 1 1 - - - - \n" +
+                "0 3 3 3 3 3 - - - 2 1 2 2 2 2 \n" +
+                "3 0 3 3 1 - - - - - 1 1 2 2 2 \n" +
+                "0 3 3 1 1 - - - - - 1 2 1 2 2 \n" +
+                "1 3 3 0 0 - - - - - 1 1 1 1 1 \n" +
+                "i 3 0 0 0 - - - - - 2 3 1 1 1 \n" +
+                "0 0 7 <-> 14 14 3\n" +
+                "0 14 5 <-> 14 0 1";
 
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(1);
@@ -105,19 +109,13 @@ public class Main {
 
         logger.info("timeLimit for next move " + timeLimit);
 
+        //HashSet<BoardField> overrideMoves = moveHandler.getMoves(board.getPlayerPlayingAs());
+        //System.out.println(overrideMoves);
+
         BoardField bestMove = artificialIntelligence.iterativeDeepening(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
         logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
-        timeLimit += timeLeft;
 
-        logger.info("timeLimit for next move " + timeLimit);
-
-        bestMove = artificialIntelligence.iterativeDeepening(timeLimit);
-        timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
-        logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
-        timeLimit += timeLeft;
-
-        logger.info("timeLimit for next move " + timeLimit);
 
         /*BombEngine bombEngine = new BombEngine(board);
         artificialIntelligence.switchEngine(bombEngine);

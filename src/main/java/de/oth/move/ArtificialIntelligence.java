@@ -150,7 +150,10 @@ public class ArtificialIntelligence {
                     isMaximizing, startTime, timeLimit);
         }
 
+        System.out.println("17");
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
+        System.out.println("18");
+
         //logger.info("search(depth=" + depth + "): validMoves=" + validMoves.size() + "");
 
         if (validMoves.isEmpty()) {
@@ -209,8 +212,7 @@ public class ArtificialIntelligence {
         }
         // isGameOver sollte eigener Fall sein
 
-        if (currentPlayer.isDisqualified()
-                || moveHandler.getMoves(currentPlayer).isEmpty()) {
+        if (currentPlayer.isDisqualified()) {
             return minimaxRecursive(depth, board.getNextNotDisqualified(currentPlayer), board,
                     isMaximizing);
         }

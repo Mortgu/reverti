@@ -171,13 +171,13 @@ public class Client {
 
     public void receiveBombMove(Move move) {
         logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
-        // moveHandler.throwBomb(board.get(move.getY(), move.getX()));
+
         BoardField field = board.get(move.getY(), move.getX());
         if (field.isAFieldOfAPlayer())
             board.getPlayer(Character.getNumericValue(field.getCharacter()))
                     .removePosition(field);
 
-        //ai.bombIt(board.getBombStrength(), board.get(move.getY(), move.getX()));
+        moveHandler.throwBomb(board.getBombStrength(), board.get(move.getY(), move.getX()));
     }
 
     public void receiveDisqualify(Message message) {

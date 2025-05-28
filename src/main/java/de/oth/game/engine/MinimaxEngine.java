@@ -4,6 +4,8 @@ import de.oth.board.Board;
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
+import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.board.types.FieldState;
 import de.oth.game.IntelligenceEngine;
 import de.oth.game.TreeStatistics;
 import de.oth.move.MoveHandler;
@@ -71,13 +73,16 @@ public class MinimaxEngine extends IntelligenceEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
+        logger.info("18");
         HashSet<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        logger.info("19");
+
         BoardField bestMove = validMoves.iterator().next();
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
 
-        for (BoardField move : moveHandler.getMoves(maximizingPlayer)) {
+        for (BoardField move : validMoves) {
             moveHandler.move(move, maximizingPlayer);
 
             int result = buildRecursive(depthLimit - 1,
@@ -106,7 +111,7 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         // isGameOver()
-        if (depth <= 0 || currentPlayer == null) {
+        if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer.getId());
         }
@@ -120,10 +125,12 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
+        logger.info("26");
 
         if (validMoves.isEmpty()) {
             return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
+        logger.info("27");
 
         if (moveSortingEnabled) {
             validMoves.sort((a, b) -> {
@@ -134,9 +141,11 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+        logger.info("28");
 
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
+            logger.info("29");
 
             int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta);
 
@@ -154,8 +163,62 @@ public class MinimaxEngine extends IntelligenceEngine {
                 break;
             }
         }
+        logger.info("30");
 
         return extremEval;
+    }
+
+    public boolean isGameOver() {
+        for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
+            Player player = entry.getValue();
+            if (entry.getKey() == 9)
+                continue;
+            // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
+            if (player.getOverrideStoneCount() > 0) {
+                return false;
+            }
+        }
+
+        for (Map.Entry<Integer, Player> playerEntry : board.getPlayers().entrySet()) {
+            Player player = playerEntry.getValue();
+            HashSet<BoardField> positions = player.getPositions();
+
+            for (BoardField position : positions) {
+                for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                    DirectionPair directionPair = entry.getKey();
+                    int direction = directionPair.getOutDir();
+                    BoardField neighbour = position.getNeighbour(direction);
+
+                    if (board.hasTransition(position, directionPair.getOutDir())) {
+                        direction = directionPair.getInDir();
+                    }
+                    boolean hasEnemy = false;
+
+                    while (neighbour != null) {
+                        if (neighbour.isEnemyOf(player.getId())) {
+                            hasEnemy = true; // angrenzender ist Gegner
+                        } else if (hasEnemy && neighbour.isFieldState(FieldState.FREE)) {
+                            return false; // valid move gefunden
+                        } else {
+                            break; // kein Zug in die Richtung
+                        }
+
+                        if (board.hasTransition(neighbour, direction)) {
+                            DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                    neighbour.getNeighbour(direction));
+                            neighbour = neighbour.getNeighbour(direction);
+                            if (dirPair != null) {
+                                direction = dirPair.getInDir();
+                            }
+                        } else {
+                            neighbour = neighbour.getNeighbour(direction);
+                        }
+                    }
+                }
+            }
+        }
+
+        return true;
     }
 
     public TreeStatistics getStatistics() {
