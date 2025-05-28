@@ -49,7 +49,7 @@ public class IterativeDeepening extends IntelligenceEngine {
                 double buffer = estimatedTime * 0.1;
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
-                    logger.info("Stopping at depth " + (depth-1) + " due to time constraints");
+                    logger.info("Stopping at depth " + (depth-1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + estimatedTime);
                     break;
                 }
 

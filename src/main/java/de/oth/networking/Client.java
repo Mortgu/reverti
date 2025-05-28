@@ -195,7 +195,7 @@ public class Client {
     public void receiveFirstPhaseEnding() {
         currentPhase = GamePhase.ELIMINATION;
 
-        artificialIntelligence.switchEngine(new BombEngine());
+        artificialIntelligence.switchEngine(new BombEngine(board));
     }
 
     public void receiveSecondPhaseEnding() {
@@ -209,7 +209,7 @@ public class Client {
     public void sendMoveAnswer(Message serverMessage) {
         switch (currentPhase) {
             case PLAYING -> sendNormalMove(serverMessage);
-            case ELIMINATION -> sendBombMove();
+            case ELIMINATION -> sendBombMove(serverMessage);
         }
     }
 
@@ -231,10 +231,8 @@ public class Client {
         moveHandler.getUndoStack().clear();
 
         if (chosenMove == null) {
-            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax="
-                    + chosenMove);
-            logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount() + ", BombCount: "
-                    + board.getPlayerPlayingAs().getBombStoneCount());
+            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
+            logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount() + ", BombCount: " + board.getPlayerPlayingAs().getBombStoneCount());
             logger.info("[Client] Trying to make random move...");
             // board.print();
 
@@ -262,7 +260,7 @@ public class Client {
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
-            logger.severe("[Client] Failed again. No Valid moves found, but there should be at least one!!!");
+            logger.severe("[Client](returnBackupRandomMove) Failed again. No Valid moves found, but there should be at least one!!!");
             stop();
         }
 
@@ -277,39 +275,33 @@ public class Client {
      * Selects a random valid bomb (for now), sends it to the server and paints the
      * board
      */
-    public void sendBombMove() {
-        Player player = board.getPlayerPlayingAs();
+    public void sendBombMove(Message serverMessage) {
+        long timeLimit = serverMessage.getTimeLimit();
 
-        if (player.getBombStoneCount() <= 0) {
-            logger.info("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
-            logger.info(
-                    "[Client] Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+        if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
+            logger.info("[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
+            logger.info("[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
-            throwBomb();
+            throwBomb(timeLimit);
         } else {
-            throwBomb();
-            player.decreaseBombCount();
+            throwBomb(timeLimit);
+            board.getPlayerPlayingAs().decreaseBombCount();
         }
     }
 
-    private void throwBomb() {
-        BoardField randomBombPosition;
-        if (board.getBombStrength() <= 0) {
-            //randomBombPosition = ai.throwSingleFieldBomb();
-        } else {
-            //randomBombPosition = ai.findBestBombPosition();
-        }
+    private void throwBomb(long timeLimit) {
+        BoardField bestBombPosition = artificialIntelligence.bomb(timeLimit);
+        bestBombPosition.setMessageContent(0);
 
-        // randomBombPosition.setMessageContent(0);
-
-        //logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + "," + randomBombPosition.getRow());
+        logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
 
         // Sending message to server.
-        // Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-        // answer.setMoveAnswer(randomBombPosition);
-        // sendMessage(answer);
+        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+        answer.setMoveAnswer(bestBombPosition);
+        sendMessage(answer);
 
-        // moveHandler.throwBomb(randomBombPosition);
+        // Throwing bomb local
+        moveHandler.throwBomb(board.getBombStrength(), bestBombPosition);
     }
 
     public void sendMessage(Message m) {

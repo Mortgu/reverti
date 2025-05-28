@@ -126,11 +126,11 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         if (moveSortingEnabled) {
-            if (isMaximizingPlayer) {
-                validMoves.sort(Comparator.comparingInt(entry -> -(entry.getStaticScore() + entry.getDynamicScore())));
-            } else {
-                validMoves.sort(Comparator.comparingInt(entry -> (entry.getStaticScore() + entry.getDynamicScore())));
-            }
+            validMoves.sort((a, b) -> {
+                int scoreA = a.getStaticScore() + a.getDynamicScore();
+                int scoreB = b.getStaticScore() + b.getDynamicScore();
+                return isMaximizingPlayer ? Integer.compare(scoreB, scoreA) : Integer.compare(scoreA, scoreB);
+            });
         }
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
@@ -150,8 +150,9 @@ public class MinimaxEngine extends IntelligenceEngine {
                 beta = Math.min(beta, extremEval);
             }
 
-            if (isPruningEnabled() && alpha >= beta)
+            if (pruningEnabled && beta <= alpha) {
                 break;
+            }
         }
 
         return extremEval;

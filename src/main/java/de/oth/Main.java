@@ -65,50 +65,70 @@ public class Main {
             }
         }
 
-        /*Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "2\n" +
+        /*String mapString = "2\n" +
                 "0\n" +
-                "1 4\n" +
+                "2 2\n" +
                 "11 13\n" +
-                "- - - - - - - - - - - - - \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 2 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 1 2 2 2 2 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "- 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "4 1 0 <-> 12 1 0\n" +
-                "12 1 2 <-> 12 8 2\n";
+                "i 0 0 0 0 0 0 0 - - - - - \n" +
+                "0 i 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 b 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 b 0 0 0 1 - - - - - \n" +
+                "0 0 0 0 0 2 2 1 - - - - - \n" +
+                "0 0 0 0 0 2 1 1 0 0 0 0 0 \n" +
+                "0 0 0 0 2 0 2 1 0 0 0 0 0 \n" +
+                "- - - - - - 0 2 1 1 0 0 0 \n" +
+                "- - - - - - 0 0 2 1 b 0 0 \n" +
+                "- - - - - - 0 0 0 1 1 i 0 \n" +
+                "- - - - - - 0 0 0 0 0 1 i\n" +
+                "7 4 2 <-> 8 5 0\n" +
+                "5 6 4 <-> 6 7 6\n" +
+                "4 6 4 <-> 6 8 6\n" +
+                "7 3 2 <-> 9 5 0";
 
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(1);
 
         MoveHandler moveHandler = new MoveHandler(board);
         BoardEvaluator boardEvaluator = new BoardEvaluator(board);
-        //boardEvaluator.initialize();
+        boardEvaluator.initialize();
+        long startTime = System.currentTimeMillis();
 
         IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator);
         ArtificialIntelligence artificialIntelligence = new ArtificialIntelligence(iterativeDeepening)
                 .setPruningEnabled(true).setMoveSortingEnabled(true);
 
-        long startTime = System.currentTimeMillis();
-        BoardField bestMove = artificialIntelligence.iterativeDeepening(500);
-        logger.info("Best move: " + bestMove + ", time left: " + (System.currentTimeMillis() - startTime) + "ms");
+        long timeLimit = 2000;
 
-        BombEngine bombEngine = new BombEngine();
+        logger.info("timeLimit for next move " + timeLimit);
+
+        BoardField bestMove = artificialIntelligence.iterativeDeepening(timeLimit);
+        long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
+        logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
+        timeLimit += timeLeft;
+
+        logger.info("timeLimit for next move " + timeLimit);
+
+        bestMove = artificialIntelligence.iterativeDeepening(timeLimit);
+        timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
+        logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
+        timeLimit += timeLeft;
+
+        logger.info("timeLimit for next move " + timeLimit);
+
+        /*BombEngine bombEngine = new BombEngine(board);
         artificialIntelligence.switchEngine(bombEngine);
         startTime = System.currentTimeMillis();
-        BoardField bestBomb = artificialIntelligence.bomb(5000);
-        System.out.println("duration: " + (System.currentTimeMillis() - startTime) + "ms");
+        BoardField bestBomb = artificialIntelligence.bomb(500);
+        logger.info("calculation took: " + (System.currentTimeMillis() - startTime) + "ms");
+        logger.info("result: " + bestBomb);
 
-        logger.info("" + bestBomb);
+        moveHandler.throwBomb(board.getBombStrength(), bestBomb);
+
+        board.print();
 
         /*BoardField move = boardManager.getBoard().get(1, 1);
         moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());

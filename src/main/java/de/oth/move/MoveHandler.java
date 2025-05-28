@@ -396,16 +396,31 @@ public class MoveHandler {
         }
     }
 
-    /**
-     * Throws a bomb on the specified field, setting it as a wall.
-     *
-     * @param bombField the '{@link de.oth.board.BoardField BoardField}' where the
-     *                  bomb is thrown
-     */
-    public void throwBomb(BoardField bombField) {
-        bombField.setCharacter('-');
+    public void throwBomb(int strength, BoardField center) {
+        center.setCharacter('-');
+        bombIt(strength, center);
     }
 
+    private void bombIt(int strengthRemaining, BoardField field) {
+        // board.getBoard().print();
+        if (strengthRemaining <= 0) {
+            return;
+        }
+
+        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+            DirectionPair directionPair = entry.getKey();
+            int direction = directionPair.getOutDir();
+            BoardField neighbour = field.getNeighbour(direction);
+
+            if (board.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
+                direction = directionPair.getInDir();
+            }
+
+            neighbour.setCharacter('-');
+
+            bombIt(strengthRemaining - 1, neighbour);
+        }
+    }
 
     public Board getBoard() {
         return board;

@@ -19,6 +19,7 @@ public class ArtificialIntelligence {
     }
 
     public BoardField iterativeDeepening(long timeLimit) {
+        logger.info("Time limit for this move is " + timeLimit);
         return engine.run(timeLimit);
     }
 
@@ -28,7 +29,7 @@ public class ArtificialIntelligence {
 
     public BoardField bomb(long timeLimit) {
         try {
-            return engine.run(timeLimit, 200);
+            return engine.run(timeLimit, 100);
         } catch (TimeLimitExceeded e) {
             throw new RuntimeException(e);
         }

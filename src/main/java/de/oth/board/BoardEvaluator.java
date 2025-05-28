@@ -22,7 +22,7 @@ public class BoardEvaluator {
             }
         }
 
-        //printMap(evaluationMap);
+        printMap(evaluationMap);
     }
 
     /**
@@ -297,8 +297,8 @@ public class BoardEvaluator {
                     output += "%s%04d%s ".formatted(TerminalColors.ANSI_RED, score, TerminalColors.ANSI_RESET);
                 }
             }
-            output += " \n";
+            output += "\n";
         }
-        logger.info(output);
+        logger.info("\n" + output);
     }
 }
