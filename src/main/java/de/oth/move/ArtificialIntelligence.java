@@ -6,10 +6,9 @@ import java.util.logging.Logger;
 import de.oth.board.Board;
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 
 public class ArtificialIntelligence {
@@ -19,7 +18,6 @@ public class ArtificialIntelligence {
 
     private final BoardEvaluator boardEvaluator;
 
-    private final BoardManager boardManager;
     private final Board board;
 
     private int totalNodes = 0;
@@ -35,7 +33,6 @@ public class ArtificialIntelligence {
     public ArtificialIntelligence(MoveHandler moveHandler) {
         this.moveHandler = moveHandler;
         this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
-        this.boardManager = moveHandler.getBoardManager();
         this.board = moveHandler.getBoard();
     }
 
@@ -60,8 +57,7 @@ public class ArtificialIntelligence {
                     int direction = directionPair.getOutDir();
                     BoardField neighbour = position.getNeighbour(direction);
 
-                    if (boardManager.hasTransition(position.getRow(), position.getColumn(),
-                            directionPair.getOutDir())) {
+                    if (board.hasTransition(position, directionPair.getOutDir())) {
                         direction = directionPair.getInDir();
                     }
                     boolean hasEnemy = false;
@@ -69,13 +65,13 @@ public class ArtificialIntelligence {
                     while (neighbour != null) {
                         if (neighbour.isEnemyOf(player.getId())) {
                             hasEnemy = true; // angrenzender ist Gegner
-                        } else if (hasEnemy && neighbour.getFieldProcessor().isFieldState(FieldState.FREE)) {
+                        } else if (hasEnemy && neighbour.isFieldState(FieldState.FREE)) {
                             return false; // valid move gefunden
                         } else {
                             break; // kein Zug in die Richtung
                         }
 
-                        if (boardManager.hasTransition(neighbour.getRow(), neighbour.getColumn(), direction)) {
+                        if (board.hasTransition(neighbour, direction)) {
                             DirectionPair dirPair = neighbour.getDirectionPair(direction,
                                     neighbour.getNeighbour(direction));
                             neighbour = neighbour.getNeighbour(direction);
@@ -94,13 +90,12 @@ public class ArtificialIntelligence {
     }
 
     public BoardField minimax(int depth, Player player, long startTime2, long timeLimit) throws TimeLimitExceeded {
-        checkTime(startTime2, timeLimit);
         startTime = System.nanoTime();
         moveHandler.getUndoStack().clear();
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(player);
 
-        BoardField bestMove = null;
+        BoardField bestMove = validMoves.iterator().next();
         int bestScore = Integer.MIN_VALUE;
 
         int alpha = Integer.MIN_VALUE;
@@ -113,7 +108,7 @@ public class ArtificialIntelligence {
         // boolean withPruning = Main.getArguments().get("-!ab") != null ? false : true;
 
         for (BoardField move : validMoves) {
-            moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
+            moveHandler.move(move, player);
 
             int result;
 
@@ -145,9 +140,9 @@ public class ArtificialIntelligence {
             boolean isMaximizing, long startTime, long timeLimit) {
         totalNodes++;
 
-        if (depth <= 0) {
+        if (depth <= 0 || isGameOver()) {
             leafNodes++;
-            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
+            return boardEvaluator.getScore(board.getPlayerPlayingAsId());
         }
 
         if (currentPlayer.isDisqualified()) {
@@ -156,6 +151,7 @@ public class ArtificialIntelligence {
         }
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
+        //logger.info("search(depth=" + depth + "): validMoves=" + validMoves.size() + "");
 
         if (validMoves.isEmpty()) {
             currentPlayer = board.getNextNotDisqualified(currentPlayer);
@@ -179,10 +175,10 @@ public class ArtificialIntelligence {
             if (System.currentTimeMillis() - startTime > (timeLimit - 250)) {
                 return extremeEval;
             }
-            moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
+            moveHandler.move(move, currentPlayer);
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-            boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
+            boolean nextIsMaximizing = nextPlayer.equals(board.getPlayerPlayingAs());
 
             int result = minimaxRecursivePruning(depth - 1, nextPlayer, board, alpha, beta, nextIsMaximizing, startTime,
                     timeLimit);
@@ -209,7 +205,7 @@ public class ArtificialIntelligence {
         totalNodes++;
         if (depth == 0) {
             leafNodes++;
-            return boardEvaluator.getScore(boardManager.getPlayerPlayingAs());
+            return boardEvaluator.getScore(board.getPlayerPlayingAsId());
         }
         // isGameOver sollte eigener Fall sein
 
@@ -221,14 +217,14 @@ public class ArtificialIntelligence {
         interiorNodes++;
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
-
+        logger.info("search(depth=" + depth + "): validMoves=" + validMoves.size() + "");
         int extremeEval = isMaximizing ? Integer.MIN_VALUE : Integer.MAX_VALUE;
 
         for (BoardField move : validMoves) {
-            moveHandler.move(move, currentPlayer, move.getFieldProcessor().getMessageContent());
+            moveHandler.move(move, currentPlayer);
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-            boolean nextIsMaximizing = nextPlayer.getId() == boardManager.getPlayerPlayingAs();
+            boolean nextIsMaximizing = nextPlayer.equals(board.getPlayerPlayingAs());
 
             int result = minimaxRecursive(depth - 1, nextPlayer,
                     board, nextIsMaximizing);
@@ -251,11 +247,17 @@ public class ArtificialIntelligence {
         int depth = 0;
         long timeLeft;
         long startTime = System.currentTimeMillis();
+        double totalBranchingFactor = 0; // Summe der Branching-Faktoren
 
         for (depth = 0; depth <= 20; depth++) {
             try {
+                long startTimeD = System.currentTimeMillis();
                 bestMove = minimax(depth, player, startTime, timeLimit);
-                logger.info("bestMove for depth " + depth + " is " + bestMove);
+                long d = System.currentTimeMillis() - startTimeD;
+                double branchingFactor = (interiorNodes == 0) ? 0 : (totalNodes - 1.0) / interiorNodes;
+                totalBranchingFactor += branchingFactor; // Branching-Faktor zur Summe hinzufügen
+                logger.info("Branching factor: " + branchingFactor + ", d: " + d);
+                logger.info("bestMove for depth " + depth + " is " + bestMove + ", timenext: " + (totalBranchingFactor*d));
                 logger.info(bestMove + ", " + bestMove.getStaticScore() + ", " + depth + ", " + player.getId());
             } catch (TimeLimitExceeded e) {
                 logger.info("[DeepeningTree] Time limit exceeded! Returning best move so far!");
@@ -337,7 +339,7 @@ public class ArtificialIntelligence {
                     .filter(field -> player.getPositions().contains(field))
                     .count();
 
-            if (playerId == boardManager.getPlayerPlayingAs()) {
+            if (playerId == board.getPlayerPlayingAsId()) {
                 // This is our player - we want to minimize our losses
                 ownStonesDestroyed = stonesHit;
             } else {
@@ -363,7 +365,7 @@ public class ArtificialIntelligence {
             for (int column = 0; column < board.getWidth(); column++) {
                 BoardField position = board.get(row, column);
 
-                if (position == null || position.isFieldProcessor(FieldProcessor.WALL)) {
+                if (position == null || position.isFieldType(FieldType.WALL)) {
                     continue;
                 }
 
@@ -390,7 +392,7 @@ public class ArtificialIntelligence {
 
         // Quick check: do any affected fields contain enemies?
         for (BoardField field : affectedFields) {
-            if (field.isEnemyOf(boardManager.getPlayerPlayingAs())) {
+            if (field.isEnemyOf(board.getPlayerPlayingAs())) {
                 return true;
             }
         }
@@ -404,7 +406,7 @@ public class ArtificialIntelligence {
     }
 
     public void bombIt(int strengthRemaining, BoardField field) {
-        // boardManager.getBoard().print();
+        // board.getBoard().print();
         if (strengthRemaining <= 0) {
             return;
         }
@@ -414,7 +416,7 @@ public class ArtificialIntelligence {
             int direction = directionPair.getOutDir();
             BoardField neighbour = field.getNeighbour(direction);
 
-            if (boardManager.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
+            if (board.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
                 direction = directionPair.getInDir();
             }
 
@@ -435,11 +437,11 @@ public class ArtificialIntelligence {
             sortedPlayers.add(entry.getValue());
         }
 
-        sortedPlayers = sortedPlayers.stream().filter(k -> k.getId() != boardManager.getPlayerPlayingAs())
+        sortedPlayers = sortedPlayers.stream().filter(k -> !k.equals(board.getPlayerPlayingAs()))
                 .sorted(Comparator.comparingInt(positions -> -positions.getPositions().size())).toList();
 
         if (sortedPlayers.isEmpty())
-            position = board.getNextNotDisqualified(boardManager.getPlayerPlayingAs()).getPositions().iterator().next();
+            position = board.getNextNotDisqualified(board.getPlayerPlayingAs()).getPositions().iterator().next();
 
         else
             position = sortedPlayers.get(0).getPositions().iterator().next();
@@ -459,11 +461,11 @@ public class ArtificialIntelligence {
             int direction = directionPair.getOutDir();
             BoardField neighbour = field.getNeighbour(direction);
 
-            if (boardManager.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
+            if (board.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
                 direction = directionPair.getInDir();
             }
 
-            if (!list.contains(neighbour) && !neighbour.isFieldProcessor(FieldProcessor.WALL)) {
+            if (!list.contains(neighbour) && !neighbour.isFieldType(FieldType.WALL)) {
                 list.add(neighbour);
             }
 

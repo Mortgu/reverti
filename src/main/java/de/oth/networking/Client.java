@@ -2,7 +2,6 @@ package de.oth.networking;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
-import de.oth.board.BoardManager;
 import de.oth.board.Player;
 import de.oth.move.ArtificialIntelligence;
 import de.oth.move.MoveHandler;
@@ -32,8 +31,7 @@ public class Client {
     private String boardString;
     private boolean running;
 
-    private BoardManager boardManager;
-
+    private Board board;
     private MoveHandler moveHandler;
     private ArtificialIntelligence ai;
 
@@ -138,10 +136,10 @@ public class Client {
     }
 
     public void receivePlayerNumber(Message message) {
-        boardManager = new BoardManager(boardString, message.getPlayerID());
-        Board.initHasher(boardManager.getBoard().getWidth(), boardManager.getBoard().getHeight());
+        board = new Board(boardString);
+        board.setPlayerPlayingAsId(message.getPlayerID());
 
-        moveHandler = new MoveHandler(boardManager);
+        moveHandler = new MoveHandler(board);
         ai = new ArtificialIntelligence(moveHandler);
         ai.setAlphaBetaEnabled(alphaBetaEnabled);
         ai.setMoveSorting(moveSorting);
@@ -159,33 +157,32 @@ public class Client {
 
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
-        if (move.getPlayerID() != boardManager.getPlayerPlayingAs()) {
-            BoardField field = boardManager.getBoard().get(row, column);
+        if (move.getPlayerID() != board.getPlayerPlayingAsId()) {
+            BoardField field = board.get(row, column);
 
-            field.getFieldProcessor().setMessageContent(move.getSpecialStoneType().getValue());
-            moveHandler.move(field, boardManager.getBoard().getPlayer(move.getPlayerID()),
-                    move.getSpecialStoneType().getValue());
+            field.setMessageContent(move.getSpecialStoneType().getValue());
+            moveHandler.move(field, board.getPlayer(move.getPlayerID()));
         }
     }
 
     public void receiveBombMove(Move move) {
         logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
-        // moveHandler.throwBomb(boardManager.getBoard().get(move.getY(), move.getX()));
-        BoardField field = boardManager.getBoard().get(move.getY(), move.getX());
+        // moveHandler.throwBomb(board.get(move.getY(), move.getX()));
+        BoardField field = board.get(move.getY(), move.getX());
         if (field.isAFieldOfAPlayer())
-            boardManager.getBoard().getPlayer(Character.getNumericValue(field.getCharacter()))
+            board.getPlayer(Character.getNumericValue(field.getCharacter()))
                     .removePosition(field);
 
-        ai.bombIt(boardManager.getBoard().getBombStrength(), boardManager.getBoard().get(move.getY(), move.getX()));
+        ai.bombIt(board.getBombStrength(), board.get(move.getY(), move.getX()));
     }
 
     public void receiveDisqualify(Message message) {
-        boardManager.getBoard().getPlayer(message.getPlayerID()).setDisqualified(true);
+        board.getPlayer(message.getPlayerID()).setDisqualified(true);
         // Dürfen wir nicht, da wir im falle einer rotation die Positionen noch
         // brauchen!
-        // boardManager.getBoard().getPlayer(message.getPlayerID()).getPositions().clear();
+        // board.getPlayer(message.getPlayerID()).getPositions().clear();
 
-        if (message.getPlayerID() == boardManager.getPlayerPlayingAs()) {
+        if (message.getPlayerID() == board.getPlayerPlayingAsId()) {
             logger.info("[Client] We got disqualified! :(");
             running = false;
         }
@@ -220,18 +217,17 @@ public class Client {
 
         logger.info(String.format("time limit for move is %d sec., depth limit %d\n", timeLimit, depth));
 
-        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
         logger.info("Board before minimax");
-        boardManager.getBoard().print();
+        board.print();
 
         long startTime = System.currentTimeMillis();
         // DeepeningTree deepeningTree = new DeepeningTree(moveHandler);
-        BoardField chosenMove = ai.iterativeDeepening(player, timeLimit);
+        BoardField chosenMove = ai.iterativeDeepening(board.getPlayerPlayingAs(), timeLimit);
         ;
 
         moveHandler.getUndoStack().clear();
         // logger.info("Board before move " + chosenMove);
-        // boardManager.getBoard().print();
+        // board.getBoard().print();
 
         // BoardField chosenMove =
         // BoardUtilities.getRandomStone(moveHandler.getMoves(player.getId(),
@@ -240,13 +236,13 @@ public class Client {
         if (chosenMove == null) {
             logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax="
                     + chosenMove);
-            logger.info("[Client] Override stone count: " + player.getOverrideStoneCount() + ", BombCount: "
-                    + player.getBombStoneCount());
+            logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount() + ", BombCount: "
+                    + board.getPlayerPlayingAs().getBombStoneCount());
             logger.info("[Client] Trying to make random move...");
             // board.print();
 
             // Backup implementation?
-            chosenMove = returnBackupRandomMove(player);
+            chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
         }
 
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
@@ -255,17 +251,16 @@ public class Client {
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
 
-        moveHandler.move(chosenMove, player, chosenMove.getFieldProcessor().getMessageContent());
+        moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
         logger.info("Board after move " + chosenMove);
-        boardManager.getBoard().print();
+        board.print();
 
         logger.info("[Client] Move send. " + chosenMove);
 
     }
 
     private BoardField returnBackupRandomMove(Player player) {
-        boardManager.getBoard().print();
         HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
@@ -286,7 +281,7 @@ public class Client {
      * board
      */
     public void sendBombMove() {
-        Player player = boardManager.getBoard().getPlayer(boardManager.getPlayerPlayingAs());
+        Player player = board.getPlayerPlayingAs();
 
         if (player.getBombStoneCount() <= 0) {
             logger.info("[Client] Received bomb move request, but there are apparently no bombs left to throw!");
@@ -302,13 +297,13 @@ public class Client {
 
     private void throwBomb() {
         BoardField randomBombPosition;
-        if (boardManager.getBoard().getBombStrength() <= 0) {
+        if (board.getBombStrength() <= 0) {
             randomBombPosition = ai.throwSingleFieldBomb();
         } else {
             randomBombPosition = ai.findBestBombPosition();
         }
 
-        randomBombPosition.getFieldProcessor().setMessageContent(0);
+        randomBombPosition.setMessageContent(0);
 
         logger.info("[Client] Throwing bomb on (x, y) = " + randomBombPosition.getColumn() + ","
                 + randomBombPosition.getRow());

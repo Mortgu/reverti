@@ -1,6 +1,6 @@
 package de.oth.board;
 
-import de.oth.board.types.FieldProcessor;
+import de.oth.board.types.FieldType;
 import de.oth.utils.TerminalColors;
 import java.util.logging.Logger;
 import java.util.Map;
@@ -21,6 +21,7 @@ public class BoardEvaluator {
                 board.get(row, column).setStaticScore(evaluationMap[row][column]);
             }
         }
+
         //printMap(evaluationMap);
     }
 
@@ -151,7 +152,7 @@ public class BoardEvaluator {
             // Zähle geschützte Seiten (Wände oder eigene Steine)
             for (BoardField neighbor : field.getNeighbours().values()) {
                 if (neighbor == null ||
-                        neighbor.isFieldProcessor(FieldProcessor.WALL) ||
+                        neighbor.isFieldType(FieldType.WALL) ||
                         player.getPositions().contains(neighbor)) {
                     protectedSides++;
                 }
@@ -216,7 +217,7 @@ public class BoardEvaluator {
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
                 BoardField currentField = board.get(row, column);
-                if (currentField.isFieldProcessor(FieldProcessor.WALL))
+                if (currentField.isFieldType(FieldType.WALL))
                     continue;
 
                 int walls = 0;
@@ -226,19 +227,19 @@ public class BoardEvaluator {
                     BoardField neighbour = currentField.getNeighbour(direction);
 
                     if (!board.inBounds(nextRow, nextCol)
-                            || (neighbour != null && neighbour.isFieldProcessor(FieldProcessor.WALL))) {
+                            || (neighbour != null && neighbour.isFieldType(FieldType.WALL))) {
                         walls++;
                         continue;
                     }
                     if (neighbour == null)
                         continue;
 
-                    if (neighbour.isFieldProcessor(FieldProcessor.EXPANSION)) {
+                    if (neighbour.isFieldType(FieldType.EXPANSION)) {
                         map[row][column] += 5; // Expansion stones sind wertvoll
                     }
-                    if (neighbour.isFieldProcessor(FieldProcessor.BONUS) ||
-                            neighbour.isFieldProcessor(FieldProcessor.CHOICE) ||
-                            neighbour.isFieldProcessor(FieldProcessor.INVERSION)) {
+                    if (neighbour.isFieldType(FieldType.BONUS) ||
+                            neighbour.isFieldType(FieldType.CHOICE) ||
+                            neighbour.isFieldType(FieldType.INVERSION)) {
                         reduceSurrounding(nextRow, nextCol, map);
                         map[nextRow][nextCol] = 15; // Erhöht von 10 auf 15
                     }
@@ -246,6 +247,7 @@ public class BoardEvaluator {
 
                 // Wände können Schutz bieten, aber zu viele sind schlecht
                 map[row][column] += Math.min(walls * 5, 25); // Gekappt bei 25
+                reduceSurrounding(row, column, map);
 
                 // Ecken und Kanten bewerten
                 if (isCornerPosition(row, column)) {
@@ -273,8 +275,11 @@ public class BoardEvaluator {
             return;
         for (int direction = 0; direction < 8; direction++) {
             int[] delta = directionToDelta(direction);
+            BoardField field = board.get(row + delta[0], column + delta[1]);
+
             if (!board.inBounds(row + delta[0], column + delta[1]))
                 return;
+            if (field.isFieldType(FieldType.WALL)) continue;
             map[row + delta[0]][column + delta[1]] += -3; // Erhöht von -2 auf -3
         }
     }
@@ -285,11 +290,11 @@ public class BoardEvaluator {
             for (int column = 0; column < board.getWidth(); column++) {
                 int score = map[row][column];
                 if (score == 0) {
-                    output += "%03d ".formatted(score);
+                    output += "%04d ".formatted(score);
                 } else if (score > 0) {
-                    output += "%s%03d%s ".formatted(TerminalColors.ANSI_GREEN, score, TerminalColors.ANSI_RESET);
+                    output += "%s%04d%s ".formatted(TerminalColors.ANSI_GREEN, score, TerminalColors.ANSI_RESET);
                 } else {
-                    output += "%s%03d%s ".formatted(TerminalColors.ANSI_RED, score, TerminalColors.ANSI_RESET);
+                    output += "%s%04d%s ".formatted(TerminalColors.ANSI_RED, score, TerminalColors.ANSI_RESET);
                 }
             }
             output += " \n";

@@ -1,9 +1,22 @@
 package de.oth.board;
 
+import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.board.types.FieldType;
 import de.oth.move.ZobristHasher;
+import de.oth.utils.BoardUtilities;
 
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
+
+import static de.oth.utils.BoardUtilities.deltaToDirection;
+import static de.oth.utils.BoardUtilities.invertDirection;
+import static java.lang.Integer.parseInt;
 
 /**
  * Represents a game board consisting of fields, players, and game-related
@@ -11,68 +24,149 @@ import java.util.logging.Logger;
  */
 public class Board {
 
-    private final Logger logger = Logger.getLogger("Bob");
-    private final int width, height;
-    private final BoardField[][] map;
+    private final Logger logger = Logger.getLogger(Board.class.getName());
 
-    private int playerCount;
-    private int bombCount, bombStrength;
+    private int width, height;
+    private BoardField[][] map;
 
-    // private BoardManager boardManager;
+    private int playerCount, bombStrength;
 
     private static ZobristHasher hasher;
     private HashMap<Integer, Player> players;
 
-    public static void initHasher(int width, int height) {
-        hasher = new ZobristHasher(width, height);
-    }
+    private int playerPlayingAsId;
 
-    /**
-     * Creates a new board with the specified width and height.
-     * Initializes all fields as empty.
-     *
-     * @param width  The width of the board.
-     * @param height The height of the board.
-     */
-    public Board(int width, int height) {
-        this.players = new HashMap<>();
+    public Board(String mapString) {
+        try (StringReader stringReader = new StringReader(mapString);
+             BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
-        this.width = width;
-        this.height = height;
-        this.map = new BoardField[height][width];
+            this.playerCount = parseInt(bufferedReader.readLine().trim());
+            int initOverrideStoneCount = parseInt(bufferedReader.readLine().trim());
 
-        for (int row = 0; row < map.length; row++) {
-            for (int column = 0; column < map[0].length; column++) {
-                this.map[row][column] = new BoardField(row, column);
+            String[] bomb = bufferedReader.readLine().trim().split(" ");
+            int initBombCount = parseInt(bomb[0]);
+            this.bombStrength = parseInt(bomb[1]);
+
+            String[] dimensions = bufferedReader.readLine().trim().split(" ");
+            this.height = parseInt(dimensions[0]);
+            this.width = parseInt(dimensions[1]);
+
+            this.players = new HashMap<>();
+
+            for (int playerId = 1; playerId <= playerCount; playerId++) {
+                Player player = new Player(playerId);
+
+                player.setOverrideStoneCount(initOverrideStoneCount);
+                player.setBombStoneCount(initBombCount);
+                // Bomb strength ist eigentlich für alle Spieler gleich.
+                player.setBombStrength(bombStrength);
+
+                players.put(playerId, player);
             }
+
+            players.put(9, new Player(9));
+
+            this.map = new BoardField[height][width];
+
+            for (int row = 0; row < map.length; row++) {
+                for (int column = 0; column < map[0].length; column++) {
+                    this.map[row][column] = new BoardField(row, column);
+                }
+            }
+
+            for (int row = 0; row < height; row++) {
+                String[] line = bufferedReader.readLine().trim().split(" ");
+                for (int column = 0; column < width; column++) {
+                    char currentCharacter = line[column].charAt(0);
+                    BoardField currentField = get(row, column);
+                    // Update character because it is set to '0' at first, setCharacter also updates the type of BoardField
+                    currentField.setCharacter(currentCharacter);
+
+                    /* Store player positions */
+                    if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
+                        int playerId = Character.getNumericValue(currentCharacter);
+
+                        //currentField.getFieldType().setMessageContent((char) ('0' + playerId));
+                        FieldType.getProcessor(currentCharacter).setTrigger((char) ('0' + playerId));
+
+                        getPlayer(playerId).addPosition(currentField);
+                    }
+
+                    // Store positions of expansion stones in player HashMap as the 9th player!
+                    if (currentField.isFieldType(FieldType.EXPANSION)) {
+                        getPlayer(9).addPosition(currentField);
+                    }
+
+                    // Linking every field to every next field!
+                    for (int direction = 0; direction < 8; direction++) {
+                        int[] deltaDirection = BoardUtilities.directionToDelta(direction);
+                        int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
+
+                        // Macht das Sin?
+                        if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) ||
+                                get(next_row, next_column).isFieldType(FieldType.WALL))) {
+                            currentField.setNeighbour(direction, get(next_row, next_column));
+                        }
+                    }
+                }
+            }
+
+            /* Parse and store transitions */
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                String[] transition = line.trim().split(" <-> ");
+
+                String[] left = transition[0].trim().split(" ");
+                String[] right = transition[1].trim().split(" ");
+
+                int src_column = parseInt(left[0]), src_row = parseInt(left[1]), src_output = parseInt(left[2]);
+                int dest_column = parseInt(right[0]), dest_row = parseInt(right[1]), dest_output = parseInt(right[2]);
+
+                BoardField srcField = get(src_row, src_column);
+                BoardField destField = get(dest_row, dest_column);
+
+                DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
+                DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
+
+                srcField.setNeighbour(srcDirectionPair, destField);
+                destField.setNeighbour(destDirectionPair, srcField);
+            }
+
+            hasher = new ZobristHasher(width, height);
+
+        } catch (IOException exception) {
+            System.err.println("[BoardHandler] Failed to read mapString and initialize board!");
+            System.out.println(exception.getMessage());
+            System.exit(1);
         }
     }
 
     /**
-     * Creates a deep copy of the given board.
+     * Creates a deep copy of the given other.
      *
-     * @param board The board to copy.
+     * @param other The other to copy.
      */
-    public Board(Board board) {
-        this.width = board.getWidth();
-        this.height = board.getHeight();
+    public Board(Board other) {
+        this.width = other.getWidth();
+        this.height = other.getHeight();
 
         // Deep copy of map
         this.map = new BoardField[height][width];
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
-                this.map[row][column] = new BoardField(board.get(row, column));
+                this.map[row][column] = new BoardField(other.get(row, column));
             }
         }
 
-        this.bombCount = board.getBombCount();
-        this.bombStrength = board.getBombStrength();
-        this.playerCount = board.getPlayerCount();
+        this.bombStrength = other.getBombStrength();
+        this.playerCount = other.getPlayerCount();
+
+        this.playerPlayingAsId = other.getPlayerPlayingAsId();
 
         this.players = new HashMap<>();
 
-        for (Map.Entry<Integer, Player> player : board.getPlayers().entrySet()) {
-            this.players.put(player.getKey(), new Player(player.getValue()));
+        for (Map.Entry<Integer, Player> entry : other.getPlayers().entrySet()) {
+            this.players.put(entry.getKey(), new Player(entry.getValue()));
         }
     }
 
@@ -116,7 +210,7 @@ public class Board {
                 char character = map[row][column].getCharacter();
                 output += character + " ";
             }
-            output +="\n";
+            output += "\n";
         }
         logger.info(output);
     }
@@ -236,10 +330,15 @@ public class Board {
     }
 
     public Player getNextNotDisqualified(Player player) {
+        int checked = 0;
         int nextId = (player.getId() % getPlayerCount()) + 1;
         Player nextPlayer = getPlayer(nextId);
 
         while (nextPlayer.isDisqualified()) {
+            checked++;
+            if (checked >= getPlayerCount()) {
+                return null;
+            }
             nextId = (nextPlayer.getId() % getPlayerCount()) + 1;
             nextPlayer = getPlayer(nextId);
         }
@@ -247,26 +346,15 @@ public class Board {
         return nextPlayer;
     }
 
-    public Player getNextNotDisqualified(int playerIdentifier) {
-        return this.getNextNotDisqualified(getPlayer(playerIdentifier));
-    }
-
-    public List<Player> getActivePlayersAsArray() {
-        List<Player> activePlayers = new ArrayList<>();
-
-        for (Player player : players.values()) {
-            if (player.isDisqualified()) continue;
-            if (player.getId() == 9) continue;
-            activePlayers.add(player);
-        }
-
-        return activePlayers;
-    }
-
     public HashMap<Integer, Player> getPlayers() {
         return players;
     }
 
+    /**
+     * Not a deep copy
+     *
+     * @param players
+     */
     public void setPlayers(HashMap<Integer, Player> players) {
         this.players = players;
     }
@@ -281,40 +369,6 @@ public class Board {
     }
 
     /**
-     * Sets the number of players on the board.
-     *
-     * @param playerCount The number of players.
-     */
-    public void setPlayerCount(int playerCount) {
-        this.playerCount = playerCount;
-    }
-
-    /**
-     * Gets the number of bombs available.
-     *
-     * @return The number of bombs.
-     */
-    public int getBombCount() {
-        return bombCount;
-    }
-
-    /**
-     * Sets the number of bombs available.
-     *
-     * @param bombCount The number of bombs.
-     */
-    public void setBombCount(int bombCount) {
-        this.bombCount = bombCount;
-    }
-
-    /**
-     * Increases the bomb count by 1.
-     */
-    public void increaseBombCount() {
-        bombCount++;
-    }
-
-    /**
      * Gets the strength of bombs.
      *
      * @return The strength of bombs.
@@ -323,16 +377,48 @@ public class Board {
         return bombStrength;
     }
 
-    /**
-     * Sets the strength of bombs.
-     *
-     * @param bombStrength The strength of bombs.
-     */
-    public void setBombStrength(int bombStrength) {
-        this.bombStrength = bombStrength;
-    }
-
     public long getZobristHash() {
         return hasher.hash(this);
+    }
+
+    /**
+     * Checks if a transition exists for the given row, column, and direction.
+     *
+     * @param row       The row of the field.
+     * @param column    The column of the field.
+     * @param direction The direction to check for a transition.
+     * @return True if a transition exists, false otherwise.
+     */
+    public boolean hasTransition(int row, int column, int direction) {
+        BoardField field = get(row, column);
+        return hasTransition(field, direction);
+    }
+
+    public boolean hasTransition(BoardField field, int direction) {
+        if (field.getNeighbour(direction) == null) return false;
+
+        if (Math.abs(field.getRow() - field.getNeighbour(direction).getRow()) > 1)
+            return true;
+        if (Math.abs(field.getColumn() - field.getNeighbour(direction).getColumn()) > 1)
+            return true;
+
+        DirectionPair directionPair = field.getDirectionPair(direction, field.getNeighbour(direction));
+        if (directionPair == null) return false;
+
+        return directionPair.getInDir() != directionPair.getOutDir();
+        /*return ((field.getRow() - field.getNeighbour(direction).getRow()) > 1 || (field.getColumn() - field.getNeighbour(direction).getColumn()) > 1) ||
+                field.getDirectionPair(direction, field.getNeighbour(direction)).getInDir() != field.getDirectionPair(direction, field.getNeighbour(direction)).getOutDir();*/
+    }
+
+    public int getPlayerPlayingAsId() {
+        return playerPlayingAsId;
+    }
+
+    public Player getPlayerPlayingAs() {
+        return players.get(getPlayerPlayingAsId());
+    }
+
+    public void setPlayerPlayingAsId(int playerPlayingAsId) {
+        this.playerPlayingAsId = playerPlayingAsId;
     }
 }

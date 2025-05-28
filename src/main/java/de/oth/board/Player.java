@@ -61,6 +61,16 @@ public class Player {
         return disqualified;
     }
 
+    @Override
+    public String toString() {
+        return "Player{" +
+                "disqualified=" + disqualified +
+                ", bombStoneCount=" + bombStoneCount +
+                ", overrideStoneCount=" + overrideStoneCount +
+                ", id=" + id +
+                '}';
+    }
+
     public void setDisqualified(boolean disqualified) {
         this.disqualified = disqualified;
     }
