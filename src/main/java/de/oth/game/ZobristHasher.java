@@ -40,7 +40,9 @@ public class ZobristHasher {
                 BoardField field = board.get(row, column);
                 char c = field.getCharacter();
 
-                if (board.get(row, column).isAFieldOfAPlayer()) {
+                boolean isFieldOfAPlayer = Character.isDigit(field.getCharacter()) && Character.getNumericValue(field.getCharacter()) > 0;
+
+                if (isFieldOfAPlayer) {
                     int playerId = Character.getNumericValue(c); // 1-8
                     hash ^= zobristTable[row][column][playerId];
                 }

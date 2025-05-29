@@ -3,9 +3,10 @@ package de.oth.networking;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
-import de.oth.game.ArtificialIntelligence;
+import de.oth.game.AlgorithmSettings;
 import de.oth.game.engine.BombEngine;
 import de.oth.game.engine.IterativeDeepening;
+import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 import de.oth.utils.BoardUtilities;
 
@@ -34,12 +35,12 @@ public class Client {
     private boolean running;
 
     private Board board;
-    private MoveHandler moveHandler;
+    private CachedMoveHandler moveHandler;
 
-    private ArtificialIntelligence artificialIntelligence;
     private IterativeDeepening iterativeDeepening;
+    private BombEngine bombEngine;
 
-    private boolean moveSorting, alphaBetaEnabled;
+    private final boolean moveSorting, alphaBetaEnabled;
 
     public Client(boolean moveSorting, boolean alphaBetaEnabled) {
         this.moveSorting = moveSorting;
@@ -143,10 +144,10 @@ public class Client {
         board = new Board(boardString);
         board.setPlayerPlayingAsId(message.getPlayerID());
 
-        moveHandler = new MoveHandler(board);
+        moveHandler = new CachedMoveHandler(board);
 
-        artificialIntelligence = new ArtificialIntelligence(new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator()))
-                .setMoveSortingEnabled(moveSorting).setPruningEnabled(alphaBetaEnabled);
+        iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, true));
     }
 
     public void receiveMove(Message message) {
@@ -195,7 +196,7 @@ public class Client {
     public void receiveFirstPhaseEnding() {
         currentPhase = GamePhase.ELIMINATION;
 
-        artificialIntelligence.switchEngine(new BombEngine(board));
+        bombEngine = new BombEngine(board);
     }
 
     public void receiveSecondPhaseEnding() {
@@ -226,7 +227,7 @@ public class Client {
         //logger.info("Board before minimax");
         //board.print();
 
-        BoardField chosenMove = artificialIntelligence.iterativeDeepening(timeLimit);
+        BoardField chosenMove = iterativeDeepening.get(timeLimit);
 
         moveHandler.getUndoStack().clear();
 
@@ -290,7 +291,7 @@ public class Client {
     }
 
     private void throwBomb(long timeLimit) {
-        BoardField bestBombPosition = artificialIntelligence.bomb(timeLimit);
+        BoardField bestBombPosition = bombEngine.get(timeLimit, timeLimit * 0.1);
         bestBombPosition.setMessageContent(0);
 
         logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);

@@ -6,7 +6,7 @@ import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
-import de.oth.game.IntelligenceEngine;
+import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.game.TreeStatistics;
 import de.oth.move.MoveHandler;
@@ -14,7 +14,7 @@ import de.oth.move.MoveHandler;
 import java.util.*;
 import java.util.logging.Logger;
 
-public class BestReplySearchEngine extends IntelligenceEngine {
+public class BestReplySearchEngine {
 
     private final Logger logger = Logger.getLogger("Bob");
 
@@ -22,9 +22,7 @@ public class BestReplySearchEngine extends IntelligenceEngine {
     private final Board board;
     private final ImprovedBoardEvaluator evaluator;
 
-    private boolean pruningEnabled = true;
-    private boolean moveSortingEnabled = true;
-    private boolean killerHeuristikEnabled = true;
+    private final AlgorithmSettings settings;
 
     private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
@@ -38,7 +36,7 @@ public class BestReplySearchEngine extends IntelligenceEngine {
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, Integer> transpositionTable;
 
-    public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
+    public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.evaluator = evaluator;
@@ -48,21 +46,8 @@ public class BestReplySearchEngine extends IntelligenceEngine {
 
         this.killerMoves = new HashMap<>();
         this.transpositionTable = new HashMap<>();
-    }
 
-    public BestReplySearchEngine setPruningEnabled(boolean pruningEnabled) {
-        this.pruningEnabled = pruningEnabled;
-        return this;
-    }
-
-    public BestReplySearchEngine setMoveSortingEnabled(boolean moveSortingEnabled) {
-        this.moveSortingEnabled = moveSortingEnabled;
-        return this;
-    }
-
-    public BestReplySearchEngine setKillerHeuristikEnabled(boolean killerHeuristikEnabled) {
-        this.killerHeuristikEnabled = killerHeuristikEnabled;
-        return this;
+        this.settings = settings;
     }
 
     public BestReplySearchEngine setDepthLimit(int depthLimit) {
@@ -78,7 +63,6 @@ public class BestReplySearchEngine extends IntelligenceEngine {
     }
 
 
-    @Override
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
         this.buffer = buffer;
@@ -138,7 +122,7 @@ public class BestReplySearchEngine extends IntelligenceEngine {
             return transpositionTable.get(key);
         }
 
-        if (depth <= 0 || currentPlayer == null) {
+        if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer.getId());
         }
@@ -167,7 +151,7 @@ public class BestReplySearchEngine extends IntelligenceEngine {
             return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
         }
 
-        if (moveSortingEnabled || killerHeuristikEnabled) {
+        if (settings.isMoveSortingEnabled() || settings.isKillerHeuristikEnabled()) {
             sortMoves(validMoves, depth, isMaximizingPlayer);
         }
 
@@ -199,8 +183,8 @@ public class BestReplySearchEngine extends IntelligenceEngine {
                 beta = Math.min(beta, extremEval);
             }
 
-            if (pruningEnabled && beta <= alpha) {
-                if (killerHeuristikEnabled) {
+            if (settings.isPruningEnabled() && beta <= alpha) {
+                if (settings.isKillerHeuristikEnabled()) {
                     storeKillerMove(move, depth);
                 }
                 break;
@@ -215,7 +199,7 @@ public class BestReplySearchEngine extends IntelligenceEngine {
         List<BoardField> killersAtDepth = killerMoves.get(depth);
 
         moves.sort((a, b) -> {
-            if (killerHeuristikEnabled && killersAtDepth != null) {
+            if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
 
@@ -227,7 +211,7 @@ public class BestReplySearchEngine extends IntelligenceEngine {
                 }
             }
 
-            if (moveSortingEnabled) {
+            if (settings.isMoveSortingEnabled()) {
                 int scoreA = a.getStaticScore() + a.getDynamicScore();
                 int scoreB = b.getStaticScore() + b.getDynamicScore();
 
@@ -319,27 +303,8 @@ public class BestReplySearchEngine extends IntelligenceEngine {
         return statistics;
     }
 
-    public boolean isMoveSortingEnabled() {
-        return moveSortingEnabled;
-    }
-
-    public boolean isPruningEnabled() {
-        return pruningEnabled;
-    }
-
-    public int getDepthLimit() {
-        return depthLimit;
-    }
-
-    public long getTimeLimit() {
-        return timeLimit;
-    }
-
     public double getBuffer() {
         return buffer;
     }
 
-    public void setBuffer(double buffer) {
-        this.buffer = buffer;
-    }
 }

@@ -3,8 +3,6 @@ package de.oth.game.engine;
 import de.oth.board.*;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
-import de.oth.game.IntelligenceEngine;
-import de.oth.game.TransportationEntry;
 import de.oth.game.TreeStatistics;
 import de.oth.move.MoveHandler;
 import de.oth.game.TimeLimitExceeded;
@@ -12,7 +10,7 @@ import de.oth.game.TimeLimitExceeded;
 import java.util.*;
 import java.util.logging.Logger;
 
-public class MinimaxEngine extends IntelligenceEngine {
+public class MinimaxEngine {
 
     private final Logger logger = Logger.getLogger("Bob");
 
@@ -76,7 +74,6 @@ public class MinimaxEngine extends IntelligenceEngine {
     }
 
 
-    @Override
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
         this.buffer = buffer;

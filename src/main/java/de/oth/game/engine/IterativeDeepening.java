@@ -1,18 +1,18 @@
 package de.oth.game.engine;
 
-import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
 import de.oth.board.ImprovedBoardEvaluator;
-import de.oth.game.IntelligenceEngine;
-import de.oth.move.MoveHandler;
+import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
+import de.oth.move.MoveHandler;
 
 import java.util.logging.Logger;
 
-public class IterativeDeepening extends IntelligenceEngine {
+public class IterativeDeepening {
 
     private final Logger logger = Logger.getLogger("Bob");
 
+    private final AlgorithmSettings settings;
     private final MoveHandler moveHandler;
     private final ImprovedBoardEvaluator evaluator;
 
@@ -21,16 +21,22 @@ public class IterativeDeepening extends IntelligenceEngine {
     public IterativeDeepening(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
+
+        this.settings = new AlgorithmSettings();
     }
 
-    @Override
-    public BoardField run(long timeLimit) {
+    public IterativeDeepening(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
+        this.moveHandler = moveHandler;
+        this.evaluator = evaluator;
+        this.settings = settings;
+    }
+
+    public BoardField get(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
         /*MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
                 .setKillerHeuristikEnabled(true);*/
-        BestReplySearchEngine minimaxEngine = new BestReplySearchEngine(new MoveHandler(moveHandler), evaluator)
-                .setKillerHeuristikEnabled(true);
+        BestReplySearchEngine brs = new BestReplySearchEngine(new MoveHandler(moveHandler), evaluator, settings);
 
         BoardField bestMove = null;
 
@@ -45,10 +51,10 @@ public class IterativeDeepening extends IntelligenceEngine {
 
                 if (completedDepths > 0) {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
-                    long lastDuration = minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime();
+                    long lastDuration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
                     estimatedTime = (lastDuration * avgBranchingFactor);
                     logger.info( "{ lastDuration=" + lastDuration + "ms, avgBranching=" + avgBranchingFactor + ", estimatedTime=" +
-                            estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + minimaxEngine.getBuffer() + "ms }");
+                            estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + brs.getBuffer() + "ms }");
                 }
 
                 // Aktuell 8% Zeit Puffer
@@ -59,12 +65,12 @@ public class IterativeDeepening extends IntelligenceEngine {
                     break;
                 }
 
-                bestMove = minimaxEngine.setTimeLimit(timeLimit, startTime).run(depth, buffer);
+                bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
-                totalBranchingFactor += minimaxEngine.getStatistics().getBranchingFactor();
+                totalBranchingFactor += brs.getStatistics().getBranchingFactor();
                 completedDepths++;
 
-                long duration = minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime();
+                long duration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
 
                 logger.info("Depth " + depth + " completed in " + duration + "ms");
 

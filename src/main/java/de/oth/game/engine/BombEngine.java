@@ -5,17 +5,12 @@ import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
-import de.oth.game.IntelligenceEngine;
-import de.oth.game.TimeLimitExceeded;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Logger;
 
-public class BombEngine extends IntelligenceEngine {
-
-    private final Logger logger = Logger.getLogger("Bob");
+public class BombEngine  {
 
     private final Board board;
 
@@ -23,8 +18,7 @@ public class BombEngine extends IntelligenceEngine {
         this.board = board;
     }
 
-    @Override
-    public BoardField run(long timeLimit, double buffer) throws TimeLimitExceeded {
+    public BoardField get(long timeLimit, double buffer) {
         long startTime = System.currentTimeMillis();
 
         BoardField bestPosition = null;
@@ -33,7 +27,7 @@ public class BombEngine extends IntelligenceEngine {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
                 if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
-                    throw new TimeLimitExceeded("Time limit exceeded!");
+                    return bestPosition;
                 }
 
                 BoardField currentField = board.get(row, column);

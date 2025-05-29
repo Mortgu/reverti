@@ -1,8 +1,7 @@
 package de.oth;
 
 import de.oth.board.*;
-import de.oth.game.ArtificialIntelligence;
-import de.oth.game.engine.BombEngine;
+import de.oth.game.AlgorithmSettings;
 import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
@@ -14,6 +13,17 @@ import java.util.logging.Logger;
 import java.util.logging.ConsoleHandler;
 
 public class Main {
+
+    /*
+     * -h = help
+     * -i = host/ip
+     * -p = port
+     *
+     * -n = disables move sorting
+     * -ab = disables alpha-beta pruning
+     *
+     * -q = quite mode/no console outputs
+     */
 
     public static void main(String[] args) {
         // handle command line arguments
@@ -73,21 +83,21 @@ public class Main {
                 "2\n" +
                 "0 0\n" +
                 "15 15\n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 2 2 2 2 1 2 2 1 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "1 2 2 2 1 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 1 2 2 2 2 2 2 \n" +
-                "1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 2 2 2 2 2 2 2 2 2 2 2 2 2\n" +
+                "2 2 1 2 2 2 2 2 1 2 2 2 i i 2 \n" +
+                "i 2 1 2 2 2 2 2 1 2 2 2 2 2 i \n" +
+                "i 2 1 2 2 2 2 2 1 1 1 2 2 c i \n" +
+                "i 2 1 2 2 2 2 2 1 2 1 2 2 2 i \n" +
+                "2 2 1 2 2 2 2 2 2 2 1 2 2 2 i \n" +
+                "2 2 1 2 b 2 2 2 2 2 2 2 2 2 2 \n" +
+                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
+                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
+                "2 2 1 2 2 2 1 2 2 2 2 2 2 2 2 \n" +
+                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
+                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
+                "i 2 1 2 2 2 2 1 2 2 2 2 2 2 2 \n" +
+                "i 2 1 2 2 2 1 2 2 2 2 2 2 2 2 \n" +
+                "i 2 1 1 1 1 2 2 2 2 2 2 2 2 2 \n" +
+                "2 2 1 2 1 2 2 2 2 2 i 2 2 i 2\n" +
                 "0 0 0 <-> 0 14 4\n" +
                 "1 0 0 <-> 1 14 4\n" +
                 "2 0 0 <-> 2 14 4\n" +
@@ -122,15 +132,11 @@ public class Main {
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(2);
 
-        MoveHandler moveHandler = new CachedMoveHandler(board);
+        MoveHandler moveHandler = new MoveHandler(board);
         ImprovedBoardEvaluator boardEvaluator = new ImprovedBoardEvaluator(board);
         boardEvaluator.initialize();
-        long startTime = System.currentTimeMillis();
 
-        logger.info("" + moveHandler.getMoves(board.getPlayerPlayingAs()));
-        logger.info("" + moveHandler.getMoves(board.getPlayerPlayingAs()).size());
-        IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator);
-        ArtificialIntelligence artificialIntelligence = new ArtificialIntelligence(iterativeDeepening);
+        IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator, new AlgorithmSettings());
 
         long timeLimit = 10000;
 
@@ -139,7 +145,10 @@ public class Main {
         //HashSet<BoardField> overrideMoves = moveHandler.getMoves(board.getPlayerPlayingAs());
         //System.out.println(overrideMoves);
 
-        BoardField bestMove = artificialIntelligence.iterativeDeepening(timeLimit);
+        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs()));
+        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs()).size());
+
+        /*BoardField bestMove = iterativeDeepening.get(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
         logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
 
