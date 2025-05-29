@@ -2,6 +2,7 @@ package de.oth.game.engine;
 
 import de.oth.board.BoardEvaluator;
 import de.oth.board.BoardField;
+import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.game.IntelligenceEngine;
 import de.oth.move.MoveHandler;
 import de.oth.game.TimeLimitExceeded;
@@ -13,11 +14,11 @@ public class IterativeDeepening extends IntelligenceEngine {
     private final Logger logger = Logger.getLogger("Bob");
 
     private final MoveHandler moveHandler;
-    private final BoardEvaluator evaluator;
+    private final ImprovedBoardEvaluator evaluator;
 
     private final int MAX_DEPTH = 2550;
 
-    public IterativeDeepening(MoveHandler moveHandler, BoardEvaluator evaluator) {
+    public IterativeDeepening(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
     }
@@ -67,8 +68,9 @@ public class IterativeDeepening extends IntelligenceEngine {
                 logger.info("calculated time for this move was: " + (minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime()) * (totalBranchingFactor / completedDepths));
 
             } catch (TimeLimitExceeded e) {
-                logger.info("Time limit exceeded: " + e.getMessage());
-                break;
+                logger.info("Time limit exceeded during minimax build. Returning best move so far.");
+                logger.warning(e.getMessage());
+                return bestMove;
             }
         }
 

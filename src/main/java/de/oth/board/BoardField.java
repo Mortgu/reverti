@@ -11,6 +11,7 @@ public class BoardField {
 
     private final int row, column;
     private char character;
+    private int player = -1;
 
     private int staticScore = 0, dynamicScore = 0;
 
@@ -50,6 +51,8 @@ public class BoardField {
         this.column = other.getColumn();
 
         this.character = other.getCharacter();
+        this.player = other.getPlayer();
+
         this.staticScore = other.getStaticScore();
         this.dynamicScore = other.getDynamicScore();
 
@@ -222,7 +225,9 @@ public class BoardField {
 
         //this.setCharacterType(CharacterType.getType(character));
         this.setFieldType(FieldType.getProcessor(character));
-        //logger.info(this + " character changed to " + FieldType.getProcessor(character));
+
+        if (Character.isDigit(character) && Character.getNumericValue(character) > 0)
+            setPlayer(Character.getNumericValue(character));
 
         setEmpty(FieldType.getProcessor(character).isFieldState(FieldState.FREE));
     }
@@ -305,5 +310,13 @@ public class BoardField {
 
     public void setCapturedStonesCount(int capturedStonesCount) {
         this.capturedStonesCount = capturedStonesCount;
+    }
+
+    public int getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(int player) {
+        this.player = player;
     }
 }

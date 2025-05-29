@@ -1,9 +1,6 @@
 package de.oth.game.engine;
 
-import de.oth.board.Board;
-import de.oth.board.BoardEvaluator;
-import de.oth.board.BoardField;
-import de.oth.board.Player;
+import de.oth.board.*;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.game.IntelligenceEngine;
@@ -20,7 +17,7 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private final MoveHandler moveHandler;
     private final Board board;
-    private final BoardEvaluator evaluator;
+    private final ImprovedBoardEvaluator evaluator;
 
     private boolean pruningEnabled = true;
     private boolean moveSortingEnabled = true;
@@ -36,7 +33,7 @@ public class MinimaxEngine extends IntelligenceEngine {
     Map<Integer, List<BoardField>> killerMoves;
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
 
-    public MinimaxEngine(MoveHandler moveHandler, BoardEvaluator evaluator) {
+    public MinimaxEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.evaluator = evaluator;
@@ -86,6 +83,10 @@ public class MinimaxEngine extends IntelligenceEngine {
         }
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        if (validMoves.isEmpty()) {
+            logger.info("" + maximizingPlayer.getOverrideStoneCount());
+            throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
+        }
 
         BoardField bestMove = validMoves.iterator().next();
 

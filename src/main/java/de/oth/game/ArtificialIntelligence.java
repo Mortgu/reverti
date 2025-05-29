@@ -31,6 +31,7 @@ public class ArtificialIntelligence {
         try {
             return engine.run(timeLimit, 100);
         } catch (TimeLimitExceeded e) {
+            // TODO:
             throw new RuntimeException(e);
         }
     }

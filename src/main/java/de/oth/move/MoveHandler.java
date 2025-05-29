@@ -21,7 +21,7 @@ public class MoveHandler {
     private final Logger logger = Logger.getLogger("Bob");
 
     private final Board board;
-    private final BoardEvaluator boardEvaluator;
+    private final ImprovedBoardEvaluator boardEvaluator;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
@@ -34,7 +34,7 @@ public class MoveHandler {
      */
     public MoveHandler(Board board) {
         this.board = board;
-        this.boardEvaluator = new BoardEvaluator(board);
+        this.boardEvaluator = new ImprovedBoardEvaluator(board);
     }
 
     /**
@@ -43,7 +43,7 @@ public class MoveHandler {
      * @param moveHandler the 'MoveHandler' instance to copy
      */
     public MoveHandler(MoveHandler moveHandler) {
-        this.boardEvaluator = new BoardEvaluator(moveHandler.getBoard());
+        this.boardEvaluator = new ImprovedBoardEvaluator(moveHandler.getBoard());
         this.board = new Board(moveHandler.getBoard());
         this.undoStack = new Stack<>();
         moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
@@ -159,9 +159,10 @@ public class MoveHandler {
 
                     count++;
                     neighbour = nextNeighbour;
+                    nextNeighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (count <= 1) {
+                if (count < 1) {
                     continue;
                 }
 
@@ -440,7 +441,7 @@ public class MoveHandler {
         return undoStack;
     }
 
-    public BoardEvaluator getBoardEvaluator() {
+    public ImprovedBoardEvaluator getBoardEvaluator() {
         return boardEvaluator;
     }
 }
