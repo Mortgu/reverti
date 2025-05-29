@@ -117,18 +117,12 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
-        long currentTime = System.currentTimeMillis(); // Lokale Variable
-        long elapsedTime = currentTime - startTime;
-        long maxTime = Math.max(0, timeLimit - (long) buffer);
 
-        if (elapsedTime >= maxTime) {
-            throw new TimeLimitExceeded("Time limit exceeded during search", depth);
-        }
-
-        if (depth <= 0 || currentPlayer == null || isGameOver()) {
+        if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer.getId());
         }
+
 
         statistics.recordNode(false);
 
@@ -218,7 +212,7 @@ public class MinimaxEngine extends IntelligenceEngine {
         logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: " + killersAtDepth.size() + ")");
     }
 
-    public boolean isGameOver() {
+    public boolean isGameOverBroken() {
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
             Player player = entry.getValue();
             if (entry.getKey() == 9)
@@ -268,6 +262,15 @@ public class MinimaxEngine extends IntelligenceEngine {
             }
         }
 
+        return true;
+    }
+
+    public boolean isGameOver() {
+        for (Player player : board.getPlayers().values()) {
+            if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
+                return false;
+            }
+        }
         return true;
     }
 

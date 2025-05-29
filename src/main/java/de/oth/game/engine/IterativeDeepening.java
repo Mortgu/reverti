@@ -50,10 +50,13 @@ public class IterativeDeepening extends IntelligenceEngine {
 
                 double buffer = estimatedTime * 0.1;
 
+                logger.info("1");
+
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth-1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
+                logger.info("2");
 
                 bestMove = minimaxEngine.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
