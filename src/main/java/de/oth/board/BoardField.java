@@ -27,6 +27,8 @@ public class BoardField {
     // key = {output_dir_1, output_dir_2}
     private final NeighbourMap neighbours;
 
+    private final HashMap<Integer, Integer> directionMap;
+
     public BoardField(int row, int column, char character) {
         this.row = row;
         this.column = column;
@@ -36,6 +38,7 @@ public class BoardField {
         this.fieldType = FieldType.getProcessor(character);
 
         this.neighbours = new NeighbourMap();
+        this.directionMap = new HashMap<>();
 
         // Set empty to true if it is a placeable, free field type
         //TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
@@ -66,28 +69,7 @@ public class BoardField {
 
         // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen. Keine Deep Copy
         this.neighbours = other.neighbours;
-
-        /*// Füge DIESE Kopie sofort in die Map ein, bevor Nachbarn kopiert werden
-        originalToCopyMap.put(other, this);
-
-        // Kopiere die Nachbarn unter Verwendung der Map
-        for (Map.Entry<DirectionPair, BoardField> entry : other.neighbours.entrySet()) {
-            DirectionPair originalDirection = entry.getKey();
-            BoardField originalNeighbour = entry.getValue();
-
-            // Verwende die Kopie des Nachbarn, falls vorhanden
-            BoardField copiedNeighbour = originalToCopyMap.get(originalNeighbour);
-            if (copiedNeighbour == null) {
-                // Erstelle eine neue Kopie (rekursiv)
-                copiedNeighbour = new BoardField(originalNeighbour, originalToCopyMap);
-            }
-
-            // Kopiere den DirectionPair
-            DirectionPair copiedDirection = new DirectionPair(originalDirection);
-
-            // Füge den kopierten Nachbarn hinzu
-            this.neighbours.put(copiedDirection, copiedNeighbour);
-        }*/
+        this.directionMap = other.directionMap;
     }
 
     @Override
@@ -108,35 +90,8 @@ public class BoardField {
         return 31 * row + column;
     }
 
-    /* Funktionen nur benötigt für die andere implementation des iterativen deepening
-    public int getInt(int player) {
-        return ((row & 0xFF) << 16)
-                + ((column & 0xFF) << 8)
-                + (player & 0xFF);
-    }
-
-    public static int[] intToObj(int i) {
-        int[] b = new int[]{
-                (i >> 16) & 0xFF,
-                (i >> 8) & 0xFF,
-                i & 0xFF,
-        };
-
-        return b;
-    }*/
-
     public BoardField(int row, int column) {
         this(row, column, '0');
-    }
-
-    public void setNeighbour(int direction, BoardField boardField) {
-        this.neighbours.put(new DirectionPair(direction, direction), boardField);
-        boardField.setReachable(true);
-    }
-
-    public void setNeighbour(DirectionPair direction, BoardField boardField) {
-        this.neighbours.put(direction, boardField);
-        boardField.setReachable(true);
     }
 
     public boolean isAFieldOfAPlayer() {
@@ -145,9 +100,6 @@ public class BoardField {
     }
 
     public boolean isFieldOfPlayer(int player) {
-        // TODO: DOSE MOVE MANAGER WORK IF THIS IS NOT CHECKED?
-        //if (isCharacterType(CharacterType.EXPANSION)) return true;
-
         if (!isFieldType(FieldType.PLAYER) || !Character.isDigit(character))
             return false;
 
@@ -169,6 +121,39 @@ public class BoardField {
         return neighbours;
     }
 
+
+    public void setNeighbour(int direction, BoardField boardField) {
+        this.neighbours.put(new DirectionPair(direction, direction), boardField);
+        boardField.setReachable(true);
+    }
+
+    public void setNeighbour(DirectionPair direction, BoardField boardField) {
+        this.neighbours.put(direction, boardField);
+        boardField.setReachable(true);
+    }
+
+
+    /*public void setNeighbour(int direction, BoardField boardField) {
+        // Erstellen Sie ein DirectionPair, um es in der ursprünglichen Map zu speichern.
+        // Der inDir-Wert muss hier einen Standardwert (z.B. 0 oder -1) haben,
+        // da er in dieser Signatur nicht gegeben ist.
+        DirectionPair newDirectionPair = new DirectionPair(direction, 0); // Annahme: inDir ist hier nicht relevant oder hat einen Standardwert
+        setNeighbour(newDirectionPair, boardField); // Ruft die überladene Methode auf
+    }*/
+
+   /* public void setNeighbour(DirectionPair direction, BoardField boardField) {
+        // Fügen Sie den Eintrag zu BEIDEN Maps hinzu
+        this.neighbours.put(direction, boardField); // Nutzt die spezielle Logik der NeighbourMap
+        this.neighboursByOutDir.put(direction.getOutDir(), boardField); // Schneller Zugriff über outDir
+        boardField.setReachable(true);
+    }
+
+    // O(1)
+    public BoardField getNeighbour(int direction) {
+        return neighboursByOutDir.get(direction);
+    }
+*/
+
     public BoardField getNeighbour(int direction) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
             if (entry.getKey().getOutDir() == direction) {
@@ -182,6 +167,8 @@ public class BoardField {
      * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld beschreibt.
      */
     public DirectionPair getDirectionPair(BoardField neighbour) {
+        // Diese Methode muss weiterhin über die ursprüngliche Map iterieren,
+        // da sie ein BoardField als Eingabe nimmt und das DirectionPair finden muss.
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
             if (entry.getValue().equals(neighbour)) {
                 return entry.getKey();
@@ -194,19 +181,6 @@ public class BoardField {
         for (Map.Entry<DirectionPair, BoardField> entry : this.getNeighbours().entrySet()) {
             if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
                 return entry.getKey();
-            }
-
-        }
-        return null;
-    }
-
-    /**
-     * Gibt das Nachbarfeld zurück, das über die angegebene Eingangsrichtung (inDir) verbunden ist.
-     */
-    public BoardField getNeighbourByInDir(int inDir) {
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getKey().getInDir() == inDir) {
-                return entry.getValue();
             }
         }
         return null;
@@ -318,5 +292,9 @@ public class BoardField {
 
     public void setPlayer(int player) {
         this.player = player;
+    }
+
+    public HashMap<Integer, Integer> getDirectionMap() {
+        return directionMap;
     }
 }

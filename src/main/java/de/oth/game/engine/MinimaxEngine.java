@@ -4,6 +4,7 @@ import de.oth.board.*;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.game.IntelligenceEngine;
+import de.oth.game.TransportationEntry;
 import de.oth.game.TreeStatistics;
 import de.oth.move.MoveHandler;
 import de.oth.game.TimeLimitExceeded;
@@ -31,7 +32,9 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private final TreeStatistics statistics;
     Map<Integer, List<BoardField>> killerMoves;
+
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
+    private final Map<String, Integer> transpositionTable;
 
     public MinimaxEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
@@ -40,7 +43,9 @@ public class MinimaxEngine extends IntelligenceEngine {
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
 
         this.statistics = new TreeStatistics();
+
         this.killerMoves = new HashMap<>();
+        this.transpositionTable = new HashMap<>();
     }
 
     public MinimaxEngine setPruningEnabled(boolean pruningEnabled) {
@@ -70,8 +75,10 @@ public class MinimaxEngine extends IntelligenceEngine {
         return this;
     }
 
+
     @Override
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
+        logger.info("6");
         statistics.reset();
         this.buffer = buffer;
 
@@ -90,14 +97,17 @@ public class MinimaxEngine extends IntelligenceEngine {
 
         BoardField bestMove = validMoves.iterator().next();
 
+        logger.info("3");
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
 
         for (BoardField move : validMoves) {
             moveHandler.move(move, maximizingPlayer);
+            logger.info("4");
 
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta);
+            logger.info("5");
 
             moveHandler.undoMove();
 
@@ -121,6 +131,16 @@ public class MinimaxEngine extends IntelligenceEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
+        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty())) {
+            currentPlayer = board.getNextNotDisqualified(currentPlayer);
+        }
+
+        long boardHash = board.getZobristHash();
+        String key = boardHash + "_" + depth;
+        if (transpositionTable.containsKey(key)) {
+            return transpositionTable.get(key);
+        }
+
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer.getId());
@@ -130,14 +150,11 @@ public class MinimaxEngine extends IntelligenceEngine {
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
 
-        if (currentPlayer.isDisqualified()) {
-            return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
-        }
         List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
 
-
         if (validMoves.isEmpty()) {
-            return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
+            /// TODO: Führt bei tieferen depths zu einem StackOverFlow
+            //return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
 
         if (moveSortingEnabled || killerHeuristikEnabled) {
@@ -169,6 +186,7 @@ public class MinimaxEngine extends IntelligenceEngine {
             }
         }
 
+        transpositionTable.put(key, extremEval);
         return extremEval;
     }
 

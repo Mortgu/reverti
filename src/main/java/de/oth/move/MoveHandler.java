@@ -76,7 +76,7 @@ public class MoveHandler {
                 int direction = directionPair.getOutDir();
                 BoardField neighbour = entry.getValue();
 
-                if (board.hasTransition(position, directionPair.getOutDir())) {
+                if (board.hasTransition(position, direction)) {
                     direction = directionPair.getInDir();
                 }
 

@@ -2,6 +2,7 @@ package de.oth.board;
 
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
+import de.oth.game.ZobristHasher;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
@@ -24,14 +25,15 @@ public class Board {
 
     private final Logger logger = Logger.getLogger(Board.class.getName());
 
-    private int width, height;
     private BoardField[][] map;
 
+    private int width, height;
     private int playerCount, bombStrength;
 
     private HashMap<Integer, Player> players;
 
     private int playerPlayingAsId;
+    private static ZobristHasher hasher;
 
     public Board(String mapString) {
         try (StringReader stringReader = new StringReader(mapString);
@@ -103,6 +105,8 @@ public class Board {
                         if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) ||
                                 get(next_row, next_column).isFieldType(FieldType.WALL))) {
                             currentField.setNeighbour(direction, get(next_row, next_column));
+
+                            currentField.getDirectionMap().put(direction, direction);
                         }
                     }
                 }
@@ -127,7 +131,10 @@ public class Board {
 
                 srcField.setNeighbour(srcDirectionPair, destField);
                 destField.setNeighbour(destDirectionPair, srcField);
+
             }
+
+            hasher = new ZobristHasher(width, height);
 
         } catch (IOException exception) {
             System.err.println("[BoardHandler] Failed to read mapString and initialize board!");
@@ -387,17 +394,24 @@ public class Board {
     }
 
     public boolean hasTransition(BoardField field, int direction) {
-        if (field.getNeighbour(direction) == null) return false;
+        BoardField neighbour = field.getNeighbour(direction);
 
-        if (Math.abs(field.getRow() - field.getNeighbour(direction).getRow()) > 1)
-            return true;
-        if (Math.abs(field.getColumn() - field.getNeighbour(direction).getColumn()) > 1)
+        if (neighbour == null) return false;
+
+        if (Math.abs(field.getRow() - neighbour.getRow()) > 1)
             return true;
 
-        DirectionPair directionPair = field.getDirectionPair(direction, field.getNeighbour(direction));
+        if (Math.abs(field.getColumn() - neighbour.getColumn()) > 1)
+            return true;
+
+        DirectionPair directionPair = field.getDirectionPair(direction, neighbour);
         if (directionPair == null) return false;
 
         return directionPair.getInDir() != directionPair.getOutDir();
+    }
+
+    public long getZobristHash() {
+        return hasher.hash(this);
     }
 
     public int getPlayerPlayingAsId() {
