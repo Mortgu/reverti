@@ -1,0 +1,67 @@
+package de.oth.move;
+
+import de.oth.board.Board;
+import de.oth.board.BoardField;
+import de.oth.board.Player;
+
+import java.util.HashSet;
+
+public class CachedMoveHandler extends MoveHandler {
+
+    private HashSet<BoardField> cachedMoves, cachedOverrideMoves;
+
+    private int cachedMovesPlayerId = -1;
+
+    private boolean movesCacheDirty = true, overrideMovesCacheDirty = true;
+
+    public CachedMoveHandler(Board board) {
+        super(board);
+    }
+
+    public CachedMoveHandler(MoveHandler moveHandler) {
+        super(moveHandler);
+    }
+
+    @Override
+    public HashSet<BoardField> getMoves(Player player) {
+        if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null) {
+            cachedMoves = super.getMoves(player);
+            cachedMovesPlayerId = player.getId();
+            movesCacheDirty = false;
+        }
+
+        return new HashSet<>(cachedMoves);
+    }
+
+    @Override
+    public HashSet<BoardField> getOverrideMoves(Player player) {
+        if (overrideMovesCacheDirty || cachedMovesPlayerId != player.getId() || cachedOverrideMoves == null) {
+            cachedOverrideMoves = super.getOverrideMoves(player);
+            cachedMovesPlayerId = player.getId();
+            overrideMovesCacheDirty = false;
+        }
+
+        return new HashSet<>(cachedOverrideMoves);
+    }
+
+    @Override
+    public void move(BoardField field, Player player) {
+        super.move(field, player);
+
+        movesCacheDirty = true;
+        overrideMovesCacheDirty = true;
+    }
+
+    @Override
+    public void undoMove() {
+        super.undoMove();
+
+        movesCacheDirty = true;
+        overrideMovesCacheDirty = true;
+    }
+
+    public void invalidateCache() {
+        movesCacheDirty = true;
+        overrideMovesCacheDirty = true;
+    }
+}

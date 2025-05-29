@@ -4,6 +4,7 @@ import de.oth.board.*;
 import de.oth.game.ArtificialIntelligence;
 import de.oth.game.engine.BombEngine;
 import de.oth.game.engine.IterativeDeepening;
+import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 
@@ -121,7 +122,7 @@ public class Main {
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(2);
 
-        MoveHandler moveHandler = new MoveHandler(board);
+        MoveHandler moveHandler = new CachedMoveHandler(board);
         ImprovedBoardEvaluator boardEvaluator = new ImprovedBoardEvaluator(board);
         boardEvaluator.initialize();
         long startTime = System.currentTimeMillis();
@@ -142,6 +143,8 @@ public class Main {
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
         logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
 
+
+        testMoveHandlerPerformance(board);
 
         /*BombEngine bombEngine = new BombEngine(board);
         artificialIntelligence.switchEngine(bombEngine);
@@ -187,6 +190,37 @@ public class Main {
         System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
         System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
         //*/
+    }
+
+    // Testfunktion erstellen
+    public static void testMoveHandlerPerformance(Board board) {
+        // Standard MoveHandler
+        MoveHandler standardHandler = new MoveHandler(board);
+        // Cached MoveHandler
+        MoveHandler cachedHandler = new CachedMoveHandler(board);
+
+        Player player = board.getPlayerPlayingAs();
+        int iterations = 100; // Anzahl der Wiederholungen für bessere Genauigkeit
+
+        // Standard MoveHandler testen
+        long startTimeStandard = System.nanoTime();
+        for (int i = 0; i < iterations; i++) {
+            HashSet<BoardField> moves = standardHandler.getMoves(player);
+        }
+        long endTimeStandard = System.nanoTime();
+        double standardTime = (endTimeStandard - startTimeStandard) / 1_000_000.0;
+
+        // Cached MoveHandler testen
+        long startTimeCached = System.nanoTime();
+        for (int i = 0; i < iterations; i++) {
+            HashSet<BoardField> moves = cachedHandler.getMoves(player);
+        }
+        long endTimeCached = System.nanoTime();
+        double cachedTime = (endTimeCached - startTimeCached) / 1_000_000.0;
+
+        System.out.println("Standard MoveHandler: " + standardTime + " ms");
+        System.out.println("Cached MoveHandler: " + cachedTime + " ms");
+        System.out.println("Speedup: " + (standardTime / cachedTime) + "x");
     }
 
     public static void printHelp() {
