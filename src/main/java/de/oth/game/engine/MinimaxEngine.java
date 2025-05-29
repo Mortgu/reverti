@@ -117,12 +117,14 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
+        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
+            throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
+        }
 
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer.getId());
         }
-
 
         statistics.recordNode(false);
 
