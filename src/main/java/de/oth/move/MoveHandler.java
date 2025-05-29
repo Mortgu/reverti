@@ -69,8 +69,6 @@ public class MoveHandler {
         }
 
         for (BoardField position : player.getPositions()) {
-            //logger.info("a");
-
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
@@ -83,7 +81,6 @@ public class MoveHandler {
                 int count = 0;
                 while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
                     BoardField nextNeighbour = neighbour.getNeighbour(direction);
-                    //logger.info("" + neighbour);
 
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
@@ -108,8 +105,6 @@ public class MoveHandler {
 
                     moves.add(neighbour);
                 }
-
-                //logger.info("v");
             }
         }
 
@@ -355,7 +350,6 @@ public class MoveHandler {
         FieldTrigger fieldTrigger = snapshot.getField().getFieldType().getFieldTrigger();
 
         if (fieldTrigger != null) {
-            // logger.info("move: " + field + ", field trigger: " + fieldTrigger);
             HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger.execute(board, player,
                     snapshot.getField().getFieldType().getMessageContent());
 

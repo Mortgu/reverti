@@ -70,7 +70,7 @@ public enum FieldType {
      * @param trigger the symbol of the field
      * @return the corresponding 'FieldProcessor', or 'WALL' if no match is found
      */
-    public static FieldType getProcessor(char trigger) {
+    public static FieldType getFieldType(char trigger) {
         if (Character.isDigit(trigger) && Character.getNumericValue(trigger) > 0)
             return PLAYER;
 

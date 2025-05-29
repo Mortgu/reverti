@@ -16,7 +16,7 @@ public class IterativeDeepening extends IntelligenceEngine {
     private final MoveHandler moveHandler;
     private final ImprovedBoardEvaluator evaluator;
 
-    private final int MAX_DEPTH = 2550;
+    private final int MAX_DEPTH = 20;
 
     public IterativeDeepening(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
@@ -27,8 +27,10 @@ public class IterativeDeepening extends IntelligenceEngine {
     public BoardField run(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
-        MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
-                .setKillerHeuristikEnabled(false);
+        /*MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
+                .setKillerHeuristikEnabled(true);*/
+        BestReplySearchEngine minimaxEngine = new BestReplySearchEngine(new MoveHandler(moveHandler), evaluator)
+                .setKillerHeuristikEnabled(true);
 
         BoardField bestMove = null;
 
@@ -45,18 +47,17 @@ public class IterativeDeepening extends IntelligenceEngine {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
                     long lastDuration = minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime();
                     estimatedTime = (lastDuration * avgBranchingFactor);
-                    logger.info( lastDuration + ", " + avgBranchingFactor + " = " + (lastDuration/totalBranchingFactor) * avgBranchingFactor);
+                    logger.info( "{ lastDuration=" + lastDuration + "ms, avgBranching=" + avgBranchingFactor + ", estimatedTime=" +
+                            estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + minimaxEngine.getBuffer() + "ms }");
                 }
 
-                double buffer = estimatedTime * 0.1;
-
-                logger.info("1");
+                // Aktuell 8% Zeit Puffer
+                double buffer = estimatedTime * 0.08;
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth-1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
-                logger.info("2");
 
                 bestMove = minimaxEngine.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
@@ -64,11 +65,8 @@ public class IterativeDeepening extends IntelligenceEngine {
                 completedDepths++;
 
                 long duration = minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime();
-                double avgBranchingFactor = totalBranchingFactor / completedDepths;
 
                 logger.info("Depth " + depth + " completed in " + duration + "ms");
-                logger.info("Average branching factor: " + avgBranchingFactor);
-                logger.info("calculated time for this move was: " + (minimaxEngine.getStatistics().getEndTime() - minimaxEngine.getStatistics().getStartTime()) * (totalBranchingFactor / completedDepths));
 
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded during minimax build. Returning best move so far.");

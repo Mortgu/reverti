@@ -22,10 +22,10 @@ public class BoardField {
 
     private int threateningMovesCount = 0;
     private int capturedStonesCount = 0;
-
+    private boolean isPassMove = false;
     // Pointer to neighbour fields!
     // key = {output_dir_1, output_dir_2}
-    private final NeighbourMap neighbours;
+    private final NeighbourMap<BoardField> neighbours;
 
     private final HashMap<Integer, Integer> directionMap;
 
@@ -35,14 +35,14 @@ public class BoardField {
         this.character = character;
 
         //this.characterType = CharacterType.getType(character);
-        this.fieldType = FieldType.getProcessor(character);
+        this.fieldType = FieldType.getFieldType(character);
 
-        this.neighbours = new NeighbourMap();
+        this.neighbours = new NeighbourMap<>();
         this.directionMap = new HashMap<>();
 
         // Set empty to true if it is a placeable, free field type
         //TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
-        setEmpty(FieldType.getProcessor(character).isFieldState(FieldState.FREE));
+        setEmpty(FieldType.getFieldType(character).isFieldState(FieldState.FREE));
     }
 
     public BoardField(BoardField other) {
@@ -121,7 +121,6 @@ public class BoardField {
         return neighbours;
     }
 
-
     public void setNeighbour(int direction, BoardField boardField) {
         this.neighbours.put(new DirectionPair(direction, direction), boardField);
         boardField.setReachable(true);
@@ -132,6 +131,15 @@ public class BoardField {
         boardField.setReachable(true);
     }
 
+    public static BoardField getPassField() {
+        BoardField dummy = new BoardField(-1, -1);
+        dummy.isPassMove = true;
+        return dummy;
+    }
+
+    public boolean isPass() {
+        return isPassMove;
+    }
 
     /*public void setNeighbour(int direction, BoardField boardField) {
         // Erstellen Sie ein DirectionPair, um es in der ursprünglichen Map zu speichern.
@@ -198,12 +206,12 @@ public class BoardField {
         this.character = character;
 
         //this.setCharacterType(CharacterType.getType(character));
-        this.setFieldType(FieldType.getProcessor(character));
+        this.setFieldType(FieldType.getFieldType(character));
 
         if (Character.isDigit(character) && Character.getNumericValue(character) > 0)
             setPlayer(Character.getNumericValue(character));
 
-        setEmpty(FieldType.getProcessor(character).isFieldState(FieldState.FREE));
+        setEmpty(FieldType.getFieldType(character).isFieldState(FieldState.FREE));
     }
 
     public void setInteger(int player) {

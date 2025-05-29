@@ -12,7 +12,7 @@ import java.util.HashMap;
  * by overriding the 'put' method to remove any existing entry with the same 'outDir'
  * before adding a new one.</p>
  */
-public class NeighbourMap extends HashMap<DirectionPair, BoardField> {
+public class NeighbourMap<T> extends HashMap<DirectionPair, T> {
 
     /**
      * Adds a new entry to the map. If an existing entry with the same 'outDir' in the
@@ -23,7 +23,7 @@ public class NeighbourMap extends HashMap<DirectionPair, BoardField> {
      * @return the previous value associated with the key, or 'null' if there was no mapping
      */
     @Override
-    public BoardField put(DirectionPair key, BoardField value) {
+    public T put(DirectionPair key, T value) {
         // Suche existierenden Eintrag mit gleichem outDir und entferne ihn
         DirectionPair toRemove = null;
         for (DirectionPair existingKey : keySet()) {

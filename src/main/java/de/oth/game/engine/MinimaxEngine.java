@@ -78,7 +78,6 @@ public class MinimaxEngine extends IntelligenceEngine {
 
     @Override
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
-        logger.info("6");
         statistics.reset();
         this.buffer = buffer;
 
@@ -91,23 +90,19 @@ public class MinimaxEngine extends IntelligenceEngine {
 
         HashSet<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
         if (validMoves.isEmpty()) {
-            logger.info("" + maximizingPlayer.getOverrideStoneCount());
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
 
         BoardField bestMove = validMoves.iterator().next();
 
-        logger.info("3");
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
 
         for (BoardField move : validMoves) {
             moveHandler.move(move, maximizingPlayer);
-            logger.info("4");
 
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta);
-            logger.info("5");
 
             moveHandler.undoMove();
 

@@ -132,7 +132,7 @@ public class Main {
         IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator);
         ArtificialIntelligence artificialIntelligence = new ArtificialIntelligence(iterativeDeepening);
 
-        long timeLimit = 2000;
+        long timeLimit = 10000;
 
         logger.info("timeLimit for next move " + timeLimit);
 
@@ -142,9 +142,6 @@ public class Main {
         BoardField bestMove = artificialIntelligence.iterativeDeepening(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
         logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
-
-
-        testMoveHandlerPerformance(board);
 
         /*BombEngine bombEngine = new BombEngine(board);
         artificialIntelligence.switchEngine(bombEngine);

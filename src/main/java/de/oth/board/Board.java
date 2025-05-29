@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.logging.Logger;
 
-import static de.oth.utils.BoardUtilities.deltaToDirection;
 import static de.oth.utils.BoardUtilities.invertDirection;
 import static java.lang.Integer.parseInt;
 
@@ -86,7 +85,7 @@ public class Board {
                         int playerId = Character.getNumericValue(currentCharacter);
 
                         //currentField.getFieldType().setMessageContent((char) ('0' + playerId));
-                        FieldType.getProcessor(currentCharacter).setTrigger((char) ('0' + playerId));
+                        FieldType.getFieldType(currentCharacter).setTrigger((char) ('0' + playerId));
 
                         getPlayer(playerId).addPosition(currentField);
                     }
