@@ -121,7 +121,7 @@ public class MinimaxEngine {
 
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
-            return evaluator.getScore(maximizingPlayer.getId(), board);
+            return evaluator.getScore(maximizingPlayer, board);
         }
 
         statistics.recordNode(false);

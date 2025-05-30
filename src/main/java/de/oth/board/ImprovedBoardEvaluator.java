@@ -1,8 +1,10 @@
 package de.oth.board;
 
+import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.utils.TerminalColors;
 
+import javax.swing.plaf.IconUIResource;
 import java.util.logging.Logger;
 import java.util.Map;
 import java.util.Set;
@@ -29,58 +31,55 @@ public class ImprovedBoardEvaluator {
 
     public ImprovedBoardEvaluator(Board board) {
         this.board = board;
-        int[][] evaluationMap = initialize();
 
-        for (int row = 0; row < evaluationMap.length; row++) {
-            for (int column = 0; column < evaluationMap[0].length; column++) {
-                board.get(row, column).setStaticScore(evaluationMap[row][column]);
+        evaluateStatic();
+
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                System.out.printf("%3d ", board.get(row, column).getStaticScore());
             }
+            System.out.println(" ");
         }
     }
 
     /**
      * Hauptbewertungsfunktion - passt sich an Spielphase an
      */
-    public int getScore(int playerId, Board board) {
+    public int getScore(Player player, Board board) {
         GamePhase phase = determineGamePhase();
 
-        switch (phase) {
-            case EARLY:
-                return evaluateEarlyGame(playerId, board);
-            case MID:
-                return evaluateMidGame(playerId, board);
-            case LATE:
-                return evaluateLateGame(playerId, board);
-            default:
-                return evaluateStandard(playerId, board);
-        }
+        return switch (phase) {
+            case EARLY -> evaluateEarlyGame(player, board);
+            case MID -> evaluateMidGame(player, board);
+            case LATE -> evaluateLateGame(player, board);
+            default -> evaluateStandard(player, board);
+        };
     }
 
     /**
      * Frühe Spielphase: Fokus auf Mobilität und Positionierung
      */
-    private int evaluateEarlyGame(int playerId, Board board) {
+    private int evaluateEarlyGame(Player player, Board board) {
         int totalScore = 0;
-        Player ourPlayer = board.getPlayer(playerId);
 
-        if (ourPlayer.isDisqualified()) return -50000;
+        if (player.isDisqualified()) return -50000;
 
         // Mobilität ist in der frühen Phase sehr wichtig
-        int mobility = calculateMobility(ourPlayer);
+        int mobility = calculateMobility(player);
         totalScore += mobility * MOBILITY_WEIGHT * 2; // Doppelte Gewichtung
 
         // Positionelle Bewertung
-        totalScore += calculatePositionalScore(ourPlayer) * 1.5;
+        totalScore += (int) (calculatePositionalScore(player) * 1.5);
 
         // Spezialsteine sammeln
-        totalScore += (ourPlayer.getOverrideStoneCount() + ourPlayer.getBombStoneCount()) * SPECIAL_STONE_BONUS;
+        totalScore += (player.getOverrideStoneCount() + player.getBombStoneCount()) * SPECIAL_STONE_BONUS;
 
         // Gegner bewerten
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
-            if (entry.getKey() != playerId && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
+            if (entry.getKey() != player.getId() && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
                 Player enemy = entry.getValue();
                 totalScore -= calculateMobility(enemy) * MOBILITY_WEIGHT;
-                totalScore -= calculatePositionalScore(enemy) * 0.8;
+                totalScore -= (int) (calculatePositionalScore(enemy) * 0.8);
             }
         }
 
@@ -90,31 +89,30 @@ public class ImprovedBoardEvaluator {
     /**
      * Mittlere Spielphase: Ausgeglichene Bewertung
      */
-    private int evaluateMidGame(int playerId, Board board) {
-        int totalScore = 0;
-        Player ourPlayer = board.getPlayer(playerId);
+    private int evaluateMidGame(Player player, Board board) {
+        int playerId = player.getId(), totalScore = 0;
 
-        if (ourPlayer.isDisqualified()) return -50000;
+        if (player.isDisqualified()) return -50000;
 
         // Steinanzahl wird wichtiger
-        totalScore += ourPlayer.getPositions().size() * STONE_VALUE;
+        totalScore += player.getPositions().size() * STONE_VALUE;
 
         // Stabilität und Kontrolle
-        totalScore += calculateStability(ourPlayer) * STABILITY_WEIGHT;
-        totalScore += calculateTerritoryControl(ourPlayer) * 20;
+        totalScore += calculateStability(player) * STABILITY_WEIGHT;
+        totalScore += calculateTerritoryControl(player) * 20;
 
         // Mobilität bleibt wichtig
-        totalScore += calculateMobility(ourPlayer) * MOBILITY_WEIGHT;
+        totalScore += calculateMobility(player) * MOBILITY_WEIGHT;
 
         // Strategischer Einsatz von Spezialsteinen
-        totalScore += evaluateSpecialStoneStrategy(ourPlayer, playerId);
+        totalScore += evaluateSpecialStoneStrategy(player);
 
         // Gegner bewerten
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
             if (entry.getKey() != playerId && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
                 Player enemy = entry.getValue();
-                totalScore -= enemy.getPositions().size() * STONE_VALUE * 0.9;
-                totalScore -= calculateStability(enemy) * STABILITY_WEIGHT * 0.8;
+                totalScore -= (int) (enemy.getPositions().size() * STONE_VALUE * 0.9);
+                totalScore -= (int) (calculateStability(enemy) * STABILITY_WEIGHT * 0.8);
             }
         }
 
@@ -124,28 +122,29 @@ public class ImprovedBoardEvaluator {
     /**
      * Späte Spielphase: Fokus auf Steinanzahl und Stabilität
      */
-    private int evaluateLateGame(int playerId, Board board) {
-        Player ourPlayer = board.getPlayer(playerId);
-
-        if (ourPlayer.isDisqualified()) return -50000;
+    private int evaluateLateGame(Player player, Board board) {
+        if (player.isDisqualified()) return -50000;
 
         // In der Endphase zählt hauptsächlich die Steinanzahl
-        int ourStones = ourPlayer.getPositions().size();
+        int ourStones = player.getPositions().size();
         int enemyStones = 0;
 
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
-            if (entry.getKey() != playerId && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
+            if (entry.getKey() != player.getId() && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
                 enemyStones += entry.getValue().getPositions().size();
             }
         }
 
         int stoneAdvantage = (ourStones - enemyStones) * STONE_VALUE * 2;
+        System.out.println("{ ourStones=" + ourStones + ", enemyStones=" + enemyStones + ", stonesAdvantage=" + stoneAdvantage + " }");
 
         // Stabilität für sichere Positionen
-        int stability = calculateStability(ourPlayer) * STABILITY_WEIGHT;
+        int stability = calculateStability(player) * STABILITY_WEIGHT;
+        System.out.println("{ calculateStability()=" + calculateStability(player) + ", stability=" + stability + " }");
 
         // Spezialsteine für entscheidende Züge
-        int specialStones = (ourPlayer.getOverrideStoneCount() * 100 + ourPlayer.getBombStoneCount() * 150);
+        int specialStones = (player.getOverrideStoneCount() * 100 + player.getBombStoneCount() * 150);
+        System.out.println("{ specialStones=" + specialStones + " }");
 
         return stoneAdvantage + stability + specialStones;
     }
@@ -156,19 +155,18 @@ public class ImprovedBoardEvaluator {
     private int calculateMobility(Player player) {
         if (player.isDisqualified()) return 0;
 
-        int mobility = 0;
         Set<BoardField> possibleMoves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
-            // Prüfe alle Richtungen für mögliche Züge
-            for (int direction = 0; direction < 8; direction++) {
-                BoardField neighbor = position.getNeighbour(direction);
-                if (neighbor != null && !neighbor.isFieldType(FieldType.WALL) &&
-                        neighbor.getPlayer() == -1) {
+            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                BoardField neighbor = entry.getValue();
+
+                if (!neighbor.isFieldType(FieldType.WALL) && neighbor.getOwnerId() != player.getId()) {
                     possibleMoves.add(neighbor);
                 }
             }
         }
+        System.out.println("{ possibleMoves=" + possibleMoves + " }");
 
         return possibleMoves.size();
     }
@@ -197,7 +195,7 @@ public class ImprovedBoardEvaluator {
         for (BoardField neighbor : field.getNeighbours().values()) {
             if (neighbor == null || // Außerhalb des Bretts
                     neighbor.isFieldType(FieldType.WALL) || // Wand
-                    (neighbor.getPlayer() != -1 && player.getPositions().contains(neighbor))) { // Eigener Stein
+                    (neighbor.getOwnerId() != -1 && player.getPositions().contains(neighbor))) { // Eigener Stein
                 protectedSides++;
             }
         }
@@ -240,8 +238,8 @@ public class ImprovedBoardEvaluator {
     /**
      * Strategische Bewertung von Spezialsteinen
      */
-    private int evaluateSpecialStoneStrategy(Player player, int playerId) {
-        int score = 0;
+    private int evaluateSpecialStoneStrategy(Player player) {
+        int playerId = player.getId(), score = 0;
 
         // Override-Steine: Wertvoll für Verteidigung wichtiger Positionen
         int overrideStones = player.getOverrideStoneCount();
@@ -321,24 +319,23 @@ public class ImprovedBoardEvaluator {
     /**
      * Standard-Bewertung als Fallback
      */
-    private int evaluateStandard(int playerId, Board board) {
+    private int evaluateStandard(Player player, Board board) {
         int totalScore = 0;
-        Player ourPlayer = board.getPlayer(playerId);
 
-        if (ourPlayer.isDisqualified()) return -50000;
+        if (player.isDisqualified()) return -50000;
 
         // Basis-Bewertung
-        totalScore += ourPlayer.getPositions().size() * STONE_VALUE;
-        totalScore += calculatePositionalScore(ourPlayer);
-        totalScore += calculateStability(ourPlayer) * STABILITY_WEIGHT;
-        totalScore += (ourPlayer.getOverrideStoneCount() * 80 + ourPlayer.getBombStoneCount() * 120);
+        totalScore += player.getPositions().size() * STONE_VALUE;
+        totalScore += calculatePositionalScore(player);
+        totalScore += calculateStability(player) * STABILITY_WEIGHT;
+        totalScore += (player.getOverrideStoneCount() * 80 + player.getBombStoneCount() * 120);
 
         // Gegner abziehen
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
-            if (entry.getKey() != playerId && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
+            if (entry.getKey() != player.getId() && entry.getKey() != 9 && !entry.getValue().isDisqualified()) {
                 Player enemy = entry.getValue();
-                totalScore -= enemy.getPositions().size() * STONE_VALUE * 0.9;
-                totalScore -= calculateStability(enemy) * STABILITY_WEIGHT * 0.8;
+                totalScore -= (int) (enemy.getPositions().size() * STONE_VALUE * 0.9);
+                totalScore -= (int) (calculateStability(enemy) * STABILITY_WEIGHT * 0.8);
             }
         }
 
@@ -381,14 +378,12 @@ public class ImprovedBoardEvaluator {
     }
 
     // Ihre ursprüngliche initialize() Methode bleibt gleich
-    public int[][] initialize() {
-        int height = board.getHeight();
-        int width = board.getWidth();
-        int[][] map = new int[height][width];
-
-        for (int row = 0; row < height; row++) {
-            for (int column = 0; column < width; column++) {
+    private void evaluateStatic() {
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                int fieldScore = 0;
                 BoardField currentField = board.get(row, column);
+
                 if (currentField.isFieldType(FieldType.WALL))
                     continue;
 
@@ -407,26 +402,27 @@ public class ImprovedBoardEvaluator {
                         continue;
 
                     if (neighbour.isFieldType(FieldType.EXPANSION)) {
-                        map[row][column] += 8; // Erhöht von 5 auf 8
+                        fieldScore += 8; // Erhöht von 5 auf 8
                     }
                     if (neighbour.isFieldType(FieldType.BONUS) ||
                             neighbour.isFieldType(FieldType.CHOICE) ||
                             neighbour.isFieldType(FieldType.INVERSION)) {
-                        reduceSurrounding(nextRow, nextCol, map);
-                        map[nextRow][nextCol] = 20; // Erhöht von 15 auf 20
+                       // reduceSurrounding(nextRow, nextCol, map);
+                        fieldScore = 20; // Erhöht von 15 auf 20
                     }
                 }
 
-                map[row][column] += Math.min(walls * 6, 30); // Erhöht
+                fieldScore += Math.min(walls * 6, 30); // Erhöht
 
                 if (isCornerPosition(row, column)) {
-                    map[row][column] += 50; // Erhöht von 30
+                    fieldScore += 50; // Erhöht von 30
                 } else if (isEdgePosition(row, column)) {
-                    map[row][column] += 15; // Erhöht von 10
+                    fieldScore += 15; // Erhöht von 10
                 }
+
+                currentField.setStaticScore(fieldScore);
             }
         }
-        return map;
     }
 
     private boolean isCornerPosition(int row, int col) {

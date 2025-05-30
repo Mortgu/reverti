@@ -5,7 +5,6 @@ import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
 
 import java.util.logging.Logger;
 

@@ -11,14 +11,11 @@ public class BoardField {
 
     private final int row, column;
     private char character;
-    private int player = -1;
+    private int ownerId = -1;
 
     private int staticScore = 0, dynamicScore = 0;
 
     private FieldType fieldType;
-
-    /* Empty decides if a field is playable, meaning that a player can place on it  */
-    private boolean empty = true, reachable = false;
 
     private int threateningMovesCount = 0;
     private int capturedStonesCount = 0;
@@ -27,22 +24,14 @@ public class BoardField {
     // key = {output_dir_1, output_dir_2}
     private final NeighbourMap<BoardField> neighbours;
 
-    private final HashMap<Integer, Integer> directionMap;
-
     public BoardField(int row, int column, char character) {
         this.row = row;
         this.column = column;
-        this.character = character;
 
-        //this.characterType = CharacterType.getType(character);
-        this.fieldType = FieldType.getFieldType(character);
+        /* initializes this.character, this.fieldType and this.ownerId */
+        setCharacter(character);
 
         this.neighbours = new NeighbourMap<>();
-        this.directionMap = new HashMap<>();
-
-        // Set empty to true if it is a placeable, free field type
-        //TODO: setEmpty(this.characterType.isFieldState(FieldState.FREE));
-        setEmpty(FieldType.getFieldType(character).isFieldState(FieldState.FREE));
     }
 
     public BoardField(BoardField other) {
@@ -54,7 +43,7 @@ public class BoardField {
         this.column = other.getColumn();
 
         this.character = other.getCharacter();
-        this.player = other.getPlayer();
+        this.ownerId = other.getOwnerId();
 
         this.staticScore = other.getStaticScore();
         this.dynamicScore = other.getDynamicScore();
@@ -64,12 +53,8 @@ public class BoardField {
         this.threateningMovesCount = other.getThreateningMovesCount();
         this.capturedStonesCount = other.getCapturedStonesCount();
 
-        this.empty = other.isEmpty();
-        this.reachable = other.isReachable();
-
         // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen. Keine Deep Copy
         this.neighbours = other.neighbours;
-        this.directionMap = other.directionMap;
     }
 
     @Override
@@ -123,12 +108,10 @@ public class BoardField {
 
     public void setNeighbour(int direction, BoardField boardField) {
         this.neighbours.put(new DirectionPair(direction, direction), boardField);
-        boardField.setReachable(true);
     }
 
     public void setNeighbour(DirectionPair direction, BoardField boardField) {
         this.neighbours.put(direction, boardField);
-        boardField.setReachable(true);
     }
 
     public static BoardField getPassField() {
@@ -194,24 +177,12 @@ public class BoardField {
         return null;
     }
 
-    public boolean isEmpty() {
-        return empty;
-    }
-
-    public void setEmpty(boolean empty) {
-        this.empty = empty;
-    }
-
     public void setCharacter(char character) {
         this.character = character;
 
-        //this.setCharacterType(CharacterType.getType(character));
-        this.setFieldType(FieldType.getFieldType(character));
-
-        if (Character.isDigit(character) && Character.getNumericValue(character) > 0)
-            setPlayer(Character.getNumericValue(character));
-
-        setEmpty(FieldType.getFieldType(character).isFieldState(FieldState.FREE));
+        this.fieldType = FieldType.getFieldType(character);
+        this.ownerId = Character.isDigit(character) && Character.getNumericValue(character) > 0 ?
+                Character.getNumericValue(character) : -1;
     }
 
     public void setInteger(int player) {
@@ -244,14 +215,6 @@ public class BoardField {
 
     public int getColumn() {
         return column;
-    }
-
-    public boolean isReachable() {
-        return reachable;
-    }
-
-    public void setReachable(boolean reachable) {
-        this.reachable = reachable;
     }
 
     public int getDynamicScore() {
@@ -294,15 +257,11 @@ public class BoardField {
         this.capturedStonesCount = capturedStonesCount;
     }
 
-    public int getPlayer() {
-        return player;
+    public int getOwnerId() {
+        return ownerId;
     }
 
-    public void setPlayer(int player) {
-        this.player = player;
-    }
-
-    public HashMap<Integer, Integer> getDirectionMap() {
-        return directionMap;
+    public void setOwnerId(int ownerId) {
+        this.ownerId = ownerId;
     }
 }

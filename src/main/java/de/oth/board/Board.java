@@ -101,11 +101,8 @@ public class Board {
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
                         // Macht das Sin?
-                        if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) ||
-                                get(next_row, next_column).isFieldType(FieldType.WALL))) {
+                        if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
                             currentField.setNeighbour(direction, get(next_row, next_column));
-
-                            currentField.getDirectionMap().put(direction, direction);
                         }
                     }
                 }
