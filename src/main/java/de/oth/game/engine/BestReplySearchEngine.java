@@ -6,9 +6,7 @@ import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
-import de.oth.game.AlgorithmSettings;
-import de.oth.game.TimeLimitExceeded;
-import de.oth.game.TreeStatistics;
+import de.oth.game.*;
 import de.oth.move.MoveHandler;
 
 import java.util.*;
@@ -34,7 +32,7 @@ public class BestReplySearchEngine {
     Map<Integer, List<BoardField>> killerMoves;
 
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
-    private final Map<String, Integer> transpositionTable;
+    private final Map<String, TranspositionEntry> transpositionTable;
 
     public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
@@ -80,6 +78,9 @@ public class BestReplySearchEngine {
         }
 
         BoardField bestMove = validMoves.iterator().next();
+        List<BoardField> movesList = new ArrayList<>(validMoves);
+
+        sortMoves(movesList, depthLimit, true);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
@@ -89,15 +90,26 @@ public class BestReplySearchEngine {
 
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
+            logger.info(move + ": score for this situation: " + result);
+            board.print();
 
             moveHandler.undoMove();
 
             if (result > currentBestScore) {
                 currentBestScore = result;
                 bestMove = move;
+
+                String key = board.getZobristHash() + "_" + depthLimit;
+                transpositionTable.put(key, new TranspositionEntry(result, depthLimit,
+                        NodeType.EXACT, bestMove));
             }
 
             alpha = Math.max(alpha, result);
+
+            if (beta <= alpha) {
+                storeKillerMove(move, depthLimit);
+                break;
+            }
         }
 
         statistics.setEndTime(System.currentTimeMillis());
@@ -118,87 +130,113 @@ public class BestReplySearchEngine {
 
         long boardHash = board.getZobristHash();
         String key = boardHash + "_" + depth;
-        if (transpositionTable.containsKey(key)) {
-            return transpositionTable.get(key);
+        TranspositionEntry ttEntry = transpositionTable.get(key);
+
+        if (ttEntry != null && ttEntry.depth >= depth) {
+            switch (ttEntry.type) {
+                case EXACT:
+                    return ttEntry.value;
+                case LOWER_BOUND:
+                    alpha = Math.max(alpha, ttEntry.value);
+                    break;
+                case UPPER_BOUND:
+                    beta = Math.min(beta, ttEntry.value);
+                    break;
+            }
+
+            if (alpha >= beta) {
+                return ttEntry.value;
+            }
         }
 
         if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
-            return evaluator.getScore(maximizingPlayer.getId());
+            int evalScore = evaluator.getScore(maximizingPlayer.getId(), board);
+            logger.info("score=" + evalScore);
+            board.print();
+            return evalScore;
         }
 
         statistics.recordNode(false);
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
-
-        List<BoardField> validMoves;
-
-        if (isMaximizingPlayer) {
-            validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
-            m = 0;
-        } else {
-            if (m == 0) {
-                validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
-            } else {
-                // Nur Spezialzug (𝜙) erlaubt
-                validMoves = new ArrayList<>();
-                validMoves.add(BoardField.getPassField());
-            }
-        }
+        List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
 
         if (validMoves.isEmpty()) {
-            /// TODO: Führt bei tieferen depths zu einem StackOverFlow
             return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
         }
 
-        if (settings.isMoveSortingEnabled() || settings.isKillerHeuristikEnabled()) {
-            sortMoves(validMoves, depth, isMaximizingPlayer);
-        }
+        sortMoves(validMoves, depth, isMaximizingPlayer);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+        BoardField bestMoveAtNode = null;
+        NodeType nodeType = NodeType.UPPER_BOUND;
 
         for (BoardField move : validMoves) {
-            boolean isPass = move.isPass();
+            moveHandler.move(move, currentPlayer);
 
-            if (!isPass) {
-                moveHandler.move(move, currentPlayer);
-            }
+            int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
 
-            int nextM = m;
-            if (!isMaximizingPlayer && !isPass) {
-                nextM++;
-            }
+            logger.info(move + ": score=" + result + ", player=" + currentPlayer.getId());
 
-            int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta, nextM);
-
-            if (!isPass) {
-                moveHandler.undoMove();
-            }
+            moveHandler.undoMove();
 
             if (isMaximizingPlayer) {
-                extremEval = Math.max(extremEval, result);
+                if (result > extremEval) {
+                    extremEval = result;
+                    bestMoveAtNode = move;
+                }
+
                 alpha = Math.max(alpha, extremEval);
+
+                if (extremEval > alpha) {
+                    nodeType = NodeType.EXACT;
+                }
             } else {
-                extremEval = Math.min(extremEval, result);
+                if (result < extremEval) {
+                    extremEval = result;
+                    bestMoveAtNode = move;
+                }
+
                 beta = Math.min(beta, extremEval);
+
+                if (extremEval < beta) {
+                    nodeType = NodeType.EXACT;
+                }
             }
 
+            // Alpha-Beta Pruning
             if (settings.isPruningEnabled() && beta <= alpha) {
-                if (settings.isKillerHeuristikEnabled()) {
-                    storeKillerMove(move, depth);
-                }
+                storeKillerMove(move, depth);
+                nodeType = isMaximizingPlayer ? NodeType.LOWER_BOUND : NodeType.UPPER_BOUND;
                 break;
             }
         }
 
-        transpositionTable.put(key, extremEval);
+        transpositionTable.put(key, new TranspositionEntry(extremEval, depth, nodeType, bestMoveAtNode));
+
+        if (bestMoveAtNode != null && nodeType == NodeType.EXACT) {
+            storeKillerMove(bestMoveAtNode, depth);
+        }
+
         return extremEval;
     }
 
     private void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
         List<BoardField> killersAtDepth = killerMoves.get(depth);
 
+        // Hole besten Zug aus TT falls verfügbar
+        String key = board.getZobristHash() + "_" + depth;
+        TranspositionEntry ttEntry = transpositionTable.get(key);
+        BoardField ttBestMove = (ttEntry != null) ? ttEntry.bestMove : null;
+
         moves.sort((a, b) -> {
+            if (ttBestMove != null) {
+                if (a.equals(ttBestMove)) return -1;
+                if (b.equals(ttBestMove)) return 1;
+            }
+
+            // 2. Killer Moves
             if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
@@ -212,8 +250,8 @@ public class BestReplySearchEngine {
             }
 
             if (settings.isMoveSortingEnabled()) {
-                int scoreA = a.getStaticScore() + a.getDynamicScore();
-                int scoreB = b.getStaticScore() + b.getDynamicScore();
+                int scoreA = calculateMoveValue(a);
+                int scoreB = calculateMoveValue(b);
 
                 return isMaximizingPlayer ? Integer.compare(scoreB, scoreA) : Integer.compare(scoreA, scoreB);
             }
@@ -222,19 +260,49 @@ public class BestReplySearchEngine {
         });
     }
 
+    private int calculateMoveValue(BoardField move) {
+        int value = 0;
+
+        // Basis-Score aus gefangenen Steinen
+        value += move.getCapturedStonesCount() * 50;
+
+        // Dynamischer Score
+        value += move.getDynamicScore();
+
+        // Statischer Score (Positionswert)
+        value += move.getStaticScore() * 2;
+
+        // Bonus für zentrale Positionen
+        int centerDistance = Math.abs(move.getRow() - board.getHeight()/2) +
+                Math.abs(move.getColumn() - board.getWidth()/2);
+        value += Math.max(0, 10 - centerDistance);
+
+        // Bonus für sichere Positionen (wenig bedrohende Züge)
+        if (move.getThreateningMovesCount() > 0) {
+            value -= move.getThreateningMovesCount() * 15;
+        }
+
+        return value;
+    }
+
     private void storeKillerMove(BoardField move, int depth) {
+        if (move == null || move.isPass()) return;
+
         List<BoardField> killersAtDepth = killerMoves.computeIfAbsent(depth, k -> new ArrayList<>());
 
-        if (killersAtDepth.contains(move))
-            return;
+        // Entferne den Zug falls bereits vorhanden
+        killersAtDepth.remove(move);
 
+        // Füge an erster Stelle ein
         killersAtDepth.add(0, move);
 
+        // Begrenze die Anzahl
         if (killersAtDepth.size() > MAX_KILLER_MOVES_PER_DEPTH) {
             killersAtDepth.remove(killersAtDepth.size() - 1);
         }
 
-        logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: " + killersAtDepth.size() + ")");
+        logger.fine("Stored killer move at depth " + depth + ": " + move +
+                " (total killers at depth: " + killersAtDepth.size() + ")");
     }
 
     public boolean isGameOverBroken() {
@@ -291,12 +359,14 @@ public class BestReplySearchEngine {
     }
 
     public boolean isGameOver() {
+        int activePlayers = 0;
         for (Player player : board.getPlayers().values()) {
             if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
-                return false;
+                activePlayers++;
+                if (activePlayers > 1) return false; // Mindestens 2 aktive Spieler
             }
         }
-        return true;
+        return activePlayers <= 1;
     }
 
     public TreeStatistics getStatistics() {

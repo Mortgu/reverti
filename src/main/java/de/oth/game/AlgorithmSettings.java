@@ -2,9 +2,9 @@ package de.oth.game;
 
 public class AlgorithmSettings {
 
-    private boolean pruningEnabled = true;
-    private boolean moveSortingEnabled = true;
-    private boolean killerHeuristikEnabled = true;
+    private boolean pruningEnabled;
+    private boolean moveSortingEnabled;
+    private boolean killerHeuristikEnabled;
 
     public AlgorithmSettings(boolean pruningEnabled, boolean moveSortingEnabled, boolean killerHeuristikEnabled) {
         this.pruningEnabled = pruningEnabled;
@@ -12,7 +12,20 @@ public class AlgorithmSettings {
         this.killerHeuristikEnabled = killerHeuristikEnabled;
     }
 
-    public AlgorithmSettings() { }
+    public AlgorithmSettings() {
+        this.pruningEnabled = true;
+        this.moveSortingEnabled = true;
+        this.killerHeuristikEnabled = true;
+    }
+
+    @Override
+    public String toString() {
+        return "AlgorithmSettings{" +
+                "pruningEnabled=" + pruningEnabled +
+                ", moveSortingEnabled=" + moveSortingEnabled +
+                ", killerHeuristikEnabled=" + killerHeuristikEnabled +
+                '}';
+    }
 
     public void setPruningEnabled(boolean value) {
         this.pruningEnabled = value;

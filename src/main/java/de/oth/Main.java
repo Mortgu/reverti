@@ -75,78 +75,51 @@ public class Main {
             }
         }
 
-        /*Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "2\n" +
-                "2\n" +
+        /*String mapString = "2\n" +
+                "0\n" +
                 "0 0\n" +
-                "15 15\n" +
-                "2 2 1 2 2 2 2 2 1 2 2 2 i i 2 \n" +
-                "i 2 1 2 2 2 2 2 1 2 2 2 2 2 i \n" +
-                "i 2 1 2 2 2 2 2 1 1 1 2 2 c i \n" +
-                "i 2 1 2 2 2 2 2 1 2 1 2 2 2 i \n" +
-                "2 2 1 2 2 2 2 2 2 2 1 2 2 2 i \n" +
-                "2 2 1 2 b 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 2 2 1 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "i 2 1 2 2 2 2 1 2 2 2 2 2 2 2 \n" +
-                "i 2 1 2 2 2 1 2 2 2 2 2 2 2 2 \n" +
-                "i 2 1 1 1 1 2 2 2 2 2 2 2 2 2 \n" +
-                "2 2 1 2 1 2 2 2 2 2 i 2 2 i 2\n" +
-                "0 0 0 <-> 0 14 4\n" +
-                "1 0 0 <-> 1 14 4\n" +
-                "2 0 0 <-> 2 14 4\n" +
-                "3 0 0 <-> 3 14 4\n" +
-                "4 0 0 <-> 4 14 4\n" +
-                "5 0 0 <-> 5 14 4\n" +
-                "6 0 0 <-> 6 14 4\n" +
-                "7 0 0 <-> 7 14 4\n" +
-                "8 0 0 <-> 8 14 4\n" +
-                "9 0 0 <-> 9 14 4\n" +
-                "10 0 0 <-> 10 14 4\n" +
-                "11 0 0 <-> 11 14 4\n" +
-                "12 0 0 <-> 12 14 4\n" +
-                "13 0 0 <-> 13 14 4\n" +
-                "14 0 0 <-> 14 14 4\n" +
-                "0 0 6 <-> 14 0 2\n" +
-                "0 1 6 <-> 14 1 2\n" +
-                "0 2 6 <-> 14 2 2\n" +
-                "0 3 6 <-> 14 3 2\n" +
-                "0 4 6 <-> 14 4 2\n" +
-                "0 5 6 <-> 14 5 2\n" +
-                "0 6 6 <-> 14 6 2\n" +
-                "0 7 6 <-> 14 7 2\n" +
-                "0 8 6 <-> 14 8 2\n" +
-                "0 9 6 <-> 14 9 2\n" +
-                "0 10 6 <-> 14 10 2\n" +
-                "0 11 6 <-> 14 11 2\n" +
-                "0 12 6 <-> 14 12 2\n" +
-                "0 13 6 <-> 14 13 2\n" +
-                "0 14 6 <-> 14 14 2";
+                "14 14\n" +
+                "- x b 0 0 0 0 0 0 0 0 b x - \n" +
+                "x - 0 0 0 0 0 0 0 0 0 0 - x \n" +
+                "b 0 - 0 0 0 0 0 0 0 0 - 0 b \n" +
+                "0 0 0 - 0 0 0 0 0 0 - 0 0 0 \n" +
+                "0 0 0 0 1 2 0 0 0 c 0 0 0 0 \n" +
+                "0 0 0 0 0 1 2 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 1 1 1 1 0 0 0 0 \n" +
+                "0 0 0 0 0 0 1 1 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 1 1 1 0 0 0 0 \n" +
+                "0 0 0 0 c 0 0 0 0 1 0 0 0 0 \n" +
+                "0 0 0 - 0 0 0 0 0 1 - 0 0 0 \n" +
+                "b 0 - 0 0 0 0 0 0 0 0 - 0 b \n" +
+                "x - 0 0 0 0 0 0 0 0 0 0 - x \n" +
+                "- x b 0 0 0 0 0 0 0 0 b x -";
 
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(2);
 
-        MoveHandler moveHandler = new MoveHandler(board);
+        CachedMoveHandler moveHandler = new CachedMoveHandler(board);
         ImprovedBoardEvaluator boardEvaluator = new ImprovedBoardEvaluator(board);
         boardEvaluator.initialize();
 
-        IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator, new AlgorithmSettings());
 
-        long timeLimit = 10000;
+        board.print();
+        long startTime = System.currentTimeMillis();
 
-        logger.info("timeLimit for next move " + timeLimit);
+        IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator,
+                new AlgorithmSettings());
+
+        long timeLimit = 200;
+        BoardField bestField = iterativeDeepening.get(timeLimit);
+
+        logger.info("" + (System.currentTimeMillis() - startTime));
+        logger.info("" + bestField);
 
         //HashSet<BoardField> overrideMoves = moveHandler.getMoves(board.getPlayerPlayingAs());
         //System.out.println(overrideMoves);
-
-        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs()));
-        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs()).size());
 
         /*BoardField bestMove = iterativeDeepening.get(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);

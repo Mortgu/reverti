@@ -41,25 +41,25 @@ public class ImprovedBoardEvaluator {
     /**
      * Hauptbewertungsfunktion - passt sich an Spielphase an
      */
-    public int getScore(int playerId) {
+    public int getScore(int playerId, Board board) {
         GamePhase phase = determineGamePhase();
 
         switch (phase) {
             case EARLY:
-                return evaluateEarlyGame(playerId);
+                return evaluateEarlyGame(playerId, board);
             case MID:
-                return evaluateMidGame(playerId);
+                return evaluateMidGame(playerId, board);
             case LATE:
-                return evaluateLateGame(playerId);
+                return evaluateLateGame(playerId, board);
             default:
-                return evaluateStandard(playerId);
+                return evaluateStandard(playerId, board);
         }
     }
 
     /**
      * Frühe Spielphase: Fokus auf Mobilität und Positionierung
      */
-    private int evaluateEarlyGame(int playerId) {
+    private int evaluateEarlyGame(int playerId, Board board) {
         int totalScore = 0;
         Player ourPlayer = board.getPlayer(playerId);
 
@@ -90,7 +90,7 @@ public class ImprovedBoardEvaluator {
     /**
      * Mittlere Spielphase: Ausgeglichene Bewertung
      */
-    private int evaluateMidGame(int playerId) {
+    private int evaluateMidGame(int playerId, Board board) {
         int totalScore = 0;
         Player ourPlayer = board.getPlayer(playerId);
 
@@ -124,7 +124,7 @@ public class ImprovedBoardEvaluator {
     /**
      * Späte Spielphase: Fokus auf Steinanzahl und Stabilität
      */
-    private int evaluateLateGame(int playerId) {
+    private int evaluateLateGame(int playerId, Board board) {
         Player ourPlayer = board.getPlayer(playerId);
 
         if (ourPlayer.isDisqualified()) return -50000;
@@ -321,7 +321,7 @@ public class ImprovedBoardEvaluator {
     /**
      * Standard-Bewertung als Fallback
      */
-    private int evaluateStandard(int playerId) {
+    private int evaluateStandard(int playerId, Board board) {
         int totalScore = 0;
         Player ourPlayer = board.getPlayer(playerId);
 

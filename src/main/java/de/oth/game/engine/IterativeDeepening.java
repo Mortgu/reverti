@@ -4,6 +4,7 @@ import de.oth.board.BoardField;
 import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
+import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 
 import java.util.logging.Logger;
@@ -13,19 +14,19 @@ public class IterativeDeepening {
     private final Logger logger = Logger.getLogger("Bob");
 
     private final AlgorithmSettings settings;
-    private final MoveHandler moveHandler;
+    private final CachedMoveHandler moveHandler;
     private final ImprovedBoardEvaluator evaluator;
 
     private final int MAX_DEPTH = 20;
 
-    public IterativeDeepening(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
 
         this.settings = new AlgorithmSettings();
     }
 
-    public IterativeDeepening(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
         this.settings = settings;
@@ -36,7 +37,8 @@ public class IterativeDeepening {
 
         /*MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
                 .setKillerHeuristikEnabled(true);*/
-        BestReplySearchEngine brs = new BestReplySearchEngine(new MoveHandler(moveHandler), evaluator, settings);
+        BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
+
 
         BoardField bestMove = null;
 

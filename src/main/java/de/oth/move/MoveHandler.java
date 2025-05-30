@@ -139,10 +139,10 @@ public class MoveHandler {
 
                 int count = 1;
 
-                BoardField nextNeighbour = neighbour.getNeighbour(direction);
-                while (nextNeighbour != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(neighbour)) {
+                BoardField nextNeighbour;
+                while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(neighbour)) {
                     // -> Um ALLE validen überschreib positionen zu bekommen
-                    //moves.add(nextNeighbour);
+                    moves.add(nextNeighbour);
 
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
@@ -150,6 +150,7 @@ public class MoveHandler {
 
                         if (dirPair != null)
                             direction = dirPair.getInDir();
+                        //nextNeighbour = neighbour.getNeighbour(direction);
 
                         count++;
                         continue;
@@ -157,7 +158,7 @@ public class MoveHandler {
 
                     count++;
                     neighbour = nextNeighbour;
-                    nextNeighbour = neighbour.getNeighbour(direction);
+                    //nextNeighbour = neighbour.getNeighbour(direction);
                 }
 
                 if (nextNeighbour == null)

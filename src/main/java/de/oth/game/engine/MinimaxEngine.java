@@ -3,6 +3,7 @@ package de.oth.game.engine;
 import de.oth.board.*;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
+import de.oth.game.AlgorithmSettings;
 import de.oth.game.TreeStatistics;
 import de.oth.move.MoveHandler;
 import de.oth.game.TimeLimitExceeded;
@@ -18,13 +19,11 @@ public class MinimaxEngine {
     private final Board board;
     private final ImprovedBoardEvaluator evaluator;
 
-    private boolean pruningEnabled = true;
-    private boolean moveSortingEnabled = true;
-    private boolean killerHeuristikEnabled = true;
-
     private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
     private double buffer = 0;
+
+    private final AlgorithmSettings settings;
 
     private final Player maximizingPlayer;
 
@@ -34,7 +33,7 @@ public class MinimaxEngine {
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, Integer> transpositionTable;
 
-    public MinimaxEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator) {
+    public MinimaxEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.evaluator = evaluator;
@@ -44,21 +43,8 @@ public class MinimaxEngine {
 
         this.killerMoves = new HashMap<>();
         this.transpositionTable = new HashMap<>();
-    }
 
-    public MinimaxEngine setPruningEnabled(boolean pruningEnabled) {
-        this.pruningEnabled = pruningEnabled;
-        return this;
-    }
-
-    public MinimaxEngine setMoveSortingEnabled(boolean moveSortingEnabled) {
-        this.moveSortingEnabled = moveSortingEnabled;
-        return this;
-    }
-
-    public MinimaxEngine setKillerHeuristikEnabled(boolean killerHeuristikEnabled) {
-        this.killerHeuristikEnabled = killerHeuristikEnabled;
-        return this;
+        this.settings = settings;
     }
 
     public MinimaxEngine setDepthLimit(int depthLimit) {
@@ -135,7 +121,7 @@ public class MinimaxEngine {
 
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
-            return evaluator.getScore(maximizingPlayer.getId());
+            return evaluator.getScore(maximizingPlayer.getId(), board);
         }
 
         statistics.recordNode(false);
@@ -149,7 +135,7 @@ public class MinimaxEngine {
             //return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
 
-        if (moveSortingEnabled || killerHeuristikEnabled) {
+        if (settings.isMoveSortingEnabled() || settings.isKillerHeuristikEnabled()) {
             sortMoves(validMoves, depth, isMaximizingPlayer);
         }
 
@@ -170,8 +156,8 @@ public class MinimaxEngine {
                 beta = Math.min(beta, extremEval);
             }
 
-            if (pruningEnabled && beta <= alpha) {
-                if (killerHeuristikEnabled) {
+            if (settings.isPruningEnabled() && beta <= alpha) {
+                if (settings.isKillerHeuristikEnabled()) {
                     storeKillerMove(move, depth);
                 }
                 break;
@@ -186,7 +172,7 @@ public class MinimaxEngine {
         List<BoardField> killersAtDepth = killerMoves.get(depth);
 
         moves.sort((a, b) -> {
-            if (killerHeuristikEnabled && killersAtDepth != null) {
+            if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
 
@@ -198,7 +184,7 @@ public class MinimaxEngine {
                 }
             }
 
-            if (moveSortingEnabled) {
+            if (settings.isMoveSortingEnabled()) {
                 int scoreA = a.getStaticScore() + a.getDynamicScore();
                 int scoreB = b.getStaticScore() + b.getDynamicScore();
 
@@ -288,14 +274,6 @@ public class MinimaxEngine {
 
     public TreeStatistics getStatistics() {
         return statistics;
-    }
-
-    public boolean isMoveSortingEnabled() {
-        return moveSortingEnabled;
-    }
-
-    public boolean isPruningEnabled() {
-        return pruningEnabled;
     }
 
     public int getDepthLimit() {
