@@ -8,6 +8,7 @@ import de.oth.utils.BoardUtilities;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -115,6 +116,8 @@ public class Board {
             String line;
             while ((line = bufferedReader.readLine()) != null) {
                 String[] transition = line.trim().split(" <-> ");
+
+                if (transition.length <= 1) break;
 
                 String[] left = transition[0].trim().split(" ");
                 String[] right = transition[1].trim().split(" ");

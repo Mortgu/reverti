@@ -161,12 +161,11 @@ public class MoveHandler {
                     //nextNeighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (nextNeighbour == null)
-                    continue;
+                if (count <= 1) continue;
 
-                nextNeighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                nextNeighbour.setDynamicScore(20 * count);
-                moves.add(nextNeighbour);
+                neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                neighbour.setDynamicScore(20 * count);
+                moves.add(neighbour);
             }
         }
 
