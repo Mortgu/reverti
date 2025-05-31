@@ -142,7 +142,7 @@ public class MoveHandler {
                 BoardField nextNeighbour;
                 while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(neighbour)) {
                     // -> Um ALLE validen überschreib positionen zu bekommen
-                    moves.add(nextNeighbour);
+                    //moves.add(nextNeighbour);
 
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
@@ -159,6 +159,12 @@ public class MoveHandler {
                     count++;
                     neighbour = nextNeighbour;
                     //nextNeighbour = neighbour.getNeighbour(direction);
+                }
+
+                if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)) {
+                    nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
+                    nextNeighbour.setDynamicScore(20 * count+ 1);
+                    moves.add(nextNeighbour);
                 }
 
                 if (count <= 1) continue;

@@ -10,8 +10,6 @@ public class ChoiceField extends FieldTrigger {
 
     @Override
     public HashMap<Integer, HashSet<BoardField>> execute(Board board, Player executor, int payload) {
-        // logger.info("Choice: " + payload + "; executor=" + executor.getId());
-
         if (executor.getId() == payload) {
             return new HashMap<>();
         }

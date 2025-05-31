@@ -182,24 +182,19 @@ public class BestReplySearchEngine {
                 if (result > extremEval) {
                     extremEval = result;
                     bestMoveAtNode = move;
+                    nodeType = NodeType.EXACT;
                 }
 
                 alpha = Math.max(alpha, extremEval);
 
-                if (extremEval > alpha) {
-                    nodeType = NodeType.EXACT;
-                }
             } else {
                 if (result < extremEval) {
                     extremEval = result;
                     bestMoveAtNode = move;
+                    nodeType = NodeType.EXACT;
                 }
 
                 beta = Math.min(beta, extremEval);
-
-                if (extremEval < beta) {
-                    nodeType = NodeType.EXACT;
-                }
             }
 
             // Alpha-Beta Pruning
@@ -298,8 +293,7 @@ public class BestReplySearchEngine {
             killersAtDepth.remove(killersAtDepth.size() - 1);
         }
 
-        logger.fine("Stored killer move at depth " + depth + ": " + move +
-                " (total killers at depth: " + killersAtDepth.size() + ")");
+        //logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: " + killersAtDepth.size() + ")");
     }
 
     public boolean isGameOverBroken() {
