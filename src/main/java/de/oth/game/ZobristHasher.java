@@ -10,7 +10,7 @@ public class ZobristHasher {
 
     private final long[][][] zobristTable;
     private final int width, height;
-    private final int playerRange = 7;
+    private final int playerRange = 8;
 
     public ZobristHasher(int width, int height) {
         this.width = width;
@@ -44,7 +44,7 @@ public class ZobristHasher {
 
                 if (isFieldOfAPlayer) {
                     int playerId = Character.getNumericValue(c); // 1-8
-                    hash ^= zobristTable[row][column][playerId];
+                    hash ^= zobristTable[row][column][playerId - 1];
                 }
             }
         }

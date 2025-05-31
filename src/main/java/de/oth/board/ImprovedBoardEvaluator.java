@@ -34,12 +34,12 @@ public class ImprovedBoardEvaluator {
 
         evaluateStatic();
 
-        for (int row = 0; row < board.getHeight(); row++) {
+        /*for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
                 System.out.printf("%3d ", board.get(row, column).getStaticScore());
             }
             System.out.println(" ");
-        }
+        }*/
     }
 
     /**
@@ -166,7 +166,7 @@ public class ImprovedBoardEvaluator {
                 }
             }
         }
-        System.out.println("{ possibleMoves=" + possibleMoves + " }");
+        //System.out.println("{ possibleMoves=" + possibleMoves + " }");
 
         return possibleMoves.size();
     }

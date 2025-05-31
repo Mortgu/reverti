@@ -54,8 +54,7 @@ public class IterativeDeepening {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
                     long lastDuration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
                     estimatedTime = (lastDuration * avgBranchingFactor);
-                    logger.info( "{ lastDuration=" + lastDuration + "ms, avgBranching=" + avgBranchingFactor + ", estimatedTime=" +
-                            estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + brs.getBuffer() + "ms }");
+                    logger.info( "{ lastDuration=" + lastDuration + "ms, avgBranching=" + avgBranchingFactor + ", estimatedTime=" + estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + brs.getBuffer() + "ms }");
                 }
 
                 // Aktuell 8% Zeit Puffer

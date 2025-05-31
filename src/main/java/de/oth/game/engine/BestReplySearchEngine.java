@@ -90,7 +90,7 @@ public class BestReplySearchEngine {
 
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
-            logger.info(move + ": score for this situation: " + result);
+            //logger.info(move + ": score for this situation: " + result);
 
             moveHandler.undoMove();
 
@@ -150,9 +150,7 @@ public class BestReplySearchEngine {
 
         if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
-            int evalScore = evaluator.getScore(maximizingPlayer, board);
-            logger.info("score=" + evalScore);
-            return evalScore;
+            return evaluator.getScore(maximizingPlayer, board);
         }
 
         statistics.recordNode(false);
@@ -175,7 +173,7 @@ public class BestReplySearchEngine {
 
             int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
 
-            logger.info(move + ": score=" + result + ", player=" + currentPlayer.getId());
+            //logger.info(move + ": score=" + result + ", player=" + currentPlayer.getId());
 
             moveHandler.undoMove();
 
