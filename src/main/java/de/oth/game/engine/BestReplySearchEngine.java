@@ -91,6 +91,7 @@ public class BestReplySearchEngine {
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
             //logger.info(move + ": score for this situation: " + result);
+            //board.print();
 
             moveHandler.undoMove();
 

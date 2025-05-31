@@ -38,8 +38,8 @@ public class IterativeDeepening {
                 .setKillerHeuristikEnabled(true);*/
         BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
 
-
-        BoardField bestMove = null;
+        BoardField bestMove = moveHandler.getMoves(
+                moveHandler.getBoard().getPlayerPlayingAs()).iterator().next();
 
         double totalBranchingFactor = 0;
         int completedDepths = 0;
@@ -57,11 +57,11 @@ public class IterativeDeepening {
                     logger.info( "{ lastDuration=" + lastDuration + "ms, avgBranching=" + avgBranchingFactor + ", estimatedTime=" + estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + brs.getBuffer() + "ms }");
                 }
 
-                // Aktuell 8% Zeit Puffer
-                double buffer = estimatedTime * 0.08;
+                // Aktuell 15% Zeit Puffer
+                double buffer = estimatedTime * 0.15;
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
-                    logger.info("Stopping at depth " + (depth-1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
+                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
 
