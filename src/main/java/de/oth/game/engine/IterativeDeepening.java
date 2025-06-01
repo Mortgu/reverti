@@ -5,6 +5,7 @@ import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
+import de.oth.move.MoveHandler;
 
 import java.util.logging.Logger;
 
@@ -36,6 +37,9 @@ public class IterativeDeepening {
 
         /*MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
                 .setKillerHeuristikEnabled(true);*/
+        //BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
+
+        MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator, settings);;
         BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
 
         BoardField bestMove = moveHandler.getMoves(
@@ -72,7 +76,7 @@ public class IterativeDeepening {
 
                 long duration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
 
-                logger.info("Depth " + depth + " completed in " + duration + "ms");
+                logger.info("Depth " + depth + " completed in " + duration + "ms. estimation=" + estimatedTime);
 
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded during minimax build. Returning best move so far.");

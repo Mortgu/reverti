@@ -31,6 +31,8 @@ public class Main {
         int port = 7777;
         boolean moveSorting = true;
         boolean alphaBetaEnabled = true;
+        boolean killerHeuristik = true;
+        boolean brsSort = true;
 
         // LOGGER CONFIG START
         Logger logger = Logger.getLogger("Bob");
@@ -66,6 +68,12 @@ public class Main {
                             logger.setLevel(Level.OFF);
                             consoleHandler.setLevel(Level.OFF);
                             break;
+                        case "-brs":
+                            brsSort = false;
+                            break;
+                        case "-kh":
+                            killerHeuristik = false;
+                            break;
                         default:
                             logger.info("Not a valid parameter!");
                             printHelp();
@@ -75,7 +83,7 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled, brsSort, killerHeuristik);
         client.connect(IP, port);
         client.listening();
         //*/
@@ -205,37 +213,6 @@ public class Main {
         System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
         System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
         //*/
-    }
-
-    // Testfunktion erstellen
-    public static void testMoveHandlerPerformance(Board board) {
-        // Standard MoveHandler
-        MoveHandler standardHandler = new MoveHandler(board);
-        // Cached MoveHandler
-        MoveHandler cachedHandler = new CachedMoveHandler(board);
-
-        Player player = board.getPlayerPlayingAs();
-        int iterations = 100; // Anzahl der Wiederholungen für bessere Genauigkeit
-
-        // Standard MoveHandler testen
-        long startTimeStandard = System.nanoTime();
-        for (int i = 0; i < iterations; i++) {
-            HashSet<BoardField> moves = standardHandler.getMoves(player);
-        }
-        long endTimeStandard = System.nanoTime();
-        double standardTime = (endTimeStandard - startTimeStandard) / 1_000_000.0;
-
-        // Cached MoveHandler testen
-        long startTimeCached = System.nanoTime();
-        for (int i = 0; i < iterations; i++) {
-            HashSet<BoardField> moves = cachedHandler.getMoves(player);
-        }
-        long endTimeCached = System.nanoTime();
-        double cachedTime = (endTimeCached - startTimeCached) / 1_000_000.0;
-
-        System.out.println("Standard MoveHandler: " + standardTime + " ms");
-        System.out.println("Cached MoveHandler: " + cachedTime + " ms");
-        System.out.println("Speedup: " + (standardTime / cachedTime) + "x");
     }
 
     public static void printHelp() {

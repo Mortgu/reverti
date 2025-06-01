@@ -182,7 +182,7 @@ public class BoardField {
 
         this.fieldType = FieldType.getFieldType(character);
         this.ownerId = Character.isDigit(character) && Character.getNumericValue(character) > 0 ?
-                Character.getNumericValue(character) : -1;
+                Character.getNumericValue(character) : isFieldType(FieldType.EXPANSION) ? 9 : -1;
     }
 
     public void setInteger(int player) {
