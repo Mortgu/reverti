@@ -59,7 +59,7 @@ public class MoveHandler {
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
-    public HashSet<BoardField> getMoves(Player player) {
+    public List<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (int row = 0; row < board.getHeight(); row++) {
@@ -112,16 +112,16 @@ public class MoveHandler {
             return getOverrideMoves(player);
         }
 
-        return moves;
+        return new ArrayList<>(moves);
     }
 
     /**
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
      * auch nur einen Zug pro Richtung?
      */
-    public HashSet<BoardField> getOverrideMoves(Player player) {
+    public List<BoardField> getOverrideMoves(Player player) {
         if (!player.hasOverrideStones())
-            return new HashSet<>();
+            return new ArrayList<>();
 
         // Gibt alle validen Überschreibstein Züge zurück.
         // Diese sind alle Felder, die ein Spieler besitzt und von einem anderen
@@ -183,7 +183,7 @@ public class MoveHandler {
         // Expansion stones als valide positionen hinzufügen
         moves.addAll(board.getPositionsOf(9));
 
-        return moves;
+        return new ArrayList<>(moves);
     }
 
     /// @deprecated fallback funktion

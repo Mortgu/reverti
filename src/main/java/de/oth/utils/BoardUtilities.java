@@ -3,6 +3,7 @@ package de.oth.utils;
 import de.oth.board.BoardField;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 
 public class BoardUtilities {
@@ -89,7 +90,7 @@ public class BoardUtilities {
         return deltaToDirection(invertDeltaDirection(deltaDirection));
     }
 
-    public static BoardField getRandomStone(HashSet<BoardField> fields) {
+    public static BoardField getRandomStone(List<BoardField> fields) {
         if (fields == null || fields.isEmpty()) return null;
 
         int randomIndex = new Random().nextInt(fields.size());

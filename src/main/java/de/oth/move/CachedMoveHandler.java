@@ -4,11 +4,13 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
 public class CachedMoveHandler extends MoveHandler {
 
-    private HashSet<BoardField> cachedMoves, cachedOverrideMoves;
+    private List<BoardField> cachedMoves, cachedOverrideMoves;
 
     private int cachedMovesPlayerId = -1;
 
@@ -23,25 +25,25 @@ public class CachedMoveHandler extends MoveHandler {
     }
 
     @Override
-    public HashSet<BoardField> getMoves(Player player) {
+    public List<BoardField> getMoves(Player player) {
         if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null) {
-            cachedMoves = super.getMoves(player);
+            cachedMoves = new ArrayList<>(super.getMoves(player));
             cachedMovesPlayerId = player.getId();
             movesCacheDirty = false;
         }
 
-        return new HashSet<>(cachedMoves);
+        return cachedMoves;
     }
 
     @Override
-    public HashSet<BoardField> getOverrideMoves(Player player) {
+    public List<BoardField> getOverrideMoves(Player player) {
         if (overrideMovesCacheDirty || cachedMovesPlayerId != player.getId() || cachedOverrideMoves == null) {
-            cachedOverrideMoves = super.getOverrideMoves(player);
+            cachedOverrideMoves = new ArrayList<>(super.getOverrideMoves(player));
             cachedMovesPlayerId = player.getId();
             overrideMovesCacheDirty = false;
         }
 
-        return new HashSet<>(cachedOverrideMoves);
+        return cachedOverrideMoves;
     }
 
     @Override

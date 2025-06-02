@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.util.HashSet;
+import java.util.List;
 import java.util.logging.Logger;
 
 public class Client {
@@ -262,7 +263,7 @@ public class Client {
     }
 
     private BoardField returnBackupRandomMove(Player player) {
-        HashSet<BoardField> randomValidMoves = moveHandler.getMoves(player);
+        List<BoardField> randomValidMoves = moveHandler.getMoves(player);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {

@@ -71,7 +71,7 @@ public class MinimaxEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        HashSet<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
         if (validMoves.isEmpty()) {
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }

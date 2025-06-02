@@ -120,9 +120,6 @@ public class Board {
                 String[] left = transition[0].trim().split("\\s+");
                 String[] right = transition[1].trim().split("\\s+");
 
-                logger.info(Arrays.toString(left));
-                logger.info(Arrays.toString(right));
-
                 int src_column = parseInt(left[0]), src_row = parseInt(left[1]), src_output = parseInt(left[2]);
                 int dest_column = parseInt(right[0]), dest_row = parseInt(right[1]), dest_output = parseInt(right[2]);
 

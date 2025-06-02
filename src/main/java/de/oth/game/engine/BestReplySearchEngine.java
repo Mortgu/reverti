@@ -72,15 +72,15 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        HashSet<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
         if (validMoves.isEmpty()) {
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
 
         BoardField bestMove = validMoves.iterator().next();
-        List<BoardField> movesList = new ArrayList<>(validMoves);
 
-        sortMoves(movesList, depthLimit, true);
+        logger.info("1");
+        sortMoves(validMoves, depthLimit, true);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
@@ -90,8 +90,6 @@ public class BestReplySearchEngine {
 
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
-            //logger.info(move + ": score for this situation: " + result);
-            //board.print();
 
             moveHandler.undoMove();
 
@@ -120,12 +118,18 @@ public class BestReplySearchEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
+
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
+        logger.info("4");
 
-        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty())) {
-            currentPlayer = board.getNextNotDisqualified(currentPlayer);
+        if (currentPlayer != null && (currentPlayer.isDisqualified())) {
+            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
+            if (nextPlayer != null) {
+                currentPlayer = nextPlayer;
+            }
+            logger.info("" + nextPlayer);
         }
 
         long boardHash = board.getZobristHash();
@@ -157,10 +161,11 @@ public class BestReplySearchEngine {
         statistics.recordNode(false);
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
-        List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
+        List<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
 
         if (validMoves.isEmpty()) {
-            return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
+            logger.info("empty moves");
+            //return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
         }
 
         sortMoves(validMoves, depth, isMaximizingPlayer);
@@ -172,7 +177,9 @@ public class BestReplySearchEngine {
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
 
+            logger.info("5");
             int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
+            logger.info("6");
 
             //logger.info(move + ": score=" + result + ", player=" + currentPlayer.getId());
 
