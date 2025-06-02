@@ -75,11 +75,11 @@ public class Main {
             }
         }
 
-        /*Client client = new Client(moveSorting, alphaBetaEnabled);
+        Client client = new Client(moveSorting, alphaBetaEnabled);
         client.connect(IP, port);
         client.listening();
         //*/
-        String mapString = "8\n" +
+       /* String mapString = "8\n" +
                 "10\n" +
                 "0 2\n" +
                 "20 20\n" +
@@ -136,7 +136,7 @@ public class Main {
         System.out.println(boardEvaluator.getScore(board.getPlayerPlayingAs(), board));
 
 
-       /* board.print();
+        board.print();
         long startTime = System.currentTimeMillis();
 
         IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator,
