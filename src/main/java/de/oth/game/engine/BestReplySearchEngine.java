@@ -79,7 +79,6 @@ public class BestReplySearchEngine {
 
         BoardField bestMove = validMoves.iterator().next();
 
-        logger.info("1");
         sortMoves(validMoves, depthLimit, true);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
@@ -122,14 +121,12 @@ public class BestReplySearchEngine {
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
-        logger.info("4");
 
         if (currentPlayer != null && (currentPlayer.isDisqualified())) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
                 currentPlayer = nextPlayer;
             }
-            logger.info("" + nextPlayer);
         }
 
         long boardHash = board.getZobristHash();
@@ -177,11 +174,7 @@ public class BestReplySearchEngine {
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
 
-            logger.info("5");
             int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
-            logger.info("6");
-
-            //logger.info(move + ": score=" + result + ", player=" + currentPlayer.getId());
 
             moveHandler.undoMove();
 
