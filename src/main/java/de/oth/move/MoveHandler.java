@@ -161,10 +161,14 @@ public class MoveHandler {
                     //nextNeighbour = neighbour.getNeighbour(direction);
                 }
 
-                if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)) {
+                if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
+                    if (nextNeighbour.getRow() == 9 && nextNeighbour.getColumn() == 15) {
+                        System.out.println(" ");
+                    }
                     nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
                     nextNeighbour.setDynamicScore(20 * count+ 1);
                     moves.add(nextNeighbour);
+                    continue;
                 }
 
                 if (count <= 1) continue;
