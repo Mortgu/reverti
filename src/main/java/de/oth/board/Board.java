@@ -74,7 +74,8 @@ public class Board {
             }
 
             for (int row = 0; row < height; row++) {
-                String[] line = bufferedReader.readLine().trim().split(" ");
+                String[] line = bufferedReader.readLine().trim().split("\\s+");
+
                 for (int column = 0; column < width; column++) {
                     char currentCharacter = line[column].charAt(0);
                     BoardField currentField = get(row, column);
@@ -112,12 +113,15 @@ public class Board {
             /* Parse and store transitions */
             String line;
             while ((line = bufferedReader.readLine()) != null) {
-                String[] transition = line.trim().split(" <-> ");
+                String[] transition = line.trim().split("\\s+<->\\s+");
 
-                if (transition.length <= 1) break;
+                if (transition.length <= 1) continue;
 
-                String[] left = transition[0].trim().split(" ");
-                String[] right = transition[1].trim().split(" ");
+                String[] left = transition[0].trim().split("\\s+");
+                String[] right = transition[1].trim().split("\\s+");
+
+                logger.info(Arrays.toString(left));
+                logger.info(Arrays.toString(right));
 
                 int src_column = parseInt(left[0]), src_row = parseInt(left[1]), src_output = parseInt(left[2]);
                 int dest_column = parseInt(right[0]), dest_row = parseInt(right[1]), dest_output = parseInt(right[2]);

@@ -39,7 +39,6 @@ public class IterativeDeepening {
                 .setKillerHeuristikEnabled(true);*/
         //BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
 
-        MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator, settings);;
         BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
 
         BoardField bestMove = moveHandler.getMoves(

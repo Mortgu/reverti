@@ -120,6 +120,12 @@ public class MoveHandler {
      * auch nur einen Zug pro Richtung?
      */
     public HashSet<BoardField> getOverrideMoves(Player player) {
+        if (!player.hasOverrideStones())
+            return new HashSet<>();
+
+        // Gibt alle validen Überschreibstein Züge zurück.
+        // Diese sind alle Felder, die ein Spieler besitzt und von einem anderen
+        // Spieler bedroht werden.
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
@@ -150,7 +156,6 @@ public class MoveHandler {
 
                         if (dirPair != null)
                             direction = dirPair.getInDir();
-                        //nextNeighbour = neighbour.getNeighbour(direction);
 
                         count++;
                         continue;
@@ -158,13 +163,9 @@ public class MoveHandler {
 
                     count++;
                     neighbour = nextNeighbour;
-                    //nextNeighbour = neighbour.getNeighbour(direction);
                 }
 
                 if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
-                    if (nextNeighbour.getRow() == 9 && nextNeighbour.getColumn() == 15) {
-                        System.out.println(" ");
-                    }
                     nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
                     nextNeighbour.setDynamicScore(20 * count+ 1);
                     moves.add(nextNeighbour);
