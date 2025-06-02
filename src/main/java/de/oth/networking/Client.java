@@ -40,13 +40,16 @@ public class Client {
     private IterativeDeepening iterativeDeepening;
     private BombEngine bombEngine;
 
-    private final boolean moveSorting, alphaBetaEnabled;
+    private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
-    public Client(boolean moveSorting, boolean alphaBetaEnabled) {
+    public Client(boolean moveSorting, boolean alphaBetaEnabled, boolean brsSort, boolean killerHeuristik) {
         this.moveSorting = moveSorting;
         this.alphaBetaEnabled = alphaBetaEnabled;
         this.currentPhase = GamePhase.PLAYING;
         this.running = true;
+
+        this.brsSort = brsSort;
+        this.killerHeuristik = killerHeuristik;
     }
 
     public void connect(String IP, int port) {
@@ -147,7 +150,7 @@ public class Client {
         moveHandler = new CachedMoveHandler(board);
 
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, true));
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort));
     }
 
     public void receiveMove(Message message) {
@@ -174,9 +177,11 @@ public class Client {
         logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
 
         BoardField field = board.get(move.getY(), move.getX());
-        if (field.isAFieldOfAPlayer())
-            board.getPlayer(Character.getNumericValue(field.getCharacter()))
-                    .removePosition(field);
+        if (field.isAFieldOfAPlayer()) {
+            int owner = field.getOwnerId();
+            logger.info("owner of this field: " + owner);
+            board.getPlayer(owner).removePosition(field);
+        }
 
         moveHandler.throwBomb(board.getBombStrength(), board.get(move.getY(), move.getX()));
     }

@@ -136,15 +136,12 @@ public class ImprovedBoardEvaluator {
         }
 
         int stoneAdvantage = (ourStones - enemyStones) * STONE_VALUE * 2;
-        System.out.println("{ ourStones=" + ourStones + ", enemyStones=" + enemyStones + ", stonesAdvantage=" + stoneAdvantage + " }");
 
         // Stabilität für sichere Positionen
         int stability = calculateStability(player) * STABILITY_WEIGHT;
-        System.out.println("{ calculateStability()=" + calculateStability(player) + ", stability=" + stability + " }");
 
         // Spezialsteine für entscheidende Züge
         int specialStones = (player.getOverrideStoneCount() * 100 + player.getBombStoneCount() * 150);
-        System.out.println("{ specialStones=" + specialStones + " }");
 
         return stoneAdvantage + stability + specialStones;
     }

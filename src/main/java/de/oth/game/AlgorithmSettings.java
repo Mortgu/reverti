@@ -5,11 +5,13 @@ public class AlgorithmSettings {
     private boolean pruningEnabled;
     private boolean moveSortingEnabled;
     private boolean killerHeuristikEnabled;
+    private boolean brsDisabled;
 
-    public AlgorithmSettings(boolean pruningEnabled, boolean moveSortingEnabled, boolean killerHeuristikEnabled) {
+    public AlgorithmSettings(boolean pruningEnabled, boolean moveSortingEnabled, boolean killerHeuristikEnabled, boolean brsDisabled) {
         this.pruningEnabled = pruningEnabled;
         this.moveSortingEnabled = moveSortingEnabled;
         this.killerHeuristikEnabled = killerHeuristikEnabled;
+        this.brsDisabled = brsDisabled;
     }
 
     public AlgorithmSettings() {
@@ -49,5 +51,13 @@ public class AlgorithmSettings {
 
     public boolean isKillerHeuristikEnabled() {
         return killerHeuristikEnabled;
+    }
+
+    public boolean isBrsDisabled() {
+        return brsDisabled;
+    }
+
+    public void setBrsDisabled(boolean brsDisabled) {
+        this.brsDisabled = brsDisabled;
     }
 }
