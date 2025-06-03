@@ -146,7 +146,8 @@ public class MoveHandler {
                 int count = 1;
 
                 BoardField nextNeighbour;
-                while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(neighbour)) {
+                while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(position)
+                        && !nextNeighbour.equals(neighbour)) {
                     // -> Um ALLE validen überschreib positionen zu bekommen
                     //moves.add(nextNeighbour);
 

@@ -8,6 +8,7 @@ import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.ConsoleHandler;
@@ -91,31 +92,31 @@ public class Main {
                 "8\n" +
                 "1 2\n" +
                 "15 15\n" +
-                "- 4 0 0 0 0 4 b 0 0 0 0 0 0 - \n" +
-                "4 3 4 0 0 4 0 0 0 1 0 2 1 0 0 \n" +
-                "0 4 3 4 4 0 0 0 0 0 1 2 2 2 0 \n" +
-                "0 0 4 3 4 0 0 0 0 2 2 2 2 2 0 \n" +
-                "0 0 4 4 3 4 0 0 0 1 2 1 1 0 0 \n" +
-                "0 0 4 0 4 3 4 - 1 2 2 0 0 0 0 \n" +
-                "0 0 0 0 0 0 3 - 2 0 0 0 0 0 0 \n" +
-                "b 0 0 0 0 - - 3 - - 0 0 0 0 b \n" +
-                "0 1 0 0 0 0 2 - 3 2 0 3 2 0 0 \n" +
-                "0 0 1 0 0 2 0 - 3 3 3 2 0 0 0 \n" +
-                "0 0 1 1 2 0 0 0 0 3 3 3 3 0 0 \n" +
-                "0 0 1 2 2 0 0 0 0 2 3 3 3 0 0 \n" +
-                "0 0 2 1 1 0 0 0 0 0 3 3 3 3 3 \n" +
-                "0 0 1 1 1 1 0 0 0 0 3 0 3 3 0 \n" +
-                "- 0 0 0 2 0 0 b 0 0 0 0 0 0 -\n" +
+                "- 1 0 0 0 0 0 b 0 0 0 0 0 2 - \n" +
+                "0 0 1 0 0 3 0 0 2 0 0 0 2 1 1 \n" +
+                "0 1 1 1 3 3 3 3 3 3 3 3 3 3 3 \n" +
+                "0 0 4 3 4 0 0 0 0 0 2 1 2 2 0 \n" +
+                "0 0 4 4 3 4 0 0 0 2 1 2 2 0 0 \n" +
+                "0 0 4 0 4 3 4 - 0 1 2 0 2 2 0 \n" +
+                "0 0 0 0 0 0 3 - 1 0 2 0 0 0 0 \n" +
+                "b 0 0 0 0 - - 1 - - 0 0 0 0 b \n" +
+                "4 0 0 0 0 0 1 - 4 0 0 0 0 0 0 \n" +
+                "0 4 4 4 0 1 0 - 0 0 0 0 0 0 0 \n" +
+                "0 0 4 4 1 0 0 0 0 3 3 3 3 0 0 \n" +
+                "0 0 4 1 0 0 0 0 0 0 3 3 3 0 0 \n" +
+                "4 4 1 1 1 0 0 0 0 0 3 3 3 3 3 \n" +
+                "4 1 1 1 1 1 0 0 0 0 3 0 3 3 0 \n" +
+                "- 0 0 0 0 0 0 b 0 0 0 0 0 0 -\n" +
                 "13 1 1 <-> 1 13 5\n" +
                 "1 1 7 <-> 13 13 3";
 
         Board board = new Board(mapString);
-        board.setPlayerPlayingAsId(4);
+        board.setPlayerPlayingAsId(2);
 
         CachedMoveHandler moveHandler = new CachedMoveHandler(board);
         ImprovedBoardEvaluator boardEvaluator = new ImprovedBoardEvaluator(board);
 
-        HashSet<BoardField> overrideMoves = moveHandler.getMoves(board.getPlayerPlayingAs());
+        List<BoardField> overrideMoves = moveHandler.getMoves(board.getPlayerPlayingAs());
         System.out.println(overrideMoves);
         System.out.println(overrideMoves.size());
 

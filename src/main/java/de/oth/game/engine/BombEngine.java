@@ -26,8 +26,10 @@ public class BombEngine  {
 
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
-                if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
-                    return bestPosition;
+                if (bestPosition != null) {
+                    if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
+                        return bestPosition;
+                    }
                 }
 
                 BoardField currentField = board.get(row, column);
