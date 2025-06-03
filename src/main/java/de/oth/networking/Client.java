@@ -151,7 +151,7 @@ public class Client {
         moveHandler = new CachedMoveHandler(board);
 
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort));
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
     }
 
     public void receiveMove(Message message) {
