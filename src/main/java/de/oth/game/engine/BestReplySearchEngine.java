@@ -122,7 +122,6 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("Time limit exceeded", depth);
         }
 
-        // Springe disqualifizierte Spieler
         if (currentPlayer != null && currentPlayer.isDisqualified()) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
@@ -130,21 +129,21 @@ public class BestReplySearchEngine {
             }
         }
 
-        // Transposition Table Lookup
         long boardHash = board.getZobristHash();
         String key = boardHash + "_" + depth + "_" + m;
         TranspositionEntry ttEntry = transpositionTable.get(key);
 
+        // Lookup in der Transpositionstabelle -> bereits berechnete Zustände wiederverwenden
         if (ttEntry != null && ttEntry.depth >= depth) {
             switch (ttEntry.type) {
-                case EXACT: return ttEntry.value;
-                case LOWER_BOUND: alpha = Math.max(alpha, ttEntry.value); break;
-                case UPPER_BOUND: beta = Math.min(beta, ttEntry.value); break;
+                case EXACT: return ttEntry.value; // Genauer wert kann zurückgegeben werden
+                case LOWER_BOUND: alpha = Math.max(alpha, ttEntry.value); break; // Wert stellt eine obere grenze dar
+                case UPPER_BOUND: beta = Math.min(beta, ttEntry.value); break; // Wert stellt eine untere grenze dar
             }
             if (alpha >= beta) return ttEntry.value;
         }
 
-        // Blatt-Knoten erreicht
+        // Blatt-Knoten erreicht -> Situation für den maximizer bewerten und zurückgeben
         if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
             return evaluator.getScore(maximizingPlayer, board);
@@ -158,15 +157,15 @@ public class BestReplySearchEngine {
         List<BoardField> availableMoves;
 
         if (isMaximizingPlayer) {
-            // MAX-Spieler: Alle regulären Züge verfügbar
+            // maximizer -> Alle regulären Züge verfügbar
             availableMoves = moveHandler.getMoves(currentPlayer);
         } else {
-            // MIN-Spieler: BRS+ Regel anwenden
+            // alle anderen spieler = minimizers
             if (m < 2) {
-                // Weniger als 2 reguläre Züge zwischen MAX-Zügen -> reguläre Züge erlaubt
+                // Wenn weniger als 2 reguläre Züge zwischen MAX-Zügen -> reguläre Züge erlaubt
                 availableMoves = moveHandler.getMoves(currentPlayer);
             } else {
-                // Bereits 2 reguläre Züge -> nur noch Spezialzüge (φ)
+                // Ansonsten -> nur noch Spezialzüge
                 availableMoves = getSpecialMoves(currentPlayer);
             }
         }
@@ -193,15 +192,19 @@ public class BestReplySearchEngine {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             int newM;
 
+            // Counter m anpassen.
             if (isMaximizingPlayer) {
-                // Nach MAX-Zug: m zurücksetzen
+                // Nach einem maximizer zug -> m zurücksetzen
                 newM = 0;
             } else {
-                // Nach MIN-Zug: m erhöhen falls regulärer Zug
+                // Ansonsten -> m erhöhen falls regulärer Zug, ansonten bleibt m gleich
                 newM = isRegularMove(move) ? m + 1 : m;
             }
 
+            // rekursive weiter gehen -> mit neuem m
             int result = brsPlus(depth - 1, nextPlayer, alpha, beta, newM);
+
+            // Zug rückgängig machen
             moveHandler.undoMove();
 
             // Minimax-Logik mit Alpha-Beta-Pruning
@@ -240,48 +243,46 @@ public class BestReplySearchEngine {
     }
 
     /**
-     * Bestimmt Spezialzüge φ für BRS+
-     * Verschiedene Strategien möglich (siehe Vorlesung):
-     * - MAX-Attacke (Paranoid-Ordnung)
-     * - Gegner-Optimum (bester Zug für aktuellen Spieler)
-     * - Zufallszug
-     * - Pass (aussetzen)
+     * Ermittelt die Spezialzüge für den aktuellen Spieler.
+     * Spezialzüge können entweder ein Pass-Zug oder der für den Maximizer schlechteste reguläre Zug sein.
+     * Falls keine Spezialzüge gefunden werden, wird ein zufälliger regulärer Zug ausgewählt.
+     *
+     * @param currentPlayer Der Spieler, für den die Spezialzüge ermittelt werden.
+     * @return Eine Liste von Spezialzügen für den aktuellen Spieler.
      */
     private List<BoardField> getSpecialMoves(Player currentPlayer) {
         List<BoardField> specialMoves = new ArrayList<>();
 
-        // Strategy 1: Pass-Zug (φ = ∅) - Most common in BRS+
+        // Wenn Pass-Züge aktiviert sind, füge einen Pass-Zug hinzu und gib die Liste zurück.
         if (settings.isPassMovesEnabled()) {
             specialMoves.add(BoardField.getPassField());
             return specialMoves;
         }
 
-        // Strategy 2: MAX-Attack (Paranoid ordering)
-        // Choose the move that would be WORST for the current MIN player
-        // i.e., the move MAX would want MIN to make
         List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer);
         if (!regularMoves.isEmpty()) {
-            // Evaluate each move from MAX player's perspective
             BoardField worstMoveForMin = null;
             int bestScoreForMax = Integer.MIN_VALUE;
 
+            // Iteriere über alle regulären Züge, um den für den Maximizer schlechtesten Zug zu finden.
             for (BoardField move : regularMoves) {
                 moveHandler.move(move, currentPlayer);
                 int scoreForMax = evaluator.getScore(maximizingPlayer, board);
                 moveHandler.undoMove();
 
+                // Aktualisiere den schlechtesten Zug, falls die Bewertung besser ist.
                 if (scoreForMax > bestScoreForMax) {
                     bestScoreForMax = scoreForMax;
                     worstMoveForMin = move;
                 }
             }
 
+            // Füge den schlechtesten Zug für den Maximizer zur Liste der Spezialzüge hinzu.
             if (worstMoveForMin != null) {
                 specialMoves.add(worstMoveForMin);
             }
         }
 
-        // Strategy 3: Fallback to random if no good special move found
         if (specialMoves.isEmpty() && !regularMoves.isEmpty()) {
             Random random = new Random();
             specialMoves.add(regularMoves.get(random.nextInt(regularMoves.size())));
@@ -290,40 +291,39 @@ public class BestReplySearchEngine {
         return specialMoves;
     }
 
-    /**
-     * Prüft ob ein Zug als "regulärer Zug" gilt (nicht φ)
-     */
     private boolean isRegularMove(BoardField move) {
-        return !move.isPass(); // Pass ist Spezialzug, alles andere regulär
+        return !move.isPass();
     }
 
     private void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
         List<BoardField> killersAtDepth = killerMoves.get(depth);
 
-        // Use consistent key format - include current m value if available
         String key = board.getZobristHash() + "_" + depth;
         TranspositionEntry ttEntry = transpositionTable.get(key);
         BoardField ttBestMove = (ttEntry != null) ? ttEntry.bestMove : null;
 
         moves.sort((a, b) -> {
-            // 1. Transposition table best move first
             if (ttBestMove != null) {
                 if (a.equals(ttBestMove)) return -1;
                 if (b.equals(ttBestMove)) return 1;
             }
 
-            // 2. Killer moves second
             if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
+
                 if (aIsKiller && !bIsKiller) return -1;
                 if (!aIsKiller && bIsKiller) return 1;
+
                 if (aIsKiller && bIsKiller) {
                     return Integer.compare(killersAtDepth.indexOf(a), killersAtDepth.indexOf(b));
                 }
             }
 
-            // 3. Move evaluation third
+            // Spezialzüge ans Ende sortieren
+            /*if (a.isPass() && !b.isPass()) return 1;
+            if (!a.isPass() && b.isPass()) return -1;*/
+
             if (settings.isMoveSortingEnabled()) {
                 int scoreA = calculateMoveValue(a);
                 int scoreB = calculateMoveValue(b);

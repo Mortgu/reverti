@@ -115,9 +115,9 @@ public class BoardField {
     }
 
     public static BoardField getPassField() {
-        BoardField dummy = new BoardField(-1, -1);
-        dummy.isPassMove = true;
-        return dummy;
+        BoardField passMove = new BoardField(-1, -1);
+        passMove.isPassMove = true;
+        return passMove;
     }
 
     public boolean isPass() {
