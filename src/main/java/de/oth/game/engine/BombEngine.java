@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class BombEngine  {
+public class BombEngine {
 
     private final Board board;
 
@@ -31,7 +31,6 @@ public class BombEngine  {
                         return bestPosition;
                     }
                 }
-
                 BoardField currentField = board.get(row, column);
 
                 if (currentField == null || currentField.isFieldType(FieldType.WALL))
@@ -59,7 +58,8 @@ public class BombEngine  {
             int playerIdentifier = playerEntry.getKey();
             Player player = playerEntry.getValue();
 
-            if (playerIdentifier == 9) continue;
+            if (playerIdentifier == 9)
+                continue;
 
             int hits = (int) affectedFields.stream().distinct().filter(
                     field -> player.getPositions().contains(field)).count();
