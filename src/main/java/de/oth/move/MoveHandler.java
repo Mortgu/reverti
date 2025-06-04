@@ -421,7 +421,6 @@ public class MoveHandler {
     }
 
     private void bombIt(int strengthRemaining, BoardField field) {
-        // board.getBoard().print();
         if (strengthRemaining <= 0) {
             return;
         }
@@ -431,11 +430,17 @@ public class MoveHandler {
             int direction = directionPair.getOutDir();
             BoardField neighbour = field.getNeighbour(direction);
 
-            if (board.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
-                direction = directionPair.getInDir();
+            char neighbourChar = neighbour.getCharacter();
+            if (Character.isDigit(neighbourChar) && Character.getNumericValue(neighbourChar) > 0) {
+                int owner = Character.getNumericValue(neighbourChar);
+                board.getPlayer(owner).removePosition(neighbour);
             }
 
+            if (neighbourChar == 'x')
+                board.getPlayer(9).removePosition(neighbour);
+
             neighbour.setCharacter('-');
+
 
             bombIt(strengthRemaining - 1, neighbour);
         }

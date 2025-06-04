@@ -21,7 +21,8 @@ public class BombEngine {
     public BoardField get(long timeLimit, double buffer) {
         long startTime = System.currentTimeMillis();
 
-        BoardField bestPosition = null;
+        // TODO: FALL BACK BOMB
+        BoardField bestPosition = board.getPlayer((board.getPlayerPlayingAsId() % board.getPlayerCount()) + 1).getPositions().iterator().next();
         double bestScore = Double.NEGATIVE_INFINITY;
 
         for (int row = 0; row < board.getHeight(); row++) {

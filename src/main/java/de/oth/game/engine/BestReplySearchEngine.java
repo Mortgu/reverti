@@ -68,9 +68,6 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("No valid moves available", depthLimit);
         }
 
-        board.print();
-        logger.info("validMoves: " + validMoves);
-
         BoardField bestMove = validMoves.iterator().next();
         sortMoves(validMoves, depthLimit, true);
 

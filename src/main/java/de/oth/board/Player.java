@@ -114,6 +114,7 @@ public class Player {
     }
 
     public void removePosition(BoardField field) {
+        if (!positions.contains(field)) return;
         this.positions.remove(field);
     }
 
