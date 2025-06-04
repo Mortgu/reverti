@@ -293,7 +293,7 @@ public class MoveHandler {
      * @param player the player identifier
      */
     public void move(BoardField field, Player player) {
-        if (field == null || player == null)
+        if (field == null || player == null || field.isPass())
             return;
 
         MoveSnapshot snapshot = new MoveSnapshot(field);

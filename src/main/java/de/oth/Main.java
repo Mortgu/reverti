@@ -2,6 +2,7 @@ package de.oth;
 
 import de.oth.board.*;
 import de.oth.game.AlgorithmSettings;
+import de.oth.game.engine.BestReplySearchEngine;
 import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
@@ -117,24 +118,15 @@ public class Main {
         ImprovedBoardEvaluator boardEvaluator = new ImprovedBoardEvaluator(board);
 
         List<BoardField> overrideMoves = moveHandler.getMoves(board.getPlayerPlayingAs());
+        overrideMoves.get(4).setPassMove(true);
+
         System.out.println(overrideMoves);
         System.out.println(overrideMoves.size());
-
-        System.out.println(boardEvaluator.getScore(board.getPlayerPlayingAs(), board));
-
-
-        board.print();
-        long startTime = System.currentTimeMillis();
 
         IterativeDeepening iterativeDeepening = new IterativeDeepening(moveHandler, boardEvaluator,
                 new AlgorithmSettings());
 
-        long timeLimit = 200;
-        BoardField bestField = iterativeDeepening.get(timeLimit);
-
-        logger.info("" + (System.currentTimeMillis() - startTime));
-        logger.info("" + bestField);
-
+        iterativeDeepening.get(1000);
 
         /*BoardField bestMove = iterativeDeepening.get(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);

@@ -151,7 +151,8 @@ public class Client {
         moveHandler = new CachedMoveHandler(board);
 
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort,
+                        true));
     }
 
     public void receiveMove(Message message) {
@@ -298,6 +299,11 @@ public class Client {
 
     private void throwBomb(long timeLimit) {
         BoardField bestBombPosition = bombEngine.get(timeLimit, timeLimit * 0.1);
+
+        if (bestBombPosition == null) {
+            logger.warning("bestBombPosition is null!");
+        }
+
         bestBombPosition.setMessageContent(0);
 
         logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);

@@ -5,14 +5,14 @@ public class AlgorithmSettings {
     private boolean pruningEnabled;
     private boolean moveSortingEnabled;
     private boolean killerHeuristikEnabled;
-    private boolean brsDisabled;
+    private boolean brsEnabled;
     private boolean isPassMovesEnabled;
 
-    public AlgorithmSettings(boolean pruningEnabled, boolean moveSortingEnabled, boolean killerHeuristikEnabled, boolean brsDisabled, boolean isPassMovesEnabled) {
+    public AlgorithmSettings(boolean pruningEnabled, boolean moveSortingEnabled, boolean killerHeuristikEnabled, boolean brsEnabled, boolean isPassMovesEnabled) {
         this.pruningEnabled = pruningEnabled;
         this.moveSortingEnabled = moveSortingEnabled;
         this.killerHeuristikEnabled = killerHeuristikEnabled;
-        this.brsDisabled = brsDisabled;
+        this.brsEnabled = brsEnabled;
         this.isPassMovesEnabled = isPassMovesEnabled;
     }
 
@@ -21,6 +21,7 @@ public class AlgorithmSettings {
         this.moveSortingEnabled = true;
         this.killerHeuristikEnabled = true;
         this.isPassMovesEnabled = true;
+        this.brsEnabled = true;
     }
 
     @Override
@@ -29,6 +30,7 @@ public class AlgorithmSettings {
                 "pruningEnabled=" + pruningEnabled +
                 ", moveSortingEnabled=" + moveSortingEnabled +
                 ", killerHeuristikEnabled=" + killerHeuristikEnabled +
+                ", brsDisabled=" + brsEnabled +
                 '}';
     }
 
@@ -56,12 +58,12 @@ public class AlgorithmSettings {
         return killerHeuristikEnabled;
     }
 
-    public boolean isBrsDisabled() {
-        return brsDisabled;
+    public boolean isBrsEnabled() {
+        return brsEnabled;
     }
 
-    public void setBrsDisabled(boolean brsDisabled) {
-        this.brsDisabled = brsDisabled;
+    public void setBrsEnabled(boolean brsEnabled) {
+        this.brsEnabled = brsEnabled;
     }
 
     public boolean isPassMovesEnabled() {
