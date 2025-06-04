@@ -59,7 +59,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ')';
+        return "(" + column + ", " + row + ", " + isPass() + ", " + getStaticScore() + ')';
     }
 
     @Override
@@ -124,8 +124,9 @@ public class BoardField {
         return isPassMove;
     }
 
-    public void setPassMove(boolean passMove) {
+    public BoardField setPassMove(boolean passMove) {
         isPassMove = passMove;
+        return this;
     }
 
    /*public void setNeighbour(int direction, BoardField boardField) {

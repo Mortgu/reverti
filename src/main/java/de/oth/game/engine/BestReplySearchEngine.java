@@ -29,13 +29,15 @@ public class BestReplySearchEngine {
     private final Player maximizingPlayer;
 
     private final TreeStatistics statistics;
+
     Map<Integer, List<BoardField>> killerMoves;
+    List<BoardField> phiMoves;
 
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, TranspositionEntry> transpositionTable;
 
     public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
-            AlgorithmSettings settings) {
+                                 AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.evaluator = evaluator;
@@ -44,6 +46,7 @@ public class BestReplySearchEngine {
         this.statistics = new TreeStatistics();
 
         this.killerMoves = new HashMap<>();
+        this.phiMoves = new ArrayList<>();
         this.transpositionTable = new HashMap<>();
 
         this.settings = settings;
@@ -80,6 +83,7 @@ public class BestReplySearchEngine {
         BoardField bestMove = validMoves.iterator().next();
 
         sortMoves(validMoves, depthLimit, true);
+        logger.info("sorted " + validMoves.size() + " moves: " + validMoves);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
@@ -117,7 +121,6 @@ public class BestReplySearchEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
-
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
@@ -139,10 +142,8 @@ public class BestReplySearchEngine {
                     return ttEntry.value;
                 case LOWER_BOUND:
                     alpha = Math.max(alpha, ttEntry.value);
-                    break;
                 case UPPER_BOUND:
                     beta = Math.min(beta, ttEntry.value);
-                    break;
             }
 
             if (alpha >= beta) {
@@ -158,15 +159,38 @@ public class BestReplySearchEngine {
         statistics.recordNode(false);
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
-        List<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
+
+        List<BoardField> validMoves;
+
+        if (isMaximizingPlayer) {
+            validMoves = moveHandler.getMoves(currentPlayer);
+        } else {
+            if (m < 2) {
+                validMoves = moveHandler.getMoves(currentPlayer);
+
+                if (m == 1) {
+                    BoardField phiMove = validMoves.get(0);
+                    validMoves.add(0, phiMove);
+                    phiMoves.add(0, phiMove);
+                }
+
+            } else {
+                validMoves = moveHandler.getMoves(currentPlayer);
+            }
+        }
 
         if (validMoves.isEmpty()) {
-            logger.info("empty moves");
-            // return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer),
-            // alpha, beta, m);
+            // Keine Züge verfügbar -> zum nächsten Spieler
+            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
+            if (nextPlayer != null) {
+                return buildRecursive(depth, nextPlayer, alpha, beta, m);
+            } else { // Spielende
+                return evaluator.getScore(maximizingPlayer, board);
+            }
         }
 
         sortMoves(validMoves, depth, isMaximizingPlayer);
+        logger.info("sorted " + validMoves.size() + " moves: " + validMoves);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         BoardField bestMoveAtNode = null;
@@ -175,7 +199,23 @@ public class BestReplySearchEngine {
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
 
-            int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
+            Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
+            int newM;
+
+            // Counter m anpassen.
+            if (isMaximizingPlayer) {
+                // Nach einem maximizer zug -> m zurücksetzen
+                newM = 0;
+            } else {
+                // Ansonsten -> m erhöhen falls regulärer Zug, ansonten bleibt m gleich
+                if (phiMoves.contains(move)) {
+                    newM = 1;
+                } else {
+                    newM = m + 1;
+                }
+            }
+
+            int result = buildRecursive(depth - 1, nextPlayer, alpha, beta, newM);
 
             moveHandler.undoMove();
 
@@ -215,7 +255,7 @@ public class BestReplySearchEngine {
         return extremEval;
     }
 
-    private void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
+    public void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
         List<BoardField> killersAtDepth = killerMoves.get(depth);
 
         // Hole besten Zug aus TT falls verfügbar
@@ -231,7 +271,6 @@ public class BestReplySearchEngine {
                     return 1;
             }
 
-            // 2. Killer Moves
             if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
@@ -245,6 +284,9 @@ public class BestReplySearchEngine {
                     return Integer.compare(killersAtDepth.indexOf(a), killersAtDepth.indexOf(b));
                 }
             }
+
+            if (phiMoves.contains(a) && !phiMoves.contains(b)) return -1;
+            if (!phiMoves.contains(a) && phiMoves.contains(b)) return 1;
 
             if (settings.isMoveSortingEnabled()) {
                 int scoreA = calculateMoveValue(a);
@@ -283,7 +325,7 @@ public class BestReplySearchEngine {
     }
 
     private void storeKillerMove(BoardField move, int depth) {
-        if (move == null || move.isPass())
+        if (move == null || phiMoves.contains(move))
             return;
 
         List<BoardField> killersAtDepth = killerMoves.computeIfAbsent(depth, k -> new ArrayList<>());
