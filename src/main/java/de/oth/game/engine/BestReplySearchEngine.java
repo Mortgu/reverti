@@ -40,6 +40,8 @@ public class BestReplySearchEngine {
         this.killerMoves = new HashMap<>();
         this.transpositionTable = new HashMap<>();
         this.settings = settings;
+
+        logger.info(settings.toString());
     }
 
     public BestReplySearchEngine setDepthLimit(int depthLimit) {
@@ -81,10 +83,10 @@ public class BestReplySearchEngine {
             Player nextPlayer = board.getNextNotDisqualified(maximizingPlayer);
             int result;
 
-            if (settings.isBrsDisabled()) {
-                result = buildRecursive(depthLimit - 1, nextPlayer, alpha, beta);
-            } else {
+            if (settings.isBrsEnabled()) {
                 result = brsPlus(depthLimit - 1, nextPlayer, alpha, beta, 0);
+            } else {
+                result = defaultBuild(depthLimit - 1, nextPlayer, alpha, beta);
             }
 
             moveHandler.undoMove();
@@ -248,9 +250,8 @@ public class BestReplySearchEngine {
         return extremeValue;
     }
 
-    private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta) throws TimeLimitExceeded {
+    private int defaultBuild(int depth, Player currentPlayer, int alpha, int beta) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
-
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
@@ -278,7 +279,7 @@ public class BestReplySearchEngine {
             // Keine Züge verfügbar -> zum nächsten Spieler
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
-                return buildRecursive(depth, nextPlayer, alpha, beta);
+                return defaultBuild(depth, nextPlayer, alpha, beta);
             } else { // Spielende
                 return evaluator.getScore(maximizingPlayer, board);
             }
@@ -287,17 +288,19 @@ public class BestReplySearchEngine {
         sortMoves(validMoves, depth, isMaximizingPlayer);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+        BoardField bestMoveAtNode = null;
 
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
 
-            int result = buildRecursive(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta);
+            int result = defaultBuild(depth - 1, board.getNextNotDisqualified(currentPlayer), alpha, beta);
 
             moveHandler.undoMove();
 
             if (isMaximizingPlayer) {
                 if (result > extremEval) {
                     extremEval = result;
+                    bestMoveAtNode = move;
                 }
 
                 alpha = Math.max(alpha, extremEval);
@@ -305,6 +308,7 @@ public class BestReplySearchEngine {
             } else {
                 if (result < extremEval) {
                     extremEval = result;
+                    bestMoveAtNode = move;
                 }
 
                 beta = Math.min(beta, extremEval);
@@ -312,8 +316,16 @@ public class BestReplySearchEngine {
 
             // Alpha-Beta Pruning
             if (settings.isPruningEnabled() && beta <= alpha) {
-                storeKillerMove(move, depth);
+                if (settings.isKillerHeuristikEnabled()) {
+                    storeKillerMove(move, depth);
+                }
                 break;
+            }
+        }
+
+        if (settings.isKillerHeuristikEnabled()) {
+            if (bestMoveAtNode != null) {
+                storeKillerMove(bestMoveAtNode, depth);
             }
         }
 
