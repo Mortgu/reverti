@@ -124,7 +124,11 @@ public class BoardField {
         return isPassMove;
     }
 
-    /*public void setNeighbour(int direction, BoardField boardField) {
+    public void setPassMove(boolean passMove) {
+        isPassMove = passMove;
+    }
+
+   /*public void setNeighbour(int direction, BoardField boardField) {
         // Erstellen Sie ein DirectionPair, um es in der ursprünglichen Map zu speichern.
         // Der inDir-Wert muss hier einen Standardwert (z.B. 0 oder -1) haben,
         // da er in dieser Signatur nicht gegeben ist.
