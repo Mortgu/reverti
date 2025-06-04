@@ -34,7 +34,8 @@ public class BestReplySearchEngine {
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, TranspositionEntry> transpositionTable;
 
-    public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings) {
+    public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
+            AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.evaluator = evaluator;
@@ -59,7 +60,6 @@ public class BestReplySearchEngine {
         statistics.setStartTime(startTime);
         return this;
     }
-
 
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
@@ -162,7 +162,8 @@ public class BestReplySearchEngine {
 
         if (validMoves.isEmpty()) {
             logger.info("empty moves");
-            //return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta, m);
+            // return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer),
+            // alpha, beta, m);
         }
 
         sortMoves(validMoves, depth, isMaximizingPlayer);
@@ -224,8 +225,10 @@ public class BestReplySearchEngine {
 
         moves.sort((a, b) -> {
             if (ttBestMove != null) {
-                if (a.equals(ttBestMove)) return -1;
-                if (b.equals(ttBestMove)) return 1;
+                if (a.equals(ttBestMove))
+                    return -1;
+                if (b.equals(ttBestMove))
+                    return 1;
             }
 
             // 2. Killer Moves
@@ -233,8 +236,10 @@ public class BestReplySearchEngine {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
 
-                if (aIsKiller && !bIsKiller) return -1;
-                if (!aIsKiller && bIsKiller) return 1;
+                if (aIsKiller && !bIsKiller)
+                    return -1;
+                if (!aIsKiller && bIsKiller)
+                    return 1;
 
                 if (aIsKiller && bIsKiller) {
                     return Integer.compare(killersAtDepth.indexOf(a), killersAtDepth.indexOf(b));
@@ -265,8 +270,8 @@ public class BestReplySearchEngine {
         value += move.getStaticScore() * 2;
 
         // Bonus für zentrale Positionen
-        int centerDistance = Math.abs(move.getRow() - board.getHeight()/2) +
-                Math.abs(move.getColumn() - board.getWidth()/2);
+        int centerDistance = Math.abs(move.getRow() - board.getHeight() / 2) +
+                Math.abs(move.getColumn() - board.getWidth() / 2);
         value += Math.max(0, 10 - centerDistance);
 
         // Bonus für sichere Positionen (wenig bedrohende Züge)
@@ -278,7 +283,8 @@ public class BestReplySearchEngine {
     }
 
     private void storeKillerMove(BoardField move, int depth) {
-        if (move == null || move.isPass()) return;
+        if (move == null || move.isPass())
+            return;
 
         List<BoardField> killersAtDepth = killerMoves.computeIfAbsent(depth, k -> new ArrayList<>());
 
@@ -293,7 +299,8 @@ public class BestReplySearchEngine {
             killersAtDepth.remove(killersAtDepth.size() - 1);
         }
 
-        //logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: " + killersAtDepth.size() + ")");
+        // logger.fine("Stored killer move at depth " + depth + ": " + move + " (total
+        // killers at depth: " + killersAtDepth.size() + ")");
     }
 
     public boolean isGameOverBroken() {
@@ -322,13 +329,17 @@ public class BestReplySearchEngine {
                     }
                     boolean hasEnemy = false;
 
+                    Set<BoardField> visited = new HashSet<>();
                     while (neighbour != null) {
+                        if (!visited.add(neighbour))
+                            break; // already visited, prevent infinite loop
+
                         if (neighbour.isEnemyOf(player.getId())) {
-                            hasEnemy = true; // angrenzender ist Gegner
+                            hasEnemy = true;
                         } else if (hasEnemy && neighbour.isFieldState(FieldState.FREE)) {
-                            return false; // valid move gefunden
+                            return false;
                         } else {
-                            break; // kein Zug in die Richtung
+                            break;
                         }
 
                         if (board.hasTransition(neighbour, direction)) {
@@ -354,7 +365,8 @@ public class BestReplySearchEngine {
         for (Player player : board.getPlayers().values()) {
             if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
                 activePlayers++;
-                if (activePlayers > 1) return false; // Mindestens 2 aktive Spieler
+                if (activePlayers > 1)
+                    return false; // Mindestens 2 aktive Spieler
             }
         }
         return activePlayers <= 1;
