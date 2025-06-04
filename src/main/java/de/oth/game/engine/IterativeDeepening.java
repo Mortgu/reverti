@@ -43,6 +43,7 @@ public class IterativeDeepening {
 
         BoardField bestMove = moveHandler.getMoves(
                 moveHandler.getBoard().getPlayerPlayingAs()).iterator().next();
+        logger.info("Best move found: " + bestMove);
 
         double totalBranchingFactor = 0;
         int completedDepths = 0;
@@ -51,7 +52,7 @@ public class IterativeDeepening {
             try {
                 long timeLeft = Math.max(0, timeLimit - (System.currentTimeMillis() - startTime));
 
-                double estimatedTime = 0;
+                double estimatedTime = 200;
 
                 if (completedDepths > 0) {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
@@ -67,6 +68,8 @@ public class IterativeDeepening {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
+
+                logger.info("buffer: " + buffer + ", estimated time " + (estimatedTime + buffer) + ", timeLeft " + timeLeft);
 
                 bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
