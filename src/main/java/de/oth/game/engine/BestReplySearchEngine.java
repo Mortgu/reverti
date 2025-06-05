@@ -83,7 +83,6 @@ public class BestReplySearchEngine {
         BoardField bestMove = validMoves.iterator().next();
 
         sortMoves(validMoves, depthLimit, true);
-        logger.info("sorted " + validMoves.size() + " moves: " + validMoves);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
@@ -190,7 +189,6 @@ public class BestReplySearchEngine {
         }
 
         sortMoves(validMoves, depth, isMaximizingPlayer);
-        logger.info("sorted " + validMoves.size() + " moves: " + validMoves);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         BoardField bestMoveAtNode = null;

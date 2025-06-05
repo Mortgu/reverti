@@ -181,7 +181,6 @@ public class Client {
         BoardField field = board.get(move.getY(), move.getX());
         if (field.isAFieldOfAPlayer()) {
             int owner = field.getOwnerId();
-            logger.info("owner of this field: " + owner);
             board.getPlayer(owner).removePosition(field);
         }
 
@@ -255,9 +254,6 @@ public class Client {
         sendMessage(answer);
 
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
-
-        //logger.info("Board after move " + chosenMove);
-        //board.print();
 
         logger.info("[Client] Move send. " + chosenMove);
 
