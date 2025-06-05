@@ -168,19 +168,16 @@ public class BestReplySearchEngine {
                 validMoves = moveHandler.getMoves(currentPlayer);
 
                 if (m == 1) {
-                    if (validMoves.isEmpty()) {
-                        // Keine Züge verfügbar -> zum nächsten Spieler
+                    if (!validMoves.isEmpty()) {
+                        BoardField phiMove = validMoves.get(0);
+                        validMoves.add(0, phiMove);
+                        phiMoves.add(0, phiMove);
+                    } else {
                         Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-                        if (nextPlayer != null) {
-                            return buildRecursive(depth, nextPlayer, alpha, beta, m);
-                        } else { // Spielende
-                            return evaluator.getScore(maximizingPlayer, board);
-                        }
+                        return (nextPlayer != null)
+                                ? buildRecursive(depth, nextPlayer, alpha, beta, m)
+                                : evaluator.getScore(maximizingPlayer, board);
                     }
-
-                    BoardField phiMove = validMoves.get(0);
-                    validMoves.add(0, phiMove);
-                    phiMoves.add(0, phiMove);
                 }
 
             } else {

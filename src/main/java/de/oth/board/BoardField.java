@@ -59,7 +59,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ", " + isPass() + ", " + getStaticScore() + ')';
+        return "(" + column + ", " + row + ')';
     }
 
     @Override
