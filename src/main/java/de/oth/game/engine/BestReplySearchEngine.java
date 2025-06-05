@@ -168,13 +168,23 @@ public class BestReplySearchEngine {
                 validMoves = moveHandler.getMoves(currentPlayer);
 
                 if (m == 1) {
+                    if (validMoves.isEmpty()) {
+                        // Keine Züge verfügbar -> zum nächsten Spieler
+                        Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
+                        if (nextPlayer != null) {
+                            return buildRecursive(depth, nextPlayer, alpha, beta, m);
+                        } else { // Spielende
+                            return evaluator.getScore(maximizingPlayer, board);
+                        }
+                    }
+
                     BoardField phiMove = validMoves.get(0);
                     validMoves.add(0, phiMove);
                     phiMoves.add(0, phiMove);
                 }
 
             } else {
-                validMoves = moveHandler.getMoves(currentPlayer);
+                validMoves = getSpecialMoves(currentPlayer);
             }
         }
 
@@ -251,6 +261,12 @@ public class BestReplySearchEngine {
         }
 
         return extremEval;
+    }
+
+    private void checkValidMoves(List<BoardField> validMoves) {
+        if (validMoves.isEmpty()) {
+
+        }
     }
 
     public void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
@@ -342,6 +358,56 @@ public class BestReplySearchEngine {
         // logger.fine("Stored killer move at depth " + depth + ": " + move + " (total
         // killers at depth: " + killersAtDepth.size() + ")");
     }
+
+    /**
+     * Ermittelt die Spezialzüge für den aktuellen Spieler.
+     * Spezialzüge können entweder ein Pass-Zug oder der für den Maximizer schlechteste reguläre Zug sein.
+     * Falls keine Spezialzüge gefunden werden, wird ein zufälliger regulärer Zug ausgewählt.
+     *
+     * @param currentPlayer Der Spieler, für den die Spezialzüge ermittelt werden.
+     * @return Eine Liste von Spezialzügen für den aktuellen Spieler.
+     */
+    private List<BoardField> getSpecialMoves(Player currentPlayer) {
+        List<BoardField> specialMoves = new ArrayList<>();
+
+        // Wenn Pass-Züge aktiviert sind, füge einen Pass-Zug hinzu und gib die Liste zurück.
+        if (settings.isPassMovesEnabled()) {
+            specialMoves.add(BoardField.getPassField());
+            return specialMoves;
+        }
+
+        List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer);
+        if (!regularMoves.isEmpty()) {
+            BoardField worstMoveForMin = null;
+            int bestScoreForMax = Integer.MIN_VALUE;
+
+            // Iteriere über alle regulären Züge, um den für den Maximizer schlechtesten Zug zu finden.
+            for (BoardField move : regularMoves) {
+                moveHandler.move(move, currentPlayer);
+                int scoreForMax = evaluator.getScore(maximizingPlayer, board);
+                moveHandler.undoMove();
+
+                // Aktualisiere den schlechtesten Zug, falls die Bewertung besser ist.
+                if (scoreForMax > bestScoreForMax) {
+                    bestScoreForMax = scoreForMax;
+                    worstMoveForMin = move;
+                }
+            }
+
+            // Füge den schlechtesten Zug für den Maximizer zur Liste der Spezialzüge hinzu.
+            if (worstMoveForMin != null) {
+                specialMoves.add(worstMoveForMin);
+            }
+        }
+
+        if (specialMoves.isEmpty() && !regularMoves.isEmpty()) {
+            Random random = new Random();
+            specialMoves.add(regularMoves.get(random.nextInt(regularMoves.size())));
+        }
+
+        return specialMoves;
+    }
+
 
     public boolean isGameOverBroken() {
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
