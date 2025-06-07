@@ -7,6 +7,7 @@ import de.oth.game.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 
+import java.util.List;
 import java.util.logging.Logger;
 
 public class IterativeDeepening {
@@ -38,8 +39,15 @@ public class IterativeDeepening {
         //MinimaxEngine brs = new MinimaxEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
         BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
 
-        BoardField bestMove = moveHandler.getMoves(
-                moveHandler.getBoard().getPlayerPlayingAs()).get(0);
+
+        List<BoardField> validMoves =  moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
+        BoardField bestMove = null;
+
+        if (!validMoves.isEmpty()) {
+             bestMove= validMoves.get(0);
+        } else {
+            throw new Error("[IterativeDeepening] No valid moves found.");
+        }
 
         double totalBranchingFactor = 0;
         int completedDepths = 0;

@@ -7,6 +7,7 @@ import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -18,16 +19,22 @@ public class BombEngine {
         this.board = board;
     }
 
+    private BoardField getFallbackPosition(Player currentPlayer) {
+        for (int i = 1; i <= board.getPlayers().size(); i++) {
+            if (i == currentPlayer.getId()) continue;
+            if (board.getPlayer(i).getPositions().isEmpty()) continue;
+            return board.getPlayer(i).getPositions().iterator().next();
+        }
+        return null;
+    }
+
     public BoardField get(long timeLimit, double buffer) {
         long startTime = System.currentTimeMillis();
 
-        // TODO: FALL BACK BOMB
-        BoardField bestPosition;
-        Player player = board.getPlayer((board.getPlayerPlayingAsId() % board.getPlayerCount()) + 1);
-        if (player.getPositions().isEmpty()) {
-            bestPosition = null; // Oder ein sinnvoller Fallback-Wert
-        } else {
-            bestPosition = player.getPositions().iterator().next();
+        BoardField bestPosition = getFallbackPosition(board.getPlayerPlayingAs());
+
+        if (bestPosition == null) {
+            throw new Error("[IterativeDeepening] No player has any position in its position list. This means something went really bad because this should even be possible.");
         }
 
         double bestScore = Double.NEGATIVE_INFINITY;
