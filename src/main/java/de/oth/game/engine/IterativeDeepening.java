@@ -66,7 +66,7 @@ public class IterativeDeepening {
                 }
 
                 // Aktuell 15% Zeit Puffer
-                double buffer = estimatedTime * 0.15;
+                double buffer = Math.max(100, estimatedTime * 0.15);
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
