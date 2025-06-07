@@ -80,9 +80,10 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
 
-        BoardField bestMove = validMoves.iterator().next();
+        BoardField bestMove = validMoves.get(0);
 
-        sortMoves(validMoves, depthLimit, true);
+        // TODO: Macht fehler
+        //sortMoves(validMoves, depthLimit, true);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
@@ -107,8 +108,8 @@ public class BestReplySearchEngine {
             alpha = Math.max(alpha, result);
 
             if (beta <= alpha) {
-                storeKillerMove(move, depthLimit);
-                break;
+               storeKillerMove(move, depthLimit);
+               break;
             }
         }
 
@@ -124,11 +125,14 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        if (currentPlayer != null && (currentPlayer.isDisqualified())) {
+        /*if (currentPlayer != null && (currentPlayer.isDisqualified())) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
                 currentPlayer = nextPlayer;
             }
+        }*/
+        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty())) {
+            currentPlayer = board.getNextNotDisqualified(currentPlayer);
         }
 
         long boardHash = board.getZobristHash();
@@ -182,6 +186,7 @@ public class BestReplySearchEngine {
 
             } else {
                 validMoves = getSpecialMoves(currentPlayer);
+                //validMoves = moveHandler.getMoves(currentPlayer);
             }
         }
 
@@ -195,7 +200,7 @@ public class BestReplySearchEngine {
             }
         }
 
-        sortMoves(validMoves, depth, isMaximizingPlayer);
+        //sortMoves(validMoves, depth, isMaximizingPlayer);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         BoardField bestMoveAtNode = null;
@@ -210,7 +215,7 @@ public class BestReplySearchEngine {
             // Counter m anpassen.
             if (isMaximizingPlayer) {
                 // Nach einem maximizer zug -> m zurücksetzen
-                newM = 0;
+                newM = 1;
             } else {
                 // Ansonsten -> m erhöhen falls regulärer Zug, ansonten bleibt m gleich
                 if (phiMoves.contains(move)) {
@@ -296,8 +301,8 @@ public class BestReplySearchEngine {
                 }
             }
 
-            if (phiMoves.contains(a) && !phiMoves.contains(b)) return -1;
-            if (!phiMoves.contains(a) && phiMoves.contains(b)) return 1;
+            //if (phiMoves.contains(a) && !phiMoves.contains(b)) return -1;
+            //if (!phiMoves.contains(a) && phiMoves.contains(b)) return 1;
 
             if (settings.isMoveSortingEnabled()) {
                 int scoreA = calculateMoveValue(a);
@@ -369,8 +374,8 @@ public class BestReplySearchEngine {
 
         // Wenn Pass-Züge aktiviert sind, füge einen Pass-Zug hinzu und gib die Liste zurück.
         if (settings.isPassMovesEnabled()) {
-            specialMoves.add(BoardField.getPassField());
-            return specialMoves;
+           // specialMoves.add(BoardField.getPassField());
+            //return specialMoves;
         }
 
         List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer);

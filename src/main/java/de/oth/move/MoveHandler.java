@@ -187,61 +187,6 @@ public class MoveHandler {
         return new ArrayList<>(moves);
     }
 
-    /// @deprecated fallback funktion
-    public HashSet<BoardField> getAllMoves(Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
-
-        for (BoardField position : player.getPositions()) {
-            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                DirectionPair directionPair = entry.getKey();
-                int direction = directionPair.getOutDir();
-                BoardField neighbour = position.getNeighbour(direction);
-
-                if (board.hasTransition(position, directionPair.getOutDir())) {
-                    direction = directionPair.getInDir();
-                }
-
-                int count = 0;
-
-                while (neighbour != null && neighbour.isEnemyOf(player)) {
-                    if (player.hasOverrideStones() && count > 0) {
-                        moves.add(neighbour);
-                    }
-
-                    if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                neighbour.getNeighbour(direction));
-                        neighbour = neighbour.getNeighbour(direction);
-                        if (dirPair != null)
-                            direction = dirPair.getInDir();
-                        count++;
-                        continue;
-                    }
-
-                    count++;
-                    neighbour = neighbour.getNeighbour(direction);
-                }
-
-                if (neighbour != null && count > 0 && player.hasOverrideStones()
-                        && player.getPositions().contains(neighbour)) {
-                    moves.add(neighbour);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                }
-
-                if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
-                    moves.add(neighbour);
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                }
-            }
-        }
-
-        if (player.hasOverrideStones()) {
-            moves.addAll(board.getPositionsOf(9));
-        }
-
-        return moves;
-    }
-
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
 

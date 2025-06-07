@@ -35,14 +35,11 @@ public class IterativeDeepening {
     public BoardField get(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
-        /*MinimaxEngine minimaxEngine = new MinimaxEngine(new MoveHandler(moveHandler), evaluator)
-                .setKillerHeuristikEnabled(true);*/
-        //BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
-
+        //MinimaxEngine brs = new MinimaxEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
         BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
 
         BoardField bestMove = moveHandler.getMoves(
-                moveHandler.getBoard().getPlayerPlayingAs()).iterator().next();
+                moveHandler.getBoard().getPlayerPlayingAs()).get(0);
 
         double totalBranchingFactor = 0;
         int completedDepths = 0;
