@@ -22,7 +22,14 @@ public class BombEngine {
         long startTime = System.currentTimeMillis();
 
         // TODO: FALL BACK BOMB
-        BoardField bestPosition = board.getPlayer((board.getPlayerPlayingAsId() % board.getPlayerCount()) + 1).getPositions().iterator().next();
+        BoardField bestPosition;
+        Player player = board.getPlayer((board.getPlayerPlayingAsId() % board.getPlayerCount()) + 1);
+        if (player.getPositions().isEmpty()) {
+            bestPosition = null; // Oder ein sinnvoller Fallback-Wert
+        } else {
+            bestPosition = player.getPositions().iterator().next();
+        }
+
         double bestScore = Double.NEGATIVE_INFINITY;
 
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {

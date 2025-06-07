@@ -125,14 +125,11 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        /*if (currentPlayer != null && (currentPlayer.isDisqualified())) {
+        if (currentPlayer != null && (currentPlayer.isDisqualified())) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
                 currentPlayer = nextPlayer;
             }
-        }*/
-        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty())) {
-            currentPlayer = board.getNextNotDisqualified(currentPlayer);
         }
 
         long boardHash = board.getZobristHash();
@@ -301,8 +298,11 @@ public class BestReplySearchEngine {
                 }
             }
 
-            //if (phiMoves.contains(a) && !phiMoves.contains(b)) return -1;
-            //if (!phiMoves.contains(a) && phiMoves.contains(b)) return 1;
+            boolean aInPhiMoves = phiMoves != null && phiMoves.contains(a);
+            boolean bInPhiMoves = phiMoves != null && phiMoves.contains(b);
+
+            if (aInPhiMoves && !bInPhiMoves) return -1;
+            if (!aInPhiMoves && bInPhiMoves) return 1;
 
             if (settings.isMoveSortingEnabled()) {
                 int scoreA = calculateMoveValue(a);

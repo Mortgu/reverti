@@ -76,7 +76,7 @@ public class MinimaxEngine {
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
 
-        BoardField bestMove = validMoves.iterator().next();
+        BoardField bestMove = validMoves.get(0);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
