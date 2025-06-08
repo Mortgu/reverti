@@ -362,6 +362,7 @@ public class MoveHandler {
 
     public void throwBomb(int strength, BoardField center) {
         center.setCharacter('-');
+        board.getPlayerPlayingAs().getPositions().remove(center);
         bombIt(strength, center);
     }
 
@@ -385,7 +386,6 @@ public class MoveHandler {
                 board.getPlayer(9).removePosition(neighbour);
 
             neighbour.setCharacter('-');
-
 
             bombIt(strengthRemaining - 1, neighbour);
         }
