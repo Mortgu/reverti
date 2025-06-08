@@ -114,7 +114,7 @@ public class BestReplySearchEngine {
         }
 
         statistics.setEndTime(System.currentTimeMillis());
-        statistics.printStatistics(depthLimit);
+        //statistics.printStatistics(depthLimit);
 
         return bestMove;
     }
