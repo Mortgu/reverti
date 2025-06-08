@@ -58,6 +58,13 @@ public class TreeStatistics {
         logger.info("\n" + stats);
     }
 
+    public void buildStatistics(int depth) {
+        long totalTimeMs = System.currentTimeMillis() - startTime;
+        double timePerStateUs = (totalNodes == 0) ? 0 : totalTimeMs / (double) totalNodes / 1_000.0;
+        branchingFactor = (interiorNodes == 0) ? 0 : (totalNodes - 1.0) / interiorNodes;
+    }
+
+
     @Override
     public String toString() {
         return "TreeStatistics{" +

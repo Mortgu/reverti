@@ -30,8 +30,10 @@ public class BestReplySearchEngine {
 
     private final TreeStatistics statistics;
 
-    Map<Integer, List<BoardField>> killerMoves;
-    List<BoardField> phiMoves;
+    private final Map<Integer, List<BoardField>> killerMoves;
+
+    private Map<Integer, List<BoardField>> phiMovesByDepth;
+    private final List<BoardField> phiMoves;
 
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, TranspositionEntry> transpositionTable;
@@ -47,6 +49,7 @@ public class BestReplySearchEngine {
 
         this.killerMoves = new HashMap<>();
         this.phiMoves = new ArrayList<>();
+        this.phiMovesByDepth = new HashMap<>();
         this.transpositionTable = new HashMap<>();
 
         this.settings = settings;
@@ -70,6 +73,8 @@ public class BestReplySearchEngine {
 
         // Clear killer moves for new search
         killerMoves.clear();
+        phiMoves.clear();
+        phiMovesByDepth.clear();
 
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
@@ -114,7 +119,7 @@ public class BestReplySearchEngine {
         }
 
         statistics.setEndTime(System.currentTimeMillis());
-        //statistics.printStatistics(depthLimit);
+        statistics.buildStatistics(depthLimit);
 
         return bestMove;
     }
@@ -173,6 +178,7 @@ public class BestReplySearchEngine {
                         BoardField phiMove = validMoves.get(0);
                         validMoves.add(0, phiMove);
                         phiMoves.add(0, phiMove);
+                        phiMovesByDepth.computeIfAbsent(depth, k -> new ArrayList<>()).add(phiMove);
                     } else {
                         Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                         return (nextPlayer != null)
@@ -213,9 +219,12 @@ public class BestReplySearchEngine {
             if (isMaximizingPlayer) {
                 // Nach einem maximizer zug -> m zurücksetzen
                 newM = 1;
+
             } else {
+                List<BoardField> currentPhiMoves = phiMovesByDepth.get(depth);
+
                 // Ansonsten -> m erhöhen falls regulärer Zug, ansonten bleibt m gleich
-                if (phiMoves.contains(move)) {
+                if (currentPhiMoves != null && currentPhiMoves.contains(move)) {
                     newM = 1;
                 } else {
                     newM = m + 1;
@@ -269,7 +278,12 @@ public class BestReplySearchEngine {
     }
 
     public void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
+        if (moves == null || moves.isEmpty()) {
+            return;
+        }
+
         List<BoardField> killersAtDepth = killerMoves.get(depth);
+        List<BoardField> currentPhiMoves = phiMovesByDepth.get(depth);
 
         // Hole besten Zug aus TT falls verfügbar
         String key = board.getZobristHash() + "_" + depth;
@@ -277,6 +291,7 @@ public class BestReplySearchEngine {
         BoardField ttBestMove = (ttEntry != null) ? ttEntry.bestMove : null;
 
         moves.sort((a, b) -> {
+            // Priorität 1: TT Best Move
             if (ttBestMove != null) {
                 if (a.equals(ttBestMove))
                     return -1;
@@ -284,6 +299,7 @@ public class BestReplySearchEngine {
                     return 1;
             }
 
+            // Priorität 2: Killer Moves
             if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
@@ -298,12 +314,16 @@ public class BestReplySearchEngine {
                 }
             }
 
-            boolean aInPhiMoves = phiMoves != null && phiMoves.contains(a);
-            boolean bInPhiMoves = phiMoves != null && phiMoves.contains(b);
+            // Priorität 3: Phi Moves
+            if (currentPhiMoves != null) {
+                boolean aInPhiMoves = currentPhiMoves.contains(a);
+                boolean bInPhiMoves = currentPhiMoves.contains(b);
 
-            if (aInPhiMoves && !bInPhiMoves) return -1;
-            if (!aInPhiMoves && bInPhiMoves) return 1;
+                if (aInPhiMoves && !bInPhiMoves) return -1;
+                if (!aInPhiMoves && bInPhiMoves) return 1;
+            }
 
+            // Priorität 4: Move Value
             if (settings.isMoveSortingEnabled()) {
                 int scoreA = calculateMoveValue(a);
                 int scoreB = calculateMoveValue(b);
@@ -344,6 +364,11 @@ public class BestReplySearchEngine {
         if (move == null || phiMoves.contains(move))
             return;
 
+        List<BoardField> currentPhiMoves = phiMovesByDepth.get(depth);
+        if (currentPhiMoves != null && currentPhiMoves.contains(move)) {
+            return;
+        }
+
         List<BoardField> killersAtDepth = killerMoves.computeIfAbsent(depth, k -> new ArrayList<>());
 
         // Entferne den Zug falls bereits vorhanden
@@ -359,6 +384,14 @@ public class BestReplySearchEngine {
 
         // logger.fine("Stored killer move at depth " + depth + ": " + move + " (total
         // killers at depth: " + killersAtDepth.size() + ")");
+    }
+
+    private void cleanupOldEntries(int currentDepth) {
+        // Entferne phiMoves die älter als die aktuelle Suchtiefe sind
+        phiMovesByDepth.entrySet().removeIf(entry -> entry.getKey() > currentDepth);
+
+        // Optional: Auch alte killer moves bereinigen
+        killerMoves.entrySet().removeIf(entry -> entry.getKey() > currentDepth);
     }
 
     /**
