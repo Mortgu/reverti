@@ -90,7 +90,7 @@ public class MoveHandler {
                 }
 
                 if (neighbour != null && neighbour.equals(position)) {
-                    break;
+                    continue;
                 }
 
                 if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
