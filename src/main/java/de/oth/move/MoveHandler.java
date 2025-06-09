@@ -34,7 +34,7 @@ public class MoveHandler {
      */
     public MoveHandler(Board board) {
         this.board = board;
-        this.boardEvaluator = new ImprovedBoardEvaluator(board);
+        this.boardEvaluator = new ImprovedBoardEvaluator(board, this);
     }
 
     /**
@@ -43,7 +43,7 @@ public class MoveHandler {
      * @param moveHandler the 'MoveHandler' instance to copy
      */
     public MoveHandler(MoveHandler moveHandler) {
-        this.boardEvaluator = new ImprovedBoardEvaluator(moveHandler.getBoard());
+        this.boardEvaluator = new ImprovedBoardEvaluator(moveHandler.getBoard(), this);
         this.board = new Board(moveHandler.getBoard());
         this.undoStack = new Stack<>();
         moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
@@ -61,12 +61,6 @@ public class MoveHandler {
      */
     public List<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
-
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int col = 0; col < board.getWidth(); col++) {
-                board.get(row, col).setCapturedStonesCount(0);
-            }
-        }
 
         for (BoardField position : player.getPositions()) {
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
@@ -102,7 +96,6 @@ public class MoveHandler {
                 if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
                     neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                     neighbour.setDynamicScore(20 * count);
-
                     moves.add(neighbour);
                 }
             }
@@ -241,6 +234,8 @@ public class MoveHandler {
         if (field == null || player == null || field.isPass())
             return;
 
+        field.setCapturedStonesCount(0);
+
         MoveSnapshot snapshot = new MoveSnapshot(field);
         // snapshot.setField(field);
 
@@ -283,6 +278,7 @@ public class MoveHandler {
 
         // Eingeschlossene Steine auf dem Brett setzen
         for (BoardField enclosedField : enclosedFields) {
+            enclosedField.setCapturedStonesCount(0);
             // Wenn das Feld einem Spieler gehört hat oder ein Expansions stein ist ->
             // PlayerPositions updaten.
             if (enclosedField.isAFieldOfAPlayer()) {
@@ -362,7 +358,12 @@ public class MoveHandler {
 
     public void throwBomb(int strength, BoardField center) {
         center.setCharacter('-');
-        board.getPlayerPlayingAs().getPositions().remove(center);
+
+        if (center.isAFieldOfAPlayer()) {
+            board.getPlayer(center.getOwnerId()).getPositions()
+                    .remove(center);
+        }
+
         bombIt(strength, center);
     }
 
