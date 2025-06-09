@@ -357,13 +357,12 @@ public class MoveHandler {
     }
 
     public void throwBomb(int strength, BoardField center) {
-        center.setCharacter('-');
-
         if (center.isAFieldOfAPlayer()) {
             board.getPlayer(center.getOwnerId()).getPositions()
                     .remove(center);
         }
 
+        center.setCharacter('-');
         bombIt(strength, center);
     }
 
