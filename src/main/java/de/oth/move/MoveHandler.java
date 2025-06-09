@@ -34,7 +34,7 @@ public class MoveHandler {
      */
     public MoveHandler(Board board) {
         this.board = board;
-        this.boardEvaluator = new ImprovedBoardEvaluator(board, this);
+        this.boardEvaluator = new ImprovedBoardEvaluator(board);
     }
 
     /**
@@ -43,7 +43,7 @@ public class MoveHandler {
      * @param moveHandler the 'MoveHandler' instance to copy
      */
     public MoveHandler(MoveHandler moveHandler) {
-        this.boardEvaluator = new ImprovedBoardEvaluator(moveHandler.getBoard(), this);
+        this.boardEvaluator = new ImprovedBoardEvaluator(moveHandler.getBoard());
         this.board = new Board(moveHandler.getBoard());
         this.undoStack = new Stack<>();
         moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
