@@ -5,7 +5,9 @@ import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.game.community.Community;
 import de.oth.game.community.CommunityAnalyzer;
+import de.oth.game.community.CommunitySnapshot;
 
 import java.util.logging.Logger;
 
@@ -25,6 +27,7 @@ public class MoveHandler {
     private final ImprovedBoardEvaluator boardEvaluator;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
+    private final Stack<CommunitySnapshot> moveStack = new Stack<>();
 
     /**
      * Constructs a 'MoveHandler' with the given '{@link de.oth.board.Board
@@ -339,6 +342,12 @@ public class MoveHandler {
         return enclosed;
     }
 
+    public void move(BoardField move, Player player, CommunityAnalyzer communityAnalyzer) {
+        this.move(move, player);
+        CommunitySnapshot snapshot = communityAnalyzer.move(move, player.getId());
+        moveStack.push(snapshot);
+    }
+
     /**
      * Executes a move for a player on the specified field.
      *
@@ -427,6 +436,14 @@ public class MoveHandler {
         }
 
         undoStack.push(snapshot);
+    }
+
+    public void undoMove(CommunityAnalyzer communityAnalyzer) {
+        this.undoMove();
+
+        CommunitySnapshot snapshot = moveStack.pop();
+
+        communityAnalyzer.undoMove(snapshot);
     }
 
     /**

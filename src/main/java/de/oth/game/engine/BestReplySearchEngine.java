@@ -98,17 +98,20 @@ public class BestReplySearchEngine {
 
         BoardField bestMove = validMoves.get(0);
 
-        // TODO: Macht fehler
-        //sortMoves(validMoves, depthLimit, true);
+        sortMoves(validMoves, depthLimit, true);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
 
         for (BoardField move : validMoves) {
+            CommunityAnalyzer copyAnalyzer = new CommunityAnalyzer(communityAnalyzer);
+
             moveHandler.move(move, maximizingPlayer);
 
+            copyAnalyzer.expandCommunityWithMove(move, maximizingPlayer.getId());
+
             int result = buildRecursive(depthLimit - 1,
-                    board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
+                    board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0, copyAnalyzer);
 
             moveHandler.undoMove();
 
@@ -135,7 +138,7 @@ public class BestReplySearchEngine {
         return bestMove;
     }
 
-    private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
+    private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m, CommunityAnalyzer analyzer) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
@@ -179,10 +182,10 @@ public class BestReplySearchEngine {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            validMoves = communityAnalyzer.enumerateMovesForPlayer(currentPlayer.getId());
+            validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
         } else {
             if (m < 2) {
-                validMoves = communityAnalyzer.enumerateMovesForPlayer(currentPlayer.getId());
+                validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
 
                 if (m == 1) {
                     if (!validMoves.isEmpty()) {
@@ -193,7 +196,7 @@ public class BestReplySearchEngine {
                     } else {
                         Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                         return (nextPlayer != null)
-                                ? buildRecursive(depth, nextPlayer, alpha, beta, m)
+                                ? buildRecursive(depth, nextPlayer, alpha, beta, m, analyzer)
                                 : evaluator.getScore(maximizingPlayer, board);
                     }
                 }
@@ -211,7 +214,7 @@ public class BestReplySearchEngine {
             // Keine Züge verfügbar -> zum nächsten Spieler
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
-                return buildRecursive(depth, nextPlayer, alpha, beta, m);
+                return buildRecursive(depth, nextPlayer, alpha, beta, m, analyzer);
             } else { // Spielende
                 return evaluator.getScore(maximizingPlayer, board);
             }
@@ -224,7 +227,11 @@ public class BestReplySearchEngine {
         NodeType nodeType = NodeType.UPPER_BOUND;
 
         for (BoardField move : validMoves) {
+            CommunityAnalyzer copyAnalyzer = new CommunityAnalyzer(analyzer);
+
             moveHandler.move(move, currentPlayer);
+
+            copyAnalyzer.expandCommunityWithMove(move, currentPlayer.getId());
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             int newM;
@@ -242,7 +249,7 @@ public class BestReplySearchEngine {
                 }
             }
 
-            int result = buildRecursive(depth - 1, nextPlayer, alpha, beta, newM);
+            int result = buildRecursive(depth - 1, nextPlayer, alpha, beta, newM, copyAnalyzer);
 
             moveHandler.undoMove();
 

@@ -39,6 +39,28 @@ public class FastLinkedList {
         size++;
     }
 
+    public boolean remove(BoardField field) {
+        Node prev = null;
+        Node current = first;
+        while (current != null) {
+            if (current.field.equals(field)) {
+                if (prev == null) {
+                    first = current.next;
+                } else {
+                    prev.next = current.next;
+                }
+                if (current == last) {
+                    last = prev;
+                }
+                size--;
+                return true;
+            }
+            prev = current;
+            current = current.next;
+        }
+        return false;
+    }
+
     public Set<BoardField> toSet() {
         Set<BoardField> result = new HashSet<>();
         Node current = first;

@@ -9,7 +9,7 @@ public class Community {
     private final int id;
     private final FastLinkedList fields;
     private boolean[][] reachabilityMap;
-    private final Map<Integer, Integer> playerStones;
+    private Map<Integer, Integer> playerStones;
 
     public Community(int id) {
         this.id = id;
@@ -31,12 +31,20 @@ public class Community {
         fields.addFirst(field);
     }
 
+    public void removeField(BoardField field) {
+        fields.remove(field);
+    }
+
     public void addPlayerStone(int playerId) {
         playerStones.put(playerId, playerStones.getOrDefault(playerId, 0) + 1);
     }
 
     public int getPlayerStones(int playerId) {
         return playerStones.getOrDefault(playerId, 0);
+    }
+
+    public void setPlayerStones(int playerId, int playerStones) {
+        this.playerStones.put(playerId, playerStones);
     }
 
     @Override
