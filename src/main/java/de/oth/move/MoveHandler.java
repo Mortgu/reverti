@@ -23,7 +23,6 @@ public class MoveHandler {
 
     private final Board board;
     private final ImprovedBoardEvaluator boardEvaluator;
-    private CommunityAnalyzer communityAnalyzer;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
 
@@ -37,7 +36,6 @@ public class MoveHandler {
     public MoveHandler(Board board) {
         this.board = board;
         this.boardEvaluator = new ImprovedBoardEvaluator(board);
-        this.communityAnalyzer = new CommunityAnalyzer(board, this);
     }
 
     /**
@@ -51,8 +49,6 @@ public class MoveHandler {
         this.undoStack = new Stack<>();
         moveHandler.undoStack.forEach(snapshot -> this.undoStack.push(
                 new MoveSnapshot(snapshot)));
-
-        this.communityAnalyzer = moveHandler.getCommunityAnalyzer();
     }
 
     /**
@@ -520,13 +516,5 @@ public class MoveHandler {
 
     public ImprovedBoardEvaluator getBoardEvaluator() {
         return boardEvaluator;
-    }
-
-    public CommunityAnalyzer getCommunityAnalyzer() {
-        return communityAnalyzer;
-    }
-
-    public void setCommunityAnalyzer(CommunityAnalyzer communityAnalyzer) {
-        this.communityAnalyzer = communityAnalyzer;
     }
 }

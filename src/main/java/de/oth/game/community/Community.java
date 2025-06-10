@@ -64,4 +64,8 @@ public class Community {
     public int getId() {
         return id;
     }
+
+    public Map<Integer, Integer> getPlayerStones() {
+        return playerStones;
+    }
 }

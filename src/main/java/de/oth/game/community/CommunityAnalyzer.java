@@ -29,6 +29,12 @@ public class CommunityAnalyzer {
         this.currentCommunityId = 1;
 
         initializeCommunities();
+
+        for (Community community : getCommunities().values()) {
+            if (isCommunityReachable(community)) {
+                logger.info("Community " + community.getId() + " ist aktiv");
+            }
+        }
     }
 
     private void initializeCommunities() {
@@ -59,10 +65,10 @@ public class CommunityAnalyzer {
     }
 
     private void buildCommunity(BoardField startField, Community community, boolean[][] visited) {
-        visited[startField.getRow()][startField.getColumn()] = true;
-
         Queue<BoardField> queue = new LinkedList<>();
-        queue.add(startField);
+        queue.offer(startField);
+
+        visited[startField.getRow()][startField.getColumn()] = true;
 
         while (!queue.isEmpty()) {
             BoardField current = queue.poll();
@@ -71,12 +77,26 @@ public class CommunityAnalyzer {
             for (Map.Entry<DirectionPair, BoardField> entry : current.getNeighbours().entrySet()) {
                 BoardField neighbour = entry.getValue();
 
-                if (!visited[neighbour.getRow()][neighbour.getColumn()] && neighbour.getOwnerId() != -1) {
+                if (!visited[neighbour.getRow()][neighbour.getColumn()] && hasStone(neighbour)) {
                     queue.offer(neighbour);
                     visited[neighbour.getRow()][neighbour.getColumn()] = true;
                 }
             }
         }
+    }
+
+    private boolean hasStone(BoardField field) {
+        if (field.isFieldType(FieldType.EXPANSION)) {
+            return true;
+        }
+
+        for (int playerId = 1; playerId <= board.getPlayerCount(); playerId++) {
+            if (board.getPositionsOf(playerId).contains(field)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void calculateReachabilityMap(Community community) {
@@ -297,7 +317,6 @@ public class CommunityAnalyzer {
     private List<BoardField> enumerateMovesInCommunity(Community community, int playerId) {
         List<BoardField> moves = new ArrayList<>();
         Set<BoardField> playerStones = getPlayerStonesInCommunity(community, playerId);
-        logger.info(playerStones + " ");
 
         boolean[][] moveChecked = new boolean[board.getHeight()][board.getWidth()];
 
@@ -402,5 +421,9 @@ public class CommunityAnalyzer {
         }
 
         return false;
+    }
+
+    public Map<Integer, Community> getCommunities() {
+        return communities;
     }
 }

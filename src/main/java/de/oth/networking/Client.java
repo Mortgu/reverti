@@ -42,6 +42,7 @@ public class Client {
 
     private IterativeDeepening iterativeDeepening;
     private BombEngine bombEngine;
+    private CommunityAnalyzer communityAnalyzer;
 
     private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
@@ -151,9 +152,10 @@ public class Client {
         board.setPlayerPlayingAsId(message.getPlayerID());
 
         moveHandler = new CachedMoveHandler(board);
+        communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
 
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true), communityAnalyzer);
     }
 
     public void receiveMove(Message message) {
@@ -173,6 +175,8 @@ public class Client {
 
             field.setMessageContent(move.getSpecialStoneType().getValue());
             moveHandler.move(field, board.getPlayer(move.getPlayerID()));
+
+            communityAnalyzer.expandCommunityWithMove(field, move.getPlayerID());
         }
     }
 
@@ -254,6 +258,8 @@ public class Client {
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
         logger.info("[Client] Move send. " + chosenMove);
+        communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
+
     }
 
     private BoardField returnBackupRandomMove(Player player) {

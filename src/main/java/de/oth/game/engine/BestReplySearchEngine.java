@@ -41,14 +41,17 @@ public class BestReplySearchEngine {
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, TranspositionEntry> transpositionTable;
 
+    private final CommunityAnalyzer communityAnalyzer;
+
     public BestReplySearchEngine(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
-                                 AlgorithmSettings settings) {
+                                 AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.evaluator = evaluator;
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
 
         this.statistics = new TreeStatistics();
+        this.communityAnalyzer = communityAnalyzer;
 
         this.killerMoves = new HashMap<>();
         this.phiMoves = new ArrayList<>();
@@ -83,7 +86,12 @@ public class BestReplySearchEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        List<BoardField> validMoves =  communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId());
+
+        if (validMoves.isEmpty()) {
+            validMoves = moveHandler.getMoves(maximizingPlayer);
+        }
+
         if (validMoves.isEmpty()) {
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
@@ -128,8 +136,6 @@ public class BestReplySearchEngine {
     }
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
-        CommunityAnalyzer analyzer = new CommunityAnalyzer(board, moveHandler);
-
         // Zeitlimit-Überprüfung
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
@@ -173,12 +179,10 @@ public class BestReplySearchEngine {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            //validMoves = moveHandler.getMoves(currentPlayer);
-            validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
+            validMoves = moveHandler.getMoves(currentPlayer);
         } else {
             if (m < 2) {
-                //validMoves = moveHandler.getMoves(currentPlayer);
-                validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
+                validMoves = moveHandler.getMoves(currentPlayer);
 
                 if (m == 1) {
                     if (!validMoves.isEmpty()) {
@@ -196,7 +200,6 @@ public class BestReplySearchEngine {
 
             } else {
                 validMoves = getSpecialMoves(currentPlayer);
-                //validMoves = moveHandler.getMoves(currentPlayer);
             }
         }
 
@@ -224,13 +227,10 @@ public class BestReplySearchEngine {
 
             // Counter m anpassen.
             if (isMaximizingPlayer) {
-                // Nach einem maximizer zug -> m zurücksetzen
                 newM = 1;
-
             } else {
                 List<BoardField> currentPhiMoves = phiMovesByDepth.get(depth);
 
-                // Ansonsten -> m erhöhen falls regulärer Zug, ansonten bleibt m gleich
                 if (currentPhiMoves != null && currentPhiMoves.contains(move)) {
                     newM = 1;
                 } else {
@@ -276,12 +276,6 @@ public class BestReplySearchEngine {
         }
 
         return extremEval;
-    }
-
-    private void checkValidMoves(List<BoardField> validMoves) {
-        if (validMoves.isEmpty()) {
-
-        }
     }
 
     public void sortMoves(List<BoardField> moves, int depth, boolean isMaximizingPlayer) {
@@ -411,12 +405,6 @@ public class BestReplySearchEngine {
      */
     private List<BoardField> getSpecialMoves(Player currentPlayer) {
         List<BoardField> specialMoves = new ArrayList<>();
-
-        // Wenn Pass-Züge aktiviert sind, füge einen Pass-Zug hinzu und gib die Liste zurück.
-        if (settings.isPassMovesEnabled()) {
-           // specialMoves.add(BoardField.getPassField());
-            //return specialMoves;
-        }
 
         List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer);
         if (!regularMoves.isEmpty()) {
