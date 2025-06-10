@@ -179,10 +179,10 @@ public class BestReplySearchEngine {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            validMoves = moveHandler.getMoves(currentPlayer);
+            validMoves = communityAnalyzer.enumerateMovesForPlayer(currentPlayer.getId());
         } else {
             if (m < 2) {
-                validMoves = moveHandler.getMoves(currentPlayer);
+                validMoves = communityAnalyzer.enumerateMovesForPlayer(currentPlayer.getId());
 
                 if (m == 1) {
                     if (!validMoves.isEmpty()) {
@@ -204,6 +204,10 @@ public class BestReplySearchEngine {
         }
 
         if (validMoves.isEmpty()) {
+            validMoves = moveHandler.getMoves(currentPlayer);
+        }
+
+        if (validMoves.isEmpty()) {
             // Keine Züge verfügbar -> zum nächsten Spieler
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
@@ -213,7 +217,7 @@ public class BestReplySearchEngine {
             }
         }
 
-        //sortMoves(validMoves, depth, isMaximizingPlayer);
+        sortMoves(validMoves, depth, isMaximizingPlayer);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         BoardField bestMoveAtNode = null;
