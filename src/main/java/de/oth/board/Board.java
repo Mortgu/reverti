@@ -3,6 +3,8 @@ package de.oth.board;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.game.ZobristHasher;
+import de.oth.game.community.CommunityAnalyzer;
+import de.oth.game.community.CommunityMove;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
@@ -135,7 +137,6 @@ public class Board {
             }
 
             hasher = new ZobristHasher(width, height);
-
         } catch (IOException exception) {
             System.err.println("[BoardHandler] Failed to read mapString and initialize board!");
             System.out.println(exception.getMessage());

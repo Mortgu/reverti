@@ -2,10 +2,7 @@ package de.oth.game.community;
 
 import de.oth.board.BoardField;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class Community {
 
@@ -40,6 +37,16 @@ public class Community {
 
     public int getPlayerStones(int playerId) {
         return playerStones.getOrDefault(playerId, 0);
+    }
+
+    @Override
+    public String toString() {
+        return "Community{" +
+                "id=" + id +
+                ", fields=" + fields +
+                ", reachabilityMap=" + Arrays.toString(reachabilityMap) +
+                ", playerStones=" + playerStones +
+                '}';
     }
 
     public void setReachabilityMap(boolean[][] reachabilityMap) {

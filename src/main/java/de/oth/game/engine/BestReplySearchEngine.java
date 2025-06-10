@@ -7,6 +7,9 @@ import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.game.*;
+import de.oth.game.community.CommunityAnalyzer;
+import de.oth.game.community.CommunityMove;
+import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 
 import java.util.*;
@@ -38,7 +41,7 @@ public class BestReplySearchEngine {
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, TranspositionEntry> transpositionTable;
 
-    public BestReplySearchEngine(MoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
+    public BestReplySearchEngine(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
                                  AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
@@ -125,6 +128,8 @@ public class BestReplySearchEngine {
     }
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
+        CommunityAnalyzer analyzer = new CommunityAnalyzer(board, moveHandler);
+
         // Zeitlimit-Überprüfung
         if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
@@ -168,10 +173,12 @@ public class BestReplySearchEngine {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            validMoves = moveHandler.getMoves(currentPlayer);
+            //validMoves = moveHandler.getMoves(currentPlayer);
+            validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
         } else {
             if (m < 2) {
-                validMoves = moveHandler.getMoves(currentPlayer);
+                //validMoves = moveHandler.getMoves(currentPlayer);
+                validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
 
                 if (m == 1) {
                     if (!validMoves.isEmpty()) {

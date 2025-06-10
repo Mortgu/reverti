@@ -42,7 +42,6 @@ public class Client {
 
     private IterativeDeepening iterativeDeepening;
     private BombEngine bombEngine;
-    private CommunityAnalyzer communityAnalyzer;
 
     private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
@@ -154,10 +153,7 @@ public class Client {
         moveHandler = new CachedMoveHandler(board);
 
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort,
-                        true));
-
-        this.communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
     }
 
     public void receiveMove(Message message) {
@@ -177,8 +173,6 @@ public class Client {
 
             field.setMessageContent(move.getSpecialStoneType().getValue());
             moveHandler.move(field, board.getPlayer(move.getPlayerID()));
-
-            this.communityAnalyzer.expandCommunityWithMove(field, move.getPlayerID());
         }
     }
 
@@ -237,13 +231,6 @@ public class Client {
 
         logger.info(String.format("time limit for move is %d sec., depth limit %d\n", timeLimit, depth));
 
-        List<CommunityMove> list = this.communityAnalyzer.enumerateMovesForPlayer(board.getPlayerPlayingAsId());
-        for (CommunityMove cMove : list) {
-            logger.info(cMove + " ");
-        }
-        //logger.info("Board before minimax");
-        //board.print();
-
         BoardField chosenMove = iterativeDeepening.get(timeLimit);
 
         moveHandler.getUndoStack().clear();
@@ -267,8 +254,6 @@ public class Client {
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
         logger.info("[Client] Move send. " + chosenMove);
-
-        this.communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
     }
 
     private BoardField returnBackupRandomMove(Player player) {

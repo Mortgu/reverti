@@ -16,12 +16,12 @@ public class CommunityAnalyzer {
     private final Logger logger = Logger.getLogger("Bob");
 
     private final Board board;
-    private final CachedMoveHandler moveHandler;
+    private final MoveHandler moveHandler;
     private final Map<Integer, Community> communities;
 
     private int currentCommunityId;
 
-    public CommunityAnalyzer(Board board, CachedMoveHandler moveHandler) {
+    public CommunityAnalyzer(Board board, MoveHandler moveHandler) {
         this.board = board;
         this.moveHandler = moveHandler;
 
@@ -150,6 +150,8 @@ public class CommunityAnalyzer {
         for (int id : communityIds) {
             Community community = communities.get(id);
 
+            if (community == null) continue;
+
             if (community.getFields().size() > maxSize) {
                 maxSize = community.getFields().size();
                 largestCommunity = community;
@@ -158,8 +160,10 @@ public class CommunityAnalyzer {
 
         // Merge alle anderen Communities in die größte
         for (int id : communityIds) {
-            if (id != largestCommunity.getId()) {
+            if (largestCommunity != null && id != largestCommunity.getId()) {
                 Community smallerCommunity = communities.get(id);
+
+                if (smallerCommunity == null) continue;
 
                 // Füge alle Felder hinzu
                 for (BoardField field : smallerCommunity.getFields()) {
@@ -212,8 +216,8 @@ public class CommunityAnalyzer {
         targetCommunity.setReachabilityMap(mergedReachability);
     }
 
-    public List<CommunityMove> enumerateMovesForPlayer(int playerId) {
-        List<CommunityMove> moves = new ArrayList<>();
+    public List<BoardField> enumerateMovesForPlayer(int playerId) {
+        List<BoardField> moves = new ArrayList<>();
 
         for (Community community : communities.values()) {
             if (community.getPlayerStones(playerId) > 0 && isCommunityReachable(community)) {
@@ -223,11 +227,12 @@ public class CommunityAnalyzer {
 
         moves.addAll(enumerateSpecialFieldMoves(playerId));
 
+
         return moves;
     }
 
-    private List<CommunityMove> enumerateSpecialFieldMoves(int playerId) {
-        List<CommunityMove> moves = new ArrayList<>();
+    private List<BoardField> enumerateSpecialFieldMoves(int playerId) {
+        List<BoardField> moves = new ArrayList<>();
         Set<BoardField> playerPositions = board.getPositionsOf(playerId);
 
         for (int row = 0; row < board.getHeight(); row++) {
@@ -237,7 +242,7 @@ public class CommunityAnalyzer {
                 if (isSpecialField(field)) {
                     // Finde Züge zu/auf diesem besonderen Feld
                     for (BoardField playerPos : playerPositions) {
-                        CommunityMove move = findMoveToTarget(playerPos, field, playerId);
+                        BoardField move = findMoveToTarget(playerPos, field, playerId);
 
                         if (move != null) {
                             moves.add(move);
@@ -256,11 +261,11 @@ public class CommunityAnalyzer {
                 field.isFieldType(FieldType.INVERSION);
     }
 
-    private CommunityMove findMoveToTarget(BoardField from, BoardField target, int playerId) {
+    private BoardField findMoveToTarget(BoardField from, BoardField target, int playerId) {
         // Vereinfachte Pfadfindung - könnte mit A* optimiert werden
         for (int direction = 0; direction < 8; direction++) {
             if (canReachTarget(from, target, direction, playerId)) {
-                return new CommunityMove(from, target, direction, calculateDistance(from, target));
+                return target;
             }
         }
         return null;
@@ -289,8 +294,8 @@ public class CommunityAnalyzer {
         return false;
     }
 
-    private List<CommunityMove> enumerateMovesInCommunity(Community community, int playerId) {
-        List<CommunityMove> moves = new ArrayList<>();
+    private List<BoardField> enumerateMovesInCommunity(Community community, int playerId) {
+        List<BoardField> moves = new ArrayList<>();
         Set<BoardField> playerStones = getPlayerStonesInCommunity(community, playerId);
         logger.info(playerStones + " ");
 
@@ -302,8 +307,9 @@ public class CommunityAnalyzer {
 
             for (BoardField move : validMovesFromPosition) {
                 if (!moveChecked[move.getRow()][move.getColumn()]) {
-                    moves.add(new CommunityMove(playerStone, move, calculateDirection(playerStone, move),
-                            calculateDistance(playerStone, move)));
+                    /*moves.add(new CommunityMove(playerStone, move, calculateDirection(playerStone, move),
+                            calculateDistance(playerStone, move)));*/
+                    moves.add(move);
                     moveChecked[move.getRow()][move.getColumn()] = true;
                 }
             }
