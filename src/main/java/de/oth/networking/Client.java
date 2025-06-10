@@ -4,6 +4,8 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.game.AlgorithmSettings;
+import de.oth.game.community.CommunityAnalyzer;
+import de.oth.game.community.CommunityMove;
 import de.oth.game.engine.BombEngine;
 import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
@@ -40,6 +42,7 @@ public class Client {
 
     private IterativeDeepening iterativeDeepening;
     private BombEngine bombEngine;
+    private CommunityAnalyzer communityAnalyzer;
 
     private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
@@ -153,6 +156,8 @@ public class Client {
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
                 new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort,
                         true));
+
+        this.communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
     }
 
     public void receiveMove(Message message) {
@@ -172,6 +177,8 @@ public class Client {
 
             field.setMessageContent(move.getSpecialStoneType().getValue());
             moveHandler.move(field, board.getPlayer(move.getPlayerID()));
+
+            this.communityAnalyzer.expandCommunityWithMove(field, move.getPlayerID());
         }
     }
 
@@ -230,6 +237,10 @@ public class Client {
 
         logger.info(String.format("time limit for move is %d sec., depth limit %d\n", timeLimit, depth));
 
+        List<CommunityMove> list = this.communityAnalyzer.enumerateMovesForPlayer(board.getPlayerPlayingAsId());
+        for (CommunityMove cMove : list) {
+            logger.info(cMove + " ");
+        }
         //logger.info("Board before minimax");
         //board.print();
 
@@ -257,6 +268,7 @@ public class Client {
 
         logger.info("[Client] Move send. " + chosenMove);
 
+        this.communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
     }
 
     private BoardField returnBackupRandomMove(Player player) {

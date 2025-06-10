@@ -24,6 +24,8 @@ public class BoardField {
     // key = {output_dir_1, output_dir_2}
     private final NeighbourMap<BoardField> neighbours;
 
+    private int communityId;
+
     public BoardField(int row, int column, char character) {
         this.row = row;
         this.column = column;
@@ -55,6 +57,8 @@ public class BoardField {
 
         // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen. Keine Deep Copy
         this.neighbours = other.neighbours;
+
+        this.communityId = other.getCommunityId();
     }
 
     @Override
@@ -268,5 +272,13 @@ public class BoardField {
 
     public void setOwnerId(int ownerId) {
         this.ownerId = ownerId;
+    }
+
+    public int getCommunityId() {
+        return communityId;
+    }
+
+    public void setCommunityId(int communityId) {
+        this.communityId = communityId;
     }
 }

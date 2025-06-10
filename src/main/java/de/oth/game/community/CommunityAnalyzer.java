@@ -1,0 +1,400 @@
+package de.oth.game.community;
+
+import de.oth.board.Board;
+import de.oth.board.BoardField;
+import de.oth.board.Player;
+import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.board.types.FieldState;
+import de.oth.board.types.FieldType;
+import de.oth.move.CachedMoveHandler;
+import de.oth.move.MoveHandler;
+
+import java.util.*;
+import java.util.logging.Logger;
+
+public class CommunityAnalyzer {
+    private final Logger logger = Logger.getLogger("Bob");
+
+    private final Board board;
+    private final CachedMoveHandler moveHandler;
+    private final Map<Integer, Community> communities;
+
+    private int currentCommunityId;
+
+    public CommunityAnalyzer(Board board, CachedMoveHandler moveHandler) {
+        this.board = board;
+        this.moveHandler = moveHandler;
+
+        this.communities = new HashMap<>();
+        this.currentCommunityId = 1;
+
+        initializeCommunities();
+    }
+
+    private void initializeCommunities() {
+        boolean[][] visitedFields = new boolean[board.getHeight()][board.getWidth()];
+
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                BoardField field = board.get(row, column);
+
+                if (!visitedFields[row][column]) {
+                    Community community = new Community(currentCommunityId++);
+                    buildCommunity(field, community, visitedFields);
+
+                    if (!community.getFields().isEmpty()) {
+                        communities.put(community.getId(), community);
+                        calculateReachabilityMap(community);
+                    }
+                }
+            }
+        }
+
+        /* Set CommunityId to BoardFields */
+        for (Community community : communities.values()) {
+            for (BoardField field : community.getFields()) {
+                field.setCommunityId(community.getId());
+            }
+        }
+    }
+
+    private void buildCommunity(BoardField startField, Community community, boolean[][] visited) {
+        visited[startField.getRow()][startField.getColumn()] = true;
+
+        Queue<BoardField> queue = new LinkedList<>();
+        queue.add(startField);
+
+        while (!queue.isEmpty()) {
+            BoardField current = queue.poll();
+            community.addField(current);
+
+            for (Map.Entry<DirectionPair, BoardField> entry : current.getNeighbours().entrySet()) {
+                BoardField neighbour = entry.getValue();
+
+                if (!visited[neighbour.getRow()][neighbour.getColumn()] && neighbour.getOwnerId() != -1) {
+                    queue.offer(neighbour);
+                    visited[neighbour.getRow()][neighbour.getColumn()] = true;
+                }
+            }
+        }
+    }
+
+    private void calculateReachabilityMap(Community community) {
+        boolean[][] reachable = new boolean[board.getHeight()][board.getWidth()];
+        Queue<BoardField> queue = new LinkedList<>();
+
+        for (BoardField field : community.getFields()) {
+            queue.offer(field);
+            reachable[field.getRow()][field.getColumn()] = true;
+        }
+
+        /* bfs */
+        while (!queue.isEmpty()) {
+            BoardField current = queue.poll();
+
+            for (Map.Entry<DirectionPair, BoardField> entry : current.getNeighbours().entrySet()) {
+                BoardField neighbour = entry.getValue();
+
+                if (!reachable[neighbour.getRow()][neighbour.getColumn()] && !neighbour.isFieldType(FieldType.WALL)) {
+                    reachable[neighbour.getRow()][neighbour.getColumn()] = true;
+                    queue.offer(neighbour);
+                }
+            }
+        }
+
+        community.setReachabilityMap(reachable);
+    }
+
+    public void expandCommunityWithMove(BoardField field, int playerId) {
+        Set<Integer> neighborCommunities = getNeighbouringCommunities(field);
+
+        if (neighborCommunities.isEmpty()) {
+            Community newCommunity = new Community(currentCommunityId++);
+
+            newCommunity.addField(field);
+            newCommunity.addPlayerStone(playerId);
+
+            communities.put(newCommunity.getId(), newCommunity);
+            calculateReachabilityMap(newCommunity);
+
+            field.setCommunityId(newCommunity.getId());
+        } else if (neighborCommunities.size() == 1) {
+            int communityId = neighborCommunities.iterator().next();
+            Community community = communities.get(communityId);
+            community.addField(field);
+            community.addPlayerStone(playerId);
+            field.setCommunityId(communityId);
+        } else {
+            mergeCommunities(neighborCommunities, field, playerId);
+        }
+    }
+
+    private Set<Integer> getNeighbouringCommunities(BoardField field) {
+        Set<Integer> communities = new HashSet<>();
+
+        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+            BoardField neighbour = entry.getValue();
+
+            if (neighbour.getCommunityId() > 0) {
+                communities.add(neighbour.getCommunityId());
+            }
+        }
+
+        return communities;
+    }
+
+    private void mergeCommunities(Set<Integer> communityIds, BoardField newField, int playerId) {
+        Community largestCommunity = null;
+        int maxSize = 0;
+
+        for (int id : communityIds) {
+            Community community = communities.get(id);
+
+            if (community.getFields().size() > maxSize) {
+                maxSize = community.getFields().size();
+                largestCommunity = community;
+            }
+        }
+
+        // Merge alle anderen Communities in die größte
+        for (int id : communityIds) {
+            if (id != largestCommunity.getId()) {
+                Community smallerCommunity = communities.get(id);
+
+                // Füge alle Felder hinzu
+                for (BoardField field : smallerCommunity.getFields()) {
+                    largestCommunity.addField(field);
+                    field.setCommunityId(largestCommunity.getId());
+                }
+
+                // Merge Spielersteine
+                for (int playerIdx = 1; playerIdx <= board.getPlayerCount(); playerIdx++) {
+                    int stones = smallerCommunity.getPlayerStones(playerIdx);
+                    for (int i = 0; i < stones; i++) {
+                        largestCommunity.addPlayerStone(playerIdx);
+                    }
+                }
+
+                // Entferne kleine Community
+                communities.remove(id);
+            }
+        }
+
+        // Füge neues Feld hinzu
+        if (largestCommunity != null) {
+            largestCommunity.addField(newField);
+            largestCommunity.addPlayerStone(playerId);
+            newField.setCommunityId(largestCommunity.getId());
+        }
+
+        // Merge Reachability Maps
+        mergeReachabilityMaps(largestCommunity, communityIds);
+    }
+
+    private void mergeReachabilityMaps(Community targetCommunity, Set<Integer> sourceCommunityIds) {
+        boolean[][] mergedReachability = new boolean[board.getHeight()][board.getWidth()];
+
+        for (int id : sourceCommunityIds) {
+            Community community = communities.get(id);
+            if (community != null && community.getReachabilityMap() != null) {
+                boolean[][] reachMap = community.getReachabilityMap();
+
+                for (int row = 0; row < board.getHeight(); row++) {
+                    for (int col = 0; col < board.getWidth(); col++) {
+                        if (reachMap[row][col]) {
+                            mergedReachability[row][col] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        targetCommunity.setReachabilityMap(mergedReachability);
+    }
+
+    public List<CommunityMove> enumerateMovesForPlayer(int playerId) {
+        List<CommunityMove> moves = new ArrayList<>();
+
+        for (Community community : communities.values()) {
+            if (community.getPlayerStones(playerId) > 0 && isCommunityReachable(community)) {
+                moves.addAll(enumerateMovesInCommunity(community, playerId));
+            }
+        }
+
+        moves.addAll(enumerateSpecialFieldMoves(playerId));
+
+        return moves;
+    }
+
+    private List<CommunityMove> enumerateSpecialFieldMoves(int playerId) {
+        List<CommunityMove> moves = new ArrayList<>();
+        Set<BoardField> playerPositions = board.getPositionsOf(playerId);
+
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int col = 0; col < board.getWidth(); col++) {
+                BoardField field = board.get(row, col);
+
+                if (isSpecialField(field)) {
+                    // Finde Züge zu/auf diesem besonderen Feld
+                    for (BoardField playerPos : playerPositions) {
+                        CommunityMove move = findMoveToTarget(playerPos, field, playerId);
+
+                        if (move != null) {
+                            moves.add(move);
+                        }
+                    }
+                }
+            }
+        }
+
+        return moves;
+    }
+
+    private boolean isSpecialField(BoardField field) {
+        return field.isFieldType(FieldType.BONUS) ||
+                field.isFieldType(FieldType.CHOICE) ||
+                field.isFieldType(FieldType.INVERSION);
+    }
+
+    private CommunityMove findMoveToTarget(BoardField from, BoardField target, int playerId) {
+        // Vereinfachte Pfadfindung - könnte mit A* optimiert werden
+        for (int direction = 0; direction < 8; direction++) {
+            if (canReachTarget(from, target, direction, playerId)) {
+                return new CommunityMove(from, target, direction, calculateDistance(from, target));
+            }
+        }
+        return null;
+    }
+
+
+    private boolean canReachTarget(BoardField from, BoardField target, int direction, int playerId) {
+        BoardField current = from;
+
+        while (current != null) {
+            current = current.getNeighbour(direction);
+
+            if (current == null || current.isFieldType(FieldType.WALL)) {
+                return false;
+            }
+
+            if (current.equals(target)) {
+                return true;
+            }
+
+            if (current.getOwnerId() != -1) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private List<CommunityMove> enumerateMovesInCommunity(Community community, int playerId) {
+        List<CommunityMove> moves = new ArrayList<>();
+        Set<BoardField> playerStones = getPlayerStonesInCommunity(community, playerId);
+        logger.info(playerStones + " ");
+
+        boolean[][] moveChecked = new boolean[board.getHeight()][board.getWidth()];
+
+        for (BoardField playerStone : playerStones) {
+            List<BoardField> validMovesFromPosition = moveHandler.getMovesFromPosition(playerStone,
+                    board.getPlayer(playerId));
+
+            for (BoardField move : validMovesFromPosition) {
+                if (!moveChecked[move.getRow()][move.getColumn()]) {
+                    moves.add(new CommunityMove(playerStone, move, calculateDirection(playerStone, move),
+                            calculateDistance(playerStone, move)));
+                    moveChecked[move.getRow()][move.getColumn()] = true;
+                }
+            }
+        }
+        return moves;
+    }
+
+    private int calculateDistance(BoardField from, BoardField to) {
+        return Math.abs(from.getRow() - to.getRow()) + Math.abs(from.getColumn() - to.getColumn());
+    }
+
+    private int calculateDirection(BoardField from, BoardField to) {
+        int dRow = from.getRow() - to.getRow();
+        int dCol = from.getColumn() - to.getColumn();
+
+        if (dCol == 0 && dRow >= 1) return 0; // oben
+        if (dCol <= -1 && dRow >= 1) return 1; // oben rechts
+        if (dCol <= -1 && dRow == 0) return 2; // rechts
+        if (dCol <= -1 && dRow <= -1) return 3; // unten rechts
+        if (dCol == 0 && dRow <= -1) return 4; // unten
+        if (dCol >= 1 && dRow <= -1) return 5; // unten links
+        if (dCol >= 1 && dRow == 0) return 6; // links
+        if (dCol >= 1 && dRow >= 1) return 7; // oben links
+
+        return -1; // keine gültige Richtung
+    }
+
+    private boolean isValidMoveTarget(BoardField field, int playerId) {
+        if (field.isFieldType(FieldType.WALL) || field.isFieldState(FieldState.FREE) || field.getOwnerId() == playerId) {
+            return false;
+        }
+
+        /*for (int otherPlayerId = 1; otherPlayerId <= board.getPlayerCount(); otherPlayerId++) {
+            if (otherPlayerId != playerId && board.getPositionsOf(otherPlayerId).contains(field)) {
+                Player player = board.getPlayer(playerId);
+                return player.getOverrideStoneCount() > 0;
+            }
+        }*/
+
+        //return true;
+        return moveHandler.getMoves(board.getPlayer(playerId)).contains(field);
+    }
+
+    private Set<BoardField> getPlayerStonesInCommunity(Community community, int playerId) {
+        Set<BoardField> playerStones = new HashSet<>();
+        Set<BoardField> allPlayerStones = board.getPositionsOf(playerId);
+
+        for (BoardField field : community.getFields()) {
+            if (allPlayerStones.contains(field)) {
+                playerStones.add(field);
+            }
+        }
+
+        return playerStones;
+    }
+
+    public boolean isCommunityReachable(Community community) {
+        int playersWithStones = 0;
+        boolean hasExpansionStones = community.getPlayerStones(9) > 0;
+
+        for (int playerId = 1; playerId <= board.getPlayerCount(); playerId++) {
+            if (community.getPlayerStones(playerId) > 0) {
+                playersWithStones++;
+            }
+        }
+
+        if (playersWithStones >= 2) {
+            return true;
+        }
+
+        if (playersWithStones == 1 && hasExpansionStones) {
+            return hasMovesInCommunity(community);
+        }
+
+        return false;
+    }
+
+    private boolean hasMovesInCommunity(Community community) {
+        boolean[][] reachMap = community.getReachabilityMap();
+
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int col = 0; col < board.getWidth(); col++) {
+                if (reachMap[row][col]) {
+                    BoardField field = board.get(row, col);
+                    if (field.getOwnerId() == -1 && !field.isFieldType(FieldType.WALL)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+}

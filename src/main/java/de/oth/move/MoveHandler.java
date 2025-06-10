@@ -30,7 +30,7 @@ public class MoveHandler {
      * Board}'.
      *
      * @param board the '{@link de.oth.board.Board Board}'
-     *                     instance managing the game board
+     *              instance managing the game board
      */
     public MoveHandler(Board board) {
         this.board = board;
@@ -161,7 +161,7 @@ public class MoveHandler {
 
                 if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
                     nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
-                    nextNeighbour.setDynamicScore(20 * count+ 1);
+                    nextNeighbour.setDynamicScore(20 * count + 1);
                     moves.add(nextNeighbour);
                     continue;
                 }
@@ -179,6 +179,120 @@ public class MoveHandler {
 
         return new ArrayList<>(moves);
     }
+
+    public List<BoardField> getMovesFromPosition(BoardField position, Player player) {
+        HashSet<BoardField> moves = new HashSet<>();
+
+        for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+            DirectionPair directionPair = entry.getKey();
+            int direction = directionPair.getOutDir();
+            BoardField neighbour = entry.getValue();
+
+            if (board.hasTransition(position, direction)) {
+                direction = directionPair.getInDir();
+            }
+
+            int count = 0;
+            while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
+                BoardField nextNeighbour = neighbour.getNeighbour(direction);
+
+                if (board.hasTransition(neighbour, direction)) {
+                    DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
+                    neighbour = nextNeighbour;
+                    if (dirPair != null)
+                        direction = dirPair.getInDir();
+                    count++;
+                    continue;
+                }
+
+                count++;
+                neighbour = nextNeighbour;
+            }
+
+            if (neighbour != null && neighbour.equals(position)) {
+                continue;
+            }
+
+            if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
+                neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+                neighbour.setDynamicScore(20 * count);
+                moves.add(neighbour);
+            }
+        }
+
+        if (moves.isEmpty() && player.hasOverrideStones()) {
+            return getOverrideMovesFromPosition(position, player);
+        }
+
+        return new ArrayList<>(moves);
+    }
+
+    public List<BoardField> getOverrideMovesFromPosition(BoardField position, Player player) {
+        if (!player.hasOverrideStones())
+            return new ArrayList<>();
+
+        // Gibt alle validen Überschreibstein Züge zurück.
+        // Diese sind alle Felder, die ein Spieler besitzt und von einem anderen
+        // Spieler bedroht werden.
+        HashSet<BoardField> moves = new HashSet<>();
+
+        for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+            DirectionPair directionPair = entry.getKey();
+            BoardField neighbour = entry.getValue();
+
+            if (neighbour.isFieldType(FieldType.WALL) ||
+                    neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
+                continue;
+
+            int direction = directionPair.getOutDir();
+
+            if (board.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
+                direction = directionPair.getInDir();
+            }
+
+            int count = 1;
+
+            BoardField nextNeighbour;
+            while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(position)
+                    && !nextNeighbour.equals(neighbour)) {
+                // -> Um ALLE validen überschreib positionen zu bekommen
+                //moves.add(nextNeighbour);
+
+                if (board.hasTransition(neighbour, direction)) {
+                    DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
+                    neighbour = nextNeighbour;
+
+                    if (dirPair != null)
+                        direction = dirPair.getInDir();
+
+                    count++;
+                    continue;
+                }
+
+                count++;
+                neighbour = nextNeighbour;
+            }
+
+            if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
+                nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
+                nextNeighbour.setDynamicScore(20 * count + 1);
+                moves.add(nextNeighbour);
+                continue;
+            }
+
+            if (count <= 1) continue;
+
+            neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
+            neighbour.setDynamicScore(20 * count);
+            moves.add(neighbour);
+        }
+
+        // Expansion stones als valide positionen hinzufügen
+        //moves.addAll(board.getPositionsOf(9));
+
+        return new ArrayList<>(moves);
+    }
+
 
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
