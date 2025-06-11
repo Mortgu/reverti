@@ -63,7 +63,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ')';
+        return "(" + column + ", " + row + ", " + communityId + ')';
     }
 
     @Override
