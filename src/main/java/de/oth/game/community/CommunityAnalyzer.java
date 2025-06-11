@@ -6,13 +6,12 @@ import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
-
 import java.util.*;
 import java.util.logging.Logger;
 
 public class CommunityAnalyzer {
+
     private final Logger logger = Logger.getLogger("Bob");
 
     private final Board board;
@@ -30,12 +29,40 @@ public class CommunityAnalyzer {
 
         initializeCommunities();
 
-        for (Community community : getCommunities().values()) {
-            if (isCommunityReachable(community)) {
-                logger.info("Community " + community.getId() + " ist aktiv");
+        search();
+
+        for (Player player : board.getPlayers().values()) {
+            logger.info(player + " ");
+        }
+    }
+
+    public void search() {
+        Player player = board.getPlayerPlayingAs();
+        player.setDisqualified(false);
+
+        for (BoardField position : player.getPositions()) {
+            searchRecursive(position);
+        }
+
+        for (BoardField position : board.getPlayer(9).getPositions()) {
+            searchRecursive(position);
+        }
+    }
+
+    private void searchRecursive(BoardField start) {
+        start.setVisited(true);
+
+        if (start.isEnemyOf(board.getPlayerPlayingAs())) {
+            board.getPlayer(start.getOwnerId()).setDisqualified(false);
+        }
+
+        for (Map.Entry<DirectionPair, BoardField> entry : start.getNeighbours().entrySet()) {
+            if (!entry.getValue().isFieldType(FieldType.WALL) && !entry.getValue().isVisited()) {
+                searchRecursive(entry.getValue());
             }
         }
     }
+
 
     public CommunityAnalyzer(CommunityAnalyzer other) {
         this.moveHandler = new MoveHandler(other.getMoveHandler());
@@ -43,8 +70,6 @@ public class CommunityAnalyzer {
 
         this.communities = new HashMap<>(other.getCommunities());
         this.currentCommunityId = other.getCurrentCommunityId();
-
-
     }
 
     private void initializeCommunities() {
@@ -54,7 +79,7 @@ public class CommunityAnalyzer {
             for (int column = 0; column < board.getWidth(); column++) {
                 BoardField field = board.get(row, column);
 
-                if (!visitedFields[row][column]) {
+                if (!visitedFields[row][column] && field.getOwnerId() != -1) {
                     Community community = new Community(currentCommunityId++);
                     buildCommunity(field, community, visitedFields);
 
@@ -87,26 +112,12 @@ public class CommunityAnalyzer {
             for (Map.Entry<DirectionPair, BoardField> entry : current.getNeighbours().entrySet()) {
                 BoardField neighbour = entry.getValue();
 
-                if (!visited[neighbour.getRow()][neighbour.getColumn()] && hasStone(neighbour)) {
+                if (!visited[neighbour.getRow()][neighbour.getColumn()] && neighbour.getOwnerId() != -1) {
                     queue.offer(neighbour);
                     visited[neighbour.getRow()][neighbour.getColumn()] = true;
                 }
             }
         }
-    }
-
-    private boolean hasStone(BoardField field) {
-        if (field.isFieldType(FieldType.EXPANSION)) {
-            return true;
-        }
-
-        for (int playerId = 1; playerId <= board.getPlayerCount(); playerId++) {
-            if (board.getPositionsOf(playerId).contains(field)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void calculateReachabilityMap(Community community) {
@@ -118,7 +129,6 @@ public class CommunityAnalyzer {
             reachable[field.getRow()][field.getColumn()] = true;
         }
 
-        /* bfs */
         while (!queue.isEmpty()) {
             BoardField current = queue.poll();
 
@@ -447,22 +457,6 @@ public class CommunityAnalyzer {
         if (dCol >= 1 && dRow >= 1) return 7; // oben links
 
         return -1; // keine gültige Richtung
-    }
-
-    private boolean isValidMoveTarget(BoardField field, int playerId) {
-        if (field.isFieldType(FieldType.WALL) || field.isFieldState(FieldState.FREE) || field.getOwnerId() == playerId) {
-            return false;
-        }
-
-        /*for (int otherPlayerId = 1; otherPlayerId <= board.getPlayerCount(); otherPlayerId++) {
-            if (otherPlayerId != playerId && board.getPositionsOf(otherPlayerId).contains(field)) {
-                Player player = board.getPlayer(playerId);
-                return player.getOverrideStoneCount() > 0;
-            }
-        }*/
-
-        //return true;
-        return moveHandler.getMoves(board.getPlayer(playerId)).contains(field);
     }
 
     private Set<BoardField> getPlayerStonesInCommunity(Community community, int playerId) {

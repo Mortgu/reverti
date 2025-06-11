@@ -20,10 +20,12 @@ public class BombEngine {
     }
 
     private BoardField getFallbackPosition(Player currentPlayer) {
-        for (int i = 1; i <= board.getPlayers().size(); i++) {
+        for (int i = 1; i <= board.getPlayerCount(); i++) {
             if (i == currentPlayer.getId()) continue;
-            if (board.getPlayer(i).getPositions().isEmpty()) continue;
-            return board.getPlayer(i).getPositions().iterator().next();
+            Player playerI = board.getPlayer(i);
+            if (playerI == null) continue;
+            if (playerI.getPositions().isEmpty()) continue;
+            return playerI.getPositions().iterator().next();
         }
         return null;
     }

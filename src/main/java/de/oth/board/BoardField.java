@@ -25,6 +25,7 @@ public class BoardField {
     private final NeighbourMap<BoardField> neighbours;
 
     private int communityId;
+    private boolean visited;
 
     public BoardField(int row, int column, char character) {
         this.row = row;
@@ -34,6 +35,7 @@ public class BoardField {
         setCharacter(character);
 
         this.neighbours = new NeighbourMap<>();
+        this.visited = false;
     }
 
     public BoardField(BoardField other) {
@@ -59,6 +61,7 @@ public class BoardField {
         this.neighbours = other.neighbours;
 
         this.communityId = other.getCommunityId();
+        this.visited = other.isVisited();
     }
 
     @Override
@@ -280,5 +283,13 @@ public class BoardField {
 
     public void setCommunityId(int communityId) {
         this.communityId = communityId;
+    }
+
+    public boolean isVisited() {
+        return visited;
+    }
+
+    public void setVisited(boolean visited) {
+        this.visited = visited;
     }
 }
