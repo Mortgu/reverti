@@ -30,10 +30,6 @@ public class CommunityAnalyzer {
         initializeCommunities();
 
         search();
-
-        for (Player player : board.getPlayers().values()) {
-            logger.info(player + " ");
-        }
     }
 
     public void search() {

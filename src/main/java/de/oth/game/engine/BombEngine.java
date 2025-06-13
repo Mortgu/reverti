@@ -10,10 +10,12 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 public class BombEngine {
 
     private final Board board;
+    private final Logger logger = Logger.getLogger("Bob");
 
     public BombEngine(Board board) {
         this.board = board;
@@ -36,8 +38,15 @@ public class BombEngine {
         BoardField bestPosition = getFallbackPosition(board.getPlayerPlayingAs());
 
         if (bestPosition == null) {
+            logger.info("[IterativeDeepening] No player has any position in its position list. This means something went really bad because this should even be possible.");
+
+            bestPosition = board.getPlayerPlayingAs().getPositions().iterator().next();
+        }
+
+        if (bestPosition == null) {
             throw new Error("[IterativeDeepening] No player has any position in its position list. This means something went really bad because this should even be possible.");
         }
+
 
         double bestScore = Double.NEGATIVE_INFINITY;
 
