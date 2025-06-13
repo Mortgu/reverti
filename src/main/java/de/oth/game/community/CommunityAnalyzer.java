@@ -228,25 +228,36 @@ public class CommunityAnalyzer {
         }
     }
 
+    private void createCommunity(BoardField field, int playerId) {
+        Community newCommunity = new Community(currentCommunityId++);
+
+        newCommunity.addField(field);
+        newCommunity.addPlayerStone(playerId);
+
+        communities.put(newCommunity.getId(), newCommunity);
+        calculateReachabilityMap(newCommunity);
+
+        field.setCommunityId(newCommunity.getId());
+    }
+
     public void expandCommunityWithMove(BoardField field, int playerId) {
         Set<Integer> neighborCommunities = getNeighbouringCommunities(field);
 
         if (neighborCommunities.isEmpty()) {
-            Community newCommunity = new Community(currentCommunityId++);
-
-            newCommunity.addField(field);
-            newCommunity.addPlayerStone(playerId);
-
-            communities.put(newCommunity.getId(), newCommunity);
-            calculateReachabilityMap(newCommunity);
-
-            field.setCommunityId(newCommunity.getId());
+            createCommunity(field, playerId);
         } else if (neighborCommunities.size() == 1) {
             int communityId = neighborCommunities.iterator().next();
             Community community = communities.get(communityId);
-            community.addField(field);
-            community.addPlayerStone(playerId);
-            field.setCommunityId(communityId);
+
+            if (community != null) {
+                community.addField(field);
+                community.addPlayerStone(playerId);
+                field.setCommunityId(communityId);
+            } else {
+                logger.warning("Community with id " + communityId + " was not found in neighborCommunities! communities contains " + neighborCommunities.size());
+                createCommunity(field, playerId);
+            }
+
         } else {
             mergeCommunities(neighborCommunities, field, playerId);
         }
@@ -256,10 +267,10 @@ public class CommunityAnalyzer {
         Set<Integer> communities = new HashSet<>();
 
         for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
-            BoardField neighbour = entry.getValue();
+            int communityId = entry.getValue().getCommunityId();
 
-            if (neighbour.getCommunityId() > 0) {
-                communities.add(neighbour.getCommunityId());
+            if (communityId > 0) {
+                communities.add(communityId);
             }
         }
 
