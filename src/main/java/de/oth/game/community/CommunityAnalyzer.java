@@ -117,6 +117,8 @@ public class CommunityAnalyzer {
     }
 
     private void calculateReachabilityMap(Community community) {
+        if (community == null) return;
+
         boolean[][] reachable = new boolean[board.getHeight()][board.getWidth()];
         Queue<BoardField> queue = new LinkedList<>();
 
@@ -329,10 +331,10 @@ public class CommunityAnalyzer {
             largestCommunity.addField(newField);
             largestCommunity.addPlayerStone(playerId);
             newField.setCommunityId(largestCommunity.getId());
-        }
 
-        // Merge Reachability Maps
-        mergeReachabilityMaps(largestCommunity, communityIds);
+            // Merge Reachability Maps
+            mergeReachabilityMaps(largestCommunity, communityIds);
+        }
     }
 
     private void mergeReachabilityMaps(Community targetCommunity, Set<Integer> sourceCommunityIds) {

@@ -4,6 +4,7 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 
 import java.util.ArrayList;
@@ -41,6 +42,15 @@ public class BombEngine {
             logger.info("[IterativeDeepening] No player has any position in its position list. This means something went really bad because this should even be possible.");
 
             bestPosition = board.getPlayerPlayingAs().getPositions().iterator().next();
+
+            if (bestPosition == null) {
+                for (int row = 0; row < board.getHeight(); row++) {
+                    for (int column = 0; column < board.getWidth(); column++) {
+                        if (board.get(row, column).isFieldState(FieldState.FREE))
+                            bestPosition = board.get(row, column);
+                    }
+                }
+            }
         }
 
         if (bestPosition == null) {
