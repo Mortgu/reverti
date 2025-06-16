@@ -1,0 +1,217 @@
+package de.oth.board;
+
+import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.board.types.FieldState;
+import de.oth.board.types.FieldType;
+import de.oth.move.MoveHandler;
+import de.oth.utils.BoardUtilities;
+
+import java.util.Map;
+
+import static de.oth.utils.BoardUtilities.directionToDelta;
+
+public class Evaluator {
+
+    private static final int STONE_VALUE = 100;
+    private static final int MOBILITY_WEIGHT = 15;
+    private static final int STABILITY_WEIGHT = 25;
+    private static final int CORNER_VALUE = 100;
+    private static final int EDGE_VALUE = 30;
+    private static final int SPECIAL_STONE_BONUS = 200;
+
+    public static int getScore(int playerId, MoveHandler moveHandler) {
+        Board board = moveHandler.getBoard();
+        Player player = board.getPlayer(playerId);
+
+        if (player.getPositions().isEmpty() || player.isDisqualified())
+            return -5000;
+
+        int totalScore = 0;
+
+        totalScore += player.getPositions().size() * STONE_VALUE;
+        totalScore += calculateStability(player, moveHandler.getBoard());
+        totalScore += calculateMobility(player, moveHandler);
+
+        return totalScore;
+    }
+
+    private static int calculateStability(Player player, Board board) {
+        int stability = 0;
+
+        for (BoardField position : player.getPositions()) {
+            stability += calculateFieldStability(player, position, board);
+        }
+
+        return stability;
+    }
+
+    private static int calculateFieldStability(Player player, BoardField field, Board board) {
+        int stability = 0, protectedSides = 0;
+
+        for (BoardField neighbor : field.getNeighbours().values()) {
+            if (neighbor == null || neighbor.isFieldType(FieldType.WALL) || neighbor.isFieldState(FieldState.FREE)) {
+                protectedSides++;
+            }
+        }
+
+        if (isCorner(field, board)) {
+            stability += CORNER_VALUE;
+        } else if (isEdge(field, board)) {
+            stability += 20;
+        }
+
+        stability += protectedSides * 5;
+
+        int[] attackability = canBeTaken(player, field, board);
+        int canBeTakenFrom = attackability[0];
+        int willLose = attackability[1];
+
+        stability -= canBeTakenFrom * 50 * willLose;
+
+        if (canBeTakenFrom == 0)
+            stability += 50;
+
+        stability += field.getStaticScore();
+
+        return stability;
+    }
+
+    public static int[] canBeTaken(Player player, BoardField field, Board board) {
+        int takenFrom = 0;
+        int stones = 0;
+
+        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+            DirectionPair directionPair = entry.getKey();
+            BoardField neighbour = entry.getValue();
+
+            int direction = directionPair.getOutDir();
+
+            if (board.hasTransition(field, direction)) {
+                direction = directionPair.getInDir();
+            }
+
+            while (neighbour != null && neighbour.getOwnerId() == player.getId() && !neighbour.equals(field)) {
+                BoardField nextNeighbour = neighbour.getNeighbour(direction);
+
+                if (board.hasTransition(neighbour, direction)) {
+                    DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
+                    neighbour = nextNeighbour;
+                    if (dirPair != null)
+                        direction = dirPair.getInDir();
+                    stones++;
+                    continue;
+                }
+
+                stones++;
+                neighbour = nextNeighbour;
+            }
+
+            if (neighbour != null && neighbour.getOwnerId() != -1 && neighbour.getOwnerId() != player.getId()) {
+                BoardField invertedNeighbour = field.getNeighbour(BoardUtilities.invertDirection(direction));
+
+                if (invertedNeighbour == null || invertedNeighbour.isFieldState(FieldState.FREE))
+                    takenFrom += 1;
+            }
+        }
+
+        return new int[]{takenFrom, stones};
+    }
+
+    private static int calculateMobility(Player player, MoveHandler moveHandler) {
+        return moveHandler.getMoves(player).size();
+    }
+
+    public static boolean isCorner(BoardField field, Board board) {
+        int row = field.getRow();
+        int col = field.getColumn();
+
+        if ((row == 0 || row == board.getHeight() - 1) &&
+                (col == 0 || col == board.getWidth() - 1)) {
+            return true;
+        }
+
+        // UP RIGHT AND UP LEFT
+        if (field.bordersWall(7) && field.bordersWall(0)
+                && field.bordersWall(1) && (field.bordersWall(6) || field.bordersWall(2))) {
+            return true;
+        }
+
+        // DOWN LEFT AND DOWN RIGHT
+        return (field.bordersWall(2) || field.bordersWall(6)) && field.bordersWall(3)
+                && field.bordersWall(4) && field.bordersWall(5);
+    }
+
+    public static boolean isEdge(BoardField field, Board board) {
+        int row = field.getRow();
+        int col = field.getColumn();
+
+        if (row == 0 || row == board.getHeight() - 1 ||
+                col == 0 || col == board.getWidth() - 1) {
+            return true;
+        }
+
+        // UP "- - -"
+        if (field.bordersWall(0) && field.bordersWall(1) && field.bordersWall(7)) {
+            return true;
+        }
+
+        // DOWN "- - -"
+        if (field.bordersWall(3) && field.bordersWall(4) && field.bordersWall(5)) {
+            return true;
+        }
+
+        // RIGHT
+        if (field.bordersWall(1) && field.bordersWall(2) && field.bordersWall(3)) {
+            return true;
+        }
+
+        // LEFT
+        return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
+    }
+
+    private static void evaluateStatic(Board board) {
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                int fieldScore = 0;
+                BoardField currentField = board.get(row, column);
+
+                if (currentField.isFieldType(FieldType.WALL))
+                    continue;
+
+                int walls = 0;
+                for (int direction = 0; direction < 8; direction++) {
+                    int[] delta = directionToDelta(direction);
+                    int nextRow = row + delta[0], nextCol = column + delta[1];
+                    BoardField neighbour = currentField.getNeighbour(direction);
+
+                    if (!board.inBounds(nextRow, nextCol)
+                            || (neighbour != null && neighbour.isFieldType(FieldType.WALL))) {
+                        walls++;
+                        continue;
+                    }
+                    if (neighbour == null)
+                        continue;
+
+                    if (neighbour.isFieldType(FieldType.EXPANSION)) {
+                        fieldScore += 8; // Erhöht von 5 auf 8
+                    }
+                    if (neighbour.isFieldType(FieldType.BONUS) ||
+                            neighbour.isFieldType(FieldType.CHOICE) ||
+                            neighbour.isFieldType(FieldType.INVERSION)) {
+                        fieldScore = 20;
+                    }
+                }
+
+                fieldScore += Math.min(walls * 6, 30); // Erhöht
+
+                if (isCorner(board.get(row, column), board)) {
+                    fieldScore += 50;
+                } else if (isEdge(board.get(row, column), board)) {
+                    fieldScore += 15;
+                }
+
+                currentField.setStaticScore(fieldScore);
+            }
+        }
+    }
+}

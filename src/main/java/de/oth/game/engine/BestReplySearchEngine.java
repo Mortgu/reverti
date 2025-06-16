@@ -1,14 +1,10 @@
 package de.oth.game.engine;
 
-import de.oth.board.Board;
-import de.oth.board.BoardField;
-import de.oth.board.ImprovedBoardEvaluator;
-import de.oth.board.Player;
+import de.oth.board.*;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.game.*;
 import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunityMove;
 import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 
@@ -21,7 +17,6 @@ public class BestReplySearchEngine {
 
     private final MoveHandler moveHandler;
     private final Board board;
-    private final ImprovedBoardEvaluator evaluator;
 
     private final AlgorithmSettings settings;
 
@@ -47,7 +42,6 @@ public class BestReplySearchEngine {
                                  AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
-        this.evaluator = evaluator;
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
 
         this.statistics = new TreeStatistics();
@@ -175,7 +169,7 @@ public class BestReplySearchEngine {
 
         if (depth <= 0 || currentPlayer == null || isGameOver()) {
             statistics.recordNode(true);
-            return evaluator.getScore(maximizingPlayer, board);
+            return Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
         }
 
         statistics.recordNode(false);
@@ -200,7 +194,7 @@ public class BestReplySearchEngine {
                         Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                         return (nextPlayer != null)
                                 ? buildRecursive(depth, nextPlayer, alpha, beta, m, analyzer)
-                                : evaluator.getScore(maximizingPlayer, board);
+                                : Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
                     }
                 }
 
@@ -221,7 +215,7 @@ public class BestReplySearchEngine {
             if (nextPlayer != null) {
                 return buildRecursive(depth, nextPlayer, alpha, beta, m, analyzer);
             } else { // Spielende
-                return evaluator.getScore(maximizingPlayer, board);
+                return Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
             }
         }
 
@@ -431,7 +425,7 @@ public class BestReplySearchEngine {
             // Iteriere über alle regulären Züge, um den für den Maximizer schlechtesten Zug zu finden.
             for (BoardField move : regularMoves) {
                 moveHandler.move(move, currentPlayer);
-                int scoreForMax = evaluator.getScore(maximizingPlayer, board);
+                int scoreForMax = Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
                 moveHandler.undoMove();
 
                 // Aktualisiere den schlechtesten Zug, falls die Bewertung besser ist.

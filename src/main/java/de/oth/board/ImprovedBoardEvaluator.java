@@ -374,7 +374,6 @@ public class ImprovedBoardEvaluator {
         EARLY, MID, LATE
     }
 
-    // Ihre ursprüngliche initialize() Methode bleibt gleich
     private void evaluateStatic() {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {

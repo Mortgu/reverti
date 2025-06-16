@@ -197,6 +197,11 @@ public class BoardField {
                 Character.getNumericValue(character) : isFieldType(FieldType.EXPANSION) ? 9 : -1;
     }
 
+    public boolean bordersWall(int direction) {
+        BoardField neighbour = getNeighbour(direction);
+        return neighbour != null && neighbour.isFieldType(FieldType.WALL);
+    }
+
     public void setInteger(int player) {
         setCharacter((char) (player + '0'));
     }

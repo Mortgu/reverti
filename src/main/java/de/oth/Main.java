@@ -92,99 +92,60 @@ public class Main {
         client.listening();
         //*/
         /*String mapString = "2\n" +
-                "2\n" +
+                "3\n" +
                 "2 2\n" +
                 "20 20\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 c 0 0 0 0 0 - - 0 0 0 0 0 0 c 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 0 0 1 2 0 0 0 b 0 0 1 2 0 0 0 0 0\n" +
-                "0 0 0 0 0 2 1 0 0 0 0 0 0 2 1 0 0 0 0 0\n" +
-                "0 0 0 0 0 0 0 0 - 0 i 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 - 0 0 0 0 0 0 0 0 0 0 0 0 - 0 0 0\n" +
-                "0 0 - 0 0 b 0 0 0 1 2 0 0 0 b 0 0 - 0 0\n" +
-                "0 0 - 0 0 0 0 0 0 2 1 0 0 0 0 0 0 - 0 0\n" +
-                "0 0 0 - 0 0 0 0 0 0 0 0 - 0 0 0 - 0 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 - 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 i 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 0 0 1 2 0 0 0 0 0 0 1 2 0 0 0 0 0\n" +
-                "0 0 0 0 0 2 1 0 0 b 0 0 0 2 1 0 0 0 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 c 0 0 0 0 0 - - 0 0 0 0 0 0 c 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n" +
-                "0 0 0 <-> 0 19 4\n" +
-                "1 0 0 <-> 1 19 4\n" +
-                "2 0 0 <-> 2 19 4\n" +
-                "3 0 0 <-> 3 19 4\n" +
-                "4 0 0 <-> 4 19 4\n" +
-                "5 0 0 <-> 5 19 4\n" +
-                "6 0 0 <-> 6 19 4\n" +
-                "7 0 0 <-> 7 19 4\n" +
-                "8 0 0 <-> 8 19 4\n" +
-                "9 0 0 <-> 9 19 4\n" +
-                "10 0 0 <-> 10 19 4\n" +
-                "11 0 0 <-> 11 19 4\n" +
-                "12 0 0 <-> 12 19 4\n" +
-                "13 0 0 <-> 13 19 4\n" +
-                "14 0 0 <-> 14 19 4\n" +
-                "15 0 0 <-> 15 19 4\n" +
-                "16 0 0 <-> 16 19 4\n" +
-                "17 0 0 <-> 17 19 4\n" +
-                "18 0 0 <-> 18 19 4\n" +
-                "19 0 0 <-> 19 19 4\n" +
-                "0 0 6 <-> 19 0 2\n" +
-                "0 1 6 <-> 19 1 2\n" +
-                "0 2 6 <-> 19 2 2\n" +
-                "0 3 6 <-> 19 3 2\n" +
-                "0 4 6 <-> 19 4 2\n" +
-                "0 5 6 <-> 19 5 2\n" +
-                "0 6 6 <-> 19 6 2\n" +
-                "0 7 6 <-> 19 7 2\n" +
-                "0 8 6 <-> 19 8 2\n" +
-                "0 9 6 <-> 19 9 2\n" +
-                "0 10 6 <-> 19 10 2\n" +
-                "0 11 6 <-> 19 11 2\n" +
-                "0 12 6 <-> 19 12 2\n" +
-                "0 13 6 <-> 19 13 2\n" +
-                "0 14 6 <-> 19 14 2\n" +
-                "0 15 6 <-> 19 15 2\n" +
-                "0 16 6 <-> 19 16 2\n" +
-                "0 17 6 <-> 19 17 2\n" +
-                "0 18 6 <-> 19 18 2\n" +
-                "0 19 6 <-> 19 19 2\n";
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 - - 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 1 2 0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
+                "0 0 0 0 0 2 1 0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 - 2 1 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 - 0 2 0 1 0 2 0 0 0 0 0 0 \n" +
+                "0 0 0 - 0 0 0 0 1 1 1 1 2 0 0 0 - 0 0 0 \n" +
+                "0 0 - 0 0 0 0 0 0 2 2 2 2 0 0 0 0 - 0 0 \n" +
+                "0 0 - 0 0 0 0 0 0 2 2 0 0 0 0 0 0 - 0 0 \n" +
+                "0 0 0 - 0 0 0 0 0 2 0 0 - 0 0 0 - 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 2 0 - 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 2 1 0 0 2 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 2 2 0 0 2 0 0 0 1 2 0 0 0 0 0 \n" +
+                "0 0 0 0 0 2 1 2 0 2 0 0 0 2 2 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 1 0 2 0 0 0 0 2 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 - - 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
+                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0";
 
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(1);
 
         CachedMoveHandler moveHandler = new CachedMoveHandler(board);
-        ImprovedBoardEvaluator boardEvaluator = new ImprovedBoardEvaluator(board);
 
-        moveHandler.move(board.get(9, 11), board.getPlayer(1));
-        moveHandler.move(board.get(10, 11), board.getPlayer(2));
-        moveHandler.move(board.get(11, 11), board.getPlayer(1));
-        moveHandler.move(board.get(15, 7), board.getPlayer(2));
-        moveHandler.move(board.get(10, 8), board.getPlayer(1));
-        moveHandler.move(board.get(4, 12), board.getPlayer(2));
-        moveHandler.move(board.get(5, 12), board.getPlayer(1));
-        moveHandler.move(board.get(6, 12), board.getPlayer(2));
-        moveHandler.move(board.get(5, 11), board.getPlayer(1));
-        moveHandler.move(board.get(4, 10), board.getPlayer(2));
-        moveHandler.move(board.get(3, 12), board.getPlayer(1));
-        moveHandler.move(board.get(4, 11), board.getPlayer(2));
-        moveHandler.move(board.get(5, 10), board.getPlayer(1));
-        moveHandler.move(board.get(6, 13), board.getPlayer(2));
-        moveHandler.move(board.get(3, 13), board.getPlayer(1));
-        moveHandler.move(board.get(3, 11), board.getPlayer(2));
-        moveHandler.move(board.get(7, 12), board.getPlayer(1));
-        moveHandler.move(board.get(8, 12), board.getPlayer(2));
-        moveHandler.move(board.get(4, 9), board.getPlayer(1));
-        moveHandler.move(board.get(7, 14), board.getPlayer(2));
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                System.out.printf("%2d ", board.get(row, column).getStaticScore());
+            }
+            System.out.println();
+        }
 
-        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs()));
+        BoardField bestMove = null;
+        int bestScore = Integer.MIN_VALUE;
 
+        for (BoardField move : moveHandler.getMoves(board.getPlayerPlayingAs())) {
+            moveHandler.move(move, board.getPlayerPlayingAs());
+
+            int score = Evaluator.getScore(1, moveHandler);
+            System.out.println(move + ": " + score);
+
+            if (score > bestScore) {
+                bestMove = move;
+                bestScore = score;
+            }
+
+            moveHandler.undoMove();
+        }
+
+        System.out.println("bestMove: " + bestMove);
 
         /*BoardField bestMove = iterativeDeepening.get(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);

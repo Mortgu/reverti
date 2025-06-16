@@ -23,7 +23,7 @@ public enum FieldType {
     /**
      * Bonus field: Grants eather a bonus bomb or a bonus override stone to the player.
      */
-    BONUS('b', FieldState.FREE, new BonusField(), 20),
+    BONUS('b', FieldState.FREE, new BonusField(), 21),
 
     /**
      * Expansion field: Counts a regular an enemy field, but can be sat on with an override stone.

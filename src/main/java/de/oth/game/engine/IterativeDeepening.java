@@ -89,7 +89,7 @@ public class IterativeDeepening {
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
                             + ", estimated time " + (estimatedTime + buffer));
-                    break;
+                    //break;
                 }
 
                 bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
