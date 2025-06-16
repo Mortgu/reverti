@@ -102,7 +102,11 @@ public class IterativeDeepening {
 
                 long duration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
 
-                logger.info("Depth " + depth + " completed in " + duration + "ms. estimation=" + estimatedTime);
+                logger.info(String.format(
+                        "Depth %d completed in %.2fms. estimation=%.2fms",
+                        depth,
+                        (double) duration,
+                        estimatedTime));
 
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded during minimax build. Returning best move so far.");
