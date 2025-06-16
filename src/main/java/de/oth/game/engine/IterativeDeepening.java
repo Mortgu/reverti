@@ -74,7 +74,7 @@ public class IterativeDeepening {
                     estimatedTime = (lastDuration * avgBranchingFactor);
 
                     String output = String.format(
-                            " lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
+                            "lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
                             lastDuration,
                             avgBranchingFactor,
                             estimatedTime,
