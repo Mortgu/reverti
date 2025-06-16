@@ -73,6 +73,12 @@ public class BestReplySearchEngine {
         return this;
     }
 
+    private void checkTime(int depth) throws TimeLimitExceeded {
+        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
+            throw new TimeLimitExceeded("Time limit exceeded at depth " + depth, depth);
+        }
+    }
+
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
         this.buffer = buffer;
@@ -82,11 +88,9 @@ public class BestReplySearchEngine {
         phiMoves.clear();
         phiMovesByDepth.clear();
 
-        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
-            throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
-        }
-
         List<BoardField> validMoves =  communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId());
+
+        checkTime(depthLimit);
 
         if (validMoves.isEmpty()) {
             validMoves = moveHandler.getMoves(maximizingPlayer);
@@ -99,6 +103,7 @@ public class BestReplySearchEngine {
         BoardField bestMove = validMoves.get(0);
 
         sortMoves(validMoves, depthLimit, true);
+        checkTime(depthLimit);
 
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
@@ -140,9 +145,7 @@ public class BestReplySearchEngine {
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m, CommunityAnalyzer analyzer) throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
-        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
-            throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
-        }
+        checkTime(depth);
 
         if (currentPlayer != null && (currentPlayer.isDisqualified())) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
@@ -206,6 +209,8 @@ public class BestReplySearchEngine {
             }
         }
 
+        checkTime(depth);
+
         if (validMoves.isEmpty()) {
             validMoves = moveHandler.getMoves(currentPlayer);
         }
@@ -221,12 +226,14 @@ public class BestReplySearchEngine {
         }
 
         sortMoves(validMoves, depth, isMaximizingPlayer);
+        checkTime(depth);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         BoardField bestMoveAtNode = null;
         NodeType nodeType = NodeType.UPPER_BOUND;
 
         for (BoardField move : validMoves) {
+            checkTime(depth);
             CommunityAnalyzer copyAnalyzer = new CommunityAnalyzer(analyzer);
 
             moveHandler.move(move, currentPlayer);
@@ -303,43 +310,42 @@ public class BestReplySearchEngine {
         BoardField ttBestMove = (ttEntry != null) ? ttEntry.bestMove : null;
 
         moves.sort((a, b) -> {
-            // Priorität 1: TT Best Move
+            // Check TT Best Move first
             if (ttBestMove != null) {
-                if (a.equals(ttBestMove))
-                    return -1;
-                if (b.equals(ttBestMove))
-                    return 1;
+                if (a.equals(ttBestMove) && !b.equals(ttBestMove)) return -1;
+                if (!a.equals(ttBestMove) && b.equals(ttBestMove)) return 1;
+                if (a.equals(ttBestMove) && b.equals(ttBestMove)) return 0;
             }
 
-            // Priorität 2: Killer Moves
+            // Both are not TT best moves, check killers
             if (settings.isKillerHeuristikEnabled() && killersAtDepth != null) {
-                boolean aIsKiller = killersAtDepth.contains(a);
-                boolean bIsKiller = killersAtDepth.contains(b);
+                int aKillerIndex = killersAtDepth.indexOf(a);
+                int bKillerIndex = killersAtDepth.indexOf(b);
 
-                if (aIsKiller && !bIsKiller)
-                    return -1;
-                if (!aIsKiller && bIsKiller)
-                    return 1;
+                boolean aIsKiller = aKillerIndex >= 0;
+                boolean bIsKiller = bKillerIndex >= 0;
 
+                if (aIsKiller && !bIsKiller) return -1;
+                if (!aIsKiller && bIsKiller) return 1;
                 if (aIsKiller && bIsKiller) {
-                    return Integer.compare(killersAtDepth.indexOf(a), killersAtDepth.indexOf(b));
+                    return Integer.compare(aKillerIndex, bKillerIndex);
                 }
             }
 
-            // Priorität 3: Phi Moves
+            // Neither are killers, check phi moves
             if (currentPhiMoves != null) {
                 boolean aInPhiMoves = currentPhiMoves.contains(a);
                 boolean bInPhiMoves = currentPhiMoves.contains(b);
 
                 if (aInPhiMoves && !bInPhiMoves) return -1;
                 if (!aInPhiMoves && bInPhiMoves) return 1;
+                if (aInPhiMoves && bInPhiMoves) return 0; // Both phi moves are equal
             }
 
-            // Priorität 4: Move Value
+            // Finally, compare by move value
             if (settings.isMoveSortingEnabled()) {
                 int scoreA = calculateMoveValue(a);
                 int scoreB = calculateMoveValue(b);
-
                 return isMaximizingPlayer ? Integer.compare(scoreB, scoreA) : Integer.compare(scoreA, scoreB);
             }
 

@@ -15,58 +15,27 @@ import java.util.logging.Logger;
 
 public class BombEngine {
 
-    private final Board board;
     private final Logger logger = Logger.getLogger("Bob");
+
+    private final Board board;
 
     public BombEngine(Board board) {
         this.board = board;
     }
 
-    private BoardField getFallbackPosition(Player currentPlayer) {
-        for (int i = 1; i <= board.getPlayerCount(); i++) {
-            if (i == currentPlayer.getId()) continue;
-            Player playerI = board.getPlayer(i);
-            if (playerI == null) continue;
-            if (playerI.getPositions().isEmpty()) continue;
-            return playerI.getPositions().iterator().next();
-        }
-        return null;
+    private boolean checkTime(long startTime, long timeLimit, double buffer) {
+        return System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer);
     }
 
-    public BoardField get(long timeLimit, double buffer) {
-        long startTime = System.currentTimeMillis();
-
-        BoardField bestPosition = getFallbackPosition(board.getPlayerPlayingAs());
-
-        if (bestPosition == null) {
-            logger.info("[IterativeDeepening] No player has any position in its position list. This means something went really bad because this should even be possible.");
-
-            bestPosition = board.getPlayerPlayingAs().getPositions().iterator().next();
-
-            if (bestPosition == null) {
-                for (int row = 0; row < board.getHeight(); row++) {
-                    for (int column = 0; column < board.getWidth(); column++) {
-                        if (board.get(row, column).isFieldState(FieldState.FREE))
-                            bestPosition = board.get(row, column);
-                    }
-                }
-            }
-        }
-
-        if (bestPosition == null) {
-            throw new Error("[IterativeDeepening] No player has any position in its position list. This means something went really bad because this should even be possible.");
-        }
-
+    public BoardField search(long startTime, long timeLimit, double buffer) {
+        BoardField bestPosition = null;
 
         double bestScore = Double.NEGATIVE_INFINITY;
 
-        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
-            return bestPosition;
-        }
-
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
-                if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
+                if (bestPosition != null && checkTime(startTime, timeLimit, buffer)) {
+                    logger.warning("Time limit exceeded during bomb search.");
                     return bestPosition;
                 }
 
@@ -117,6 +86,9 @@ public class BombEngine {
 
     public void calculateSurroundingFieldCoordinates(int strengthRemaining, BoardField field, List<BoardField> list) {
         if (strengthRemaining <= 0) {
+            if (!list.contains(field) && !field.isFieldType(FieldType.WALL)) {
+                list.add(field);
+            }
             return;
         }
 
@@ -124,10 +96,6 @@ public class BombEngine {
             DirectionPair directionPair = entry.getKey();
             int direction = directionPair.getOutDir();
             BoardField neighbour = field.getNeighbour(direction);
-
-            if (board.hasTransition(field.getRow(), field.getColumn(), directionPair.getOutDir())) {
-                direction = directionPair.getInDir();
-            }
 
             if (!list.contains(neighbour) && !neighbour.isFieldType(FieldType.WALL)) {
                 list.add(neighbour);

@@ -22,8 +22,7 @@ public class IterativeDeepening {
 
     private final int MAX_DEPTH = 20;
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
-            CommunityAnalyzer communityAnalyzer) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
 
@@ -31,8 +30,7 @@ public class IterativeDeepening {
         this.communityAnalyzer = communityAnalyzer;
     }
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
-            AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
         this.settings = settings;
@@ -84,16 +82,15 @@ public class IterativeDeepening {
                 }
 
                 // Aktuell 15% Zeit Puffer
-                double buffer = Math.max(150, Math.min(timeLimit * 0.15, 300));
+                //double avgDuration = completedDepths > 0 ? (double) (brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime()) / completedDepths : 200;
+                //double buffer = Math.max(150, Math.min(timeLeft * 0.3, avgDuration * 0.2));
+                double buffer = Math.max(150, timeLimit * 0.15);
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
                             + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
-
-                // logger.info("buffer: " + buffer + ", estimated time " + (estimatedTime +
-                // buffer) + ", timeLeft " + timeLeft);
 
                 bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
@@ -106,7 +103,6 @@ public class IterativeDeepening {
 
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded during minimax build. Returning best move so far.");
-                logger.warning(e.getMessage());
                 return bestMove;
             }
         }

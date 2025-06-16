@@ -297,7 +297,9 @@ public class Client {
     }
 
     private void throwBomb(long timeLimit) {
-        BoardField bestBombPosition = bombEngine.get(timeLimit, timeLimit * 0.1);
+        long startTime = System.currentTimeMillis();
+
+        BoardField bestBombPosition = bombEngine.search(startTime, timeLimit, timeLimit * 0.1);
 
         if (bestBombPosition == null) {
             logger.warning("bestBombPosition is null!");
