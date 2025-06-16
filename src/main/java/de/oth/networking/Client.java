@@ -82,6 +82,23 @@ public class Client {
             input.close();
 
             logger.info("[Client] Client disconnected successfully!");
+            String mural = "                                                                               \n" + //
+                    "                                                                 .--,-``-.     \n" + //
+                    "  ,----..                                                       /   /     '.   \n" + //
+                    " /   /   \\                                   ,-.----.          / ../        ;  \n" + //
+                    "|   :     :   __  ,-.   ,---.           ,--, \\    /  \\         \\ ``\\  .`-    ' \n" + //
+                    ".   |  ;. / ,' ,'/ /|  '   ,'\\        ,'_ /| |   :    |         \\___\\/   \\   : \n" + //
+                    ".   ; /--`  '  | |' | /   /   |  .--. |  | : |   | .\\ :              \\   :   | \n" + //
+                    ";   | ;  __ |  |   ,'.   ; ,. :,'_ /| :  . | .   : |: |              /  /   /  \n" + //
+                    "|   : |.' .''  :  /  '   | |: :|  ' | |  . . |   |  \\ :              \\  \\   \\  \n" + //
+                    ".   | '_.' :|  | '   '   | .; :|  | ' |  | | |   : .  |          ___ /   :   | \n" + //
+                    "'   ; : \\  |;  : |   |   :    |:  | : ;  ; | :     |`-'         /   /\\   /   : \n" + //
+                    "'   | '/  .'|  , ;    \\   \\  / '  :  `--'   \\:   : :           / ,,/  ',-    . \n" + //
+                    "|   :    /   ---'      `----'  :  ,      .-./|   | :           \\ ''\\        ;  \n" + //
+                    " \\   \\ .'                       `--`----'    `---'.|            \\   \\     .'   \n" + //
+                    "  `---`                                        `---`             `--`-,,-'     \n" + //
+                    "                                                                               ";
+            logger.info(mural);
             System.exit(0);
         } catch (IOException e) {
             logger.severe("[Client] Failed to stop client with error: " + e.getMessage());
@@ -155,7 +172,8 @@ public class Client {
         communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
 
         iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true), communityAnalyzer);
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
+                communityAnalyzer);
     }
 
     public void receiveMove(Message message) {
@@ -240,8 +258,10 @@ public class Client {
         moveHandler.getUndoStack().clear();
 
         if (chosenMove == null) {
-            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
-            logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount() + ", BombCount: " + board.getPlayerPlayingAs().getBombStoneCount());
+            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax="
+                    + chosenMove);
+            logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount()
+                    + ", BombCount: " + board.getPlayerPlayingAs().getBombStoneCount());
             logger.info("[Client] Trying to make random move...");
             // board.print();
 
@@ -267,7 +287,8 @@ public class Client {
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
-            logger.severe("[Client](returnBackupRandomMove) Failed again. No Valid moves found, but there should be at least one!!!");
+            logger.severe(
+                    "[Client](returnBackupRandomMove) Failed again. No Valid moves found, but there should be at least one!!!");
             stop();
         }
 
@@ -286,8 +307,10 @@ public class Client {
         long timeLimit = serverMessage.getTimeLimit();
 
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
-            logger.info("[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
-            logger.info("[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+            logger.info(
+                    "[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
+            logger.info(
+                    "[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
             throwBomb(timeLimit);
         } else {
