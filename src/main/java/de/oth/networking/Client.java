@@ -2,6 +2,7 @@ package de.oth.networking;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.Evaluator;
 import de.oth.board.Player;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.community.CommunityAnalyzer;
@@ -169,10 +170,11 @@ public class Client {
         board.setPlayerPlayingAsId(message.getPlayerID());
 
         moveHandler = new CachedMoveHandler(board);
+        Evaluator.evaluateStatic(board);
+
         communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
 
-        iterativeDeepening = new IterativeDeepening(moveHandler, moveHandler.getBoardEvaluator(),
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
+        iterativeDeepening = new IterativeDeepening(moveHandler, new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
                 communityAnalyzer);
     }
 

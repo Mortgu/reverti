@@ -17,22 +17,19 @@ public class IterativeDeepening {
 
     private final AlgorithmSettings settings;
     private final CachedMoveHandler moveHandler;
-    private final ImprovedBoardEvaluator evaluator;
     private final CommunityAnalyzer communityAnalyzer;
 
     private final int MAX_DEPTH = 20;
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, CommunityAnalyzer communityAnalyzer) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
-        this.evaluator = evaluator;
 
         this.settings = new AlgorithmSettings();
         this.communityAnalyzer = communityAnalyzer;
     }
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
-        this.evaluator = evaluator;
         this.settings = settings;
         this.communityAnalyzer = communityAnalyzer;
     }
@@ -45,7 +42,7 @@ public class IterativeDeepening {
         // TODO: Evt. auf der orginalen map spielen und nach dem senden des Zuges
         // pointer anpassen.
         BestReplySearchEngine brs = new BestReplySearchEngine(
-                new CachedMoveHandler(moveHandler), evaluator, settings, communityAnalyzer);
+                new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
         List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
         BoardField bestMove = null;
@@ -89,7 +86,7 @@ public class IterativeDeepening {
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
                             + ", estimated time " + (estimatedTime + buffer));
-                    //break;
+                    break;
                 }
 
                 bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);

@@ -38,8 +38,7 @@ public class BestReplySearchEngine {
 
     private final CommunityAnalyzer communityAnalyzer;
 
-    public BestReplySearchEngine(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
-                                 AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
+    public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();

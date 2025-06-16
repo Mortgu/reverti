@@ -169,7 +169,7 @@ public class Evaluator {
         return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
     }
 
-    private static void evaluateStatic(Board board) {
+    public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
                 int fieldScore = 0;
