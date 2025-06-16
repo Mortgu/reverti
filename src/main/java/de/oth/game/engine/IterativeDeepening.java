@@ -22,7 +22,8 @@ public class IterativeDeepening {
 
     private final int MAX_DEPTH = 20;
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, CommunityAnalyzer communityAnalyzer) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
+            CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
 
@@ -30,7 +31,8 @@ public class IterativeDeepening {
         this.communityAnalyzer = communityAnalyzer;
     }
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator, AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, ImprovedBoardEvaluator evaluator,
+            AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.evaluator = evaluator;
         this.settings = settings;
@@ -40,16 +42,18 @@ public class IterativeDeepening {
     public BoardField get(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
-        //MinimaxEngine brs = new MinimaxEngine(new CachedMoveHandler(moveHandler), evaluator, settings);
-        // TODO: Evt. auf der orginalen map spielen und nach dem senden des Zuges pointer anpassen.
+        // MinimaxEngine brs = new MinimaxEngine(new CachedMoveHandler(moveHandler),
+        // evaluator, settings);
+        // TODO: Evt. auf der orginalen map spielen und nach dem senden des Zuges
+        // pointer anpassen.
         BestReplySearchEngine brs = new BestReplySearchEngine(
                 new CachedMoveHandler(moveHandler), evaluator, settings, communityAnalyzer);
 
-        List<BoardField> validMoves =  moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
+        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
         BoardField bestMove = null;
 
         if (!validMoves.isEmpty()) {
-             bestMove= validMoves.get(0);
+            bestMove = validMoves.get(0);
         } else {
             throw new Error("[IterativeDeepening] No valid moves found.");
         }
@@ -68,18 +72,28 @@ public class IterativeDeepening {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
                     long lastDuration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
                     estimatedTime = (lastDuration * avgBranchingFactor);
-                    logger.info( "{ lastDuration=" + lastDuration + "ms, avgBranching=" + avgBranchingFactor + ", estimatedTime=" + estimatedTime + "ms, timeLeft=" + timeLeft + "ms, buffer=" + brs.getBuffer() + "ms }");
+
+                    String output = String.format(
+                            " lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
+                            lastDuration,
+                            avgBranchingFactor,
+                            estimatedTime,
+                            (double) timeLeft,
+                            (long) brs.getBuffer());
+                    logger.info(output);
                 }
 
                 // Aktuell 15% Zeit Puffer
                 double buffer = Math.max(150, Math.min(timeLimit * 0.15, 300));
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
-                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
+                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
+                            + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
 
-                //logger.info("buffer: " + buffer + ", estimated time " + (estimatedTime + buffer) + ", timeLeft " + timeLeft);
+                // logger.info("buffer: " + buffer + ", estimated time " + (estimatedTime +
+                // buffer) + ", timeLeft " + timeLeft);
 
                 bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
