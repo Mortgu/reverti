@@ -81,7 +81,7 @@ public class IterativeDeepening {
                 // Aktuell 15% Zeit Puffer
                 //double avgDuration = completedDepths > 0 ? (double) (brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime()) / completedDepths : 200;
                 //double buffer = Math.max(150, Math.min(timeLeft * 0.3, avgDuration * 0.2));
-                double buffer = Math.max(150, timeLimit * 0.15);
+                double buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft

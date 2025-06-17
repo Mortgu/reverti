@@ -253,7 +253,7 @@ public class Client {
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
-        logger.info(String.format("time limit for move is %d sec., depth limit %d\n", timeLimit, depth));
+        logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
         BoardField chosenMove = iterativeDeepening.get(timeLimit);
 
