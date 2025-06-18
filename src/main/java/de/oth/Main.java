@@ -78,6 +78,10 @@ public class Main {
                         case "-kh":
                             killerHeuristik = false;
                             break;
+                        case "-d":
+	                        logger.setLevel(Level.FINER);
+                            consoleHandler.setLevel(Level.FINER);
+	                        break;
                         default:
                             logger.info("Not a valid parameter!");
                             printHelp();
