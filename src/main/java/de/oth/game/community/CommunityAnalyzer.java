@@ -105,6 +105,10 @@ public class CommunityAnalyzer {
             BoardField current = queue.poll();
             community.addField(current);
 
+            if (current.getOwnerId() != -1) {
+                community.addPlayerStone(current.getOwnerId());
+            }
+
             for (Map.Entry<DirectionPair, BoardField> entry : current.getNeighbours().entrySet()) {
                 BoardField neighbour = entry.getValue();
 
