@@ -15,7 +15,7 @@ public class BestReplySearchEngine {
 
     private final Logger logger = Logger.getLogger("Bob");
 
-    private final MoveHandler moveHandler;
+    private final CachedMoveHandler moveHandler;
     private final Board board;
 
     private final AlgorithmSettings settings;
@@ -67,7 +67,7 @@ public class BestReplySearchEngine {
     }
 
     private void checkTime(int depth) throws TimeLimitExceeded {
-        if (System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer)) {
+        if (System.currentTimeMillis() - startTime >= timeLimit - buffer) {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depth, depth);
         }
     }
@@ -75,6 +75,9 @@ public class BestReplySearchEngine {
     public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
         this.buffer = buffer;
+
+        for (BoardField phiMove : phiMoves)
+            phiMove.setPhiMove(false);
 
         // Clear killer moves for new search
         killerMoves.clear();
@@ -95,14 +98,12 @@ public class BestReplySearchEngine {
 
         BoardField bestMove = validMoves.get(0);
 
-        sortMoves(validMoves, depthLimit, true);
-        checkTime(depthLimit);
-
         int alpha = Integer.MIN_VALUE, beta = Integer.MAX_VALUE;
         int currentBestScore = Integer.MIN_VALUE;
 
         for (BoardField move : validMoves) {
             CommunityAnalyzer copyAnalyzer = new CommunityAnalyzer(communityAnalyzer);
+            checkTime(depthLimit);
 
             moveHandler.move(move, maximizingPlayer);
 
@@ -128,6 +129,8 @@ public class BestReplySearchEngine {
                storeKillerMove(move, depthLimit);
                break;
             }
+
+            checkTime(depthLimit);
         }
 
         statistics.setEndTime(System.currentTimeMillis());
@@ -166,7 +169,7 @@ public class BestReplySearchEngine {
             }
         }
 
-        if (depth <= 0 || currentPlayer == null || isGameOver()) {
+        if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
             return Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
         }
@@ -189,6 +192,7 @@ public class BestReplySearchEngine {
                         validMoves.add(0, phiMove);
                         phiMoves.add(0, phiMove);
                         phiMovesByDepth.computeIfAbsent(depth, k -> new ArrayList<>()).add(phiMove);
+                        phiMove.setPhiMove(true);
                     } else {
                         Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                         return (nextPlayer != null)
@@ -372,7 +376,8 @@ public class BestReplySearchEngine {
     }
 
     private void storeKillerMove(BoardField move, int depth) {
-        if (move == null || phiMoves.contains(move))
+        //phiMoves.contains(move)
+        if (move == null || phiMovesByDepth.values().stream().anyMatch(k -> k.contains(move)))
             return;
 
         List<BoardField> currentPhiMoves = phiMovesByDepth.get(depth);
@@ -413,7 +418,7 @@ public class BestReplySearchEngine {
      * @param currentPlayer Der Spieler, für den die Spezialzüge ermittelt werden.
      * @return Eine Liste von Spezialzügen für den aktuellen Spieler.
      */
-    private List<BoardField> getSpecialMoves(Player currentPlayer) {
+    public List<BoardField> getSpecialMoves(Player currentPlayer) {
         List<BoardField> specialMoves = new ArrayList<>();
 
         List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer);
@@ -515,7 +520,7 @@ public class BestReplySearchEngine {
                     return false; // Mindestens 2 aktive Spieler
             }
         }
-        return activePlayers <= 1;
+        return true;
     }
 
     public TreeStatistics getStatistics() {

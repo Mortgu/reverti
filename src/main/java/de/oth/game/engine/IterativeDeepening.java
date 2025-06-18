@@ -37,10 +37,6 @@ public class IterativeDeepening {
     public BoardField get(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
-        // MinimaxEngine brs = new MinimaxEngine(new CachedMoveHandler(moveHandler),
-        // evaluator, settings);
-        // TODO: Evt. auf der orginalen map spielen und nach dem senden des Zuges
-        // pointer anpassen.
         BestReplySearchEngine brs = new BestReplySearchEngine(
                 new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
@@ -103,7 +99,7 @@ public class IterativeDeepening {
                         estimatedTime));
 
             } catch (TimeLimitExceeded e) {
-                logger.info("Time limit exceeded during minimax build. Returning best move so far.");
+                logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
                 return bestMove;
             }
         }

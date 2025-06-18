@@ -3,7 +3,7 @@ package de.oth.board;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.move.MoveHandler;
+import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
 import java.util.Map;
@@ -19,7 +19,7 @@ public class Evaluator {
     private static final int EDGE_VALUE = 30;
     private static final int SPECIAL_STONE_BONUS = 200;
 
-    public static int getScore(int playerId, MoveHandler moveHandler) {
+    public static int getScore(int playerId, CachedMoveHandler moveHandler) {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
 
@@ -31,6 +31,11 @@ public class Evaluator {
         totalScore += player.getPositions().size() * STONE_VALUE;
         totalScore += calculateStability(player, moveHandler.getBoard());
         totalScore += calculateMobility(player, moveHandler);
+
+        // Statische Bewertung
+        for (BoardField field : player.getPositions()) {
+            totalScore += field.getStaticScore();
+        }
 
         return totalScore;
     }
@@ -57,10 +62,10 @@ public class Evaluator {
         if (isCorner(field, board)) {
             stability += CORNER_VALUE;
         } else if (isEdge(field, board)) {
-            stability += 20;
+            stability += EDGE_VALUE;
         }
 
-        stability += protectedSides * 5;
+        stability += protectedSides * STABILITY_WEIGHT;
 
         int[] attackability = canBeTaken(player, field, board);
         int canBeTakenFrom = attackability[0];
@@ -71,7 +76,7 @@ public class Evaluator {
         if (canBeTakenFrom == 0)
             stability += 50;
 
-        stability += field.getStaticScore();
+        stability += 10 * field.getCapturedStonesCount();
 
         return stability;
     }
@@ -117,7 +122,7 @@ public class Evaluator {
         return new int[]{takenFrom, stones};
     }
 
-    private static int calculateMobility(Player player, MoveHandler moveHandler) {
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler) {
         return moveHandler.getMoves(player).size();
     }
 

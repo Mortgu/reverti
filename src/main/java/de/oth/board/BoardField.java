@@ -19,7 +19,7 @@ public class BoardField {
 
     private int threateningMovesCount = 0;
     private int capturedStonesCount = 0;
-    private boolean isPassMove = false;
+    private boolean isPhiMove = false;
     // Pointer to neighbour fields!
     // key = {output_dir_1, output_dir_2}
     private final NeighbourMap<BoardField> neighbours;
@@ -66,7 +66,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ", " + communityId + ')';
+        return "(" + column + ", " + row + ", " + isPhiMove() + ')';
     }
 
     @Override
@@ -123,39 +123,15 @@ public class BoardField {
 
     public static BoardField getPassField() {
         BoardField passMove = new BoardField(-1, -1);
-        passMove.isPassMove = true;
+        passMove.isPhiMove = true;
         return passMove;
     }
 
-    public boolean isPass() {
-        return isPassMove;
-    }
 
-    public BoardField setPassMove(boolean passMove) {
-        isPassMove = passMove;
+    public BoardField setPhiMove(boolean phiMove) {
+        isPhiMove = phiMove;
         return this;
     }
-
-   /*public void setNeighbour(int direction, BoardField boardField) {
-        // Erstellen Sie ein DirectionPair, um es in der ursprünglichen Map zu speichern.
-        // Der inDir-Wert muss hier einen Standardwert (z.B. 0 oder -1) haben,
-        // da er in dieser Signatur nicht gegeben ist.
-        DirectionPair newDirectionPair = new DirectionPair(direction, 0); // Annahme: inDir ist hier nicht relevant oder hat einen Standardwert
-        setNeighbour(newDirectionPair, boardField); // Ruft die überladene Methode auf
-    }*/
-
-   /* public void setNeighbour(DirectionPair direction, BoardField boardField) {
-        // Fügen Sie den Eintrag zu BEIDEN Maps hinzu
-        this.neighbours.put(direction, boardField); // Nutzt die spezielle Logik der NeighbourMap
-        this.neighboursByOutDir.put(direction.getOutDir(), boardField); // Schneller Zugriff über outDir
-        boardField.setReachable(true);
-    }
-
-    // O(1)
-    public BoardField getNeighbour(int direction) {
-        return neighboursByOutDir.get(direction);
-    }
-*/
 
     public BoardField getNeighbour(int direction) {
         for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
@@ -296,5 +272,9 @@ public class BoardField {
 
     public void setVisited(boolean visited) {
         this.visited = visited;
+    }
+
+    public boolean isPhiMove() {
+        return isPhiMove;
     }
 }
