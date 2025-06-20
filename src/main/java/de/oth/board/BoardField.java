@@ -52,12 +52,13 @@ public class BoardField {
         this.staticScore = other.getStaticScore();
         this.dynamicScore = other.getDynamicScore();
 
-        //this.characterType = other.getCharacterType();
+        // this.characterType = other.getCharacterType();
         this.fieldType = other.getFieldType();
         this.threateningMovesCount = other.getThreateningMovesCount();
         this.capturedStonesCount = other.getCapturedStonesCount();
 
-        // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen. Keine Deep Copy
+        // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen.
+        // Keine Deep Copy
         this.neighbours = other.neighbours;
 
         this.communityId = other.getCommunityId();
@@ -71,8 +72,10 @@ public class BoardField {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
         BoardField field = (BoardField) obj;
         return column == field.column && row == field.row;
     }
@@ -87,7 +90,8 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) <= 8) ||
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0
+                && Character.getNumericValue(character) <= 8) ||
                 isFieldType(FieldType.EXPANSION);
     }
 
@@ -100,7 +104,8 @@ public class BoardField {
     }
 
     public boolean isEnemyOf(int player) {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0 && Character.getNumericValue(character) != player) ||
+        return (Character.isDigit(character) && Character.getNumericValue(character) > 0
+                && Character.getNumericValue(character) != player) ||
                 isFieldType(FieldType.EXPANSION);
     }
 
@@ -127,7 +132,6 @@ public class BoardField {
         return passMove;
     }
 
-
     public BoardField setPhiMove(boolean phiMove) {
         isPhiMove = phiMove;
         return this;
@@ -143,7 +147,8 @@ public class BoardField {
     }
 
     /**
-     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld beschreibt.
+     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld
+     * beschreibt.
      */
     public DirectionPair getDirectionPair(BoardField neighbour) {
         // Diese Methode muss weiterhin über die ursprüngliche Map iterieren,
@@ -169,8 +174,9 @@ public class BoardField {
         this.character = character;
 
         this.fieldType = FieldType.getFieldType(character);
-        this.ownerId = Character.isDigit(character) && Character.getNumericValue(character) > 0 ?
-                Character.getNumericValue(character) : isFieldType(FieldType.EXPANSION) ? 9 : -1;
+        this.ownerId = Character.isDigit(character) && Character.getNumericValue(character) > 0
+                ? Character.getNumericValue(character)
+                : isFieldType(FieldType.EXPANSION) ? 9 : -1;
     }
 
     public boolean bordersWall(int direction) {
@@ -276,5 +282,10 @@ public class BoardField {
 
     public boolean isPhiMove() {
         return isPhiMove;
+    }
+
+    public boolean isPass() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'isPass'");
     }
 }

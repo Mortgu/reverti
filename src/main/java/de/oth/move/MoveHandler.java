@@ -56,7 +56,7 @@ public class MoveHandler {
      *
      * @param player the player object reference
      * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     * <p>
+     *         <p>
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
@@ -140,13 +140,15 @@ public class MoveHandler {
                 int count = 1;
 
                 BoardField nextNeighbour;
-                while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(position)
+                while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
+                        && !nextNeighbour.equals(position)
                         && !nextNeighbour.equals(neighbour)) {
                     // -> Um ALLE validen überschreib positionen zu bekommen
-                    //moves.add(nextNeighbour);
+                    // moves.add(nextNeighbour);
 
                     if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
+                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
+                                neighbour.getNeighbour(direction));
                         neighbour = nextNeighbour;
 
                         if (dirPair != null)
@@ -160,14 +162,16 @@ public class MoveHandler {
                     neighbour = nextNeighbour;
                 }
 
-                if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
+                if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)
+                        && !nextNeighbour.equals(position)) {
                     nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
                     nextNeighbour.setDynamicScore(20 * count + 1);
                     moves.add(nextNeighbour);
                     continue;
                 }
 
-                if (count <= 1) continue;
+                if (count <= 1)
+                    continue;
 
                 neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
                 neighbour.setDynamicScore(20 * count);
@@ -254,10 +258,11 @@ public class MoveHandler {
             int count = 1;
 
             BoardField nextNeighbour;
-            while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player) && !nextNeighbour.equals(position)
+            while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
+                    && !nextNeighbour.equals(position)
                     && !nextNeighbour.equals(neighbour)) {
                 // -> Um ALLE validen überschreib positionen zu bekommen
-                //moves.add(nextNeighbour);
+                // moves.add(nextNeighbour);
 
                 if (board.hasTransition(neighbour, direction)) {
                     DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
@@ -274,14 +279,16 @@ public class MoveHandler {
                 neighbour = nextNeighbour;
             }
 
-            if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
+            if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)
+                    && !nextNeighbour.equals(position)) {
                 nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
                 nextNeighbour.setDynamicScore(20 * count + 1);
                 moves.add(nextNeighbour);
                 continue;
             }
 
-            if (count <= 1) continue;
+            if (count <= 1)
+                continue;
 
             neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
             neighbour.setDynamicScore(20 * count);
@@ -289,11 +296,10 @@ public class MoveHandler {
         }
 
         // Expansion stones als valide positionen hinzufügen
-        //moves.addAll(board.getPositionsOf(9));
+        // moves.addAll(board.getPositionsOf(9));
 
         return new ArrayList<>(moves);
     }
-
 
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
@@ -352,7 +358,7 @@ public class MoveHandler {
      * @param player the player identifier
      */
     public void move(BoardField field, Player player) {
-        if (field == null || player == null || field.isPass())
+        if (field == null || player == null /* || field.isPass() */)
             return;
 
         field.setCapturedStonesCount(0);
