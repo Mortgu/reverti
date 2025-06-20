@@ -12,6 +12,7 @@ public class BoardField {
     private final int row, column;
     private char character;
     private int ownerId = -1;
+    private boolean passMove;
 
     private int staticScore = 0, dynamicScore = 0;
 
@@ -286,6 +287,10 @@ public class BoardField {
 
     public boolean isPass() {
         // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'isPass'");
+        return passMove;
+    }
+
+    public void setPassMove(boolean value) {
+        passMove = value;
     }
 }
