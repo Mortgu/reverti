@@ -20,7 +20,6 @@ public class BestReplySearchEngine {
 
     private final AlgorithmSettings settings;
 
-    private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
     private double buffer = 0;
 
@@ -30,6 +29,7 @@ public class BestReplySearchEngine {
 
     private final Map<Integer, List<BoardField>> killerMoves;
 
+    // TODO:
     private Map<Integer, List<BoardField>> phiMovesByDepth;
     private final List<BoardField> phiMoves;
 
@@ -47,16 +47,15 @@ public class BestReplySearchEngine {
         this.communityAnalyzer = communityAnalyzer;
 
         this.killerMoves = new HashMap<>();
+
+        // TODO:
         this.phiMoves = new ArrayList<>();
         this.phiMovesByDepth = new HashMap<>();
+
+
         this.transpositionTable = new HashMap<>();
 
         this.settings = settings;
-    }
-
-    public BestReplySearchEngine setDepthLimit(int depthLimit) {
-        this.depthLimit = depthLimit;
-        return this;
     }
 
     public BestReplySearchEngine setTimeLimit(long timeLimit, long startTime) {
@@ -190,6 +189,8 @@ public class BestReplySearchEngine {
                     if (!validMoves.isEmpty()) {
                         BoardField phiMove = validMoves.get(0);
                         validMoves.add(0, phiMove);
+
+                        // TODO:
                         phiMoves.add(0, phiMove);
                         phiMovesByDepth.computeIfAbsent(depth, k -> new ArrayList<>()).add(phiMove);
                         phiMove.setPhiMove(true);

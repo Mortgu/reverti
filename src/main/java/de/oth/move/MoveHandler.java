@@ -5,8 +5,6 @@ import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.game.community.Community;
-import de.oth.game.community.CommunityAnalyzer;
 import de.oth.game.community.CommunitySnapshot;
 
 import java.util.logging.Logger;
@@ -225,6 +223,7 @@ public class MoveHandler {
             }
         }
 
+        System.out.println(moves + ", " + player);
         if (moves.isEmpty() && player.hasOverrideStones()) {
             return getOverrideMovesFromPosition(position, player);
         }
@@ -240,6 +239,8 @@ public class MoveHandler {
         // Diese sind alle Felder, die ein Spieler besitzt und von einem anderen
         // Spieler bedroht werden.
         HashSet<BoardField> moves = new HashSet<>();
+        BoardField bestOverrideMove = null;
+        int bestScore = Integer.MIN_VALUE;
 
         for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
             DirectionPair directionPair = entry.getKey();
@@ -284,6 +285,12 @@ public class MoveHandler {
                 nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
                 nextNeighbour.setDynamicScore(20 * count + 1);
                 moves.add(nextNeighbour);
+
+                if (nextNeighbour.getCapturedStonesCount() + count + 1 > bestScore) {
+                    bestScore = nextNeighbour.getCapturedStonesCount() + count + 1;
+                    bestOverrideMove = nextNeighbour;
+                }
+
                 continue;
             }
 
@@ -293,12 +300,19 @@ public class MoveHandler {
             neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
             neighbour.setDynamicScore(20 * count);
             moves.add(neighbour);
+
+            if (neighbour.getCapturedStonesCount() + count > bestScore) {
+                bestScore = neighbour.getCapturedStonesCount() + count;
+                bestOverrideMove = neighbour;
+            }
         }
 
         // Expansion stones als valide positionen hinzufügen
         // moves.addAll(board.getPositionsOf(9));
 
-        return new ArrayList<>(moves);
+        List<BoardField> fields = new ArrayList<>();
+        fields.add(bestOverrideMove);
+        return fields;
     }
 
     private HashSet<BoardField> enclose(int player, BoardField start) {
@@ -345,12 +359,6 @@ public class MoveHandler {
         return enclosed;
     }
 
-    public void move(BoardField move, Player player, CommunityAnalyzer communityAnalyzer) {
-        this.move(move, player);
-        CommunitySnapshot snapshot = communityAnalyzer.move(move, player.getId());
-        moveStack.push(snapshot);
-    }
-
     /**
      * Executes a move for a player on the specified field.
      *
@@ -358,21 +366,14 @@ public class MoveHandler {
      * @param player the player identifier
      */
     public void move(BoardField field, Player player) {
-        if (field == null || player == null || field.isPass())
+        if (field == null || player == null || field.isPhiMove())
             return;
 
         field.setCapturedStonesCount(0);
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
-        // snapshot.setField(field);
 
-        // Save all players
-        // TODO: Optimize so that only affected players are saved. BRAUCH 2,730 ms zum
-        // executen
         snapshot.setPlayers(board.getPlayers());
-
-        // HashSet<Integer> affectedPlayers = new HashSet<>();
-        // affectedPlayers.add(player.getId()); // Spieler der den Zug gemacht hat
 
         // Schließt auch expansions steine ein
         if (field.isAFieldOfAPlayer()) {
@@ -380,7 +381,6 @@ public class MoveHandler {
                     : Integer.parseInt(String.valueOf(field.getCharacter()));
 
             HashSet<BoardField> playerPositions = board.getPositionsOf(previousOwner);
-            // snapshot.setPreviousPlayerPositions(playerPositions);
             playerPositions.remove(field);
         }
 
@@ -388,13 +388,10 @@ public class MoveHandler {
         if (field.isAFieldOfAPlayer())
             player.decreaseOverrideStoneCount();
 
-        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
-        // gespeichert!
+        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot gespeichert!
         board.get(field).setInteger(player.getId());
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
-        // erweitern
-        // snapshot.setPlayerPositions(board.getPositionsOf(player));
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld erweitern
         player.addPosition(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
@@ -414,9 +411,6 @@ public class MoveHandler {
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
                 board.getPlayer(previousOwner).removePosition(enclosedField);
-
-                // Betroffenen Spieler in der 'affectedPlayers' liste speichern
-                // affectedPlayers.add(previousOwner);
             }
 
             // Feld setzen
@@ -426,27 +420,18 @@ public class MoveHandler {
             player.addPositions(enclosedFields);
         }
 
-        // Nur betroffene Spieler Kopieren
-        // snapshot.setAffectedPlayers(board.getPlayers(), affectedPlayers);
-
-        FieldTrigger fieldTrigger = snapshot.getField().getFieldType().getFieldTrigger();
+        FieldTrigger fieldTrigger = snapshot.getField().getFieldTrigger();
 
         if (fieldTrigger != null) {
-            HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger.execute(board, player,
-                    snapshot.getField().getFieldType().getMessageContent());
+            int payload = snapshot.getField().getFieldType().getMessageContent();
+
+            HashMap<Integer, HashSet<BoardField>> triggerSnapshot = fieldTrigger
+                    .execute(board, player, payload);
 
             snapshot.setTriggerSnapshot(triggerSnapshot);
         }
 
         undoStack.push(snapshot);
-    }
-
-    public void undoMove(CommunityAnalyzer communityAnalyzer) {
-        this.undoMove();
-
-        CommunitySnapshot snapshot = moveStack.pop();
-
-        communityAnalyzer.undoMove(snapshot);
     }
 
     /**

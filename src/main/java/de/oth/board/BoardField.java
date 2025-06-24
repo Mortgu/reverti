@@ -1,5 +1,6 @@
 package de.oth.board;
 
+import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
@@ -12,7 +13,6 @@ public class BoardField {
     private final int row, column;
     private char character;
     private int ownerId = -1;
-    private boolean passMove;
 
     private int staticScore = 0, dynamicScore = 0;
 
@@ -68,7 +68,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ", " + isPhiMove() + ')';
+        return "(" + column + ", " + row + ')';
     }
 
     @Override
@@ -185,6 +185,10 @@ public class BoardField {
         return neighbour != null && neighbour.isFieldType(FieldType.WALL);
     }
 
+    public FieldTrigger getFieldTrigger() {
+        return getFieldType().getFieldTrigger();
+    }
+
     public void setInteger(int player) {
         setCharacter((char) (player + '0'));
     }
@@ -285,12 +289,4 @@ public class BoardField {
         return isPhiMove;
     }
 
-    public boolean isPass() {
-        // TODO Auto-generated method stub
-        return passMove;
-    }
-
-    public void setPassMove(boolean value) {
-        passMove = value;
-    }
 }

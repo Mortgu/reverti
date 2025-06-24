@@ -64,10 +64,11 @@ public class Player {
     @Override
     public String toString() {
         return "Player{" +
-                "disqualified=" + disqualified +
+                "id=" + id +
+                ", disqualified=" + disqualified +
                 ", bombStoneCount=" + bombStoneCount +
                 ", overrideStoneCount=" + overrideStoneCount +
-                ", id=" + id +
+                ", positions=" + positions.size() +
                 '}';
     }
 

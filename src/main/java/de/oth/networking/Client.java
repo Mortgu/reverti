@@ -4,6 +4,7 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Evaluator;
 import de.oth.board.Player;
+import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.game.community.CommunityMove;
@@ -253,7 +254,7 @@ public class Client {
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
-        logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
+        logger.info(String.format("[Client] Time limit for move is %d ms, depth limit %d\n", timeLimit, depth));
 
         BoardField chosenMove = iterativeDeepening.get(timeLimit);
 
@@ -271,8 +272,12 @@ public class Client {
             chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
         }
 
-        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
-        // wird.
+        if (chosenMove.isFieldType(FieldType.CHOICE)) {
+            int payload = Evaluator.evaluateChoice(board.getPlayerPlayingAs(), board);
+            chosenMove.setMessageContent(payload);
+        }
+
+        /* Important! Send move before making move locally! */
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
@@ -281,7 +286,6 @@ public class Client {
 
         logger.info("[Client] Move send. " + chosenMove);
         communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
-
     }
 
     private BoardField returnBackupRandomMove(Player player) {
@@ -328,6 +332,15 @@ public class Client {
 
         if (bestBombPosition == null) {
             logger.warning("bestBombPosition is null!");
+
+            for (int row = 0; row < board.getHeight(); row++) {
+                for (int column = 0; column < board.getWidth(); column++) {
+                    BoardField currentField = board.get(row, column);
+
+                    if (currentField.isFieldType(FieldType.WALL))
+                        bestBombPosition = currentField;
+                }
+            }
         }
 
         bestBombPosition.setMessageContent(0);

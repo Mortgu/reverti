@@ -65,7 +65,11 @@ public class Board {
                 players.put(playerId, player);
             }
 
-            players.put(9, new Player(9));
+            /* Create, disqualified and add player 9 which represents the expansion stones. */
+            Player expansionStonePlayer = new Player(9);
+            expansionStonePlayer.setDisqualified(true);
+
+            players.put(9, expansionStonePlayer);
 
             this.map = new BoardField[height][width];
 
@@ -200,6 +204,7 @@ public class Board {
      * @return A set of positions occupied by the player.
      */
     public HashSet<BoardField> getPositionsOf(int player) {
+        if (players.get(player) == null) return new HashSet<>();
         return this.players.get(player).getPositions();
     }
 

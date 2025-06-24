@@ -7,6 +7,8 @@ import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 import de.oth.move.MoveHandler;
+
+import java.lang.reflect.Field;
 import java.util.*;
 import java.util.logging.Logger;
 
@@ -376,19 +378,14 @@ public class CommunityAnalyzer {
         return moves;
     }
 
-    private List<BoardField> enumerateSpecialFieldMoves(int playerId) {
-        List<BoardField> moves = new ArrayList<>();
+    public List<BoardField> enumerateSpecialFieldMoves(int playerId) {
         Player player = board.getPlayer(playerId);
         List<BoardField> allMoves = moveHandler.getMoves(player);
 
-        // Filtert Moves auf spezielle Felder
-        for (BoardField move : allMoves) {
-            if (isSpecialField(move)) {
-                moves.add(move);
-            }
-        }
-
-        return moves;
+        return allMoves.stream().filter(k -> {
+            return k.getFieldType() == FieldType.CHOICE ||
+                    k.getFieldType() == FieldType.INVERSION || k.getFieldType() == FieldType.BONUS || k.getFieldType() == FieldType.EXPANSION;
+        }).toList();
     }
 
     private boolean isSpecialField(BoardField field) {
@@ -442,8 +439,6 @@ public class CommunityAnalyzer {
 
             for (BoardField move : validMovesFromPosition) {
                 if (!moveChecked[move.getRow()][move.getColumn()]) {
-                    /*moves.add(new CommunityMove(playerStone, move, calculateDirection(playerStone, move),
-                            calculateDistance(playerStone, move)));*/
                     moves.add(move);
                     moveChecked[move.getRow()][move.getColumn()] = true;
                 }
