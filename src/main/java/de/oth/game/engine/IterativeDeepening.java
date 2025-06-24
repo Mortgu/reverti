@@ -1,6 +1,8 @@
 package de.oth.game.engine;
 
+import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.Player;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.game.community.CommunityAnalyzer;
@@ -35,16 +37,25 @@ public class IterativeDeepening {
     public BoardField get(long timeLimit) {
         long startTime = System.currentTimeMillis();
 
+        Board board = moveHandler.getBoard();
+        Player currentPlayer = board.getPlayerPlayingAs();
+
         BestReplySearchEngine brs = new BestReplySearchEngine(
                 new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
-        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
+        List<BoardField> validMoves = moveHandler.getMoves(currentPlayer);
         BoardField bestMove = null;
 
         if (!validMoves.isEmpty()) {
             bestMove = validMoves.get(0);
         } else {
-            throw new Error("[IterativeDeepening] No valid moves found.");
+            if (currentPlayer.hasOverrideStones()) {
+                if (!board.getPlayer(9).getPositions().isEmpty()) {
+                    bestMove = board.getPlayer(9).getPositions().iterator().next();
+                }
+            } else {
+                throw new Error("[IterativeDeepening] Failed to calculate valid move!");
+            }
         }
 
         double totalBranchingFactor = 0;
