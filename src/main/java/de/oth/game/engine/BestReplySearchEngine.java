@@ -38,7 +38,8 @@ public class BestReplySearchEngine {
 
     private final CommunityAnalyzer communityAnalyzer;
 
-    public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings, CommunityAnalyzer communityAnalyzer) {
+    public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings,
+            CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
@@ -72,7 +73,7 @@ public class BestReplySearchEngine {
         }
     }
 
-    public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
+    public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded, ValidMovesEmptyException {
         statistics.reset();
         this.buffer = buffer;
 
@@ -84,7 +85,7 @@ public class BestReplySearchEngine {
         phiMoves.clear();
         phiMovesByDepth.clear();
 
-        List<BoardField> validMoves =  communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId());
+        List<BoardField> validMoves = communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId());
 
         checkTime(depthLimit);
 
@@ -93,7 +94,7 @@ public class BestReplySearchEngine {
         }
 
         if (validMoves.isEmpty()) {
-            throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
+            throw new ValidMovesEmptyException("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
 
         BoardField bestMove = validMoves.get(0);
@@ -126,8 +127,8 @@ public class BestReplySearchEngine {
             alpha = Math.max(alpha, result);
 
             if (beta <= alpha) {
-               storeKillerMove(move, depthLimit);
-               break;
+                storeKillerMove(move, depthLimit);
+                break;
             }
 
             checkTime(depthLimit);
@@ -139,7 +140,8 @@ public class BestReplySearchEngine {
         return bestMove;
     }
 
-    private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m, CommunityAnalyzer analyzer) throws TimeLimitExceeded {
+    private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m, CommunityAnalyzer analyzer)
+            throws TimeLimitExceeded {
         // Zeitlimit-Überprüfung
         checkTime(depth);
 
@@ -309,9 +311,12 @@ public class BestReplySearchEngine {
         moves.sort((a, b) -> {
             // Check TT Best Move first
             if (ttBestMove != null) {
-                if (a.equals(ttBestMove) && !b.equals(ttBestMove)) return -1;
-                if (!a.equals(ttBestMove) && b.equals(ttBestMove)) return 1;
-                if (a.equals(ttBestMove) && b.equals(ttBestMove)) return 0;
+                if (a.equals(ttBestMove) && !b.equals(ttBestMove))
+                    return -1;
+                if (!a.equals(ttBestMove) && b.equals(ttBestMove))
+                    return 1;
+                if (a.equals(ttBestMove) && b.equals(ttBestMove))
+                    return 0;
             }
 
             // Both are not TT best moves, check killers
@@ -322,8 +327,10 @@ public class BestReplySearchEngine {
                 boolean aIsKiller = aKillerIndex >= 0;
                 boolean bIsKiller = bKillerIndex >= 0;
 
-                if (aIsKiller && !bIsKiller) return -1;
-                if (!aIsKiller && bIsKiller) return 1;
+                if (aIsKiller && !bIsKiller)
+                    return -1;
+                if (!aIsKiller && bIsKiller)
+                    return 1;
                 if (aIsKiller && bIsKiller) {
                     return Integer.compare(aKillerIndex, bKillerIndex);
                 }
@@ -334,9 +341,12 @@ public class BestReplySearchEngine {
                 boolean aInPhiMoves = currentPhiMoves.contains(a);
                 boolean bInPhiMoves = currentPhiMoves.contains(b);
 
-                if (aInPhiMoves && !bInPhiMoves) return -1;
-                if (!aInPhiMoves && bInPhiMoves) return 1;
-                if (aInPhiMoves && bInPhiMoves) return 0; // Both phi moves are equal
+                if (aInPhiMoves && !bInPhiMoves)
+                    return -1;
+                if (!aInPhiMoves && bInPhiMoves)
+                    return 1;
+                if (aInPhiMoves && bInPhiMoves)
+                    return 0; // Both phi moves are equal
             }
 
             // Finally, compare by move value
@@ -376,7 +386,7 @@ public class BestReplySearchEngine {
     }
 
     private void storeKillerMove(BoardField move, int depth) {
-        //phiMoves.contains(move)
+        // phiMoves.contains(move)
         if (move == null || phiMovesByDepth.values().stream().anyMatch(k -> k.contains(move)))
             return;
 
@@ -412,8 +422,10 @@ public class BestReplySearchEngine {
 
     /**
      * Ermittelt die Spezialzüge für den aktuellen Spieler.
-     * Spezialzüge können entweder ein Pass-Zug oder der für den Maximizer schlechteste reguläre Zug sein.
-     * Falls keine Spezialzüge gefunden werden, wird ein zufälliger regulärer Zug ausgewählt.
+     * Spezialzüge können entweder ein Pass-Zug oder der für den Maximizer
+     * schlechteste reguläre Zug sein.
+     * Falls keine Spezialzüge gefunden werden, wird ein zufälliger regulärer Zug
+     * ausgewählt.
      *
      * @param currentPlayer Der Spieler, für den die Spezialzüge ermittelt werden.
      * @return Eine Liste von Spezialzügen für den aktuellen Spieler.
@@ -426,7 +438,8 @@ public class BestReplySearchEngine {
             BoardField worstMoveForMin = null;
             int bestScoreForMax = Integer.MIN_VALUE;
 
-            // Iteriere über alle regulären Züge, um den für den Maximizer schlechtesten Zug zu finden.
+            // Iteriere über alle regulären Züge, um den für den Maximizer schlechtesten Zug
+            // zu finden.
             for (BoardField move : regularMoves) {
                 moveHandler.move(move, currentPlayer);
                 int scoreForMax = Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
@@ -452,7 +465,6 @@ public class BestReplySearchEngine {
 
         return specialMoves;
     }
-
 
     public boolean isGameOverBroken() {
         for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
