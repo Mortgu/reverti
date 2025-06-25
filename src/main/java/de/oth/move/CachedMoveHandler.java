@@ -26,7 +26,7 @@ public class CachedMoveHandler extends MoveHandler {
 
     @Override
     public List<BoardField> getMoves(Player player) {
-        if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null || cachedMoves.isEmpty()) {
+        if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null) {
             cachedMoves = new ArrayList<>(super.getMoves(player));
             cachedMovesPlayerId = player.getId();
             movesCacheDirty = false;

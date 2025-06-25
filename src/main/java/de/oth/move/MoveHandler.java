@@ -223,6 +223,7 @@ public class MoveHandler {
             }
         }
 
+        System.out.println(moves + ", " + player);
         if (moves.isEmpty() && player.hasOverrideStones()) {
             return getOverrideMovesFromPosition(position, player);
         }
