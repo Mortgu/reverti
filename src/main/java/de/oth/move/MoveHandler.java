@@ -5,10 +5,12 @@ import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.game.TimeLimitExceeded;
 import de.oth.game.community.Community;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.game.community.CommunitySnapshot;
 
+import java.sql.Time;
 import java.util.logging.Logger;
 
 import java.util.*;
@@ -60,10 +62,15 @@ public class MoveHandler {
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
-    public List<BoardField> getMoves(Player player) {
+    public List<BoardField> getMoves(Player player, long startTime, long timeLimit) {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
+            if (!moves.isEmpty() && timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - 100)) {
+                logger.info("Time Limit exceeded during getMoves!");
+                return new ArrayList<>(moves);
+            }
+
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
@@ -103,7 +110,11 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMoves(player);
+            try {
+                return getOverrideMoves(player, startTime, timeLimit);
+            } catch (TimeLimitExceeded e) {
+                return new ArrayList<>(moves);
+            }
         }
 
         return new ArrayList<>(moves);
@@ -113,7 +124,7 @@ public class MoveHandler {
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
      * auch nur einen Zug pro Richtung?
      */
-    public List<BoardField> getOverrideMoves(Player player) {
+    public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) throws TimeLimitExceeded {
         if (!player.hasOverrideStones())
             return new ArrayList<>();
 
@@ -123,7 +134,13 @@ public class MoveHandler {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
+
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+                if (!moves.isEmpty() && timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - 100)) {
+                    logger.info("Time Limit exceeded during getOverrideMoves!");
+                    return new ArrayList<>(moves);
+                }
+
                 DirectionPair directionPair = entry.getKey();
                 BoardField neighbour = entry.getValue();
 
@@ -366,9 +383,6 @@ public class MoveHandler {
         MoveSnapshot snapshot = new MoveSnapshot(field);
         // snapshot.setField(field);
 
-        // Save all players
-        // TODO: Optimize so that only affected players are saved. BRAUCH 2,730 ms zum
-        // executen
         snapshot.setPlayers(board.getPlayers());
 
         // HashSet<Integer> affectedPlayers = new HashSet<>();

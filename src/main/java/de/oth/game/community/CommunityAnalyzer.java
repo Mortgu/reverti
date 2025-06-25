@@ -6,6 +6,7 @@ import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
+import de.oth.game.TimeLimitExceeded;
 import de.oth.move.MoveHandler;
 import java.util.*;
 import java.util.logging.Logger;
@@ -362,7 +363,7 @@ public class CommunityAnalyzer {
         targetCommunity.setReachabilityMap(mergedReachability);
     }
 
-    public List<BoardField> enumerateMovesForPlayer(int playerId) {
+    public List<BoardField> enumerateMovesForPlayer(int playerId) throws TimeLimitExceeded {
         List<BoardField> moves = new ArrayList<>();
 
         for (Community community : communities.values()) {
@@ -376,10 +377,10 @@ public class CommunityAnalyzer {
         return moves;
     }
 
-    private List<BoardField> enumerateSpecialFieldMoves(int playerId) {
+    private List<BoardField> enumerateSpecialFieldMoves(int playerId) throws TimeLimitExceeded {
         List<BoardField> moves = new ArrayList<>();
         Player player = board.getPlayer(playerId);
-        List<BoardField> allMoves = moveHandler.getMoves(player);
+        List<BoardField> allMoves = moveHandler.getMoves(player, 0, 0);
 
         // Filtert Moves auf spezielle Felder
         for (BoardField move : allMoves) {
@@ -485,7 +486,7 @@ public class CommunityAnalyzer {
         return playerStones;
     }
 
-    public boolean isCommunityReachable(Community community) {
+    public boolean isCommunityReachable(Community community) throws TimeLimitExceeded {
         int playersWithStones = 0;
         boolean hasExpansionStones = community.getPlayerStones(9) > 0;
 
@@ -506,7 +507,7 @@ public class CommunityAnalyzer {
         return false;
     }
 
-    private boolean hasMovesInCommunity(Community community) {
+    private boolean hasMovesInCommunity(Community community) throws TimeLimitExceeded {
         Set<Integer> playersInCommunity = new HashSet<>();
         for (int playerId = 1; playerId <= board.getPlayerCount(); playerId++) {
             if (community.getPlayerStones(playerId) > 0) {
@@ -516,7 +517,7 @@ public class CommunityAnalyzer {
 
         for (int playerId : playersInCommunity) {
             Player player = board.getPlayer(playerId);
-            List<BoardField> allMoves = moveHandler.getMoves(player);
+            List<BoardField> allMoves = moveHandler.getMoves(player, 0, 0);
             boolean[][] reachMap = community.getReachabilityMap();
 
             for (BoardField move : allMoves) {

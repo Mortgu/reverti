@@ -71,7 +71,7 @@ public class MinimaxEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
         if (validMoves.isEmpty()) {
             throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
@@ -109,7 +109,7 @@ public class MinimaxEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty())) {
+        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer, startTime, timeLimit).isEmpty())) {
             currentPlayer = board.getNextNotDisqualified(currentPlayer);
         }
 
@@ -128,7 +128,7 @@ public class MinimaxEngine {
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
 
-        List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
+        List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer, startTime, timeLimit));
 
         if (validMoves.isEmpty()) {
             /// TODO: Führt bei tieferen depths zu einem StackOverFlow
@@ -263,14 +263,6 @@ public class MinimaxEngine {
         return true;
     }
 
-    public boolean isGameOver() {
-        for (Player player : board.getPlayers().values()) {
-            if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     public TreeStatistics getStatistics() {
         return statistics;
