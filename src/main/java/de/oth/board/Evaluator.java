@@ -29,34 +29,15 @@ public class Evaluator {
         int totalScore = 0;
 
         totalScore += player.getPositions().size() * STONE_VALUE;
-        totalScore += calculateStability(player, moveHandler.getBoard()) * STABILITY_WEIGHT;
-        totalScore += calculateMobility(player, moveHandler) * MOBILITY_WEIGHT;
+        totalScore += calculateStability(player, moveHandler.getBoard());
+        totalScore += calculateMobility(player, moveHandler);
 
-        /* Add static field score. But is this really useful? isCorner and isEdge is also calculated
-        in fieldStability. */
+        // Statische Bewertung
         for (BoardField field : player.getPositions()) {
             totalScore += field.getStaticScore();
         }
 
         return totalScore;
-    }
-
-    /* Heuristik for choice fields. Currently just filter out own player and then sort them by position size
-     *  and return player id with most stones. */
-    public static int evaluateChoice(Player player, Board board) {
-        var sortedPlayers = board.getPlayers().values().stream()
-                .filter(k -> k.getId() != player.getId())
-                .filter(k -> !k.isDisqualified())
-                .sorted((o1, o2) -> Integer.compare(o2.getPositions().size(), o1.getPositions().size()))
-                .toList();
-
-        /* Fallback return own id to switch with. */
-        if (sortedPlayers.isEmpty()) {
-            return player.getId();
-        }
-
-        /* Return player id with most stones. */
-        return sortedPlayers.get(0).getId();
     }
 
     private static int calculateStability(Player player, Board board) {
@@ -238,5 +219,4 @@ public class Evaluator {
             }
         }
     }
-
 }

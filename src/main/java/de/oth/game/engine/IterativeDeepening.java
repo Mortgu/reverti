@@ -1,10 +1,12 @@
 package de.oth.game.engine;
 
 import de.oth.board.BoardField;
+import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.move.CachedMoveHandler;
+import de.oth.move.MoveHandler;
 
 import java.util.List;
 import java.util.logging.Logger;

@@ -111,11 +111,11 @@ public class MoveSnapshot {
         this.triggerSnapshot = triggerSnapshot;
     }
 
-    public FieldType getFieldType() {
+    public FieldType getFieldProcessor() {
         return fieldType;
     }
 
-    public void setFieldType(FieldType fieldType) {
+    public void setFieldProcessor(FieldType fieldType) {
         this.fieldType = fieldType;
     }
 
