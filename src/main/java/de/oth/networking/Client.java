@@ -339,24 +339,28 @@ public class Client {
                 for (int column = 0; column < board.getWidth(); column++) {
                     BoardField boardField = board.get(row, column);
 
-                    if (boardField.getOwnerId() != -1) {
+                    if (!boardField.isFieldType(FieldType.WALL)) {
                         bestBombPosition = boardField;
                     }
                 }
             }
         }
 
-        bestBombPosition.setMessageContent(0);
+        if (bestBombPosition != null) {
+            bestBombPosition.setMessageContent(0);
 
-        logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
+            logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
 
-        // Sending message to server.
-        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-        answer.setMoveAnswer(bestBombPosition);
-        sendMessage(answer);
+            // Sending message to server.
+            Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+            answer.setMoveAnswer(bestBombPosition);
+            sendMessage(answer);
 
-        // Throwing bomb local
-        moveHandler.throwBomb(board.getBombStrength(), bestBombPosition);
+            // Throwing bomb local
+            moveHandler.throwBomb(board.getBombStrength(), bestBombPosition);
+        } else {
+            logger.info("[Client](throwBomb): BestBombPosition is null");
+        }
     }
 
     public void sendMessage(Message m) {
