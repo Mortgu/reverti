@@ -12,7 +12,7 @@ import static de.oth.utils.BoardUtilities.directionToDelta;
 
 public class Evaluator {
 
-    private static final int STONE_VALUE = 100;
+    private static final int STONE_VALUE = 200;
     private static final int MOBILITY_WEIGHT = 15;
     private static final int STABILITY_WEIGHT = 25;
     private static final int CORNER_VALUE = 100;

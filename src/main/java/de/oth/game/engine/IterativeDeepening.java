@@ -1,13 +1,11 @@
 package de.oth.game.engine;
 
 import de.oth.board.BoardField;
-import de.oth.board.ImprovedBoardEvaluator;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.game.ValidMovesEmptyException;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
 
 import java.util.List;
 import java.util.logging.Logger;
@@ -76,11 +74,6 @@ public class IterativeDeepening {
                     logger.info(output);
                 }
 
-                // Aktuell 15% Zeit Puffer
-                // double avgDuration = completedDepths > 0 ? (double)
-                // (brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime()) /
-                // completedDepths : 200;
-                // double buffer = Math.max(150, Math.min(timeLeft * 0.3, avgDuration * 0.2));
                 double buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
@@ -103,8 +96,7 @@ public class IterativeDeepening {
                         estimatedTime));
 
             } catch (TimeLimitExceeded e) {
-                logger.info(
-                        "Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
+                logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
                 return bestMove;
             } catch (ValidMovesEmptyException e) {
                 logger.info("Valid moves seem to be empty, how did that happen? ");

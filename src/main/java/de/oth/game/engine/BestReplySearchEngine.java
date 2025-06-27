@@ -85,7 +85,7 @@ public class BestReplySearchEngine {
         phiMoves.clear();
         phiMovesByDepth.clear();
 
-        List<BoardField> validMoves = communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId());
+        List<BoardField> validMoves = communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId(), startTime, timeLimit);
 
         checkTime(depthLimit);
 
@@ -183,10 +183,10 @@ public class BestReplySearchEngine {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
+            validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId(), startTime, timeLimit);
         } else {
             if (m < 2) {
-                validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId());
+                validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId(), startTime, timeLimit);
 
                 if (m == 1) {
                     if (!validMoves.isEmpty()) {

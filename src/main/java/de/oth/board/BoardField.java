@@ -168,7 +168,8 @@ public class BoardField {
                 return entry.getKey();
             }
         }
-        return null;
+
+        return new DirectionPair(outputDir, outputDir);
     }
 
     public void setCharacter(char character) {

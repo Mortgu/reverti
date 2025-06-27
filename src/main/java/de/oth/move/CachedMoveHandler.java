@@ -28,7 +28,7 @@ public class CachedMoveHandler extends MoveHandler {
     @Override
     public List<BoardField> getMoves(Player player, long startTime, long timeLimit) {
         if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null) {
-            cachedMoves = new ArrayList<>(super.getMoves(player, startTime, timeLimit));
+            cachedMoves = super.getMoves(player, startTime, timeLimit);
             cachedMovesPlayerId = player.getId();
             movesCacheDirty = false;
         }
@@ -37,9 +37,9 @@ public class CachedMoveHandler extends MoveHandler {
     }
 
     @Override
-    public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) throws TimeLimitExceeded {
+    public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) {
         if (overrideMovesCacheDirty || cachedMovesPlayerId != player.getId() || cachedOverrideMoves == null) {
-            cachedOverrideMoves = new ArrayList<>(super.getOverrideMoves(player, startTime, timeLimit));
+            cachedOverrideMoves = super.getOverrideMoves(player, startTime, timeLimit);
             cachedMovesPlayerId = player.getId();
             overrideMovesCacheDirty = false;
         }

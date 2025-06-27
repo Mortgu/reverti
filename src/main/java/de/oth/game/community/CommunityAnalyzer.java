@@ -363,12 +363,16 @@ public class CommunityAnalyzer {
         targetCommunity.setReachabilityMap(mergedReachability);
     }
 
-    public List<BoardField> enumerateMovesForPlayer(int playerId) throws TimeLimitExceeded {
+    public List<BoardField> enumerateMovesForPlayer(int playerId, long startTime, long timeLimit) throws TimeLimitExceeded {
         List<BoardField> moves = new ArrayList<>();
 
         for (Community community : communities.values()) {
+            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+                return moves;
+            }
+
             if (community.getPlayerStones(playerId) > 0 && isCommunityReachable(community)) {
-                moves.addAll(enumerateMovesInCommunity(community, playerId));
+                moves.addAll(enumerateMovesInCommunity(community, playerId, startTime, timeLimit));
             }
         }
 
@@ -431,14 +435,19 @@ public class CommunityAnalyzer {
         return false;
     }
 
-    private List<BoardField> enumerateMovesInCommunity(Community community, int playerId) {
+    private List<BoardField> enumerateMovesInCommunity(Community community, int playerId, long startTime, long timeLimit) {
         List<BoardField> moves = new ArrayList<>();
         Set<BoardField> playerStones = getPlayerStonesInCommunity(community, playerId);
 
         boolean[][] moveChecked = new boolean[board.getHeight()][board.getWidth()];
 
         for (BoardField playerStone : playerStones) {
-            List<BoardField> validMovesFromPosition = moveHandler.getMovesFromPosition(playerStone,
+            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+                logger.info("Time limit exeeded during enumerateMovesInCommunity!");
+                return moves;
+            }
+
+            List<BoardField> validMovesFromPosition = moveHandler.getMovesForPosition(playerStone,
                     board.getPlayer(playerId));
 
             for (BoardField move : validMovesFromPosition) {
