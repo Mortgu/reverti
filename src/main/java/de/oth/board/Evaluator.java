@@ -30,7 +30,7 @@ public class Evaluator {
 
         totalScore += player.getPositions().size() * STONE_VALUE;
         totalScore += calculateStability(player, moveHandler.getBoard());
-        totalScore += calculateMobility(player, moveHandler, startTime, timeLimit);
+        /*totalScore += calculateMobility(player, moveHandler, startTime, timeLimit);*/
 
         // Statische Bewertung
         for (BoardField field : player.getPositions()) {
