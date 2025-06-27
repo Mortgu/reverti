@@ -5,7 +5,6 @@ import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TreeStatistics;
-import de.oth.game.ValidMovesEmptyException;
 import de.oth.move.MoveHandler;
 import de.oth.game.TimeLimitExceeded;
 
@@ -60,7 +59,8 @@ public class MinimaxEngine {
         return this;
     }
 
-    public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded, ValidMovesEmptyException {
+
+    public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded {
         statistics.reset();
         this.buffer = buffer;
 
@@ -71,9 +71,9 @@ public class MinimaxEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
         if (validMoves.isEmpty()) {
-            throw new ValidMovesEmptyException("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
+            throw new TimeLimitExceeded("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
         }
 
         BoardField bestMove = validMoves.get(0);
@@ -109,8 +109,7 @@ public class MinimaxEngine {
             throw new TimeLimitExceeded("Time limit exceeded at depth " + depthLimit, depthLimit);
         }
 
-        if (currentPlayer != null
-                && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer).isEmpty())) {
+        if (currentPlayer != null && (currentPlayer.isDisqualified() || moveHandler.getMoves(currentPlayer, startTime, timeLimit).isEmpty())) {
             currentPlayer = board.getNextNotDisqualified(currentPlayer);
         }
 
@@ -129,12 +128,11 @@ public class MinimaxEngine {
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
 
-        List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer));
+        List<BoardField> validMoves = new ArrayList<>(moveHandler.getMoves(currentPlayer, startTime, timeLimit));
 
         if (validMoves.isEmpty()) {
             /// TODO: Führt bei tieferen depths zu einem StackOverFlow
-            // return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer),
-            /// alpha, beta);
+            //return buildRecursive(depth, board.getNextNotDisqualified(currentPlayer), alpha, beta);
         }
 
         if (settings.isMoveSortingEnabled() || settings.isKillerHeuristikEnabled()) {
@@ -178,10 +176,8 @@ public class MinimaxEngine {
                 boolean aIsKiller = killersAtDepth.contains(a);
                 boolean bIsKiller = killersAtDepth.contains(b);
 
-                if (aIsKiller && !bIsKiller)
-                    return -1;
-                if (!aIsKiller && bIsKiller)
-                    return 1;
+                if (aIsKiller && !bIsKiller) return -1;
+                if (!aIsKiller && bIsKiller) return 1;
 
                 if (aIsKiller && bIsKiller) {
                     return Integer.compare(killersAtDepth.indexOf(a), killersAtDepth.indexOf(b));
@@ -211,8 +207,7 @@ public class MinimaxEngine {
             killersAtDepth.remove(killersAtDepth.size() - 1);
         }
 
-        logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: "
-                + killersAtDepth.size() + ")");
+        logger.fine("Stored killer move at depth " + depth + ": " + move + " (total killers at depth: " + killersAtDepth.size() + ")");
     }
 
     public boolean isGameOverBroken() {
@@ -268,14 +263,6 @@ public class MinimaxEngine {
         return true;
     }
 
-    public boolean isGameOver() {
-        for (Player player : board.getPlayers().values()) {
-            if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     public TreeStatistics getStatistics() {
         return statistics;

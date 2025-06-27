@@ -4,7 +4,9 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Evaluator;
 import de.oth.board.Player;
+import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
+import de.oth.game.TimeLimitExceeded;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.game.community.CommunityMove;
 import de.oth.game.engine.BombEngine;
@@ -268,7 +270,11 @@ public class Client {
             // board.print();
 
             // Backup implementation?
-            chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
+            try {
+                chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
+            } catch (TimeLimitExceeded e) {
+                throw new RuntimeException(e);
+            }
         }
 
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
@@ -284,8 +290,8 @@ public class Client {
 
     }
 
-    private BoardField returnBackupRandomMove(Player player) {
-        List<BoardField> randomValidMoves = moveHandler.getMoves(player);
+    private BoardField returnBackupRandomMove(Player player) throws TimeLimitExceeded {
+        List<BoardField> randomValidMoves = moveHandler.getMoves(player, 0, 0);
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
@@ -328,6 +334,16 @@ public class Client {
 
         if (bestBombPosition == null) {
             logger.warning("bestBombPosition is null!");
+
+            for (int row = 0; row < board.getHeight(); row++) {
+                for (int column = 0; column < board.getWidth(); column++) {
+                    BoardField boardField = board.get(row, column);
+
+                    if (boardField.getOwnerId() != -1) {
+                        bestBombPosition = boardField;
+                    }
+                }
+            }
         }
 
         bestBombPosition.setMessageContent(0);

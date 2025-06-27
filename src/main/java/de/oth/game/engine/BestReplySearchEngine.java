@@ -90,7 +90,7 @@ public class BestReplySearchEngine {
         checkTime(depthLimit);
 
         if (validMoves.isEmpty()) {
-            validMoves = moveHandler.getMoves(maximizingPlayer);
+            validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
         }
 
         if (validMoves.isEmpty()) {
@@ -173,7 +173,7 @@ public class BestReplySearchEngine {
 
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
-            return Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
+            return Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
         }
 
         statistics.recordNode(false);
@@ -199,7 +199,7 @@ public class BestReplySearchEngine {
                         Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                         return (nextPlayer != null)
                                 ? buildRecursive(depth, nextPlayer, alpha, beta, m, analyzer)
-                                : Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
+                                : Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
                     }
                 }
 
@@ -211,7 +211,7 @@ public class BestReplySearchEngine {
         checkTime(depth);
 
         if (validMoves.isEmpty()) {
-            validMoves = moveHandler.getMoves(currentPlayer);
+            validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
         }
 
         if (validMoves.isEmpty()) {
@@ -220,7 +220,7 @@ public class BestReplySearchEngine {
             if (nextPlayer != null) {
                 return buildRecursive(depth, nextPlayer, alpha, beta, m, analyzer);
             } else { // Spielende
-                return Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
+                return Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
             }
         }
 
@@ -430,10 +430,10 @@ public class BestReplySearchEngine {
      * @param currentPlayer Der Spieler, für den die Spezialzüge ermittelt werden.
      * @return Eine Liste von Spezialzügen für den aktuellen Spieler.
      */
-    public List<BoardField> getSpecialMoves(Player currentPlayer) {
+    public List<BoardField> getSpecialMoves(Player currentPlayer) throws TimeLimitExceeded {
         List<BoardField> specialMoves = new ArrayList<>();
 
-        List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer);
+        List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
         if (!regularMoves.isEmpty()) {
             BoardField worstMoveForMin = null;
             int bestScoreForMax = Integer.MIN_VALUE;
@@ -442,7 +442,7 @@ public class BestReplySearchEngine {
             // zu finden.
             for (BoardField move : regularMoves) {
                 moveHandler.move(move, currentPlayer);
-                int scoreForMax = Evaluator.getScore(maximizingPlayer.getId(), moveHandler);
+                int scoreForMax = Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
                 moveHandler.undoMove();
 
                 // Aktualisiere den schlechtesten Zug, falls die Bewertung besser ist.
@@ -523,10 +523,10 @@ public class BestReplySearchEngine {
         return true;
     }
 
-    public boolean isGameOver() {
+    public boolean isGameOver() throws TimeLimitExceeded {
         int activePlayers = 0;
         for (Player player : board.getPlayers().values()) {
-            if (!player.isDisqualified() && !moveHandler.getMoves(player).isEmpty()) {
+            if (!player.isDisqualified() && !moveHandler.getMoves(player, startTime, timeLimit).isEmpty()) {
                 activePlayers++;
                 if (activePlayers > 1)
                     return false; // Mindestens 2 aktive Spieler

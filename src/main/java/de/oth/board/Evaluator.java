@@ -19,7 +19,7 @@ public class Evaluator {
     private static final int EDGE_VALUE = 30;
     private static final int SPECIAL_STONE_BONUS = 200;
 
-    public static int getScore(int playerId, CachedMoveHandler moveHandler) {
+    public static int getScore(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
 
@@ -30,7 +30,7 @@ public class Evaluator {
 
         totalScore += player.getPositions().size() * STONE_VALUE;
         totalScore += calculateStability(player, moveHandler.getBoard());
-        totalScore += calculateMobility(player, moveHandler);
+        totalScore += calculateMobility(player, moveHandler, startTime, timeLimit);
 
         // Statische Bewertung
         for (BoardField field : player.getPositions()) {
@@ -122,8 +122,8 @@ public class Evaluator {
         return new int[]{takenFrom, stones};
     }
 
-    private static int calculateMobility(Player player, CachedMoveHandler moveHandler) {
-        return moveHandler.getMoves(player).size();
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit) {
+        return moveHandler.getMoves(player, startTime, timeLimit).size();
     }
 
     public static boolean isCorner(BoardField field, Board board) {

@@ -42,7 +42,7 @@ public class IterativeDeepening {
         BestReplySearchEngine brs = new BestReplySearchEngine(
                 new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
-        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
+        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime, timeLimit);
         BoardField bestMove = null;
 
         if (!validMoves.isEmpty()) {
