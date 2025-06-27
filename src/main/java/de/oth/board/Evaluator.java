@@ -29,7 +29,7 @@ public class Evaluator {
         int totalScore = 0;
 
         totalScore += player.getPositions().size() * STONE_VALUE;
-        totalScore += calculateStability(player, moveHandler.getBoard()) * STABILITY_WEIGHT;
+        totalScore += calculateStability(player, moveHandler.getBoard(), startTime, timeLimit) * STABILITY_WEIGHT;
         /*totalScore += calculateMobility(player, moveHandler, startTime, timeLimit); * MOBILITY_WEIGHT*/
 
         // Statische Bewertung
@@ -40,10 +40,14 @@ public class Evaluator {
         return totalScore;
     }
 
-    private static int calculateStability(Player player, Board board) {
+    private static int calculateStability(Player player, Board board, long startTime, long timeLimit) {
         int stability = 0;
 
         for (BoardField position : player.getPositions()) {
+            if ((System.currentTimeMillis() - startTime) > (timeLimit - 50)) {
+                return stability;
+            }
+
             stability += calculateFieldStability(player, position, board);
         }
 
