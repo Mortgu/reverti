@@ -9,6 +9,7 @@ import de.oth.board.types.FieldType;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
+
 import java.util.*;
 import java.util.logging.Logger;
 
@@ -364,11 +365,11 @@ public class CommunityAnalyzer {
         targetCommunity.setReachabilityMap(mergedReachability);
     }
 
-    public List<BoardField> enumerateMovesForPlayer(int playerId, long startTime, long timeLimit) throws TimeLimitExceeded {
+    public List<BoardField> enumerateMovesForPlayer(int playerId, long startTime, long timeLimit) {
         List<BoardField> moves = new ArrayList<>();
 
         for (Community community : communities.values()) {
-            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
                 return moves;
             }
 
@@ -377,6 +378,7 @@ public class CommunityAnalyzer {
             }
         }
 
+        moves.addAll(enumerateSpecialFieldMoves(playerId));
 
         return moves;
     }
@@ -397,21 +399,9 @@ public class CommunityAnalyzer {
     }
 
     private boolean isSpecialField(BoardField field) {
-        return field.isFieldType(FieldType.BONUS) ||
-                field.isFieldType(FieldType.CHOICE) ||
+        return field.isFieldType(FieldType.BONUS) || field.isFieldType(FieldType.CHOICE) ||
                 field.isFieldType(FieldType.INVERSION);
     }
-
-    private CommunityMove findMoveToTarget(BoardField from, BoardField target, int playerId) {
-        // Vereinfachte Pfadfindung - könnte mit A* optimiert werden
-        for (int direction = 0; direction < 8; direction++) {
-            if (canReachTarget(from, target, direction, playerId)) {
-                return new CommunityMove(from, target, direction, calculateDistance(from, target));
-            }
-        }
-        return null;
-    }
-
 
     private boolean canReachTarget(BoardField from, BoardField target, int direction, int playerId) {
         BoardField current = from;
@@ -443,17 +433,15 @@ public class CommunityAnalyzer {
 
         for (BoardField playerStone : playerStones) {
             if ((System.currentTimeMillis() - startTime) > timeLimit) {
-                logger.info("Time limit exeeded during enumerateMovesInCommunity!");
+                logger.info("[CommunityAnalyzer] Time limit exceeded during enumerateMovesInCommunity!");
                 return moves;
             }
 
             List<BoardField> validMovesFromPosition = moveHandler.getMovesFromPosition(playerStone,
-                    board.getPlayer(playerId));
+                    board.getPlayer(playerId), startTime, timeLimit);
 
             for (BoardField move : validMovesFromPosition) {
                 if (!moveChecked[move.getRow()][move.getColumn()]) {
-                    /*moves.add(new CommunityMove(playerStone, move, calculateDirection(playerStone, move),
-                            calculateDistance(playerStone, move)));*/
                     moves.add(move);
                     moveChecked[move.getRow()][move.getColumn()] = true;
                 }
@@ -464,22 +452,6 @@ public class CommunityAnalyzer {
 
     private int calculateDistance(BoardField from, BoardField to) {
         return Math.abs(from.getRow() - to.getRow()) + Math.abs(from.getColumn() - to.getColumn());
-    }
-
-    private int calculateDirection(BoardField from, BoardField to) {
-        int dRow = from.getRow() - to.getRow();
-        int dCol = from.getColumn() - to.getColumn();
-
-        if (dCol == 0 && dRow >= 1) return 0; // oben
-        if (dCol <= -1 && dRow >= 1) return 1; // oben rechts
-        if (dCol <= -1 && dRow == 0) return 2; // rechts
-        if (dCol <= -1 && dRow <= -1) return 3; // unten rechts
-        if (dCol == 0 && dRow <= -1) return 4; // unten
-        if (dCol >= 1 && dRow <= -1) return 5; // unten links
-        if (dCol >= 1 && dRow == 0) return 6; // links
-        if (dCol >= 1 && dRow >= 1) return 7; // oben links
-
-        return -1; // keine gültige Richtung
     }
 
     private Set<BoardField> getPlayerStonesInCommunity(Community community, int playerId) {
@@ -495,7 +467,7 @@ public class CommunityAnalyzer {
         return playerStones;
     }
 
-    public boolean isCommunityReachable(Community community) throws TimeLimitExceeded {
+    public boolean isCommunityReachable(Community community) {
         int playersWithStones = 0;
         boolean hasExpansionStones = community.getPlayerStones(9) > 0;
 
@@ -516,7 +488,7 @@ public class CommunityAnalyzer {
         return false;
     }
 
-    private boolean hasMovesInCommunity(Community community) throws TimeLimitExceeded {
+    private boolean hasMovesInCommunity(Community community) {
         Set<Integer> playersInCommunity = new HashSet<>();
         for (int playerId = 1; playerId <= board.getPlayerCount(); playerId++) {
             if (community.getPlayerStones(playerId) > 0) {

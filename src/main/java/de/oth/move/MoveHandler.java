@@ -115,7 +115,7 @@ public class MoveHandler {
     }
 
     /**
-     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
+     * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evtl.
      * auch nur einen Zug pro Richtung?
      */
     public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) {
@@ -126,7 +126,7 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
-                logger.info("(getOverrideMoves()): Time limit exceeded!");
+                logger.info("[MoveHandler] Time limit exceeded in getOverrideMoves!");
                 return new ArrayList<>(moves);
             }
 
@@ -148,10 +148,7 @@ public class MoveHandler {
 
                 BoardField nextNeighbour;
                 while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
-                        && !nextNeighbour.equals(position)
-                        && !nextNeighbour.equals(neighbour)) {
-                    // -> Um ALLE validen überschreib positionen zu bekommen
-                    // moves.add(nextNeighbour);
+                        && !nextNeighbour.equals(position)  && !nextNeighbour.equals(neighbour)) {
 
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction,
@@ -192,10 +189,15 @@ public class MoveHandler {
         return new ArrayList<>(moves);
     }
 
-    public List<BoardField> getMovesFromPosition(BoardField position, Player player) {
+    public List<BoardField> getMovesFromPosition(BoardField position, Player player, long startTime, long timeLimit) {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+                logger.info("[MoveHandler] Time limit exceeded during getMovesFromPosition!");
+                return new ArrayList<>(moves);
+            }
+
             DirectionPair directionPair = entry.getKey();
             int direction = directionPair.getOutDir();
             BoardField neighbour = entry.getValue();
@@ -233,22 +235,24 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMovesFromPosition(position, player);
+            return getOverrideMovesFromPosition(position, player, startTime, timeLimit);
         }
 
         return new ArrayList<>(moves);
     }
 
-    public List<BoardField> getOverrideMovesFromPosition(BoardField position, Player player) {
+    public List<BoardField> getOverrideMovesFromPosition(BoardField position, Player player, long startTime, long timeLimit) {
         if (!player.hasOverrideStones())
             return new ArrayList<>();
 
-        // Gibt alle validen Überschreibstein Züge zurück.
-        // Diese sind alle Felder, die ein Spieler besitzt und von einem anderen
-        // Spieler bedroht werden.
         HashSet<BoardField> moves = new HashSet<>();
 
         for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
+            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+                logger.info("[MoveHandler] Time limit exceeded during getOverrideMovesFromPosition!");
+                return new ArrayList<>(moves);
+            }
+
             DirectionPair directionPair = entry.getKey();
             BoardField neighbour = entry.getValue();
 
@@ -266,10 +270,7 @@ public class MoveHandler {
 
             BoardField nextNeighbour;
             while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
-                    && !nextNeighbour.equals(position)
-                    && !nextNeighbour.equals(neighbour)) {
-                // -> Um ALLE validen überschreib positionen zu bekommen
-                // moves.add(nextNeighbour);
+                    && !nextNeighbour.equals(position)  && !nextNeighbour.equals(neighbour)) {
 
                 if (board.hasTransition(neighbour, direction)) {
                     DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
@@ -286,8 +287,7 @@ public class MoveHandler {
                 neighbour = nextNeighbour;
             }
 
-            if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)
-                    && !nextNeighbour.equals(position)) {
+            if (nextNeighbour != null && player.getPositions().contains(nextNeighbour) && !nextNeighbour.equals(position)) {
                 nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
                 nextNeighbour.setDynamicScore(20 * count + 1);
                 moves.add(nextNeighbour);
@@ -301,9 +301,6 @@ public class MoveHandler {
             neighbour.setDynamicScore(20 * count);
             moves.add(neighbour);
         }
-
-        // Expansion stones als valide positionen hinzufügen
-        // moves.addAll(board.getPositionsOf(9));
 
         return new ArrayList<>(moves);
     }
