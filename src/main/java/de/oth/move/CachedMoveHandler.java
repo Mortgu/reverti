@@ -3,7 +3,6 @@ package de.oth.move;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
-import de.oth.game.TimeLimitExceeded;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,7 +27,7 @@ public class CachedMoveHandler extends MoveHandler {
     @Override
     public List<BoardField> getMoves(Player player, long startTime, long timeLimit) {
         if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null) {
-            cachedMoves = super.getMoves(player, startTime, timeLimit);
+            cachedMoves = new ArrayList<>(super.getMoves(player, startTime, timeLimit));
             cachedMovesPlayerId = player.getId();
             movesCacheDirty = false;
         }
@@ -37,9 +36,9 @@ public class CachedMoveHandler extends MoveHandler {
     }
 
     @Override
-    public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) {
+    public List<BoardField> getOverrideMoves(Player player) {
         if (overrideMovesCacheDirty || cachedMovesPlayerId != player.getId() || cachedOverrideMoves == null) {
-            cachedOverrideMoves = super.getOverrideMoves(player, startTime, timeLimit);
+            cachedOverrideMoves = new ArrayList<>(super.getOverrideMoves(player));
             cachedMovesPlayerId = player.getId();
             overrideMovesCacheDirty = false;
         }

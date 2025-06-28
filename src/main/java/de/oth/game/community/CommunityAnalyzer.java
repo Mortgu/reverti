@@ -7,6 +7,7 @@ import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 import de.oth.game.TimeLimitExceeded;
+import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 import java.util.*;
 import java.util.logging.Logger;
@@ -16,12 +17,12 @@ public class CommunityAnalyzer {
     private final Logger logger = Logger.getLogger("Bob");
 
     private final Board board;
-    private final MoveHandler moveHandler;
+    private final CachedMoveHandler moveHandler;
     private final Map<Integer, Community> communities;
 
     public int currentCommunityId;
 
-    public CommunityAnalyzer(Board board, MoveHandler moveHandler) {
+    public CommunityAnalyzer(Board board, CachedMoveHandler moveHandler) {
         this.board = board;
         this.moveHandler = moveHandler;
 
@@ -62,7 +63,7 @@ public class CommunityAnalyzer {
 
 
     public CommunityAnalyzer(CommunityAnalyzer other) {
-        this.moveHandler = new MoveHandler(other.getMoveHandler());
+        this.moveHandler = new CachedMoveHandler(other.getMoveHandler());
         this.board = this.moveHandler.getBoard();
 
         this.communities = new HashMap<>(other.getCommunities());
@@ -376,12 +377,11 @@ public class CommunityAnalyzer {
             }
         }
 
-        moves.addAll(enumerateSpecialFieldMoves(playerId));
 
         return moves;
     }
 
-    private List<BoardField> enumerateSpecialFieldMoves(int playerId) throws TimeLimitExceeded {
+    private List<BoardField> enumerateSpecialFieldMoves(int playerId) {
         List<BoardField> moves = new ArrayList<>();
         Player player = board.getPlayer(playerId);
         List<BoardField> allMoves = moveHandler.getMoves(player, 0, 0);
@@ -447,7 +447,7 @@ public class CommunityAnalyzer {
                 return moves;
             }
 
-            List<BoardField> validMovesFromPosition = moveHandler.getMovesForPosition(playerStone,
+            List<BoardField> validMovesFromPosition = moveHandler.getMovesFromPosition(playerStone,
                     board.getPlayer(playerId));
 
             for (BoardField move : validMovesFromPosition) {

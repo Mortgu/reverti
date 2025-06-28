@@ -7,13 +7,13 @@ import java.util.*;
 public class Community {
 
     private final int id;
-    private final FastLinkedList fields;
+    private final List<BoardField> fields;
     private boolean[][] reachabilityMap;
     private Map<Integer, Integer> playerStones;
 
     public Community(int id) {
         this.id = id;
-        this.fields = new FastLinkedList();
+        this.fields = new ArrayList<>();
         this.playerStones = new HashMap<>();
     }
 
@@ -22,13 +22,13 @@ public class Community {
      */
     public Community(Community other) {
         this.id = other.id;
-        this.fields = new FastLinkedList(other.fields); // Shallow copy mit shared pointers
-        this.reachabilityMap = other.reachabilityMap; // Reuse old reachability map
+        this.fields = new ArrayList<>(other.fields);
+        this.reachabilityMap = other.reachabilityMap;
         this.playerStones = new HashMap<>(other.playerStones);
     }
 
     public void addField(BoardField field) {
-        fields.addFirst(field);
+        fields.add(0, field);
     }
 
     public void removeField(BoardField field) {
@@ -65,8 +65,8 @@ public class Community {
         return reachabilityMap;
     }
 
-    public Set<BoardField> getFields() {
-        return fields.toSet();
+    public List<BoardField> getFields() {
+        return fields;
     }
 
     public int getId() {
