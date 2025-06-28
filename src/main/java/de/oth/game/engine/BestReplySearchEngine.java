@@ -20,6 +20,7 @@ public class BestReplySearchEngine {
 
     private final AlgorithmSettings settings;
 
+    private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
     private double buffer = 0;
 
@@ -29,7 +30,7 @@ public class BestReplySearchEngine {
 
     private final Map<Integer, List<BoardField>> killerMoves;
 
-    private final Map<Integer, List<BoardField>> phiMovesByDepth;
+    private Map<Integer, List<BoardField>> phiMovesByDepth;
     private final List<BoardField> phiMoves;
 
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
@@ -54,6 +55,11 @@ public class BestReplySearchEngine {
         this.settings = settings;
     }
 
+    public BestReplySearchEngine setDepthLimit(int depthLimit) {
+        this.depthLimit = depthLimit;
+        return this;
+    }
+
     public BestReplySearchEngine setTimeLimit(long timeLimit, long startTime) {
         this.timeLimit = timeLimit;
         this.startTime = startTime;
@@ -73,10 +79,6 @@ public class BestReplySearchEngine {
 
         for (BoardField phiMove : phiMoves)
             phiMove.setPhiMove(false);
-
-        for (List<BoardField> phiList : phiMovesByDepth.values()) {
-            for (BoardField phiField : phiList) phiField.setPhiMove(false);
-        }
 
         // Clear killer moves for new search
         killerMoves.clear();

@@ -18,7 +18,7 @@ public class IterativeDeepening {
     private final CachedMoveHandler moveHandler;
     private final CommunityAnalyzer communityAnalyzer;
 
-    private final int MAX_DEPTH = 50;
+    private final int MAX_DEPTH = 20;
 
     public IterativeDeepening(CachedMoveHandler moveHandler, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
