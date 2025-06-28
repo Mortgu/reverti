@@ -5,6 +5,7 @@ import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
 import de.oth.board.triggers.utils.DirectionPair;
+import de.oth.game.TimeLimitExceeded;
 import de.oth.game.community.Community;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.game.community.CommunitySnapshot;
@@ -108,7 +109,7 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMoves(player, startTime, timeLimit);
+            return getOverrideMoves(player, startTime, (timeLimit - 200));
         }
 
         return new ArrayList<>(moves);

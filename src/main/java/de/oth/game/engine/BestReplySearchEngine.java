@@ -83,13 +83,9 @@ public class BestReplySearchEngine {
         phiMoves.clear();
         phiMovesByDepth.clear();
 
-        List<BoardField> validMoves = communityAnalyzer.enumerateMovesForPlayer(maximizingPlayer.getId(), startTime, timeLimit);
+        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
 
         checkTime(depthLimit);
-
-        if (validMoves.isEmpty()) {
-            validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
-        }
 
         if (validMoves.isEmpty()) {
             throw new ValidMovesEmptyException("!!!!validMoves empty in minimax at depth " + depthLimit, depthLimit);
@@ -181,10 +177,10 @@ public class BestReplySearchEngine {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId(), startTime, timeLimit);
+            validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
         } else {
             if (m < 2) {
-                validMoves = analyzer.enumerateMovesForPlayer(currentPlayer.getId(), startTime, timeLimit);
+                validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
 
                 if (m == 1) {
                     if (!validMoves.isEmpty()) {
@@ -207,10 +203,6 @@ public class BestReplySearchEngine {
         }
 
         checkTime(depth);
-
-        if (validMoves.isEmpty()) {
-            validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
-        }
 
         if (validMoves.isEmpty()) {
             // Keine Züge verfügbar -> zum nächsten Spieler

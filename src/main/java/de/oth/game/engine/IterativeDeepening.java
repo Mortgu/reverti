@@ -40,7 +40,17 @@ public class IterativeDeepening {
         BestReplySearchEngine brs = new BestReplySearchEngine(
                 new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
-        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime, timeLimit);
+        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime, (timeLimit - 300));
+
+        if ((System.currentTimeMillis() - startTime) > timeLimit) {
+            logger.info("tesr");
+            if (!validMoves.isEmpty()) {
+                return validMoves.get(0);
+            } else {
+                throw new Error("[IterativeDeepening] No valid moves found.");
+            }
+        }
+
         BoardField bestMove = null;
 
         if (!validMoves.isEmpty()) {
@@ -74,7 +84,7 @@ public class IterativeDeepening {
                     logger.info(output);
                 }
 
-                double buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
+                double buffer = (timeLimit * 0.15) < 250 ? 250 : (timeLimit * 0.15);
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
