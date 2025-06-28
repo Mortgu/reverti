@@ -65,6 +65,7 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
+                logger.info("(getMoves()): Time limit exceeded!");
                 return new ArrayList<>(moves);
             }
 
@@ -107,7 +108,7 @@ public class MoveHandler {
         }
 
         if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMoves(player);
+            return getOverrideMoves(player, startTime, timeLimit);
         }
 
         return new ArrayList<>(moves);
@@ -117,16 +118,18 @@ public class MoveHandler {
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
      * auch nur einen Zug pro Richtung?
      */
-    public List<BoardField> getOverrideMoves(Player player) {
+    public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) {
         if (!player.hasOverrideStones())
             return new ArrayList<>();
 
-        // Gibt alle validen Überschreibstein Züge zurück.
-        // Diese sind alle Felder, die ein Spieler besitzt und von einem anderen
-        // Spieler bedroht werden.
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
+            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
+                logger.info("(getOverrideMoves()): Time limit exceeded!");
+                return new ArrayList<>(moves);
+            }
+
             for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
                 DirectionPair directionPair = entry.getKey();
                 BoardField neighbour = entry.getValue();
