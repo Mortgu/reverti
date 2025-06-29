@@ -57,7 +57,7 @@ public class Evaluator {
     private static int calculateFieldStability(Player player, BoardField field, Board board) {
         int stability = 0, protectedSides = 0;
 
-        for (BoardField neighbor : field.getNeighbourArray()) {
+        for (BoardField neighbor : field.getNeighbours().values()) {
             if (neighbor == null || neighbor.isFieldType(FieldType.WALL) || neighbor.isFieldState(FieldState.FREE)) {
                 protectedSides++;
             }
@@ -89,17 +89,27 @@ public class Evaluator {
         int takenFrom = 0;
         int stones = 0;
 
-        BoardField[] neighbours = field.getNeighbourArray();
-        for (int i = 0; i < neighbours.length; i++) {
-            BoardField neighbour = neighbours[i];
-            if (neighbour == null) continue;
+        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+            DirectionPair directionPair = entry.getKey();
+            BoardField neighbour = entry.getValue();
 
-            int direction = neighbour.getDirections()[i];
+            int direction = directionPair.getOutDir();
+
+            if (board.hasTransition(field, direction)) {
+                direction = directionPair.getInDir();
+            }
 
             while (neighbour != null && neighbour.getOwnerId() == player.getId() && !neighbour.equals(field)) {
                 BoardField nextNeighbour = neighbour.getNeighbour(direction);
 
-                direction = neighbour.getDirections()[direction];
+                if (board.hasTransition(neighbour, direction)) {
+                    DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
+                    neighbour = nextNeighbour;
+                    if (dirPair != null)
+                        direction = dirPair.getInDir();
+                    stones++;
+                    continue;
+                }
 
                 stones++;
                 neighbour = nextNeighbour;
@@ -167,27 +177,6 @@ public class Evaluator {
         // LEFT
         return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
     }
-
-
-    /* Heuristik for choice fields. Currently just filter out own player and then sort them by position size
-     *  and return player id with most stones. */
-    public static int evaluateChoice(Player player, Board board) {
-        var sortedPlayers = board.getPlayers().values().stream()
-                .filter(k -> k.getId() != player.getId())
-                .filter(k -> k.getId() != 9)
-                .filter(k -> !k.isDisqualified())
-                .sorted((o1, o2) -> Integer.compare(o2.getPositions().size(), o1.getPositions().size()))
-                .toList();
-
-        /* Fallback return own id to switch with. */
-        if (sortedPlayers.isEmpty()) {
-            return player.getId();
-        }
-
-        /* Return player id with most stones. */
-        return sortedPlayers.get(0).getId();
-    }
-
 
     public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {

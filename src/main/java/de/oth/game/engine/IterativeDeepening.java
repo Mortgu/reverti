@@ -4,6 +4,7 @@ import de.oth.board.BoardField;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.game.ValidMovesEmptyException;
+import de.oth.game.community.CommunityAnalyzer;
 import de.oth.move.CachedMoveHandler;
 
 import java.util.List;
@@ -15,27 +16,31 @@ public class IterativeDeepening {
 
     private final AlgorithmSettings settings;
     private final CachedMoveHandler moveHandler;
+    private final CommunityAnalyzer communityAnalyzer;
 
     private final int MAX_DEPTH = 20;
 
-    public IterativeDeepening(CachedMoveHandler moveHandler, AlgorithmSettings settings) {
+    public IterativeDeepening(CachedMoveHandler moveHandler, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
-        this.settings = settings;
+
+        this.settings = new AlgorithmSettings();
+        this.communityAnalyzer = communityAnalyzer;
     }
 
-    public BoardField search(long startTime, long timeLimit) {
-        BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), settings);
+    public IterativeDeepening(CachedMoveHandler moveHandler, AlgorithmSettings settings,
+            CommunityAnalyzer communityAnalyzer) {
+        this.moveHandler = moveHandler;
+        this.settings = settings;
+        this.communityAnalyzer = communityAnalyzer;
+    }
+
+    public BoardField get(long timeLimit) {
+        long startTime = System.currentTimeMillis();
+
+        BestReplySearchEngine brs = new BestReplySearchEngine(
+                new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
         List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime, timeLimit);
-
-        if ((System.currentTimeMillis() - startTime) > timeLimit) {
-            if (!validMoves.isEmpty()) {
-                return validMoves.get(0);
-            } else {
-                throw new Error("[IterativeDeepening] No valid moves found.");
-            }
-        }
-
         BoardField bestMove = null;
 
         if (!validMoves.isEmpty()) {
@@ -51,36 +56,44 @@ public class IterativeDeepening {
             try {
                 long timeLeft = Math.max(0, timeLimit - (System.currentTimeMillis() - startTime));
 
+                // TODO:
                 double estimatedTime = 200;
-                double buffer = 200;
 
                 if (completedDepths > 0) {
                     double avgBranchingFactor = totalBranchingFactor / completedDepths;
                     long lastDuration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
-
                     estimatedTime = (lastDuration * avgBranchingFactor);
 
                     String output = String.format(
                             "lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
-                            lastDuration, avgBranchingFactor, estimatedTime, (double) timeLeft, (long) buffer);
-
+                            lastDuration,
+                            avgBranchingFactor,
+                            estimatedTime,
+                            (double) timeLeft,
+                            (long) brs.getBuffer());
                     logger.info(output);
                 }
 
+                double buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
+
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
-                    logger.info("[IterativeDeepening] Stopping at depth " + (depth - 1) + " due to time constraints. " + timeLeft + "ms left, estimated time " + (estimatedTime + buffer) + "ms");
+                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
+                            + ", estimated time " + (estimatedTime + buffer));
                     break;
                 }
 
-                bestMove = brs.search(depth, startTime, timeLimit, buffer);
+                bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
 
                 totalBranchingFactor += brs.getStatistics().getBranchingFactor();
                 completedDepths++;
 
                 long duration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
 
-                logger.info(String.format("Depth %d completed in %.2fms. estimation=%.2fms",
-                        depth, (double) duration, estimatedTime));
+                logger.info(String.format(
+                        "Depth %d completed in %.2fms. estimation=%.2fms",
+                        depth,
+                        (double) duration,
+                        estimatedTime));
 
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");

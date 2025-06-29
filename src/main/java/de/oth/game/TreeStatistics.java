@@ -4,7 +4,6 @@ import java.util.logging.Logger;
 
 public class TreeStatistics {
 
-    //test
     private final Logger logger = Logger.getLogger("Bob");
 
     private int totalNodes = 0;
