@@ -28,6 +28,8 @@ public class BoardField {
     private int communityId;
     private boolean visited;
 
+    private final BoardField[] neighbourArray;
+
     public BoardField(int row, int column, char character) {
         this.row = row;
         this.column = column;
@@ -36,6 +38,8 @@ public class BoardField {
         setCharacter(character);
 
         this.neighbours = new NeighbourMap<>();
+        this.neighbourArray = new BoardField[8];
+
         this.visited = false;
     }
 
@@ -61,6 +65,7 @@ public class BoardField {
         // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen.
         // Keine Deep Copy
         this.neighbours = other.neighbours;
+        this.neighbourArray = other.neighbourArray;
 
         this.communityId = other.getCommunityId();
         this.visited = other.isVisited();
@@ -125,12 +130,6 @@ public class BoardField {
 
     public void setNeighbour(DirectionPair direction, BoardField boardField) {
         this.neighbours.put(direction, boardField);
-    }
-
-    public static BoardField getPassField() {
-        BoardField passMove = new BoardField(-1, -1);
-        passMove.isPhiMove = true;
-        return passMove;
     }
 
     public BoardField setPhiMove(boolean phiMove) {
@@ -286,12 +285,8 @@ public class BoardField {
         return isPhiMove;
     }
 
-    public boolean isPass() {
-        // TODO Auto-generated method stub
-        return passMove;
-    }
-
-    public void setPassMove(boolean value) {
-        passMove = value;
+    public BoardField[] getNeighbourArray() {
+        return neighbourArray;
     }
 }
+

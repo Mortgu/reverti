@@ -178,6 +178,27 @@ public class Evaluator {
         return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
     }
 
+
+    /* Heuristik for choice fields. Currently just filter out own player and then sort them by position size
+     *  and return player id with most stones. */
+    public static int evaluateChoice(Player player, Board board) {
+        var sortedPlayers = board.getPlayers().values().stream()
+                .filter(k -> k.getId() != player.getId())
+                .filter(k -> k.getId() != 9)
+                .filter(k -> !k.isDisqualified())
+                .sorted((o1, o2) -> Integer.compare(o2.getPositions().size(), o1.getPositions().size()))
+                .toList();
+
+        /* Fallback return own id to switch with. */
+        if (sortedPlayers.isEmpty()) {
+            return player.getId();
+        }
+
+        /* Return player id with most stones. */
+        return sortedPlayers.get(0).getId();
+    }
+
+
     public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {

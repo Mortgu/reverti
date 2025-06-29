@@ -3,14 +3,11 @@ package de.oth.board;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.game.ZobristHasher;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunityMove;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -104,6 +101,10 @@ public class Board {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
+                        if (inBounds(next_row, next_column)) {
+                            currentField.getNeighbourArray()[direction] = get(next_row, next_column);
+                        }
+
                         // Macht das Sin?
                         if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
                             currentField.setNeighbour(direction, get(next_row, next_column));
@@ -130,6 +131,9 @@ public class Board {
 
                 DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
                 DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
+
+                srcField.getNeighbourArray()[src_output] = destField;
+                destField.getNeighbourArray()[dest_output] = srcField;
 
                 srcField.setNeighbour(srcDirectionPair, destField);
                 destField.setNeighbour(destDirectionPair, srcField);
@@ -380,6 +384,17 @@ public class Board {
         return bombStrength;
     }
 
+    public int getDirection(BoardField field, BoardField neighbour) {
+        if (field == null || neighbour == null) return -1;
+
+        for (int i = 0; i < 8; i++) {
+            BoardField field1 = neighbour.getNeighbourArray()[i];
+            if (field.equals(field1))
+                return BoardUtilities.invertDirection(i);
+        }
+
+        return -1;
+    }
 
     /**
      * Checks if a transition exists for the given row, column, and direction.
@@ -427,3 +442,4 @@ public class Board {
         this.playerPlayingAsId = playerPlayingAsId;
     }
 }
+

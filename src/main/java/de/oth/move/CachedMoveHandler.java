@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-public class CachedMoveHandler extends MoveHandler {
+public class CachedMoveHandler extends MoveCalculator {
 
     private List<BoardField> cachedMoves, cachedOverrideMoves;
 
@@ -20,14 +20,14 @@ public class CachedMoveHandler extends MoveHandler {
         super(board);
     }
 
-    public CachedMoveHandler(MoveHandler moveHandler) {
+    public CachedMoveHandler(MoveCalculator moveHandler) {
         super(moveHandler);
     }
 
     @Override
     public List<BoardField> getMoves(Player player, long startTime, long timeLimit) {
         if (movesCacheDirty || cachedMovesPlayerId != player.getId() || cachedMoves == null) {
-            cachedMoves = new ArrayList<>(super.getMoves(player, startTime, timeLimit));
+            cachedMoves = super.getMoves(player, startTime, timeLimit);
             cachedMovesPlayerId = player.getId();
             movesCacheDirty = false;
         }
