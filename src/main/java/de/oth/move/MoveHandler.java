@@ -64,41 +64,29 @@ public class MoveHandler {
     private HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
 
-        for (Map.Entry<DirectionPair, BoardField> entry : start.getNeighbours().entrySet()) {
+        BoardField[] neighbours = start.getNeighbourArray();
+        for (int i = 0; i < neighbours.length; i++) {
+            BoardField neighbour = neighbours[i];
+            if (neighbour == null) continue;
+
             HashSet<BoardField> enclosedDirection = new HashSet<>();
-            int threateningMoves = 0; // Zähler für bedrohende Züge
+            int threateningMoves = 0;
 
-            DirectionPair directionPair = entry.getKey();
-            int direction = directionPair.getOutDir();
-
-            BoardField neighbour = start.getNeighbour(direction);
-
-            if (board.hasTransition(start, directionPair.getOutDir())) {
-                direction = directionPair.getInDir();
-            }
+            int direction = neighbour.getDirections()[i];
 
             while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(start)) {
-                if (board.hasTransition(neighbour, direction)) {
-                    DirectionPair dirPair = neighbour.getDirectionPair(direction, neighbour.getNeighbour(direction));
-                    BoardField oldNeighbour = neighbour;
-                    neighbour = neighbour.getNeighbour(direction);
-                    if (dirPair != null)
-                        direction = dirPair.getInDir();
-                    enclosedDirection.add(oldNeighbour);
-
-                    threateningMoves++;
-                    continue;
-                }
+                BoardField nextNeighbour = neighbour.getNeighbour(direction);
+                direction = neighbour.getDirections()[direction];
 
                 enclosedDirection.add(neighbour);
                 threateningMoves++;
-                neighbour = neighbour.getNeighbour(direction);
+                neighbour = nextNeighbour;
             }
 
             if (neighbour != null && neighbour.isFieldOfPlayer(player) && !neighbour.equals(start)) {
                 enclosed.addAll(enclosedDirection);
                 for (BoardField enclosedField : enclosedDirection) {
-                    enclosedField.setThreateningMovesCount(threateningMoves); // Setze threateningMovesCount
+                    enclosedField.setThreateningMovesCount(threateningMoves);
                 }
             }
         }
@@ -236,10 +224,10 @@ public class MoveHandler {
             return;
         }
 
-        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
-            DirectionPair directionPair = entry.getKey();
-            int direction = directionPair.getOutDir();
-            BoardField neighbour = field.getNeighbour(direction);
+        BoardField[] neighbours = field.getNeighbourArray();
+        for (int i = 0; i < neighbours.length; i++) {
+            BoardField neighbour = neighbours[i];
+            if (neighbour == null) continue;
 
             char neighbourChar = neighbour.getCharacter();
             if (Character.isDigit(neighbourChar) && Character.getNumericValue(neighbourChar) > 0) {

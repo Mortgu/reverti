@@ -78,14 +78,12 @@ public class Board {
                 for (int column = 0; column < width; column++) {
                     char currentCharacter = line[column].charAt(0);
                     BoardField currentField = get(row, column);
-                    // Update character because it is set to '0' at first, setCharacter also updates the type of BoardField
                     currentField.setCharacter(currentCharacter);
 
                     /* Store player positions */
                     if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
                         int playerId = Character.getNumericValue(currentCharacter);
 
-                        //currentField.getFieldType().setMessageContent((char) ('0' + playerId));
                         FieldType.getFieldType(currentCharacter).setTrigger((char) ('0' + playerId));
 
                         getPlayer(playerId).addPosition(currentField);
@@ -103,11 +101,7 @@ public class Board {
 
                         if (inBounds(next_row, next_column)) {
                             currentField.getNeighbourArray()[direction] = get(next_row, next_column);
-                        }
-
-                        // Macht das Sin?
-                        if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
-                            currentField.setNeighbour(direction, get(next_row, next_column));
+                            currentField.getDirections()[direction] = direction;
                         }
                     }
                 }
@@ -129,15 +123,11 @@ public class Board {
                 BoardField srcField = get(src_row, src_column);
                 BoardField destField = get(dest_row, dest_column);
 
-                DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
-                DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
-
                 srcField.getNeighbourArray()[src_output] = destField;
+                srcField.getDirections()[src_output] = BoardUtilities.invertDirection(dest_output);
+
                 destField.getNeighbourArray()[dest_output] = srcField;
-
-                srcField.setNeighbour(srcDirectionPair, destField);
-                destField.setNeighbour(destDirectionPair, srcField);
-
+                destField.getDirections()[dest_output] = BoardUtilities.invertDirection(src_output);
             }
 
             hasher = new ZobristHasher(width, height);
@@ -357,11 +347,6 @@ public class Board {
         return players;
     }
 
-    /**
-     * Not a deep copy
-     *
-     * @param players
-     */
     public void setPlayers(HashMap<Integer, Player> players) {
         this.players = players;
     }
@@ -384,50 +369,17 @@ public class Board {
         return bombStrength;
     }
 
-    public int getDirection(BoardField field, BoardField neighbour) {
-        if (field == null || neighbour == null) return -1;
+    public int getDirection(BoardField src, BoardField dest, int outputDirection) {
+        if (src == null || dest == null) return -1;
 
         for (int i = 0; i < 8; i++) {
-            BoardField field1 = neighbour.getNeighbourArray()[i];
-            if (field.equals(field1))
-                return BoardUtilities.invertDirection(i);
+            BoardField field1 = dest.getNeighbourArray()[i];
+            if (field1 == null) return -1;
+            if (field1.equals(src))
+                return 0;
         }
 
         return -1;
-    }
-
-    /**
-     * Checks if a transition exists for the given row, column, and direction.
-     *
-     * @param row       The row of the field.
-     * @param column    The column of the field.
-     * @param direction The direction to check for a transition.
-     * @return True if a transition exists, false otherwise.
-     */
-    public boolean hasTransition(int row, int column, int direction) {
-        BoardField field = get(row, column);
-        return hasTransition(field, direction);
-    }
-
-    public boolean hasTransition(BoardField field, int direction) {
-        BoardField neighbour = field.getNeighbour(direction);
-
-        if (neighbour == null) return false;
-
-        if (Math.abs(field.getRow() - neighbour.getRow()) > 1)
-            return true;
-
-        if (Math.abs(field.getColumn() - neighbour.getColumn()) > 1)
-            return true;
-
-        DirectionPair directionPair = field.getDirectionPair(direction, neighbour);
-        if (directionPair == null) return false;
-
-        return directionPair.getInDir() != directionPair.getOutDir();
-    }
-
-    public long getZobristHash() {
-        return hasher.hash(this);
     }
 
     public int getPlayerPlayingAsId() {

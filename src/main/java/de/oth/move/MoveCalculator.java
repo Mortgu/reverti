@@ -2,6 +2,7 @@ package de.oth.move;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
+import de.oth.board.NeighbourMap;
 import de.oth.board.Player;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
@@ -70,7 +71,9 @@ public class MoveCalculator extends MoveHandler {
     public List<BoardField> getOverrideMovesFromPosition(BoardField position, Player player, long starTime, long timeLimit) {
         List<BoardField> moves = new ArrayList<>();
 
-        for (BoardField neighbour : position.getNeighbourArray()) {
+        BoardField[] neighbours = position.getNeighbourArray();
+        for (int i = 0; i < neighbours.length; i++) {
+            BoardField neighbour = neighbours[i];
             if (neighbour == null) continue;
 
             if (neighbour.isFieldState(FieldState.FREE) || neighbour.isFieldType(FieldType.WALL) ||
@@ -78,12 +81,12 @@ public class MoveCalculator extends MoveHandler {
                 continue;
             }
 
-            int direction = board.getDirection(position, neighbour), count = 0;
+            int direction = position.getDirections()[i], count = 0;
             BoardField previous = neighbour;
 
             while (neighbour != null && neighbour.isEnemyOf(player)) {
                 BoardField nextNeighbour = neighbour.getNeighbour(direction);
-                direction = board.getDirection(position, neighbour);
+                direction = neighbour.getDirections()[direction];
 
                 count++;
                 previous = neighbour;
@@ -110,7 +113,9 @@ public class MoveCalculator extends MoveHandler {
     public List<BoardField> getMovesForPosition(BoardField position, Player player) {
         List<BoardField> moves = new ArrayList<>();
 
-        for (BoardField neighbour : position.getNeighbourArray()) {
+        BoardField[] neighbours = position.getNeighbourArray();
+        for (int i = 0; i < neighbours.length; i++) {
+            BoardField neighbour = neighbours[i];
             if (neighbour == null) continue;
 
             if (neighbour.isFieldState(FieldState.FREE) || neighbour.isFieldType(FieldType.WALL) ||
@@ -118,11 +123,11 @@ public class MoveCalculator extends MoveHandler {
                 continue;
             }
 
-            int direction = board.getDirection(position, neighbour), count = 0;
+            int direction = position.getDirections()[i], count = 0;
 
             while (neighbour != null && neighbour.isEnemyOf(player)) {
                 BoardField nextNeighbour = neighbour.getNeighbour(direction);
-                direction = board.getDirection(position, neighbour);
+                direction = neighbour.getDirections()[direction];
 
                 count++;
                 neighbour = nextNeighbour;
@@ -149,12 +154,12 @@ public class MoveCalculator extends MoveHandler {
             return null;
         }
 
-        direction = board.getDirection(position, neighbour);
+        direction = position.getDirections()[direction];
         int count = 0;
 
         while (neighbour != null && neighbour.isEnemyOf(player)) {
             BoardField nextNeighbour = neighbour.getNeighbour(direction);
-            direction = board.getDirection(position, neighbour);
+            direction = neighbour.getDirections()[direction];
 
             count++;
             neighbour = nextNeighbour;
@@ -184,7 +189,9 @@ public class MoveCalculator extends MoveHandler {
 
         BoardField position = player.getPositions().iterator().next();
 
-        for (BoardField neighbour : position.getNeighbourArray()) {
+        BoardField[] neighbours = position.getNeighbourArray();
+        for (int i = 0; i < neighbours.length; i++) {
+            BoardField neighbour = neighbours[i];
             if (neighbour == null) continue;
 
             if (neighbour.isFieldState(FieldState.FREE) || neighbour.isFieldType(FieldType.WALL) ||
@@ -192,7 +199,7 @@ public class MoveCalculator extends MoveHandler {
                 continue;
             }
 
-            int direction = board.getDirection(position, neighbour);
+            int direction = position.getDirections()[i];
             BoardField move = getMoveInDirection(position, player, direction);
 
             if (move.isFieldState(FieldState.FREE)) {

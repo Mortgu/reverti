@@ -90,51 +90,36 @@ public class Main {
         client.listening();
         //*/
         /*String mapString = "2\n" +
-                "1\n" +
+                "0\n" +
                 "0 0\n" +
-                "8 11\n" +
-                "- - - - - - 1 - - - - \n" +
-                "- - - - - - 2 - - - - \n" +
-                "- 2 2 2 2 2 2 2 1 1 0 \n" +
-                "- - - - - - 2 - - - - \n" +
-                "- - - - - - 2 - - - - \n" +
-                "- - - - - - 2 - - - - \n" +
-                "- - - - - - 2 - - - - \n" +
-                "- - - - - - 2 - - - - \n" +
-                "1 2 6 <-> 6 7 4";
+                "11 13\n" +
+                "i c 0 0 0 0 0 0 - - - - - \n" +
+                "c i 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 b 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 b 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 0 0 2 - - - - - \n" +
+                "0 0 0 0 0 0 2 2 1 0 0 0 0 \n" +
+                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
+                "- - - - - - 0 0 0 b 0 0 0 \n" +
+                "- - - - - - 0 0 0 0 b 0 0 \n" +
+                "- - - - - - 0 0 0 0 0 i c \n" +
+                "- - - - - - 0 0 0 0 0 c i \n" +
+                "7 4 2 <-> 8 5 0\n" +
+                "5 6 4 <-> 6 7 6\n" +
+                "4 6 4 <-> 6 8 6\n" +
+                "7 3 2 <-> 9 5 0\n";
 
         Board board = new Board(mapString);
-        board.setPlayerPlayingAsId(1);
+        board.setPlayerPlayingAsId(2);
 
         MoveCalculator moveHandler = new MoveCalculator(board);
 
         System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs(), 0, 0));
 
-        BoardField field = board.get(7, 6);
-        BoardField neighbour = field.getNeighbour(4);
+        BoardField field = board.get(1, 2);
+        BoardField neighbour = field.getNeighbour(2);
 
-        System.out.println(neighbour + ", " + board.getDirection(field, neighbour));
-
-        for (int row = 0; row < board.getHeight(); row++) {
-
-        }
-
-        boolean[][] visited = new boolean[board.getHeight()][board.getWidth()];
-
-        Queue<BoardField> queue = new LinkedList<>();
-        queue.offer(board.get(0, 0));
-
-        while (!queue.isEmpty()) {
-            BoardField current = queue.poll();
-
-            visited[current.getRow()][current.getColumn()] = true;
-            //System.out.println(current);
-
-            for (BoardField neighbour1 : current.getNeighbourList()) {
-                if (neighbour1 != null && !visited[neighbour1.getRow()][neighbour1.getColumn()])
-                    queue.offer(neighbour1);
-            }
-        }
+        System.out.println(neighbour + ", " + board.getDirection(field, neighbour, 2));
 
 
         /*BoardField bestMove = iterativeDeepening.get(timeLimit);

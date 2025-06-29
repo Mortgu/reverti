@@ -12,7 +12,6 @@ public class BoardField {
     private final int row, column;
     private char character;
     private int ownerId = -1;
-    private boolean passMove;
 
     private int staticScore = 0, dynamicScore = 0;
 
@@ -21,14 +20,9 @@ public class BoardField {
     private int threateningMovesCount = 0;
     private int capturedStonesCount = 0;
     private boolean isPhiMove = false;
-    // Pointer to neighbour fields!
-    // key = {output_dir_1, output_dir_2}
-    private final NeighbourMap<BoardField> neighbours;
-
-    private int communityId;
-    private boolean visited;
 
     private final BoardField[] neighbourArray;
+    private final int[] directions;
 
     public BoardField(int row, int column, char character) {
         this.row = row;
@@ -37,10 +31,8 @@ public class BoardField {
         /* initializes this.character, this.fieldType and this.ownerId */
         setCharacter(character);
 
-        this.neighbours = new NeighbourMap<>();
         this.neighbourArray = new BoardField[8];
-
-        this.visited = false;
+        this.directions = new int[8];
     }
 
     public BoardField(BoardField other) {
@@ -64,11 +56,8 @@ public class BoardField {
 
         // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen.
         // Keine Deep Copy
-        this.neighbours = other.neighbours;
         this.neighbourArray = other.neighbourArray;
-
-        this.communityId = other.getCommunityId();
-        this.visited = other.isVisited();
+        this.directions = other.directions;
     }
 
     @Override
@@ -110,9 +99,7 @@ public class BoardField {
     }
 
     public boolean isEnemyOf(int player) {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0
-                && Character.getNumericValue(character) != player) ||
-                isFieldType(FieldType.EXPANSION);
+        return getOwnerId() > 0 && getOwnerId() != player;
     }
 
     public boolean isEnemyOf(Player player) {
@@ -120,55 +107,13 @@ public class BoardField {
                 || isFieldType(FieldType.EXPANSION);
     }
 
-    public HashMap<DirectionPair, BoardField> getNeighbours() {
-        return neighbours;
-    }
-
-    public void setNeighbour(int direction, BoardField boardField) {
-        this.neighbours.put(new DirectionPair(direction, direction), boardField);
-    }
-
-    public void setNeighbour(DirectionPair direction, BoardField boardField) {
-        this.neighbours.put(direction, boardField);
-    }
-
-    public BoardField setPhiMove(boolean phiMove) {
+    public void setPhiMove(boolean phiMove) {
         isPhiMove = phiMove;
-        return this;
     }
 
     public BoardField getNeighbour(int direction) {
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getKey().getOutDir() == direction) {
-                return entry.getValue();
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld
-     * beschreibt.
-     */
-    public DirectionPair getDirectionPair(BoardField neighbour) {
-        // Diese Methode muss weiterhin über die ursprüngliche Map iterieren,
-        // da sie ein BoardField als Eingabe nimmt und das DirectionPair finden muss.
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getValue().equals(neighbour)) {
-                return entry.getKey();
-            }
-        }
-        return null;
-    }
-
-    public DirectionPair getDirectionPair(int outputDir, BoardField neighbour) {
-        for (Map.Entry<DirectionPair, BoardField> entry : this.getNeighbours().entrySet()) {
-            if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
-                return entry.getKey();
-            }
-        }
-
-        return new DirectionPair(outputDir, outputDir);
+        if (direction == -1 || getNeighbourArray()[direction] == null) return null;
+        return getNeighbourArray()[direction];
     }
 
     public void setCharacter(char character) {
@@ -265,28 +210,16 @@ public class BoardField {
         this.ownerId = ownerId;
     }
 
-    public int getCommunityId() {
-        return communityId;
-    }
-
-    public void setCommunityId(int communityId) {
-        this.communityId = communityId;
-    }
-
-    public boolean isVisited() {
-        return visited;
-    }
-
-    public void setVisited(boolean visited) {
-        this.visited = visited;
-    }
-
     public boolean isPhiMove() {
         return isPhiMove;
     }
 
     public BoardField[] getNeighbourArray() {
         return neighbourArray;
+    }
+
+    public int[] getDirections() {
+        return directions;
     }
 }
 

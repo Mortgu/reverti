@@ -64,7 +64,7 @@ public class BestReplySearchEngine {
             moveHandler.move(move, maximizingPlayer);
 
             int result = buildRecursive(depth - 1,
-                    board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0, startTime, timeLimit, buffer);
+                    board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 1, startTime, timeLimit, buffer);
 
             moveHandler.undoMove();
 
