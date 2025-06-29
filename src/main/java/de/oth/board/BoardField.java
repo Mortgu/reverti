@@ -73,7 +73,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ", " + isPhiMove() + ')';
+        return "(" + column + ", " + row  + ')';
     }
 
     @Override

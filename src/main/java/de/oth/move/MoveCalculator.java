@@ -29,7 +29,7 @@ public class MoveCalculator extends MoveHandler {
         List<BoardField> moves = new ArrayList<>();
 
         for (BoardField position : player.getPositions()) {
-            if ((System.currentTimeMillis() - startTime) > (timeLimit - TIME_BUFFER)) {
+            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - TIME_BUFFER)) {
                 return moves;
             }
 
@@ -42,6 +42,9 @@ public class MoveCalculator extends MoveHandler {
             for (BoardField move : getOverrideMoves(player, startTime, timeLimit)) {
                 if (!moves.contains(move)) moves.add(move);
             }
+
+            if (board.getPlayer(9) != null && !board.getPlayer(9).getPositions().isEmpty())
+                moves.addAll(board.getPlayer(9).getPositions());
         }
 
         return moves;
@@ -51,12 +54,13 @@ public class MoveCalculator extends MoveHandler {
         List<BoardField> moves = new ArrayList<>();
 
         for (BoardField position : player.getPositions()) {
-            if ((System.currentTimeMillis() - startTime) > (timeLimit - TIME_BUFFER)) {
+            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - TIME_BUFFER)) {
                 return moves;
             }
 
             for (BoardField move : getOverrideMovesFromPosition(position, player, startTime, timeLimit)) {
-                if (!moves.contains(move)) moves.add(move);
+                if (!moves.contains(move))
+                    moves.add(move);
             }
         }
 
@@ -86,16 +90,17 @@ public class MoveCalculator extends MoveHandler {
                 neighbour = nextNeighbour;
             }
 
+            if (count <= 0)
+                continue;
+
             if (neighbour == null) {
-                if (count > 0) {
-                    if (!moves.contains(previous))
-                        moves.add(previous);
-                }
+                if (!moves.contains(previous))
+                    moves.add(previous);
                 continue;
             }
 
             if (neighbour.isFieldState(FieldState.FREE) || neighbour.getOwnerId() == player.getId()) {
-                if (!moves.contains(previous)) moves.add(previous);
+                if (!moves.contains(neighbour)) moves.add(neighbour);
             }
         }
 
