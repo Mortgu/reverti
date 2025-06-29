@@ -176,8 +176,7 @@ public class Client {
 
         communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
 
-        iterativeDeepening = new IterativeDeepening(moveHandler, new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
-                communityAnalyzer);
+        iterativeDeepening = new IterativeDeepening(moveHandler, new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
     }
 
     public void receiveMove(Message message) {
@@ -252,12 +251,14 @@ public class Client {
      * board
      */
     public void sendNormalMove(Message serverMessage) {
+        long startTime = System.currentTimeMillis();
+
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
         logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
-        BoardField chosenMove = iterativeDeepening.get(timeLimit);
+        BoardField chosenMove = iterativeDeepening.search(startTime, timeLimit);
 
         moveHandler.getUndoStack().clear();
 
