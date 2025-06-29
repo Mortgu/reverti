@@ -41,6 +41,10 @@ public class IterativeDeepening {
                 new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
         List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime, timeLimit);
+        if ((System.currentTimeMillis() - startTime) > timeLimit) {
+            if (!validMoves.isEmpty()) return validMoves.get(0);
+        }
+
         BoardField bestMove = null;
 
         if (!validMoves.isEmpty()) {

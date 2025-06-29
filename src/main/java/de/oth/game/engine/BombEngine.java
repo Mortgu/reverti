@@ -6,11 +6,10 @@ import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
+import de.oth.move.MoveHandler;
+import de.oth.networking.Move;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.logging.Logger;
 
 public class BombEngine {
@@ -19,72 +18,67 @@ public class BombEngine {
 
     private final Board board;
 
+    double ENEMY_WEIGHT = 10.0, OWN_LOSS_WEIGHT = -5.0;
+
     public BombEngine(Board board) {
         this.board = board;
     }
 
-    private boolean checkTime(long startTime, long timeLimit, double buffer) {
-        return System.currentTimeMillis() - startTime >= Math.max(0, timeLimit - buffer);
-    }
-
     public BoardField search(long startTime, long timeLimit, double buffer) {
-        BoardField bestPosition = null;
-
+        BoardField bestBombPosition = null;
         double bestScore = Double.NEGATIVE_INFINITY;
 
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
-                if (bestPosition != null && checkTime(startTime, timeLimit, buffer)) {
-                    logger.warning("Time limit exceeded during bomb search.");
-                    return bestPosition;
-                }
-
                 BoardField currentField = board.get(row, column);
 
-                if (currentField == null || currentField.isFieldType(FieldType.WALL))
-                    continue;
+                if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
+                    if (bestBombPosition != null) return bestBombPosition;
+                }
 
-                double score = calculateBombScore(currentField);
+                if (currentField == null || currentField.isFieldType(FieldType.WALL)) {
+                    continue;
+                }
+
+                double score = calculateBombScore(currentField, startTime, timeLimit, buffer);
 
                 if (score > bestScore) {
                     bestScore = score;
-                    bestPosition = currentField;
+                    bestBombPosition = currentField;
                 }
             }
         }
 
-        return bestPosition;
+        return bestBombPosition;
     }
 
-    private double calculateBombScore(BoardField groundZero) {
+    private double calculateBombScore(BoardField position, long startTime, long timeLimit, double buffer) {
         List<BoardField> affectedFields = new ArrayList<>();
-        calculateSurroundingFieldCoordinates(board.getBombStrength(), groundZero, affectedFields);
+        calculateAffectedFields(board.getBombStrength(), position, affectedFields, startTime, timeLimit, buffer);
 
         int enemiesDestroyed = 0, ownStonesDestroyed = 0;
 
-        for (Map.Entry<Integer, Player> playerEntry : board.getPlayers().entrySet()) {
-            int playerIdentifier = playerEntry.getKey();
-            Player player = playerEntry.getValue();
+        for (Player player : board.getPlayers().values()) {
+            if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
+                return (enemiesDestroyed * ENEMY_WEIGHT) + (ownStonesDestroyed * OWN_LOSS_WEIGHT);
+            }
 
-            if (playerIdentifier == 9)
-                continue;
+            if (player.getId() == 9) continue;
 
             int hits = (int) affectedFields.stream().distinct().filter(
                     field -> player.getPositions().contains(field)).count();
 
-            if (playerIdentifier == board.getPlayerPlayingAsId()) {
+            if (player.getId() == board.getPlayerPlayingAsId()) {
                 ownStonesDestroyed = hits;
             } else {
                 enemiesDestroyed += hits;
             }
         }
 
-        double enemyWeight = 10.0, ownLossWeight = -5.0;
-
-        return (enemiesDestroyed * enemyWeight) + (ownStonesDestroyed * ownLossWeight);
+        return (enemiesDestroyed * ENEMY_WEIGHT) + (ownStonesDestroyed * OWN_LOSS_WEIGHT);
     }
 
-    public void calculateSurroundingFieldCoordinates(int strengthRemaining, BoardField field, List<BoardField> list) {
+    public void calculateAffectedFields(int strengthRemaining, BoardField field, List<BoardField> list, long startTime, long timeLimit, double buffer) {
         if (strengthRemaining <= 0) {
             if (!list.contains(field) && !field.isFieldType(FieldType.WALL)) {
                 list.add(field);
@@ -93,6 +87,10 @@ public class BombEngine {
         }
 
         for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+            if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
+                return;
+            }
+
             DirectionPair directionPair = entry.getKey();
             int direction = directionPair.getOutDir();
             BoardField neighbour = field.getNeighbour(direction);
@@ -101,7 +99,7 @@ public class BombEngine {
                 list.add(neighbour);
             }
 
-            calculateSurroundingFieldCoordinates(strengthRemaining - 1, neighbour, list);
+            calculateAffectedFields(strengthRemaining - 1, neighbour, list, startTime, timeLimit, buffer);
         }
     }
 }

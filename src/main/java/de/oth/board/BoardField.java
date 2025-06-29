@@ -12,7 +12,6 @@ public class BoardField {
     private final int row, column;
     private char character;
     private int ownerId = -1;
-    private boolean passMove;
 
     private int staticScore = 0, dynamicScore = 0;
 
@@ -91,9 +90,7 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        return (Character.isDigit(character) && Character.getNumericValue(character) > 0
-                && Character.getNumericValue(character) <= 8) ||
-                isFieldType(FieldType.EXPANSION);
+        return getOwnerId() > 0;
     }
 
     public boolean isFieldOfPlayer(int player) {
@@ -125,12 +122,6 @@ public class BoardField {
 
     public void setNeighbour(DirectionPair direction, BoardField boardField) {
         this.neighbours.put(direction, boardField);
-    }
-
-    public static BoardField getPassField() {
-        BoardField passMove = new BoardField(-1, -1);
-        passMove.isPhiMove = true;
-        return passMove;
     }
 
     public BoardField setPhiMove(boolean phiMove) {
@@ -284,14 +275,5 @@ public class BoardField {
 
     public boolean isPhiMove() {
         return isPhiMove;
-    }
-
-    public boolean isPass() {
-        // TODO Auto-generated method stub
-        return passMove;
-    }
-
-    public void setPassMove(boolean value) {
-        passMove = value;
     }
 }

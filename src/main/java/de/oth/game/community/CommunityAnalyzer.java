@@ -61,7 +61,6 @@ public class CommunityAnalyzer {
         }
     }
 
-
     public CommunityAnalyzer(CommunityAnalyzer other) {
         this.moveHandler = new CachedMoveHandler(other.getMoveHandler());
         this.board = this.moveHandler.getBoard();
@@ -147,93 +146,6 @@ public class CommunityAnalyzer {
         }
 
         community.setReachabilityMap(reachable);
-    }
-
-    public CommunitySnapshot move(BoardField field, int playerId) {
-        CommunitySnapshot snapshot = new CommunitySnapshot(playerId, field);
-
-        Set<Integer> neighborCommunities = getNeighbouringCommunities(field);
-
-        snapshot.setNeighborCommunities(new HashSet<>(neighborCommunities));
-
-        if (neighborCommunities.isEmpty()) {
-            Community newCommunity = new Community(currentCommunityId++);
-
-            newCommunity.addField(field);
-            newCommunity.addPlayerStone(playerId);
-
-            communities.put(newCommunity.getId(), newCommunity);
-            calculateReachabilityMap(newCommunity);
-
-            field.setCommunityId(newCommunity.getId());
-
-            snapshot.setAction(CommunitySnapshot.CommunityAction.CREATE);
-            snapshot.setNewCommunityId(currentCommunityId);
-
-            return snapshot;
-        } else if (neighborCommunities.size() == 1) {
-            int communityId = neighborCommunities.iterator().next();
-            Community community = communities.get(communityId);
-
-            snapshot.setAction(CommunitySnapshot.CommunityAction.EXPAND);
-            snapshot.setTargetCommunityId(communityId);
-            snapshot.setTargetCommunity(community);
-            snapshot.setOldPlayerStones(community.getPlayerStones(playerId));
-
-            community.addField(field);
-            community.addPlayerStone(playerId);
-            field.setCommunityId(communityId);
-
-            return snapshot;
-        } else {
-            snapshot.setAction(CommunitySnapshot.CommunityAction.MERGE);
-
-            for (int communityId : neighborCommunities) {
-                Community community = communities.get(communityId);
-                if (community != null) {
-                    snapshot.addMergedCommunities(communityId, community);
-                }
-            }
-
-            mergeCommunities(neighborCommunities, field, playerId);
-
-            snapshot.setField(field);
-            snapshot.setPlayerId(playerId);
-
-            return snapshot;
-        }
-    }
-
-    public void undoMove(CommunitySnapshot snapshot) {
-        switch (snapshot.getAction()) {
-            case CREATE -> {
-                communities.remove(snapshot.getNewCommunityId());
-                snapshot.getField().setCommunityId(-1);
-                currentCommunityId--;
-            }
-            case EXPAND -> {
-                Community community = communities.get(snapshot.getTargetCommunityId());
-                community.removeField(snapshot.getField());
-                community.setPlayerStones(snapshot.getPlayerId(), snapshot.getOldPlayerStones());
-                snapshot.getField().setCommunityId(-1);
-            }
-            case MERGE -> {
-                undoMerge(snapshot);
-            }
-        }
-    }
-
-    private void undoMerge(CommunitySnapshot snapshot) {
-        snapshot.getField().setCommunityId(-1);
-
-        for (Map.Entry<Integer, Community> entry : snapshot.getMergedCommunities().entrySet()) {
-            communities.put(entry.getKey(), entry.getValue());
-
-            // Setze Community-IDs der Felder zurück
-            for (BoardField field : entry.getValue().getFields()) {
-                field.setCommunityId(entry.getKey());
-            }
-        }
     }
 
     private void createCommunity(BoardField field, int playerId) {
@@ -464,22 +376,6 @@ public class CommunityAnalyzer {
 
     private int calculateDistance(BoardField from, BoardField to) {
         return Math.abs(from.getRow() - to.getRow()) + Math.abs(from.getColumn() - to.getColumn());
-    }
-
-    private int calculateDirection(BoardField from, BoardField to) {
-        int dRow = from.getRow() - to.getRow();
-        int dCol = from.getColumn() - to.getColumn();
-
-        if (dCol == 0 && dRow >= 1) return 0; // oben
-        if (dCol <= -1 && dRow >= 1) return 1; // oben rechts
-        if (dCol <= -1 && dRow == 0) return 2; // rechts
-        if (dCol <= -1 && dRow <= -1) return 3; // unten rechts
-        if (dCol == 0 && dRow <= -1) return 4; // unten
-        if (dCol >= 1 && dRow <= -1) return 5; // unten links
-        if (dCol >= 1 && dRow == 0) return 6; // links
-        if (dCol >= 1 && dRow >= 1) return 7; // oben links
-
-        return -1; // keine gültige Richtung
     }
 
     private Set<BoardField> getPlayerStonesInCommunity(Community community, int playerId) {

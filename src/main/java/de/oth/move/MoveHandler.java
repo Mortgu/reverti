@@ -352,12 +352,6 @@ public class MoveHandler {
         return enclosed;
     }
 
-    public void move(BoardField move, Player player, CommunityAnalyzer communityAnalyzer) {
-        this.move(move, player);
-        CommunitySnapshot snapshot = communityAnalyzer.move(move, player.getId());
-        moveStack.push(snapshot);
-    }
-
     /**
      * Executes a move for a player on the specified field.
      *
@@ -365,43 +359,30 @@ public class MoveHandler {
      * @param player the player identifier
      */
     public void move(BoardField field, Player player) {
-        if (field == null || player == null || field.isPass())
+        if (field == null || player == null)
             return;
 
         field.setCapturedStonesCount(0);
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
-        // snapshot.setField(field);
 
-        // Save all players
-        // TODO: Optimize so that only affected players are saved. BRAUCH 2,730 ms zum
-        // executen
         snapshot.setPlayers(board.getPlayers());
-
-        // HashSet<Integer> affectedPlayers = new HashSet<>();
-        // affectedPlayers.add(player.getId()); // Spieler der den Zug gemacht hat
 
         // Schließt auch expansions steine ein
         if (field.isAFieldOfAPlayer()) {
-            int previousOwner = field.isFieldType(FieldType.EXPANSION) ? 9
-                    : Integer.parseInt(String.valueOf(field.getCharacter()));
+            int previousOwner = field.getOwnerId();
 
             HashSet<BoardField> playerPositions = board.getPositionsOf(previousOwner);
-            // snapshot.setPreviousPlayerPositions(playerPositions);
             playerPositions.remove(field);
+
+            // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
+            player.decreaseOverrideStoneCount();
         }
 
-        // Überschreibsteine reduzieren, wenn ich am zug bin und es erforderlich ist
-        if (field.isAFieldOfAPlayer())
-            player.decreaseOverrideStoneCount();
-
-        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot
-        // gespeichert!
+        // Den Zug auf dem Board setzen -> Ursprüngliches Feld wurde oben im snapshot  gespeichert!
         board.get(field).setInteger(player.getId());
 
-        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um feld
-        // erweitern
-        // snapshot.setPlayerPositions(board.getPositionsOf(player));
+        // Ursprüngliche Spieler Positionen speichen und aktuelle Positionen um felderweitern
         player.addPosition(field);
 
         // Eingeschlossene Steine umdrehen Spieler Positionen ergänzen
@@ -421,9 +402,6 @@ public class MoveHandler {
 
                 // Eingeschlossenes Feld von den Positionen vom alten Besitzer entfernen!
                 board.getPlayer(previousOwner).removePosition(enclosedField);
-
-                // Betroffenen Spieler in der 'affectedPlayers' liste speichern
-                // affectedPlayers.add(previousOwner);
             }
 
             // Feld setzen
@@ -432,9 +410,6 @@ public class MoveHandler {
             // Position hinzufügen
             player.addPosition(enclosedField);
         }
-
-        // Nur betroffene Spieler Kopieren
-        // snapshot.setAffectedPlayers(board.getPlayers(), affectedPlayers);
 
         FieldTrigger fieldTrigger = snapshot.getField().getFieldType().getFieldTrigger();
 
@@ -446,14 +421,6 @@ public class MoveHandler {
         }
 
         undoStack.push(snapshot);
-    }
-
-    public void undoMove(CommunityAnalyzer communityAnalyzer) {
-        this.undoMove();
-
-        CommunitySnapshot snapshot = moveStack.pop();
-
-        communityAnalyzer.undoMove(snapshot);
     }
 
     /**

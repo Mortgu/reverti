@@ -313,6 +313,7 @@ public class Client {
      */
     public void sendBombMove(Message serverMessage) {
         long timeLimit = serverMessage.getTimeLimit();
+        long startTime = System.currentTimeMillis();
 
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
             logger.info(
@@ -320,16 +321,14 @@ public class Client {
             logger.info(
                     "[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
-            throwBomb(timeLimit);
+            throwBomb(startTime, timeLimit);
         } else {
-            throwBomb(timeLimit);
+            throwBomb(startTime, timeLimit);
             board.getPlayerPlayingAs().decreaseBombCount();
         }
     }
 
-    private void throwBomb(long timeLimit) {
-        long startTime = System.currentTimeMillis();
-
+    private void throwBomb(long startTime, long timeLimit) {
         BoardField bestBombPosition = bombEngine.search(startTime, timeLimit, timeLimit * 0.1);
 
         if (bestBombPosition == null) {
