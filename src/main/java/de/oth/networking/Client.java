@@ -277,6 +277,11 @@ public class Client {
             }
         }
 
+        if (chosenMove.isFieldType(FieldType.CHOICE)) {
+            int payload = Evaluator.evaluateChoice(board.getPlayerPlayingAs(), board);
+            chosenMove.setMessageContent(payload);
+        }
+
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
         // wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);

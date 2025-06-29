@@ -6,6 +6,7 @@ import de.oth.board.types.FieldType;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
+import java.util.Comparator;
 import java.util.Map;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
@@ -177,6 +178,24 @@ public class Evaluator {
         // LEFT
         return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
     }
+
+    /* Heuristik for choice fields. Currently just filter out own player and then sort them by position size
+     *  and return player id with most stones. */
+    public static int evaluateChoice(Player player, Board board) {
+        var sortedPlayers = board.getPlayers().values().stream()
+                .filter(k -> k.getId() != player.getId() && k.getId() != 9 && !k.isDisqualified())
+                .sorted(Comparator.comparingInt(o -> -o.getPositions().size()))
+                .toList();
+
+        /* Fallback return own id to switch with. */
+        if (sortedPlayers.isEmpty()) {
+            return player.getId();
+        }
+
+        /* Return player id with most stones. */
+        return sortedPlayers.get(0).getId();
+    }
+
 
     public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {
