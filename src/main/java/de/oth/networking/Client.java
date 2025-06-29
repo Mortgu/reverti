@@ -7,12 +7,9 @@ import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
 import de.oth.game.TimeLimitExceeded;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunityMove;
 import de.oth.game.engine.BombEngine;
 import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
 import de.oth.utils.BoardUtilities;
 
 import java.io.IOException;
@@ -45,7 +42,6 @@ public class Client {
 
     private IterativeDeepening iterativeDeepening;
     private BombEngine bombEngine;
-    private CommunityAnalyzer communityAnalyzer;
 
     private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
@@ -174,10 +170,7 @@ public class Client {
         moveHandler = new CachedMoveHandler(board);
         Evaluator.evaluateStatic(board);
 
-        communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
-
-        iterativeDeepening = new IterativeDeepening(moveHandler, new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
-                communityAnalyzer);
+        iterativeDeepening = new IterativeDeepening(moveHandler, new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
     }
 
     public void receiveMove(Message message) {
@@ -197,8 +190,6 @@ public class Client {
 
             field.setMessageContent(move.getSpecialStoneType().getValue());
             moveHandler.move(field, board.getPlayer(move.getPlayerID()));
-
-            communityAnalyzer.expandCommunityWithMove(field, move.getPlayerID());
         }
     }
 
@@ -252,12 +243,14 @@ public class Client {
      * board
      */
     public void sendNormalMove(Message serverMessage) {
+        long startTime = System.currentTimeMillis();
+
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
         logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
-        BoardField chosenMove = iterativeDeepening.get(timeLimit);
+        BoardField chosenMove = iterativeDeepening.search(startTime, timeLimit);
 
         moveHandler.getUndoStack().clear();
 
@@ -277,6 +270,11 @@ public class Client {
             }
         }
 
+        if (chosenMove.isFieldType(FieldType.CHOICE)) {
+            int payload = Evaluator.evaluateChoice(board.getPlayerPlayingAs(), board);
+            chosenMove.setMessageContent(payload);
+        }
+
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
         // wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
@@ -286,8 +284,6 @@ public class Client {
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
         logger.info("[Client] Move send. " + chosenMove);
-        communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
-
     }
 
     private BoardField returnBackupRandomMove(Player player) throws TimeLimitExceeded {

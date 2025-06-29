@@ -92,10 +92,10 @@ public class BombEngine {
             return;
         }
 
-        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
-            DirectionPair directionPair = entry.getKey();
-            int direction = directionPair.getOutDir();
-            BoardField neighbour = field.getNeighbour(direction);
+        BoardField[] neighbours = field.getNeighbourArray();
+        for (int i = 0; i < neighbours.length; i++) {
+            BoardField neighbour = neighbours[i];
+            if (neighbour == null) continue;
 
             if (!list.contains(neighbour) && !neighbour.isFieldType(FieldType.WALL)) {
                 list.add(neighbour);

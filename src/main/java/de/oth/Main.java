@@ -1,17 +1,11 @@
 package de.oth;
 
 import de.oth.board.*;
-import de.oth.game.AlgorithmSettings;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.engine.BestReplySearchEngine;
-import de.oth.game.engine.BombEngine;
-import de.oth.game.engine.IterativeDeepening;
-import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
+import de.oth.move.MoveCalculator;
 import de.oth.networking.Client;
 
-import java.util.HashSet;
-import java.util.List;
+import java.util.LinkedList;
+import java.util.Queue;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.ConsoleHandler;
@@ -79,9 +73,9 @@ public class Main {
                             killerHeuristik = false;
                             break;
                         case "-d":
-	                        logger.setLevel(Level.FINER);
+                            logger.setLevel(Level.FINER);
                             consoleHandler.setLevel(Level.FINER);
-	                        break;
+                            break;
                         default:
                             logger.info("Not a valid parameter!");
                             printHelp();
@@ -96,60 +90,37 @@ public class Main {
         client.listening();
         //*/
         /*String mapString = "2\n" +
-                "3\n" +
-                "2 2\n" +
-                "20 20\n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 - - 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 1 2 0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
-                "0 0 0 0 0 2 1 0 0 0 0 0 0 2 1 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 - 2 1 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 - 0 2 0 1 0 2 0 0 0 0 0 0 \n" +
-                "0 0 0 - 0 0 0 0 1 1 1 1 2 0 0 0 - 0 0 0 \n" +
-                "0 0 - 0 0 0 0 0 0 2 2 2 2 0 0 0 0 - 0 0 \n" +
-                "0 0 - 0 0 0 0 0 0 2 2 0 0 0 0 0 0 - 0 0 \n" +
-                "0 0 0 - 0 0 0 0 0 2 0 0 - 0 0 0 - 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 2 0 - 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 2 1 0 0 2 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 2 2 0 0 2 0 0 0 1 2 0 0 0 0 0 \n" +
-                "0 0 0 0 0 2 1 2 0 2 0 0 0 2 2 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 1 0 2 0 0 0 0 2 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 - - 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0";
+                "0\n" +
+                "0 0\n" +
+                "11 13\n" +
+                "i c 0 0 0 0 0 0 - - - - - \n" +
+                "c i 0 0 0 0 0 0 - - - - - \n" +
+                "0 0 b 0 0 0 0 0 - - - - - \n" +
+                "0 0 0 b 0 0 0 0 - - - - - \n" +
+                "0 0 0 0 0 0 0 2 - - - - - \n" +
+                "0 0 0 0 0 0 2 2 1 0 0 0 0 \n" +
+                "0 0 0 0 0 0 1 2 0 0 0 0 0 \n" +
+                "- - - - - - 0 0 0 b 0 0 0 \n" +
+                "- - - - - - 0 0 0 0 b 0 0 \n" +
+                "- - - - - - 0 0 0 0 0 i c \n" +
+                "- - - - - - 0 0 0 0 0 c i \n" +
+                "7 4 2 <-> 8 5 0\n" +
+                "5 6 4 <-> 6 7 6\n" +
+                "4 6 4 <-> 6 8 6\n" +
+                "7 3 2 <-> 9 5 0\n";
 
         Board board = new Board(mapString);
-        board.setPlayerPlayingAsId(1);
+        board.setPlayerPlayingAsId(2);
 
-        CachedMoveHandler moveHandler = new CachedMoveHandler(board);
+        MoveCalculator moveHandler = new MoveCalculator(board);
 
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int column = 0; column < board.getWidth(); column++) {
-                System.out.printf("%2d ", board.get(row, column).getStaticScore());
-            }
-            System.out.println();
-        }
+        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs(), 0, 0));
 
-        BoardField bestMove = null;
-        int bestScore = Integer.MIN_VALUE;
+        BoardField field = board.get(1, 2);
+        BoardField neighbour = field.getNeighbour(2);
 
-        for (BoardField move : moveHandler.getMoves(board.getPlayerPlayingAs())) {
-            moveHandler.move(move, board.getPlayerPlayingAs());
+        System.out.println(neighbour + ", " + board.getDirection(field, neighbour, 2));
 
-            int score = Evaluator.getScore(1, moveHandler);
-            System.out.println(move + ": " + score);
-
-            if (score > bestScore) {
-                bestMove = move;
-                bestScore = score;
-            }
-
-            moveHandler.undoMove();
-        }
-
-        System.out.println("bestMove: " + bestMove);
 
         /*BoardField bestMove = iterativeDeepening.get(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
