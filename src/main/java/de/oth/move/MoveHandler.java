@@ -152,7 +152,7 @@ public class MoveHandler {
             board.get(enclosedField).setInteger(player.getId());
 
             // Position hinzufügen
-            player.addPositions(enclosedFields);
+            player.addPosition(enclosedField);
         }
 
         FieldTrigger fieldTrigger = snapshot.getField().getFieldType().getFieldTrigger();

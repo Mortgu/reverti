@@ -2,7 +2,6 @@ package de.oth.move;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
-import de.oth.board.NeighbourMap;
 import de.oth.board.Player;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
@@ -84,7 +83,7 @@ public class MoveCalculator extends MoveHandler {
             int direction = position.getDirections()[i], count = 0;
             BoardField previous = neighbour;
 
-            while (neighbour != null && neighbour.isEnemyOf(player)) {
+            while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
                 BoardField nextNeighbour = neighbour.getNeighbour(direction);
                 direction = neighbour.getDirections()[direction];
 
@@ -101,6 +100,8 @@ public class MoveCalculator extends MoveHandler {
                     moves.add(previous);
                 continue;
             }
+
+            if (neighbour.equals(position)) continue;
 
             if (neighbour.isFieldState(FieldState.FREE) || neighbour.getOwnerId() == player.getId()) {
                 if (!moves.contains(neighbour)) moves.add(neighbour);
@@ -125,7 +126,7 @@ public class MoveCalculator extends MoveHandler {
 
             int direction = position.getDirections()[i], count = 0;
 
-            while (neighbour != null && neighbour.isEnemyOf(player)) {
+            while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
                 BoardField nextNeighbour = neighbour.getNeighbour(direction);
                 direction = neighbour.getDirections()[direction];
 
@@ -133,7 +134,7 @@ public class MoveCalculator extends MoveHandler {
                 neighbour = nextNeighbour;
             }
 
-            if (neighbour == null || count <= 0) {
+            if (neighbour == null || count <= 0 || neighbour.equals(position)) {
                 continue;
             }
 
@@ -157,7 +158,7 @@ public class MoveCalculator extends MoveHandler {
         direction = position.getDirections()[direction];
         int count = 0;
 
-        while (neighbour != null && neighbour.isEnemyOf(player)) {
+        while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
             BoardField nextNeighbour = neighbour.getNeighbour(direction);
             direction = neighbour.getDirections()[direction];
 
@@ -165,7 +166,7 @@ public class MoveCalculator extends MoveHandler {
             neighbour = nextNeighbour;
         }
 
-        if (neighbour == null || count <= 0) {
+        if (neighbour == null || count <= 0 || neighbour.equals(position)) {
             return null;
         }
 
