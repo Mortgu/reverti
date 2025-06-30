@@ -22,6 +22,8 @@ public class MoveSnapshot {
     private HashMap<Integer, HashSet<BoardField>> triggerSnapshot = new HashMap<>();
     private FieldType fieldType;
 
+    private boolean isPhiMove = false;
+
     public MoveSnapshot(BoardField field) {
         this.field = new BoardField(field);
     }
@@ -115,8 +117,15 @@ public class MoveSnapshot {
         return fieldType;
     }
 
-    public void setFieldProcessor(FieldType fieldType) {
+    public void setFieldType(FieldType fieldType) {
         this.fieldType = fieldType;
     }
 
+    public boolean isPhiMove() {
+        return isPhiMove;
+    }
+
+    public void setPhiMove(boolean phiMove) {
+        isPhiMove = phiMove;
+    }
 }

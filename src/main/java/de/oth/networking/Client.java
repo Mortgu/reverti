@@ -252,12 +252,14 @@ public class Client {
      * board
      */
     public void sendNormalMove(Message serverMessage) {
+        long startTime = System.currentTimeMillis();
+
         int depth = serverMessage.getMaximumSearchDepth();
         long timeLimit = serverMessage.getTimeLimit();
 
         logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
-        BoardField chosenMove = iterativeDeepening.get(timeLimit);
+        BoardField chosenMove = iterativeDeepening.get(startTime, timeLimit);
 
         moveHandler.getUndoStack().clear();
 
@@ -271,7 +273,7 @@ public class Client {
 
             // Backup implementation?
             try {
-                chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
+                chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs(), startTime, timeLimit);
             } catch (TimeLimitExceeded e) {
                 throw new RuntimeException(e);
             }
@@ -295,8 +297,11 @@ public class Client {
 
     }
 
-    private BoardField returnBackupRandomMove(Player player) throws TimeLimitExceeded {
+    private BoardField returnBackupRandomMove(Player player, long startTime, long timeLimit) throws TimeLimitExceeded {
         List<BoardField> randomValidMoves = moveHandler.getMoves(player, 0, 0);
+        if ((System.currentTimeMillis() - startTime) > timeLimit) {
+            throw new TimeLimitExceeded("");
+        }
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {

@@ -67,7 +67,7 @@ public class BoardField {
 
     @Override
     public String toString() {
-        return "(" + column + ", " + row + ", " + isPhiMove() + ')';
+        return "(" + column + ", " + row + ')';
     }
 
     @Override
@@ -219,6 +219,10 @@ public class BoardField {
 
     public int getStaticScore() {
         return staticScore;
+    }
+
+    public void addToStaticScore(int value) {
+        this.staticScore += value;
     }
 
     public void setStaticScore(int staticScore) {

@@ -3,18 +3,18 @@ package de.oth.board;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
+import de.oth.game.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
+import static de.oth.utils.BoardUtilities.invertDeltaDirection;
 
 public class Evaluator {
 
-    private static final int STONE_VALUE = 200;
+    private static final int STONE_VALUE = 150;
     private static final int MOBILITY_WEIGHT = 15;
     private static final int STABILITY_WEIGHT = 25;
     private static final int CORNER_VALUE = 100;
@@ -23,7 +23,7 @@ public class Evaluator {
     private static final int BORDERING_SPECIAL_FIELD_PENALTY = -50;
     private static final int PROTECTED_SIDE_WEIGHT = 50;
 
-    public static int getScore(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) {
+    public static int getScore(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
 
@@ -34,7 +34,7 @@ public class Evaluator {
 
         totalScore += player.getPositions().size() * STONE_VALUE;
         totalScore += calculateStability(player, moveHandler.getBoard(), startTime, timeLimit) * STABILITY_WEIGHT;
-        /*totalScore += calculateMobility(player, moveHandler, startTime, timeLimit); * MOBILITY_WEIGHT*/
+        totalScore += calculateMobility(player, moveHandler, startTime, timeLimit) * MOBILITY_WEIGHT;
 
         // Statische Bewertung
         for (BoardField field : player.getPositions()) {
@@ -44,7 +44,7 @@ public class Evaluator {
         return totalScore;
     }
 
-    private static int calculateStability(Player player, Board board, long startTime, long timeLimit) {
+    private static int calculateStability(Player player, Board board, long startTime, long timeLimit) throws TimeLimitExceeded {
         int stability = 0;
 
         for (BoardField position : player.getPositions()) {
@@ -52,13 +52,13 @@ public class Evaluator {
                 return stability;
             }
 
-            stability += calculateFieldStability(player, position, board);
+            stability += calculateFieldStability(player, position, board, stability, timeLimit);
         }
 
         return stability;
     }
 
-    private static int calculateFieldStability(Player player, BoardField field, Board board) {
+    private static int calculateFieldStability(Player player, BoardField field, Board board, long startTime, long timeLimit) {
         int stability = 0, protectedSides = 0;
 
         for (BoardField neighbor : field.getNeighbours().values()) {
@@ -84,9 +84,37 @@ public class Evaluator {
         if (canBeTakenFrom == 0)
             stability += 500;
 
-        stability += 10 * field.getCapturedStonesCount();
+        stability +=  calculateCapturePotential(board, field, player, startTime, timeLimit);
 
         return stability;
+    }
+
+    public static int calculateCapturePotential(Board board, BoardField position, Player player, long startTime, long timeLimit) {
+        boolean[][] visited = new boolean[board.getHeight()][board.getWidth()];
+        int count = 0;
+
+        Queue<BoardField> queue = new LinkedList<>();
+        queue.offer(position);
+
+        while (!queue.isEmpty()) {
+            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+                return count;
+            }
+
+            BoardField currentField = queue.poll();
+            visited[currentField.getRow()][currentField.getColumn()] = true;
+            count++;
+
+            if (currentField.isFieldType(FieldType.WALL) || currentField.isFieldType(FieldType.EMPTY)
+                    || currentField.getOwnerId() == player.getId()) continue;
+
+            for (BoardField neighbour : currentField.getNeighbours().values()) {
+                if (!visited[neighbour.getRow()][neighbour.getColumn()])
+                    queue.offer(neighbour);
+            }
+        }
+
+        return count;
     }
 
     public static int[] canBeTaken(Player player, BoardField field, Board board) {
@@ -130,9 +158,11 @@ public class Evaluator {
         return new int[]{takenFrom, stones};
     }
 
-    private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit) {
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
         List<BoardField> validMoves = moveHandler.getMoves(player, startTime, timeLimit);
-        if ((System.currentTimeMillis() - startTime) > timeLimit) return validMoves.size();
+        if ((System.currentTimeMillis() - startTime) > timeLimit) {
+            throw new TimeLimitExceeded("[Evaluator] Time limit exceeded");
+        }
         return validMoves.size();
     }
 
@@ -214,19 +244,37 @@ public class Evaluator {
 
                 for (int direction = 0; direction < 8; direction++) {
                     int[] delta = directionToDelta(direction);
+                    int[] invDelta = invertDeltaDirection(delta);
+
                     int nextRow = row + delta[0], nextCol = column + delta[1];
+                    int invNextRow = row + invDelta[0], invNextCol = column + invDelta[1];
 
-                    BoardField neighbour = currentField.getNeighbour(direction);
+                    BoardField neighbour = board.get(nextRow, nextCol);
+                    boolean neighbourInBounds = board.inBounds(nextRow, nextCol);
 
-                    if (!board.inBounds(nextRow, nextCol) || neighbour == null || neighbour.isFieldType(FieldType.WALL)) {
+                    BoardField invNeighbour = board.get(invNextRow, invNextCol);
+                    boolean invNeighbourInBounds = board.inBounds(invNextRow, invNextCol);
+
+
+
+                    if ((!neighbourInBounds || neighbour.isFieldType(FieldType.WALL)) && (invNeighbourInBounds && !invNeighbour.isFieldType(FieldType.WALL))) {
+                        protectedSides++;
+
+                        invNeighbour.addToStaticScore(-200);
+                    }
+
+                    if ((neighbourInBounds && !neighbour.isFieldType(FieldType.WALL)) && (!invNeighbourInBounds || invNeighbour.isFieldType(FieldType.WALL))) {
+                        protectedSides++;
+
+                        neighbour.addToStaticScore(-200);
+                    }
+
+                    /*if (!board.inBounds(nextRow, nextCol) || neighbour == null || neighbour.isFieldType(FieldType.WALL)) {
                         protectedSides++;
                         continue;
-                    }
+                    }*/
 
-                    /* ?? */
-                    if (neighbour.isFieldType(FieldType.EXPANSION)) {
-                        //fieldScore += 8;
-                    }
+                    if (!neighbourInBounds) continue;
 
                     /* Add penalty for bordering special fields */
                     if (neighbour.isFieldType(FieldType.BONUS) || neighbour.isFieldType(FieldType.CHOICE) ||
@@ -243,7 +291,7 @@ public class Evaluator {
                     fieldScore += EDGE_VALUE;
                 }
 
-                currentField.setStaticScore(fieldScore);
+                currentField.addToStaticScore(fieldScore);
             }
         }
     }

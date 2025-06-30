@@ -107,7 +107,7 @@ public class MoveHandler {
             }
         }
 
-        if (moves.isEmpty() && player.hasOverrideStones()) {
+        if (moves.size() <= 2 && player.hasOverrideStones()) {
             return getOverrideMoves(player, startTime, timeLimit);
         }
 
@@ -490,6 +490,13 @@ public class MoveHandler {
         if (field == null || player == null)
             return;
 
+        if (field.isPhiMove()) {
+            MoveSnapshot snapshot = new MoveSnapshot(field);
+            snapshot.setPhiMove(true);
+            undoStack.push(snapshot);
+            return;
+        }
+
         field.setCapturedStonesCount(0);
 
         MoveSnapshot snapshot = new MoveSnapshot(field);
@@ -559,6 +566,9 @@ public class MoveHandler {
             return;
 
         MoveSnapshot snapshot = undoStack.pop();
+
+        if (snapshot.isPhiMove())
+            return;
 
         // Undo FieldTriggers
         snapshot.getTriggerSnapshot().forEach((player, fields) -> {

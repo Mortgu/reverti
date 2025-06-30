@@ -34,7 +34,9 @@ public class BestReplySearchEngine {
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2; // TODO: unused
     private final Map<String, TranspositionEntry> transpositionTable;
 
-    private final int BONUS_FIELD_BONUS = 20;
+    private final int BONUS_FIELD_BONUS = 50;
+    private final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
+    private final int CHOICE_FIELD_BONUS = 250;
 
     public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings,
             CommunityAnalyzer communityAnalyzer) {
@@ -94,8 +96,22 @@ public class BestReplySearchEngine {
 
             moveHandler.move(move, maximizingPlayer);
 
-            int result = buildRecursive(depthLimit - 1,
-                    board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
+            Player nextPlayer = board.getNextNotDisqualified(maximizingPlayer);
+            int result = buildRecursive(depthLimit - 1, nextPlayer, alpha, beta, 0);
+
+            if (move.isFieldType(FieldType.BONUS)) {
+                result += BONUS_FIELD_BONUS;
+            } else if (move.isFieldType(FieldType.CHOICE)) {
+                result += CHOICE_FIELD_BONUS;
+            } else if (move.isFieldType(FieldType.INVERSION)) {
+                double score = (double) maximizingPlayer.getPositions().size() / nextPlayer.getPositions().size();
+
+                if (score > 1) {
+                    result += INVERSION_FIELD_PENALTY;
+                } else {
+                    result += INVERSION_FIELD_BONUS;
+                }
+            }
 
             if (move.isFieldType(FieldType.BONUS)) {
                 result += BONUS_FIELD_BONUS;
@@ -148,11 +164,14 @@ public class BestReplySearchEngine {
                     return ttEntry.value;
                 case LOWER_BOUND:
                     alpha = Math.max(alpha, ttEntry.value);
+                    break;
                 case UPPER_BOUND:
                     beta = Math.min(beta, ttEntry.value);
+                    break;
             }
 
             if (alpha >= beta) {
+                statistics.recordNode(true);
                 return ttEntry.value;
             }
         }
@@ -161,7 +180,6 @@ public class BestReplySearchEngine {
             statistics.recordNode(true);
             return Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
         }
-
         statistics.recordNode(false);
 
         boolean isMaximizingPlayer = currentPlayer.equals(maximizingPlayer);
