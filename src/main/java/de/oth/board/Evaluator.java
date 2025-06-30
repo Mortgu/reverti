@@ -7,6 +7,7 @@ import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
@@ -19,6 +20,8 @@ public class Evaluator {
     private static final int CORNER_VALUE = 100;
     private static final int EDGE_VALUE = 30;
     private static final int SPECIAL_STONE_BONUS = 200;
+    private static final int BORDERING_SPECIAL_FIELD_PENALTY = -50;
+    private static final int PROTECTED_SIDE_WEIGHT = 50;
 
     public static int getScore(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) {
         Board board = moveHandler.getBoard();
@@ -79,7 +82,7 @@ public class Evaluator {
         stability -= canBeTakenFrom * 50 * willLose;
 
         if (canBeTakenFrom == 0)
-            stability += 50;
+            stability += 500;
 
         stability += 10 * field.getCapturedStonesCount();
 
@@ -128,7 +131,9 @@ public class Evaluator {
     }
 
     private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit) {
-        return moveHandler.getMoves(player, startTime, timeLimit).size();
+        List<BoardField> validMoves = moveHandler.getMoves(player, startTime, timeLimit);
+        if ((System.currentTimeMillis() - startTime) > timeLimit) return validMoves.size();
+        return validMoves.size();
     }
 
     public static boolean isCorner(BoardField field, Board board) {
@@ -200,42 +205,42 @@ public class Evaluator {
     public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
-                int fieldScore = 0;
                 BoardField currentField = board.get(row, column);
 
                 if (currentField.isFieldType(FieldType.WALL))
                     continue;
 
-                int walls = 0;
+                int fieldScore = 0, protectedSides = 0;
+
                 for (int direction = 0; direction < 8; direction++) {
                     int[] delta = directionToDelta(direction);
                     int nextRow = row + delta[0], nextCol = column + delta[1];
+
                     BoardField neighbour = currentField.getNeighbour(direction);
 
-                    if (!board.inBounds(nextRow, nextCol)
-                            || (neighbour != null && neighbour.isFieldType(FieldType.WALL))) {
-                        walls++;
+                    if (!board.inBounds(nextRow, nextCol) || neighbour == null || neighbour.isFieldType(FieldType.WALL)) {
+                        protectedSides++;
                         continue;
                     }
-                    if (neighbour == null)
-                        continue;
 
+                    /* ?? */
                     if (neighbour.isFieldType(FieldType.EXPANSION)) {
-                        fieldScore += 8; // Erhöht von 5 auf 8
+                        //fieldScore += 8;
                     }
-                    if (neighbour.isFieldType(FieldType.BONUS) ||
-                            neighbour.isFieldType(FieldType.CHOICE) ||
+
+                    /* Add penalty for bordering special fields */
+                    if (neighbour.isFieldType(FieldType.BONUS) || neighbour.isFieldType(FieldType.CHOICE) ||
                             neighbour.isFieldType(FieldType.INVERSION)) {
-                        fieldScore = 20;
+                        fieldScore += BORDERING_SPECIAL_FIELD_PENALTY;
                     }
                 }
 
-                fieldScore += Math.min(walls * 6, 30); // Erhöht
+                fieldScore += protectedSides * PROTECTED_SIDE_WEIGHT;
 
                 if (isCorner(board.get(row, column), board)) {
-                    fieldScore += 50;
+                    fieldScore += CORNER_VALUE;
                 } else if (isEdge(board.get(row, column), board)) {
-                    fieldScore += 15;
+                    fieldScore += EDGE_VALUE;
                 }
 
                 currentField.setStaticScore(fieldScore);

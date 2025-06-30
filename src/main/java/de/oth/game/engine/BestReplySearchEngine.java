@@ -3,6 +3,7 @@ package de.oth.game.engine;
 import de.oth.board.*;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
+import de.oth.board.types.FieldType;
 import de.oth.game.*;
 import de.oth.game.community.CommunityAnalyzer;
 import de.oth.move.CachedMoveHandler;
@@ -32,6 +33,8 @@ public class BestReplySearchEngine {
 
     private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
     private final Map<String, TranspositionEntry> transpositionTable;
+
+    private final int BONUS_FIELD_BONUS = 20;
 
     public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings,
             CommunityAnalyzer communityAnalyzer) {
@@ -91,6 +94,10 @@ public class BestReplySearchEngine {
 
             int result = buildRecursive(depthLimit - 1,
                     board.getNextNotDisqualified(maximizingPlayer), alpha, beta, 0);
+
+            if (move.isFieldType(FieldType.BONUS)) {
+                result += BONUS_FIELD_BONUS;
+            }
 
             moveHandler.undoMove();
 
@@ -163,11 +170,11 @@ public class BestReplySearchEngine {
             validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
             checkTime(depth); // check time is needed because if moveHandler detected time limit exceeded it returns and this throws the error
         } else if (m == 1) { // P(s) != maximizer and next player != maximizer -> expand valid moves with phi move
-            Player playerFollowingMaximizer = board.getNextNotDisqualified(currentPlayer);
+            /*Player playerFollowingMaximizer = board.getNextNotDisqualified(currentPlayer);
 
             if (playerFollowingMaximizer != null && playerFollowingMaximizer.getId() == maximizingPlayer.getId()) {
                 return buildRecursive(depth, playerFollowingMaximizer, alpha, beta, 0);
-            }
+            }*/
 
             validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
             checkTime(depth);
@@ -183,20 +190,12 @@ public class BestReplySearchEngine {
 
             validMoves.add(0, phiMove);
         } else { // P(s) != maximizer and m >= 2 -> only phiMove allowed
-            validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
+            BoardField phiMove = new BoardField(0, 0);
             checkTime(depth);
 
-            if (validMoves.isEmpty()) {
-                Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
-                return (nextPlayer != null)
-                        ? buildRecursive(depth, nextPlayer, alpha, beta, m)
-                        : Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
-            }
-
-            BoardField phiMove = new BoardField(validMoves.get(0));
             phiMove.setPhiMove(true);
 
-            validMoves.clear();
+            validMoves = new ArrayList<>();
             validMoves.add(phiMove);
         }
 
