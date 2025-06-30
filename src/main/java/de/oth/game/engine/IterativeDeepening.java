@@ -18,7 +18,7 @@ public class IterativeDeepening {
     private final CachedMoveHandler moveHandler;
     private final CommunityAnalyzer communityAnalyzer;
 
-    private final int MAX_DEPTH = 20;
+    private final int MAX_DEPTH = 300;
 
     public IterativeDeepening(CachedMoveHandler moveHandler, CommunityAnalyzer communityAnalyzer) {
         this.moveHandler = moveHandler;
@@ -40,9 +40,11 @@ public class IterativeDeepening {
         BestReplySearchEngine brs = new BestReplySearchEngine(
                 new CachedMoveHandler(moveHandler), settings, communityAnalyzer);
 
-        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime, timeLimit);
+        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(), startTime,
+                timeLimit);
         if ((System.currentTimeMillis() - startTime) > timeLimit) {
-            if (!validMoves.isEmpty()) return validMoves.get(0);
+            if (!validMoves.isEmpty())
+                return validMoves.get(0);
         }
 
         BoardField bestMove = null;
@@ -69,7 +71,8 @@ public class IterativeDeepening {
                     estimatedTime = (lastDuration * avgBranchingFactor);
 
                     String output = String.format(
-                            "lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
+                            "currentDepth=%d ||lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
+                            depth - 1,
                             lastDuration,
                             avgBranchingFactor,
                             estimatedTime,
@@ -91,16 +94,9 @@ public class IterativeDeepening {
                 totalBranchingFactor += brs.getStatistics().getBranchingFactor();
                 completedDepths++;
 
-                long duration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
-
-                logger.info(String.format(
-                        "Depth %d completed in %.2fms. estimation=%.2fms",
-                        depth,
-                        (double) duration,
-                        estimatedTime));
-
             } catch (TimeLimitExceeded e) {
-                logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
+                logger.info(
+                        "Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
                 return bestMove;
             } catch (ValidMovesEmptyException e) {
                 logger.info("Valid moves seem to be empty, how did that happen? ");

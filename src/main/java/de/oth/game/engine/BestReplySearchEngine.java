@@ -31,7 +31,7 @@ public class BestReplySearchEngine {
 
     private final Map<Integer, BoardField> killerMoveDepth;
 
-    private static final int MAX_KILLER_MOVES_PER_DEPTH = 2;
+    private static final int MAX_KILLER_MOVES_PER_DEPTH = 2; // TODO: unused
     private final Map<String, TranspositionEntry> transpositionTable;
 
     private final int BONUS_FIELD_BONUS = 20;
@@ -76,10 +76,12 @@ public class BestReplySearchEngine {
         killerMoveDepth.clear();
 
         List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
-        checkTime(depthLimit); // Need time check because if moveHandler detects time limit exceeded it returns and this throws the error.
+        checkTime(depthLimit); // Need time check because if moveHandler detects time limit exceeded it returns
+                               // and this throws the error.
 
         if (validMoves.isEmpty()) {
-            throw new ValidMovesEmptyException("[BestReplySearch] ValidMoves is empty! (dept=" + depthLimit + ")", depthLimit);
+            throw new ValidMovesEmptyException("[BestReplySearch] ValidMoves is empty! (dept=" + depthLimit + ")",
+                    depthLimit);
         }
 
         BoardField bestMove = validMoves.get(0);
@@ -168,13 +170,19 @@ public class BestReplySearchEngine {
 
         if (isMaximizingPlayer) {
             validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
-            checkTime(depth); // check time is needed because if moveHandler detected time limit exceeded it returns and this throws the error
-        } else if (m == 1) { // P(s) != maximizer and next player != maximizer -> expand valid moves with phi move
-            /*Player playerFollowingMaximizer = board.getNextNotDisqualified(currentPlayer);
-
-            if (playerFollowingMaximizer != null && playerFollowingMaximizer.getId() == maximizingPlayer.getId()) {
-                return buildRecursive(depth, playerFollowingMaximizer, alpha, beta, 0);
-            }*/
+            checkTime(depth); // check time is needed because if moveHandler detected time limit exceeded it
+                              // returns and this throws the error
+        } else if (m == 1) { // P(s) != maximizer and next player != maximizer -> expand valid moves with phi
+                             // move
+            /*
+             * Player playerFollowingMaximizer =
+             * board.getNextNotDisqualified(currentPlayer);
+             * 
+             * if (playerFollowingMaximizer != null && playerFollowingMaximizer.getId() ==
+             * maximizingPlayer.getId()) {
+             * return buildRecursive(depth, playerFollowingMaximizer, alpha, beta, 0);
+             * }
+             */
 
             validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
             checkTime(depth);
@@ -225,8 +233,10 @@ public class BestReplySearchEngine {
             if (isMaximizingPlayer) {
                 m = 1;
             } else {
-                if (move.isPhiMove()) m = 1;
-                else m = m + 1;
+                if (move.isPhiMove())
+                    m = 1;
+                else
+                    m = m + 1;
             }
 
             int result = buildRecursive(depth - 1, nextPlayer, alpha, beta, m);
