@@ -97,11 +97,14 @@ public class Evaluator {
         queue.offer(position);
 
         while (!queue.isEmpty()) {
+            BoardField currentField = queue.poll();
+
             if ((System.currentTimeMillis() - startTime) > timeLimit) {
                 return count;
             }
 
-            BoardField currentField = queue.poll();
+            if (currentField == null) continue;
+
             visited[currentField.getRow()][currentField.getColumn()] = true;
             count++;
 
@@ -109,6 +112,7 @@ public class Evaluator {
                     || currentField.getOwnerId() == player.getId()) continue;
 
             for (BoardField neighbour : currentField.getNeighbours().values()) {
+                if (neighbour == null) continue;
                 if (!visited[neighbour.getRow()][neighbour.getColumn()])
                     queue.offer(neighbour);
             }
