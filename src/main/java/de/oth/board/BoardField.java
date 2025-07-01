@@ -23,6 +23,8 @@ public class BoardField {
     // Pointer to neighbour fields!
     // key = {output_dir_1, output_dir_2}
     private final NeighbourMap<BoardField> neighbours;
+    private final BoardField[] neighbours2;
+    private final int[] input;
 
     private int communityId;
     private boolean visited;
@@ -31,10 +33,13 @@ public class BoardField {
         this.row = row;
         this.column = column;
 
+        this.input = new int[8];
+
         /* initializes this.character, this.fieldType and this.ownerId */
         setCharacter(character);
 
         this.neighbours = new NeighbourMap<>();
+        this.neighbours2 = new BoardField[8];
         this.visited = false;
     }
 
@@ -60,6 +65,8 @@ public class BoardField {
         // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen.
         // Keine Deep Copy
         this.neighbours = other.neighbours;
+        this.neighbours2 = other.neighbours2;
+        this.input = other.input;
 
         this.communityId = other.getCommunityId();
         this.visited = other.isVisited();
@@ -279,5 +286,13 @@ public class BoardField {
 
     public boolean isPhiMove() {
         return isPhiMove;
+    }
+
+    public int[] getInput() {
+        return input;
+    }
+
+    public BoardField[] getNeighbours2() {
+        return neighbours2;
     }
 }

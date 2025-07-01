@@ -70,30 +70,15 @@ public class MoveHandler {
                 return new ArrayList<>(moves);
             }
 
-            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                DirectionPair directionPair = entry.getKey();
-                int direction = directionPair.getOutDir();
-                BoardField neighbour = entry.getValue();
+            for (int i = 0; i < 8; i++) {
+                BoardField neighbour = position.getNeighbour(i);
 
-                if (neighbour.isFieldState(FieldState.FREE) || !neighbour.isEnemyOf(player))
-                    continue;
-
-                if (board.hasTransition(position, direction)) {
-                    direction = directionPair.getInDir();
-                }
+                int direction = position.getInput()[i];
 
                 int count = 0;
                 while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
                     BoardField nextNeighbour = neighbour.getNeighbour(direction);
-
-                    if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
-                        neighbour = nextNeighbour;
-                        if (dirPair != null)
-                            direction = dirPair.getInDir();
-                        count++;
-                        continue;
-                    }
+                    direction = neighbour.getInput()[direction];
 
                     count++;
                     neighbour = nextNeighbour;
@@ -132,36 +117,20 @@ public class MoveHandler {
                 return new ArrayList<>(moves);
             }
 
-            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                DirectionPair directionPair = entry.getKey();
-                BoardField neighbour = entry.getValue();
+            for (int i = 0; i < 8; i++) {
+                BoardField neighbour = position.getNeighbour(i);
+                if (neighbour == null) continue;
 
                 if (neighbour.isFieldType(FieldType.WALL) || neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
                     continue;
 
-                int direction = directionPair.getOutDir();
-
-                if (board.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
-                    direction = directionPair.getInDir();
-                }
+                int direction = position.getInput()[i];
 
                 int count = 1;
-
-                BoardField nextNeighbour;
+                BoardField nextNeighbour = null;
                 while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
                         && !nextNeighbour.equals(position) && !nextNeighbour.equals(neighbour)) {
-
-                    if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                neighbour.getNeighbour(direction));
-                        neighbour = nextNeighbour;
-
-                        if (dirPair != null)
-                            direction = dirPair.getInDir();
-
-                        count++;
-                        continue;
-                    }
+                    direction = neighbour.getInput()[direction];
 
                     count++;
                     neighbour = nextNeighbour;
@@ -182,6 +151,7 @@ public class MoveHandler {
                 neighbour.setDynamicScore(20 * count);
                 moves.add(neighbour);
             }
+
         }
 
         return new ArrayList<>(moves);

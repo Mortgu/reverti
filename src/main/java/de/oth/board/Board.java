@@ -106,10 +106,16 @@ public class Board {
                         int[] deltaDirection = BoardUtilities.directionToDelta(direction);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
+                        if (inBounds(next_row, next_column)) {
+                            currentField.getInput()[direction] = direction;
+                        }
+
                         // Macht das Sin?
                         if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
                             currentField.setNeighbour(direction, get(next_row, next_column));
                         }
+
+                        currentField.getNeighbours2()[direction] = get(next_row, next_column);
                     }
                 }
             }
@@ -133,9 +139,16 @@ public class Board {
                 DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
                 DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
 
+                /* ALT */
                 srcField.setNeighbour(srcDirectionPair, destField);
                 destField.setNeighbour(destDirectionPair, srcField);
 
+                /* NEU */
+                srcField.getNeighbours2()[src_output] = destField;
+                destField.getNeighbours2()[dest_output] = srcField;
+
+                destField.getInput()[dest_output] = BoardUtilities.invertDirection(src_output);
+                srcField.getInput()[src_output] = BoardUtilities.invertDirection(dest_output);
             }
 
             hasher = new ZobristHasher(width, height);
