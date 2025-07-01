@@ -26,7 +26,8 @@ public class MoveHandler {
     private final Board board;
 
     private Stack<MoveSnapshot> undoStack = new Stack<>();
-    private final Stack<CommunitySnapshot> moveStack = new Stack<>();
+
+    private final long BUFFER_TIME = 20;
 
     /**
      * Constructs a 'MoveHandler' with the given '{@link de.oth.board.Board
@@ -64,7 +65,7 @@ public class MoveHandler {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
-            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
+            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - BUFFER_TIME)) {
                 logger.info("(getMoves()): Time limit exceeded!");
                 return new ArrayList<>(moves);
             }
@@ -73,6 +74,9 @@ public class MoveHandler {
                 DirectionPair directionPair = entry.getKey();
                 int direction = directionPair.getOutDir();
                 BoardField neighbour = entry.getValue();
+
+                if (neighbour.isFieldState(FieldState.FREE) || !neighbour.isEnemyOf(player))
+                    continue;
 
                 if (board.hasTransition(position, direction)) {
                     direction = directionPair.getInDir();
@@ -108,7 +112,8 @@ public class MoveHandler {
         }
 
         if (moves.size() <= 5 && player.hasOverrideStones()) {
-            return getOverrideMoves(player, startTime, timeLimit);
+            moves.addAll(getOverrideMoves(player, startTime, timeLimit));
+            return new ArrayList<>(moves);
         }
 
         return new ArrayList<>(moves);
@@ -119,13 +124,10 @@ public class MoveHandler {
      * auch nur einen Zug pro Richtung?
      */
     public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) {
-        if (!player.hasOverrideStones())
-            return new ArrayList<>();
-
-        HashSet<BoardField> moves = new HashSet<>();
+        HashSet<BoardField> moves = new HashSet<>(board.getPositionsOf(9));
 
         for (BoardField position : player.getPositions()) {
-            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
+            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - BUFFER_TIME)) {
                 logger.info("(getOverrideMoves()): Time limit exceeded!");
                 return new ArrayList<>(moves);
             }
@@ -134,8 +136,7 @@ public class MoveHandler {
                 DirectionPair directionPair = entry.getKey();
                 BoardField neighbour = entry.getValue();
 
-                if (neighbour.isFieldType(FieldType.WALL) ||
-                        neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
+                if (neighbour.isFieldType(FieldType.WALL) || neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
                     continue;
 
                 int direction = directionPair.getOutDir();
@@ -148,10 +149,7 @@ public class MoveHandler {
 
                 BoardField nextNeighbour;
                 while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
-                        && !nextNeighbour.equals(position)
-                        && !nextNeighbour.equals(neighbour)) {
-                    // -> Um ALLE validen überschreib positionen zu bekommen
-                    // moves.add(nextNeighbour);
+                        && !nextNeighbour.equals(position) && !nextNeighbour.equals(neighbour)) {
 
                     if (board.hasTransition(neighbour, direction)) {
                         DirectionPair dirPair = neighbour.getDirectionPair(direction,
@@ -185,9 +183,6 @@ public class MoveHandler {
                 moves.add(neighbour);
             }
         }
-
-        // Expansion stones als valide positionen hinzufügen
-        moves.addAll(board.getPositionsOf(9));
 
         return new ArrayList<>(moves);
     }

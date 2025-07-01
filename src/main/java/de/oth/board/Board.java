@@ -37,6 +37,8 @@ public class Board {
     private int playerPlayingAsId;
     private static ZobristHasher hasher;
 
+    private boolean boardIsFull = false;
+
     public Board(String mapString) {
         try (StringReader stringReader = new StringReader(mapString);
              BufferedReader bufferedReader = new BufferedReader(stringReader)) {
@@ -425,5 +427,13 @@ public class Board {
 
     public void setPlayerPlayingAsId(int playerPlayingAsId) {
         this.playerPlayingAsId = playerPlayingAsId;
+    }
+
+    public boolean isBoardFull() {
+        return boardIsFull;
+    }
+
+    public void setBoardIsFull(boolean boardIsFull) {
+        this.boardIsFull = boardIsFull;
     }
 }

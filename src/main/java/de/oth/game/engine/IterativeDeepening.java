@@ -37,7 +37,7 @@ public class IterativeDeepening {
     }
 
     public record Statistics(int depth, long lastDuration, double averageBranchingFactor,
-                              double estimatedTime, long timeLeft, double buffer) {
+                             double estimatedTime, long timeLeft, double buffer, long timePerState) {
     }
 
     private List<Statistics> statistics;
@@ -70,16 +70,17 @@ public class IterativeDeepening {
             try {
                 long timeLeft = Math.max(0, timeLimit - (System.currentTimeMillis() - startTime));
 
-                // TODO:
-                double estimatedTime = 200;
-                double buffer = Math.max(150, Math.min(timeLimit * 0.15, 1000));
-
                 double avgBranchingFactor = totalBranchingFactor / Math.max(1, completedDepths);
                 long lastDuration = brs.getStatistics().getEndTime() - brs.getStatistics().getStartTime();
-                estimatedTime = (lastDuration * avgBranchingFactor);
+                long timePerState = lastDuration / Math.max(1, brs.getStatistics().getTotalNodes());
 
-                statistics.add(new Statistics(depth, lastDuration, avgBranchingFactor, estimatedTime, timeLeft, buffer));
+                double logN = (depth / 2.0) * Math.log10(brs.getStatistics().getBranchingFactor());
 
+                double estimatedTime = Math.max(logN * timePerState, 100);
+                double buffer = Math.max(150, Math.min(timeLimit * 0.15, 1000));
+
+                statistics.add(new Statistics(depth, lastDuration, avgBranchingFactor, logN * timePerState,
+                        timeLeft, buffer, timePerState));
 
                 if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
@@ -91,7 +92,6 @@ public class IterativeDeepening {
 
                 totalBranchingFactor += brs.getStatistics().getBranchingFactor();
                 completedDepths++;
-
             } catch (TimeLimitExceeded e) {
                 logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
 
