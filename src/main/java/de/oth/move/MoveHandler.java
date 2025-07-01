@@ -107,67 +107,11 @@ public class MoveHandler {
             }
         }
 
-        if (moves.size() <= 2 && player.hasOverrideStones()) {
+        if (moves.size() <= 5 && player.hasOverrideStones()) {
             return getOverrideMoves(player, startTime, timeLimit);
         }
 
         return new ArrayList<>(moves);
-    }
-
-
-    public BoardField getSingleMove(Player player, long startTime, long timeLimit) {
-        BoardField move = null;
-
-        for (BoardField position : player.getPositions()) {
-            if (move != null && timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
-                logger.info("(getSingleMove()): Time limit exceeded!");
-                return move;
-            }
-
-            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                DirectionPair directionPair = entry.getKey();
-                int direction = directionPair.getOutDir();
-                BoardField neighbour = entry.getValue();
-
-                if (board.hasTransition(position, direction)) {
-                    direction = directionPair.getInDir();
-                }
-
-                int count = 0;
-                while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
-                    BoardField nextNeighbour = neighbour.getNeighbour(direction);
-
-                    if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
-                        neighbour = nextNeighbour;
-                        if (dirPair != null)
-                            direction = dirPair.getInDir();
-                        count++;
-                        continue;
-                    }
-
-                    count++;
-                    neighbour = nextNeighbour;
-                }
-
-                if (neighbour != null && neighbour.equals(position)) {
-                    continue;
-                }
-
-                if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
-                    neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                    neighbour.setDynamicScore(20 * count);
-                    move = neighbour;
-                    break;
-                }
-            }
-        }
-
-        if (move == null && player.hasOverrideStones()) {
-            return getSingleOverrideMove(player, startTime, timeLimit);
-        }
-
-        return move;
     }
 
     /**
@@ -246,78 +190,6 @@ public class MoveHandler {
         moves.addAll(board.getPositionsOf(9));
 
         return new ArrayList<>(moves);
-    }
-
-    public BoardField getSingleOverrideMove(Player player, long startTime, long timeLimit) {
-        BoardField move = null;
-
-        for (BoardField position : player.getPositions()) {
-            if (move != null && timeLimit > 0 && (System.currentTimeMillis() - startTime) > timeLimit) {
-                logger.info("(getOverrideMoves()): Time limit exceeded!");
-                return move;
-            }
-
-            for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                DirectionPair directionPair = entry.getKey();
-                BoardField neighbour = entry.getValue();
-
-                if (neighbour.isFieldType(FieldType.WALL) ||
-                        neighbour.isFieldType(FieldType.EMPTY) || !neighbour.isEnemyOf(player))
-                    continue;
-
-                int direction = directionPair.getOutDir();
-
-                if (board.hasTransition(position.getRow(), position.getColumn(), directionPair.getOutDir())) {
-                    direction = directionPair.getInDir();
-                }
-
-                int count = 1;
-
-                BoardField nextNeighbour;
-                while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
-                        && !nextNeighbour.equals(position) && !nextNeighbour.equals(neighbour)) {
-                    // -> Um ALLE validen überschreib positionen zu bekommen
-                    // moves.add(nextNeighbour);
-
-                    if (board.hasTransition(neighbour, direction)) {
-                        DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                neighbour.getNeighbour(direction));
-                        neighbour = nextNeighbour;
-
-                        if (dirPair != null)
-                            direction = dirPair.getInDir();
-
-                        count++;
-                        continue;
-                    }
-
-                    count++;
-                    neighbour = nextNeighbour;
-                }
-
-                if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)
-                        && !nextNeighbour.equals(position)) {
-                    nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
-                    nextNeighbour.setDynamicScore(20 * count + 1);
-                    move = nextNeighbour;
-                    break;
-                }
-
-                if (count <= 1)
-                    continue;
-
-                neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                neighbour.setDynamicScore(20 * count);
-                move = neighbour;
-                break;
-            }
-        }
-
-        // Expansion stones als valide positionen hinzufügen
-        if (move == null && !board.getPlayer(9).getPositions().isEmpty())
-            move = board.getPlayer(9).getPositions().iterator().next();
-
-        return move;
     }
 
     public List<BoardField> getMovesFromPosition(BoardField position, Player player) {
