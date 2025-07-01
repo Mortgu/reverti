@@ -3,14 +3,11 @@ package de.oth.board;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.game.ZobristHasher;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunityMove;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -25,7 +22,7 @@ import static java.lang.Integer.parseInt;
  */
 public class Board {
 
-    private final Logger logger = Logger.getLogger(Board.class.getName());
+    private final Logger logger = Logger.getLogger("Bob");
 
     private BoardField[][] map;
 
@@ -36,8 +33,6 @@ public class Board {
 
     private int playerPlayingAsId;
     private static ZobristHasher hasher;
-
-    private boolean boardIsFull = false;
 
     public Board(String mapString) {
         try (StringReader stringReader = new StringReader(mapString);
@@ -110,7 +105,6 @@ public class Board {
                             currentField.getInput()[direction] = direction;
                         }
 
-                        // Macht das Sin?
                         if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
                             currentField.setNeighbour(direction, get(next_row, next_column));
                         }
@@ -348,20 +342,17 @@ public class Board {
     }
 
     public Player getNextNotDisqualified(Player player) {
-        int checked = 0;
-        int nextId = (player.getId() % getPlayerCount()) + 1;
-        Player nextPlayer = getPlayer(nextId);
-
-        while (nextPlayer.isDisqualified()) {
-            checked++;
-            if (checked >= getPlayerCount()) {
-                return null;
+        Player currentPlayer = player;
+        Player startPlayer = player;
+        do {
+            int nextId = (currentPlayer.getId() % getPlayerCount()) + 1;
+            currentPlayer = getPlayer(nextId);
+            if (currentPlayer.equals(startPlayer)) {
+                return null; // Alle Spieler sind disqualifiziert
             }
-            nextId = (nextPlayer.getId() % getPlayerCount()) + 1;
-            nextPlayer = getPlayer(nextId);
-        }
+        } while (currentPlayer.isDisqualified());
 
-        return nextPlayer;
+        return currentPlayer;
     }
 
     public HashMap<Integer, Player> getPlayers() {
@@ -395,37 +386,6 @@ public class Board {
         return bombStrength;
     }
 
-
-    /**
-     * Checks if a transition exists for the given row, column, and direction.
-     *
-     * @param row       The row of the field.
-     * @param column    The column of the field.
-     * @param direction The direction to check for a transition.
-     * @return True if a transition exists, false otherwise.
-     */
-    public boolean hasTransition(int row, int column, int direction) {
-        BoardField field = get(row, column);
-        return hasTransition(field, direction);
-    }
-
-    public boolean hasTransition(BoardField field, int direction) {
-        BoardField neighbour = field.getNeighbour(direction);
-
-        if (neighbour == null) return false;
-
-        if (Math.abs(field.getRow() - neighbour.getRow()) > 1)
-            return true;
-
-        if (Math.abs(field.getColumn() - neighbour.getColumn()) > 1)
-            return true;
-
-        DirectionPair directionPair = field.getDirectionPair(direction, neighbour);
-        if (directionPair == null) return false;
-
-        return directionPair.getInDir() != directionPair.getOutDir();
-    }
-
     public long getZobristHash() {
         return hasher.hash(this);
     }
@@ -440,13 +400,5 @@ public class Board {
 
     public void setPlayerPlayingAsId(int playerPlayingAsId) {
         this.playerPlayingAsId = playerPlayingAsId;
-    }
-
-    public boolean isBoardFull() {
-        return boardIsFull;
-    }
-
-    public void setBoardIsFull(boolean boardIsFull) {
-        this.boardIsFull = boardIsFull;
     }
 }

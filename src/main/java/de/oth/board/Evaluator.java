@@ -1,13 +1,15 @@
 package de.oth.board;
 
-import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 import de.oth.game.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
-import java.util.*;
+import java.util.Comparator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
 import static de.oth.utils.BoardUtilities.invertDeltaDirection;
@@ -84,7 +86,7 @@ public class Evaluator {
         if (canBeTakenFrom == 0)
             stability += 500;
 
-        stability +=  calculateCapturePotential(board, field, player, startTime, timeLimit);
+        stability += calculateCapturePotential(board, field, player, startTime, timeLimit);
 
         return stability;
     }
@@ -125,27 +127,16 @@ public class Evaluator {
         int takenFrom = 0;
         int stones = 0;
 
-        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
-            DirectionPair directionPair = entry.getKey();
-            BoardField neighbour = entry.getValue();
+        for (int i = 0; i < 8; i++) {
+            BoardField neighbour = field.getNeighbour(i);
+            if (neighbour == null) continue;
 
-            int direction = directionPair.getOutDir();
-
-            if (board.hasTransition(field, direction)) {
-                direction = directionPair.getInDir();
-            }
+            int direction = field.getInput()[i];
 
             while (neighbour != null && neighbour.getOwnerId() == player.getId() && !neighbour.equals(field)) {
                 BoardField nextNeighbour = neighbour.getNeighbour(direction);
 
-                if (board.hasTransition(neighbour, direction)) {
-                    DirectionPair dirPair = neighbour.getDirectionPair(direction, nextNeighbour);
-                    neighbour = nextNeighbour;
-                    if (dirPair != null)
-                        direction = dirPair.getInDir();
-                    stones++;
-                    continue;
-                }
+                direction = neighbour.getInput()[direction];
 
                 stones++;
                 neighbour = nextNeighbour;
@@ -258,7 +249,6 @@ public class Evaluator {
 
                     BoardField invNeighbour = board.get(invNextRow, invNextCol);
                     boolean invNeighbourInBounds = board.inBounds(invNextRow, invNextCol);
-
 
 
                     if ((!neighbourInBounds || neighbour.isFieldType(FieldType.WALL)) && (invNeighbourInBounds && !invNeighbour.isFieldType(FieldType.WALL))) {

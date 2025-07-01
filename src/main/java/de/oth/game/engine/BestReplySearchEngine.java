@@ -1,13 +1,12 @@
 package de.oth.game.engine;
 
-import de.oth.board.*;
-import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.board.types.FieldState;
+import de.oth.board.Board;
+import de.oth.board.BoardField;
+import de.oth.board.Evaluator;
+import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.game.*;
-import de.oth.game.community.CommunityAnalyzer;
 import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -21,7 +20,6 @@ public class BestReplySearchEngine {
 
     private final AlgorithmSettings settings;
 
-    private int depthLimit = 0;
     private long timeLimit = 0, startTime = 0;
     private double buffer = 0;
 
@@ -30,16 +28,13 @@ public class BestReplySearchEngine {
     private final TreeStatistics statistics;
 
     private final Map<Integer, BoardField> killerMoveDepth;
-
-    private static final int MAX_KILLER_MOVES_PER_DEPTH = 2; // TODO: unused
     private final Map<String, TranspositionEntry> transpositionTable;
 
     private final int BONUS_FIELD_BONUS = 50;
     private final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
     private final int CHOICE_FIELD_BONUS = 250;
 
-    public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings,
-            CommunityAnalyzer communityAnalyzer) {
+    public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
@@ -49,11 +44,6 @@ public class BestReplySearchEngine {
         this.transpositionTable = new HashMap<>();
 
         this.settings = settings;
-    }
-
-    public BestReplySearchEngine setDepthLimit(int depthLimit) {
-        this.depthLimit = depthLimit;
-        return this;
     }
 
     public BestReplySearchEngine setTimeLimit(long timeLimit, long startTime) {
@@ -79,7 +69,7 @@ public class BestReplySearchEngine {
 
         List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
         checkTime(depthLimit); // Need time check because if moveHandler detects time limit exceeded it returns
-                               // and this throws the error.
+        // and this throws the error.
 
         if (validMoves.isEmpty()) {
             throw new ValidMovesEmptyException("[BestReplySearch] ValidMoves is empty! (dept=" + depthLimit + ")",
@@ -104,12 +94,14 @@ public class BestReplySearchEngine {
             } else if (move.isFieldType(FieldType.CHOICE)) {
                 result += CHOICE_FIELD_BONUS;
             } else if (move.isFieldType(FieldType.INVERSION)) {
-                double score = (double) maximizingPlayer.getPositions().size() / nextPlayer.getPositions().size();
+                if (nextPlayer != null) {
+                    double score = (double) maximizingPlayer.getPositions().size() / nextPlayer.getPositions().size();
 
-                if (score > 1) {
-                    result += INVERSION_FIELD_PENALTY;
-                } else {
-                    result += INVERSION_FIELD_BONUS;
+                    if (score > 1) {
+                        result += INVERSION_FIELD_PENALTY;
+                    } else {
+                        result += INVERSION_FIELD_BONUS;
+                    }
                 }
             }
 
@@ -189,13 +181,13 @@ public class BestReplySearchEngine {
         if (isMaximizingPlayer) {
             validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
             checkTime(depth); // check time is needed because if moveHandler detected time limit exceeded it
-                              // returns and this throws the error
+            // returns and this throws the error
         } else if (m == 1) { // P(s) != maximizer and next player != maximizer -> expand valid moves with phi
-                             // move
+            // move
             /*
              * Player playerFollowingMaximizer =
              * board.getNextNotDisqualified(currentPlayer);
-             * 
+             *
              * if (playerFollowingMaximizer != null && playerFollowingMaximizer.getId() ==
              * maximizingPlayer.getId()) {
              * return buildRecursive(depth, playerFollowingMaximizer, alpha, beta, 0);
@@ -349,146 +341,6 @@ public class BestReplySearchEngine {
 
             return 0;
         });
-    }
-
-    private int calculateMoveValue(BoardField move) {
-        int value = 0;
-
-        // Basis-Score aus gefangenen Steinen
-        value += move.getCapturedStonesCount() * 50;
-
-        // Dynamischer Score
-        value += move.getDynamicScore();
-
-        // Statischer Score (Positionswert)
-        value += move.getStaticScore() * 2;
-
-        // Bonus für zentrale Positionen
-        int centerDistance = Math.abs(move.getRow() - board.getHeight() / 2) +
-                Math.abs(move.getColumn() - board.getWidth() / 2);
-        value += Math.max(0, 10 - centerDistance);
-
-        // Bonus für sichere Positionen (wenig bedrohende Züge)
-        if (move.getThreateningMovesCount() > 0) {
-            value -= move.getThreateningMovesCount() * 15;
-        }
-
-        return value;
-    }
-
-    /**
-     * Ermittelt die Spezialzüge für den aktuellen Spieler.
-     * Spezialzüge können entweder ein Pass-Zug oder der für den Maximizer
-     * schlechteste reguläre Zug sein.
-     * Falls keine Spezialzüge gefunden werden, wird ein zufälliger regulärer Zug
-     * ausgewählt.
-     *
-     * @param currentPlayer Der Spieler, für den die Spezialzüge ermittelt werden.
-     * @return Eine Liste von Spezialzügen für den aktuellen Spieler.
-     */
-    public List<BoardField> getSpecialMoves(Player currentPlayer) throws TimeLimitExceeded {
-        List<BoardField> specialMoves = new ArrayList<>();
-
-        List<BoardField> regularMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
-        if (!regularMoves.isEmpty()) {
-            BoardField worstMoveForMin = null;
-            int bestScoreForMax = Integer.MIN_VALUE;
-
-            // Iteriere über alle regulären Züge, um den für den Maximizer schlechtesten Zug
-            // zu finden.
-            for (BoardField move : regularMoves) {
-                moveHandler.move(move, currentPlayer);
-                int scoreForMax = Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
-                moveHandler.undoMove();
-
-                // Aktualisiere den schlechtesten Zug, falls die Bewertung besser ist.
-                if (scoreForMax > bestScoreForMax) {
-                    bestScoreForMax = scoreForMax;
-                    worstMoveForMin = move;
-                }
-            }
-
-            // Füge den schlechtesten Zug für den Maximizer zur Liste der Spezialzüge hinzu.
-            if (worstMoveForMin != null) {
-                specialMoves.add(worstMoveForMin);
-            }
-        }
-
-        if (specialMoves.isEmpty() && !regularMoves.isEmpty()) {
-            Random random = new Random();
-            specialMoves.add(regularMoves.get(random.nextInt(regularMoves.size())));
-        }
-
-        return specialMoves;
-    }
-
-    public boolean isGameOverBroken() {
-        for (Map.Entry<Integer, Player> entry : board.getPlayers().entrySet()) {
-            Player player = entry.getValue();
-            if (entry.getKey() == 9)
-                continue;
-            // Annahme: Wenn Override Stone vorhanden gibt es eigentlich immer einen Zug
-            if (player.getOverrideStoneCount() > 0) {
-                return false;
-            }
-        }
-
-        for (Map.Entry<Integer, Player> playerEntry : board.getPlayers().entrySet()) {
-            Player player = playerEntry.getValue();
-            HashSet<BoardField> positions = player.getPositions();
-
-            for (BoardField position : positions) {
-                for (Map.Entry<DirectionPair, BoardField> entry : position.getNeighbours().entrySet()) {
-                    DirectionPair directionPair = entry.getKey();
-                    int direction = directionPair.getOutDir();
-                    BoardField neighbour = position.getNeighbour(direction);
-
-                    if (board.hasTransition(position, directionPair.getOutDir())) {
-                        direction = directionPair.getInDir();
-                    }
-                    boolean hasEnemy = false;
-
-                    Set<BoardField> visited = new HashSet<>();
-                    while (neighbour != null) {
-                        if (!visited.add(neighbour))
-                            break; // already visited, prevent infinite loop
-
-                        if (neighbour.isEnemyOf(player.getId())) {
-                            hasEnemy = true;
-                        } else if (hasEnemy && neighbour.isFieldState(FieldState.FREE)) {
-                            return false;
-                        } else {
-                            break;
-                        }
-
-                        if (board.hasTransition(neighbour, direction)) {
-                            DirectionPair dirPair = neighbour.getDirectionPair(direction,
-                                    neighbour.getNeighbour(direction));
-                            neighbour = neighbour.getNeighbour(direction);
-                            if (dirPair != null) {
-                                direction = dirPair.getInDir();
-                            }
-                        } else {
-                            neighbour = neighbour.getNeighbour(direction);
-                        }
-                    }
-                }
-            }
-        }
-
-        return true;
-    }
-
-    public boolean isGameOver() throws TimeLimitExceeded {
-        int activePlayers = 0;
-        for (Player player : board.getPlayers().values()) {
-            if (!player.isDisqualified() && !moveHandler.getMoves(player, startTime, timeLimit).isEmpty()) {
-                activePlayers++;
-                if (activePlayers > 1)
-                    return false; // Mindestens 2 aktive Spieler
-            }
-        }
-        return true;
     }
 
     public TreeStatistics getStatistics() {

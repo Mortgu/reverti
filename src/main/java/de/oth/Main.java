@@ -1,20 +1,10 @@
 package de.oth;
 
-import de.oth.board.*;
-import de.oth.game.AlgorithmSettings;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.engine.BestReplySearchEngine;
-import de.oth.game.engine.BombEngine;
-import de.oth.game.engine.IterativeDeepening;
-import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
 import de.oth.networking.Client;
 
-import java.util.HashSet;
-import java.util.List;
+import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.logging.ConsoleHandler;
 
 public class Main {
 

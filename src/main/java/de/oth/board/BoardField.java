@@ -145,38 +145,12 @@ public class BoardField {
         return null;
     }
 
-    /**
-     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld
-     * beschreibt.
-     */
-    public DirectionPair getDirectionPair(BoardField neighbour) {
-        // Diese Methode muss weiterhin über die ursprüngliche Map iterieren,
-        // da sie ein BoardField als Eingabe nimmt und das DirectionPair finden muss.
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getValue().equals(neighbour)) {
-                return entry.getKey();
-            }
-        }
-        return null;
-    }
-
-    public DirectionPair getDirectionPair(int outputDir, BoardField neighbour) {
-        for (Map.Entry<DirectionPair, BoardField> entry : this.getNeighbours().entrySet()) {
-            if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
-                return entry.getKey();
-            }
-        }
-
-        return new DirectionPair(outputDir, outputDir);
-    }
-
     public void setCharacter(char character) {
         this.character = character;
 
         this.fieldType = FieldType.getFieldType(character);
         this.ownerId = Character.isDigit(character) && Character.getNumericValue(character) > 0
-                ? Character.getNumericValue(character)
-                : isFieldType(FieldType.EXPANSION) ? 9 : -1;
+                ? Character.getNumericValue(character) : isFieldType(FieldType.EXPANSION) ? 9 : -1;
     }
 
     public boolean bordersWall(int direction) {
