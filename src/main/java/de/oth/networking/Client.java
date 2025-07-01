@@ -176,7 +176,8 @@ public class Client {
 
         communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
 
-        iterativeDeepening = new IterativeDeepening(moveHandler, new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
+        iterativeDeepening = new IterativeDeepening(moveHandler,
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
                 communityAnalyzer);
     }
 
@@ -291,18 +292,6 @@ public class Client {
         sendMessage(answer);
 
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
-
-        List<IterativeDeepening.Statistics> statistics = iterativeDeepening.getStatistics();
-        String output = String.format(
-                "currentDepth=%d || duration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms || timePerState=%dms ",
-                statistics.get(statistics.size() - 1).depth(),
-                statistics.get(statistics.size() - 1).lastDuration(),
-                statistics.get(statistics.size() - 1).averageBranchingFactor(),
-                statistics.get(statistics.size() - 1).estimatedTime(),
-                (double) statistics.get(statistics.size() - 1).timeLeft(),
-                (long) statistics.get(statistics.size() - 1).buffer(),
-                statistics.get(statistics.size() - 1).timePerState());
-        logger.info(output);
 
         logger.info("[Client] Move send. " + chosenMove);
         communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
