@@ -2,8 +2,8 @@ package de.oth.game.engine;
 
 import de.oth.board.BoardField;
 import de.oth.game.AlgorithmSettings;
-import de.oth.game.TimeLimitExceeded;
-import de.oth.game.ValidMovesEmptyException;
+import de.oth.exceptions.TimeLimitExceeded;
+import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
 
 import java.util.List;

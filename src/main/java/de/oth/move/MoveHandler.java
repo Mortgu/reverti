@@ -4,10 +4,6 @@ import de.oth.board.*;
 import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
-import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.game.community.Community;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunitySnapshot;
 
 import java.util.logging.Logger;
 
@@ -410,19 +406,13 @@ public class MoveHandler {
             return;
         }
 
-        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
-            DirectionPair directionPair = entry.getKey();
-            int direction = directionPair.getOutDir();
-            BoardField neighbour = field.getNeighbour(direction);
+        for (int i = 0; i < 8; i++) {
+            BoardField neighbour = field.getNeighbours()[i];
+            if (neighbour == null) continue;
 
-            char neighbourChar = neighbour.getCharacter();
-            if (Character.isDigit(neighbourChar) && Character.getNumericValue(neighbourChar) > 0) {
-                int owner = Character.getNumericValue(neighbourChar);
-                board.getPlayer(owner).removePosition(neighbour);
+            if (neighbour.isAFieldOfAPlayer()) {
+                board.getPlayer(neighbour.getOwnerId()).removePosition(neighbour);
             }
-
-            if (neighbourChar == 'x')
-                board.getPlayer(9).removePosition(neighbour);
 
             neighbour.setCharacter('-');
 

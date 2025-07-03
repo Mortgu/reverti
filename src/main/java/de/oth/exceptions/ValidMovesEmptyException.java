@@ -1,4 +1,4 @@
-package de.oth.game;
+package de.oth.exceptions;
 
 public class ValidMovesEmptyException extends Exception {
 

@@ -97,20 +97,15 @@ public class Board {
                     }
 
                     // Linking every field to every next field!
-                    for (int direction = 0; direction < 8; direction++) {
-                        int[] deltaDirection = BoardUtilities.directionToDelta(direction);
+                    for (int outDirection = 0; outDirection < 8; outDirection++) {
+                        int[] deltaDirection = BoardUtilities.directionToDelta(outDirection);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        if (inBounds(next_row, next_column)) {
-                            currentField.getInput()[direction] = direction;
-                        }
-
-                        if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
-                            currentField.setNeighbour(direction, get(next_row, next_column));
-                        }
-
-                        currentField.getNeighbours2()[direction] = get(next_row, next_column);
+                        currentField.setInDirectionForOutDirection(outDirection, outDirection);
+                        currentField.setNeighbour(outDirection, get(next_row, next_column));
                     }
+
+                    // currentField.updateCommunity();
                 }
             }
 
@@ -130,19 +125,15 @@ public class Board {
                 BoardField srcField = get(src_row, src_column);
                 BoardField destField = get(dest_row, dest_column);
 
-                DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
-                DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
+                srcField.getNeighbours()[src_output] = destField;
+                destField.getNeighbours()[dest_output] = srcField;
 
-                /* ALT */
-                srcField.setNeighbour(srcDirectionPair, destField);
-                destField.setNeighbour(destDirectionPair, srcField);
+                destField.setInDirectionForOutDirection(dest_output,
+                        BoardUtilities.invertDirection(src_output));
 
-                /* NEU */
-                srcField.getNeighbours2()[src_output] = destField;
-                destField.getNeighbours2()[dest_output] = srcField;
+                srcField.setInDirectionForOutDirection(src_output,
+                        BoardUtilities.invertDirection(dest_output));
 
-                destField.getInput()[dest_output] = BoardUtilities.invertDirection(src_output);
-                srcField.getInput()[src_output] = BoardUtilities.invertDirection(dest_output);
             }
 
             hasher = new ZobristHasher(width, height);
