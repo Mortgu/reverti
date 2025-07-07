@@ -16,8 +16,10 @@ import static de.oth.utils.BoardUtilities.directionToDelta;
 import static de.oth.utils.BoardUtilities.invertDeltaDirection;
 
 /**
- * The Evaluator class provides methods to evaluate the current state of the game board.
- * It calculates scores based on various heuristics such as stability, mobility, and static field values.
+ * The Evaluator class provides methods to evaluate the current state of the
+ * game board.
+ * It calculates scores based on various heuristics such as stability, mobility,
+ * and static field values.
  */
 public class Evaluator {
 
@@ -48,7 +50,8 @@ public class Evaluator {
     private static final int LOOSE_PENALTY = -5000;
 
     /**
-     * Evaluates the board for a given player and returns a score based on various heuristics.
+     * Evaluates the board for a given player and returns a score based on various
+     * heuristics.
      *
      * @param playerId    The ID of the player to evaluate.
      * @param moveHandler The CachedMoveHandler containing the current board state.
@@ -57,7 +60,8 @@ public class Evaluator {
      * @return The calculated score for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
+    public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit)
+            throws TimeLimitExceeded {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
 
@@ -102,7 +106,6 @@ public class Evaluator {
         return gamePhase < 0.3 ? EARLY_MOBILITY_WEIGHT : gamePhase < 0.7 ? MID_MOBILITY_WEIGHT : LATE_MOBILITY_WEIGHT;
     }
 
-
     /**
      * Determines the weight of stability based on the game phase.
      *
@@ -110,7 +113,8 @@ public class Evaluator {
      * @return The weight of stability for the given game phase.
      */
     private static int getStabilityWeight(double gamePhase) {
-        return gamePhase < 0.3 ? EARLY_STABILITY_WEIGHT : gamePhase < 0.7 ? MID_STABILITY_WEIGHT : LATE_STABILITY_WEIGHT;
+        return gamePhase < 0.3 ? EARLY_STABILITY_WEIGHT
+                : gamePhase < 0.7 ? MID_STABILITY_WEIGHT : LATE_STABILITY_WEIGHT;
     }
 
     /**
@@ -124,17 +128,19 @@ public class Evaluator {
     }
 
     /**
-     * Calculates the stability score for a player based on their positions on the board.
+     * Calculates the stability score for a player based on their positions on the
+     * board.
      *
-     * @param player     The player whose stability is being calculated.
-     * @param board      The current game board.
-     * @param gamePhase  The current phase of the game.
-     * @param startTime  The start time of the evaluation.
-     * @param timeLimit  The maximum allowed time for evaluation.
+     * @param player    The player whose stability is being calculated.
+     * @param board     The current game board.
+     * @param gamePhase The current phase of the game.
+     * @param startTime The start time of the evaluation.
+     * @param timeLimit The maximum allowed time for evaluation.
      * @return The calculated stability score.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    private static int calculateStability(Player player, Board board, double gamePhase, long startTime, long timeLimit) throws TimeLimitExceeded {
+    private static int calculateStability(Player player, Board board, double gamePhase, long startTime, long timeLimit)
+            throws TimeLimitExceeded {
         int stability = 0;
 
         for (BoardField position : player.getPositions()) {
@@ -151,15 +157,16 @@ public class Evaluator {
     /**
      * Calculates the stability score for a specific field owned by the player.
      *
-     * @param player     The player owning the field.
-     * @param field      The field to evaluate.
-     * @param board      The current game board.
-     * @param gamePhase  The current phase of the game.
-     * @param startTime  The start time of the evaluation.
-     * @param timeLimit  The maximum allowed time for evaluation.
+     * @param player    The player owning the field.
+     * @param field     The field to evaluate.
+     * @param board     The current game board.
+     * @param gamePhase The current phase of the game.
+     * @param startTime The start time of the evaluation.
+     * @param timeLimit The maximum allowed time for evaluation.
      * @return The calculated stability score for the field.
      */
-    private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase, long startTime, long timeLimit) {
+    private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase,
+            long startTime, long timeLimit) {
         int stability = 0, protectedSides = 0;
 
         for (BoardField neighbor : field.getNeighbours()) {
@@ -187,19 +194,21 @@ public class Evaluator {
     /**
      * Calculates the potential for capturing fields starting from a given position.
      *
-     * @param board      The current game board.
-     * @param position   The starting position for the capture calculation.
-     * @param player     The player attempting the capture.
-     * @param startTime  The start time of the evaluation.
-     * @param timeLimit  The maximum allowed time for evaluation.
+     * @param board     The current game board.
+     * @param position  The starting position for the capture calculation.
+     * @param player    The player attempting the capture.
+     * @param startTime The start time of the evaluation.
+     * @param timeLimit The maximum allowed time for evaluation.
      * @return The number of fields that can potentially be captured.
      */
-    public static int calculateCapturePotential(Board board, BoardField position, Player player, long startTime, long timeLimit) {
+    public static int calculateCapturePotential(Board board, BoardField position, Player player, long startTime,
+            long timeLimit) {
         boolean[][] visited = new boolean[board.getHeight()][board.getWidth()];
         int count = 0;
 
         Queue<BoardField> queue = new LinkedList<>();
         queue.offer(position);
+        visited[position.getRow()][position.getColumn()] = true;
 
         while (!queue.isEmpty()) {
             BoardField currentField = queue.poll();
@@ -208,19 +217,32 @@ public class Evaluator {
                 return count;
             }
 
-            if (currentField == null) continue;
+            if (currentField == null)
+                continue;
 
-            visited[currentField.getRow()][currentField.getColumn()] = true;
-            count++;
+            // Count fields that can potentially be captured (not walls, not own fields, not
+            // starting position)
+            if (!currentField.equals(position) &&
+                    !currentField.isFieldType(FieldType.WALL) &&
+                    !currentField.isFieldType(FieldType.EMPTY) && // Add this line
+                    currentField.getOwnerId() != player.getId()) {
+                count++;
+            }
 
-            if (currentField.isFieldType(FieldType.WALL) || currentField.isFieldType(FieldType.EMPTY)
-                    || currentField.getOwnerId() == player.getId()) continue;
+            // Stop exploring if we hit a wall or empty field
+            if (currentField.isFieldType(FieldType.WALL) || currentField.isFieldType(FieldType.EMPTY)) {
+                continue;
+            }
 
+            // Add unvisited neighbors to queue
             for (BoardField neighbour : currentField.getNeighbours()) {
-                if (neighbour == null) continue;
+                if (neighbour == null)
+                    continue;
 
-                if (!visited[neighbour.getRow()][neighbour.getColumn()])
+                if (!visited[neighbour.getRow()][neighbour.getColumn()]) {
+                    visited[neighbour.getRow()][neighbour.getColumn()] = true;
                     queue.offer(neighbour);
+                }
             }
         }
 
@@ -233,7 +255,8 @@ public class Evaluator {
      * @param player The player owning the field.
      * @param field  The field to evaluate.
      * @param board  The current game board.
-     * @return An array containing the number of directions the field can be taken from and the number of stones lost.
+     * @return An array containing the number of directions the field can be taken
+     *         from and the number of stones lost.
      */
     public static int[] canBeTaken(Player player, BoardField field, Board board) {
         int takenFrom = 0;
@@ -241,7 +264,8 @@ public class Evaluator {
 
         for (int i = 0; i < 8; i++) {
             BoardField neighbour = field.getNeighbour(i);
-            if (neighbour == null) continue;
+            if (neighbour == null)
+                continue;
 
             int direction = field.getInput()[i];
 
@@ -262,20 +286,21 @@ public class Evaluator {
             }
         }
 
-        return new int[]{takenFrom, stones};
+        return new int[] { takenFrom, stones };
     }
 
     /**
      * Calculates the mobility score for a player based on valid moves.
      *
-     * @param player     The player whose mobility is being calculated.
+     * @param player      The player whose mobility is being calculated.
      * @param moveHandler The CachedMoveHandler containing the current board state.
-     * @param startTime  The start time of the evaluation.
-     * @param timeLimit  The maximum allowed time for evaluation.
+     * @param startTime   The start time of the evaluation.
+     * @param timeLimit   The maximum allowed time for evaluation.
      * @return The number of valid moves for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit)
+            throws TimeLimitExceeded {
         List<BoardField> validMoves = moveHandler.getMoves(player, startTime, timeLimit);
         if ((System.currentTimeMillis() - startTime) > timeLimit) {
             throw new TimeLimitExceeded("[Evaluator] Time limit exceeded");
@@ -345,13 +370,13 @@ public class Evaluator {
         return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
     }
 
-
     /**
      * Evaluates choice fields and determines the best player to switch with.
      *
      * @param player The player evaluating the choice field.
      * @param board  The current game board.
-     * @return The ID of the player with the most stones, or the current player's ID as a fallback.
+     * @return The ID of the player with the most stones, or the current player's ID
+     *         as a fallback.
      */
     public static int evaluateChoice(Player player, Board board) {
         var sortedPlayers = board.getPlayers().values().stream()
@@ -369,7 +394,8 @@ public class Evaluator {
     }
 
     /**
-     * Calculates the current phase of the game based on the number of occupied fields.
+     * Calculates the current phase of the game based on the number of occupied
+     * fields.
      *
      * @param board The current game board.
      * @return The game phase as a double value (early, mid, late).
@@ -377,14 +403,16 @@ public class Evaluator {
     public static double getGamePhase(Board board) {
         int totalFields = board.getHeight() * board.getWidth();
 
-        /*for (int row = 0; row < board.getHeight(); row++) {
-            for (int column = 0; column < board.getWidth(); column++) {
-                BoardField currentField = board.get(row, column);
-
-                if (currentField != null && currentField.isReachable())
-                    totalFields++;
-            }
-        }*/
+        /*
+         * for (int row = 0; row < board.getHeight(); row++) {
+         * for (int column = 0; column < board.getWidth(); column++) {
+         * BoardField currentField = board.get(row, column);
+         * 
+         * if (currentField != null && currentField.isReachable())
+         * totalFields++;
+         * }
+         * }
+         */
 
         int occupiedFields = board.getPlayers().values().stream()
                 .mapToInt(p -> p.getPositions().size()).sum();
@@ -419,7 +447,6 @@ public class Evaluator {
                     BoardField invNeighbour = board.get(invNextRow, invNextCol);
                     boolean invNeighbourInBounds = board.inBounds(invNextRow, invNextCol);
 
-
                     if ((!neighbourInBounds || neighbour.isFieldType(FieldType.WALL)) &&
                             (invNeighbourInBounds && !invNeighbour.isFieldType(FieldType.WALL))) {
                         protectedSides++;
@@ -434,7 +461,8 @@ public class Evaluator {
                         neighbour.addToStaticScore(-200);
                     }
 
-                    if (!neighbourInBounds) continue;
+                    if (!neighbourInBounds)
+                        continue;
 
                     /* Add penalty for bordering special fields */
                     if (neighbour.isFieldType(FieldType.BONUS) || neighbour.isFieldType(FieldType.CHOICE) ||

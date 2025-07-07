@@ -9,7 +9,7 @@ public class EvaluatorTester {
 
     public static void main(String[] args) throws TimeLimitExceeded, IOException {
         String mapString;
-        boolean readFromFile = true;
+        boolean readFromFile = false;
         if (!readFromFile) {
             mapString = "2\n" +
                     "0\n" +
@@ -39,7 +39,9 @@ public class EvaluatorTester {
         Evaluator.evaluateStatic(board);
 
         board.setPlayerPlayingAsId(1);
-        board.printStaticMap();
+        System.out.println(Evaluator.calculateCapturePotential(board, board.get(6, 5), board.getPlayerPlayingAs(),
+                System.currentTimeMillis(), 100000));
+
     }
 
 }
