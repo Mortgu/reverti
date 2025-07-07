@@ -34,7 +34,7 @@ public class Board {
 
     public Board(String mapString) {
         try (StringReader stringReader = new StringReader(mapString);
-             BufferedReader bufferedReader = new BufferedReader(stringReader)) {
+                BufferedReader bufferedReader = new BufferedReader(stringReader)) {
 
             this.playerCount = parseInt(bufferedReader.readLine().trim());
             int initOverrideStoneCount = parseInt(bufferedReader.readLine().trim());
@@ -76,14 +76,15 @@ public class Board {
                 for (int column = 0; column < width; column++) {
                     char currentCharacter = line[column].charAt(0);
                     BoardField currentField = get(row, column);
-                    // Update character because it is set to '0' at first, setCharacter also updates the type of BoardField
+                    // Update character because it is set to '0' at first, setCharacter also updates
+                    // the type of BoardField
                     currentField.setCharacter(currentCharacter);
 
                     /* Store player positions */
                     if (Character.isDigit(currentCharacter) && Character.getNumericValue(currentCharacter) > 0) {
                         int playerId = Character.getNumericValue(currentCharacter);
 
-                        //currentField.getFieldType().setMessageContent((char) ('0' + playerId));
+                        // currentField.getFieldType().setMessageContent((char) ('0' + playerId));
                         FieldType.getFieldType(currentCharacter).setTrigger((char) ('0' + playerId));
 
                         getPlayer(playerId).addPosition(currentField);
@@ -112,7 +113,8 @@ public class Board {
             while ((line = bufferedReader.readLine()) != null) {
                 String[] transition = line.trim().split("\\s+<->\\s+");
 
-                if (transition.length <= 1) continue;
+                if (transition.length <= 1)
+                    continue;
 
                 String[] left = transition[0].trim().split("\\s+");
                 String[] right = transition[1].trim().split("\\s+");
@@ -141,11 +143,13 @@ public class Board {
             System.exit(1);
         }
 
-        /*for (Player player : players.values()) {
-            for (BoardField position : player.getPositions()) {
-                updateReachability(position);
-            }
-        }*/
+        /*
+         * for (Player player : players.values()) {
+         * for (BoardField position : player.getPositions()) {
+         * updateReachability(position);
+         * }
+         * }
+         */
     }
 
     private void updateReachability(BoardField position) {
@@ -413,5 +417,17 @@ public class Board {
 
     public void setPlayerPlayingAsId(int playerPlayingAsId) {
         this.playerPlayingAsId = playerPlayingAsId;
+    }
+
+    public void printStaticMap() {
+        for (int i = 0; i < height; i++) {
+            for (int z = 0; z < width; z++) {
+                if (get(i, z).isFieldType(FieldType.WALL))
+                    System.out.print("  -  ");
+                else
+                    System.out.printf("%5d ", get(i, z).getStaticScore());
+            }
+            System.out.println("");
+        }
     }
 }

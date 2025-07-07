@@ -39,7 +39,7 @@ public class EvaluatorTester {
         Evaluator.evaluateStatic(board);
 
         board.setPlayerPlayingAsId(1);
-        //board.printStaticMap();
+        board.printStaticMap();
     }
 
 }
