@@ -3,11 +3,7 @@ package de.oth.game.engine;
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
-import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.move.MoveHandler;
-import de.oth.networking.Move;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -91,7 +87,7 @@ public class BombEngine {
                 return;
             }
 
-            BoardField neighbour = field.getNeighbour(i);
+            BoardField neighbour = field.getNeighbours()[i];
             if (neighbour == null) continue;
 
             if (!list.contains(neighbour) && !neighbour.isFieldType(FieldType.WALL)) {

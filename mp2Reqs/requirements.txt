@@ -1,0 +1,19 @@
+--- Funktion F1: Das System muss das Herunterladen von einzelnen Spielsituationen in einem Spiel ermöglichen. ---
+Eingaben:
+	- Spiel-ID, Situations-ID
+Verarbeitungsschrittte
+	- Zusammenstellung der .map Datei mit Bombenanzahl, Überschreibsteinen, Transitionen, Spielern
+	- Vergeben des Dateinamens mit Spiel-ID, Situations-ID
+Ausgaben:
+	- Der Webbrowser lädt die .map Datei für die ausgewählte Spielsituation mit einer geigneten Nameskonvention herunter
+Begründung:
+	Der Nutzer von Matchpointsoll einzelne Spielsituationen einfacher debuggen können. Wenn etwa ein Fehlerfall auftritt, kann man die Situation vor dem Fehler speichern und lokal testen.
+
+--- Titel: Das System muss den gemeinsamen Download aller Maps in einem Match zur Verfügung stellen --- 
+typ: Funktional
+Beschreibung: Nach einem gespielten Match sollte Matchpoint den Nutzern die Möglichkeit bieten.
+alle der gespielten maps als ZIP-Datei herunterzuladen.
+
+--- Titel: Das System muss Log-Dateien für bereits vollendete Spiele eines Matches zur Verfügung stellen. ---
+typ: User-Story
+Beschreibung: Nach einem vollendeten Spiel eines Matches soll Matchpoint den Nutzern die Log-Dateien für dieses Spiel als Download bereitstellen.

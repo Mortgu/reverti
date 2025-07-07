@@ -63,7 +63,7 @@ public class Evaluator {
     private static int calculateFieldStability(Player player, BoardField field, Board board, long startTime, long timeLimit) {
         int stability = 0, protectedSides = 0;
 
-        for (BoardField neighbor : field.getNeighbours().values()) {
+        for (BoardField neighbor : field.getNeighbours()) {
             if (neighbor == null || neighbor.isFieldType(FieldType.WALL) || neighbor.isFieldState(FieldState.FREE)) {
                 protectedSides++;
             }
@@ -113,8 +113,9 @@ public class Evaluator {
             if (currentField.isFieldType(FieldType.WALL) || currentField.isFieldType(FieldType.EMPTY)
                     || currentField.getOwnerId() == player.getId()) continue;
 
-            for (BoardField neighbour : currentField.getNeighbours().values()) {
+            for (BoardField neighbour : currentField.getNeighbours()) {
                 if (neighbour == null) continue;
+
                 if (!visited[neighbour.getRow()][neighbour.getColumn()])
                     queue.offer(neighbour);
             }
@@ -251,13 +252,15 @@ public class Evaluator {
                     boolean invNeighbourInBounds = board.inBounds(invNextRow, invNextCol);
 
 
-                    if ((!neighbourInBounds || neighbour.isFieldType(FieldType.WALL)) && (invNeighbourInBounds && !invNeighbour.isFieldType(FieldType.WALL))) {
+                    if ((!neighbourInBounds || neighbour.isFieldType(FieldType.WALL)) &&
+                            (invNeighbourInBounds && !invNeighbour.isFieldType(FieldType.WALL))) {
                         protectedSides++;
 
                         invNeighbour.addToStaticScore(-200);
                     }
 
-                    if ((neighbourInBounds && !neighbour.isFieldType(FieldType.WALL)) && (!invNeighbourInBounds || invNeighbour.isFieldType(FieldType.WALL))) {
+                    if ((neighbourInBounds && !neighbour.isFieldType(FieldType.WALL)) &&
+                            (!invNeighbourInBounds || invNeighbour.isFieldType(FieldType.WALL))) {
                         protectedSides++;
 
                         neighbour.addToStaticScore(-200);
