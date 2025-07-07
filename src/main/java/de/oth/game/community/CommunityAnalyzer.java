@@ -4,9 +4,8 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.game.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
 import de.oth.move.MoveHandler;
 import java.util.*;
@@ -312,39 +311,6 @@ public class CommunityAnalyzer {
         return field.isFieldType(FieldType.BONUS) ||
                 field.isFieldType(FieldType.CHOICE) ||
                 field.isFieldType(FieldType.INVERSION);
-    }
-
-    private CommunityMove findMoveToTarget(BoardField from, BoardField target, int playerId) {
-        // Vereinfachte Pfadfindung - könnte mit A* optimiert werden
-        for (int direction = 0; direction < 8; direction++) {
-            if (canReachTarget(from, target, direction, playerId)) {
-                return new CommunityMove(from, target, direction, calculateDistance(from, target));
-            }
-        }
-        return null;
-    }
-
-
-    private boolean canReachTarget(BoardField from, BoardField target, int direction, int playerId) {
-        BoardField current = from;
-
-        while (current != null) {
-            current = current.getNeighbour(direction);
-
-            if (current == null || current.isFieldType(FieldType.WALL)) {
-                return false;
-            }
-
-            if (current.equals(target)) {
-                return true;
-            }
-
-            if (current.getOwnerId() != -1) {
-                return false;
-            }
-        }
-
-        return false;
     }
 
     private List<BoardField> enumerateMovesInCommunity(Community community, int playerId, long startTime, long timeLimit) {

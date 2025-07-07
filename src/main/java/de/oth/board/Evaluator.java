@@ -2,7 +2,7 @@ package de.oth.board;
 
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.game.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 

@@ -6,7 +6,7 @@ import de.oth.board.Evaluator;
 import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
-import de.oth.game.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.game.engine.BombEngine;
 import de.oth.game.engine.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
