@@ -15,10 +15,15 @@ import java.util.logging.Logger;
 import static de.oth.utils.BoardUtilities.directionToDelta;
 import static de.oth.utils.BoardUtilities.invertDeltaDirection;
 
+/**
+ * The Evaluator class provides methods to evaluate the current state of the game board.
+ * It calculates scores based on various heuristics such as stability, mobility, and static field values.
+ */
 public class Evaluator {
 
     private static final Logger logger = Logger.getLogger("Bob");
 
+    // Constants for scoring based on game phase
     private static final int EARL_STONE_VALUE = 75,
             MID_STONE_VALUE = 100, LATE_STONE_VALUE = 175;
 
@@ -40,22 +45,36 @@ public class Evaluator {
     public static final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
     public static final int CHOICE_FIELD_BONUS = 250;
 
+    private static final int LOOSE_PENALTY = -5000;
+
+    /**
+     * Evaluates the board for a given player and returns a score based on various heuristics.
+     *
+     * @param playerId    The ID of the player to evaluate.
+     * @param moveHandler The CachedMoveHandler containing the current board state.
+     * @param startTime   The start time of the evaluation.
+     * @param timeLimit   The maximum allowed time for evaluation.
+     * @return The calculated score for the player.
+     * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
+     */
     public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
 
         double gamePhase = getGamePhase(board);
 
+        // Return a penalty score if the player has no positions or is disqualified
         if (player.getPositions().isEmpty() || player.isDisqualified())
-            return -5000;
+            return LOOSE_PENALTY;
 
         int totalScore = 0;
 
+        // Add scores based on the number of stones, stability, and mobility
         totalScore += player.getPositions().size() * getStoneWeight(gamePhase);
         totalScore += calculateStability(player, moveHandler.getBoard(), gamePhase, startTime, timeLimit);
         totalScore += calculateMobility(player, moveHandler, startTime, timeLimit) * getMobilityWeight(gamePhase);
 
-        // Statische Bewertung
+        // Add static scores for each field owned by the player
         for (BoardField field : player.getPositions()) {
             totalScore += field.getStaticScore();
         }
@@ -63,22 +82,58 @@ public class Evaluator {
         return totalScore;
     }
 
+    /**
+     * Determines the weight of stones based on the game phase.
+     *
+     * @param gamePhase The current phase of the game (early, mid, late).
+     * @return The weight of stones for the given game phase.
+     */
     private static int getStoneWeight(double gamePhase) {
         return gamePhase < 0.3 ? EARL_STONE_VALUE : gamePhase < 0.7 ? MID_STONE_VALUE : LATE_STONE_VALUE;
     }
 
+    /**
+     * Determines the weight of mobility based on the game phase.
+     *
+     * @param gamePhase The current phase of the game (early, mid, late).
+     * @return The weight of mobility for the given game phase.
+     */
     private static int getMobilityWeight(double gamePhase) {
         return gamePhase < 0.3 ? EARLY_MOBILITY_WEIGHT : gamePhase < 0.7 ? MID_MOBILITY_WEIGHT : LATE_MOBILITY_WEIGHT;
     }
 
+
+    /**
+     * Determines the weight of stability based on the game phase.
+     *
+     * @param gamePhase The current phase of the game (early, mid, late).
+     * @return The weight of stability for the given game phase.
+     */
     private static int getStabilityWeight(double gamePhase) {
         return gamePhase < 0.3 ? EARLY_STABILITY_WEIGHT : gamePhase < 0.7 ? MID_STABILITY_WEIGHT : LATE_STABILITY_WEIGHT;
     }
 
+    /**
+     * Determines the weight of corner fields based on the game phase.
+     *
+     * @param gamePhase The current phase of the game (early, mid, late).
+     * @return The weight of corner fields for the given game phase.
+     */
     private static int getCornerWeight(double gamePhase) {
         return gamePhase < 0.3 ? EARLY_CORNER_VALUE : gamePhase < 0.7 ? MID_CORNER_VALUE : LATE_CORNER_VALUE;
     }
 
+    /**
+     * Calculates the stability score for a player based on their positions on the board.
+     *
+     * @param player     The player whose stability is being calculated.
+     * @param board      The current game board.
+     * @param gamePhase  The current phase of the game.
+     * @param startTime  The start time of the evaluation.
+     * @param timeLimit  The maximum allowed time for evaluation.
+     * @return The calculated stability score.
+     * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
+     */
     private static int calculateStability(Player player, Board board, double gamePhase, long startTime, long timeLimit) throws TimeLimitExceeded {
         int stability = 0;
 
@@ -93,6 +148,17 @@ public class Evaluator {
         return stability;
     }
 
+    /**
+     * Calculates the stability score for a specific field owned by the player.
+     *
+     * @param player     The player owning the field.
+     * @param field      The field to evaluate.
+     * @param board      The current game board.
+     * @param gamePhase  The current phase of the game.
+     * @param startTime  The start time of the evaluation.
+     * @param timeLimit  The maximum allowed time for evaluation.
+     * @return The calculated stability score for the field.
+     */
     private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase, long startTime, long timeLimit) {
         int stability = 0, protectedSides = 0;
 
@@ -100,12 +166,6 @@ public class Evaluator {
             if (neighbor == null || neighbor.isFieldType(FieldType.WALL) || neighbor.isFieldState(FieldState.FREE)) {
                 protectedSides++;
             }
-        }
-
-        if (isCorner(field, board)) {
-            stability += getCornerWeight(gamePhase);
-        } else if (isEdge(field, board)) {
-            stability += EDGE_VALUE;
         }
 
         stability += protectedSides * getStabilityWeight(gamePhase);
@@ -124,6 +184,16 @@ public class Evaluator {
         return stability;
     }
 
+    /**
+     * Calculates the potential for capturing fields starting from a given position.
+     *
+     * @param board      The current game board.
+     * @param position   The starting position for the capture calculation.
+     * @param player     The player attempting the capture.
+     * @param startTime  The start time of the evaluation.
+     * @param timeLimit  The maximum allowed time for evaluation.
+     * @return The number of fields that can potentially be captured.
+     */
     public static int calculateCapturePotential(Board board, BoardField position, Player player, long startTime, long timeLimit) {
         boolean[][] visited = new boolean[board.getHeight()][board.getWidth()];
         int count = 0;
@@ -157,6 +227,14 @@ public class Evaluator {
         return count;
     }
 
+    /**
+     * Determines if a field can be taken by an opponent.
+     *
+     * @param player The player owning the field.
+     * @param field  The field to evaluate.
+     * @param board  The current game board.
+     * @return An array containing the number of directions the field can be taken from and the number of stones lost.
+     */
     public static int[] canBeTaken(Player player, BoardField field, Board board) {
         int takenFrom = 0;
         int stones = 0;
@@ -187,6 +265,16 @@ public class Evaluator {
         return new int[]{takenFrom, stones};
     }
 
+    /**
+     * Calculates the mobility score for a player based on valid moves.
+     *
+     * @param player     The player whose mobility is being calculated.
+     * @param moveHandler The CachedMoveHandler containing the current board state.
+     * @param startTime  The start time of the evaluation.
+     * @param timeLimit  The maximum allowed time for evaluation.
+     * @return The number of valid moves for the player.
+     * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
+     */
     private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
         List<BoardField> validMoves = moveHandler.getMoves(player, startTime, timeLimit);
         if ((System.currentTimeMillis() - startTime) > timeLimit) {
@@ -195,6 +283,13 @@ public class Evaluator {
         return validMoves.size();
     }
 
+    /**
+     * Determines if a field is a corner field.
+     *
+     * @param field The field to evaluate.
+     * @param board The current game board.
+     * @return True if the field is a corner, false otherwise.
+     */
     public static boolean isCorner(BoardField field, Board board) {
         int row = field.getRow();
         int col = field.getColumn();
@@ -215,6 +310,13 @@ public class Evaluator {
                 && field.bordersWall(4) && field.bordersWall(5);
     }
 
+    /**
+     * Determines if a field is an edge field.
+     *
+     * @param field The field to evaluate.
+     * @param board The current game board.
+     * @return True if the field is an edge, false otherwise.
+     */
     public static boolean isEdge(BoardField field, Board board) {
         int row = field.getRow();
         int col = field.getColumn();
@@ -243,8 +345,14 @@ public class Evaluator {
         return field.bordersWall(7) && field.bordersWall(6) && field.bordersWall(5);
     }
 
-    /* Heuristik for choice fields. Currently just filter out own player and then sort them by position size
-     *  and return player id with most stones. */
+
+    /**
+     * Evaluates choice fields and determines the best player to switch with.
+     *
+     * @param player The player evaluating the choice field.
+     * @param board  The current game board.
+     * @return The ID of the player with the most stones, or the current player's ID as a fallback.
+     */
     public static int evaluateChoice(Player player, Board board) {
         var sortedPlayers = board.getPlayers().values().stream()
                 .filter(k -> k.getId() != player.getId() && k.getId() != 9 && !k.isDisqualified())
@@ -260,6 +368,12 @@ public class Evaluator {
         return sortedPlayers.get(0).getId();
     }
 
+    /**
+     * Calculates the current phase of the game based on the number of occupied fields.
+     *
+     * @param board The current game board.
+     * @return The game phase as a double value (early, mid, late).
+     */
     public static double getGamePhase(Board board) {
         int totalFields = 0;
 
@@ -273,11 +387,15 @@ public class Evaluator {
         }
 
         int occupiedFields = board.getPlayers().values().stream()
-                .mapToInt(p -> p.getPositions().size())
-                .sum();
+                .mapToInt(p -> p.getPositions().size()).sum();
         return (double) occupiedFields / totalFields;
     }
 
+    /**
+     * Evaluates static scores for all fields on the board.
+     *
+     * @param board The current game board.
+     */
     public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {
             for (int column = 0; column < board.getWidth(); column++) {
