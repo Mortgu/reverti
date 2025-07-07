@@ -39,7 +39,7 @@ public class BoardField {
 
         this.neighbours = new BoardField[8];
         this.visited = false;
-        this.reachable = false;
+        this.reachable = true;
     }
 
     public BoardField(BoardField other) {

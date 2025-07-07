@@ -141,11 +141,11 @@ public class Board {
             System.exit(1);
         }
 
-        for (Player player : players.values()) {
+        /*for (Player player : players.values()) {
             for (BoardField position : player.getPositions()) {
                 updateReachability(position);
             }
-        }
+        }*/
     }
 
     private void updateReachability(BoardField position) {
