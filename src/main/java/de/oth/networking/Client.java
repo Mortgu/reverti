@@ -6,20 +6,16 @@ import de.oth.board.Evaluator;
 import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
-import de.oth.game.TimeLimitExceeded;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunityMove;
-import de.oth.game.engine.BombEngine;
-import de.oth.game.engine.IterativeDeepening;
+import de.oth.exceptions.TimeLimitExceeded;
+import de.oth.game.BombHandler;
+import de.oth.game.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
-import de.oth.move.MoveHandler;
 import de.oth.utils.BoardUtilities;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-import java.util.HashSet;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -44,8 +40,7 @@ public class Client {
     private CachedMoveHandler moveHandler;
 
     private IterativeDeepening iterativeDeepening;
-    private BombEngine bombEngine;
-    private CommunityAnalyzer communityAnalyzer;
+    private BombHandler bombHandler;
 
     private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
@@ -174,11 +169,8 @@ public class Client {
         moveHandler = new CachedMoveHandler(board);
         Evaluator.evaluateStatic(board);
 
-        communityAnalyzer = new CommunityAnalyzer(board, moveHandler);
-
         iterativeDeepening = new IterativeDeepening(moveHandler,
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true),
-                communityAnalyzer);
+                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
     }
 
     public void receiveMove(Message message) {
@@ -198,8 +190,6 @@ public class Client {
 
             field.setMessageContent(move.getSpecialStoneType().getValue());
             moveHandler.move(field, board.getPlayer(move.getPlayerID()));
-
-            communityAnalyzer.expandCommunityWithMove(field, move.getPlayerID());
         }
     }
 
@@ -230,7 +220,7 @@ public class Client {
     public void receiveFirstPhaseEnding() {
         currentPhase = GamePhase.ELIMINATION;
 
-        bombEngine = new BombEngine(board);
+        bombHandler = new BombHandler(board);
     }
 
     public void receiveSecondPhaseEnding() {
@@ -285,8 +275,7 @@ public class Client {
             chosenMove.setMessageContent(payload);
         }
 
-        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht
-        // wird.
+        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht  wird.
         Message answer = new Message(Message.MessageType.MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
@@ -294,8 +283,6 @@ public class Client {
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
         logger.info("[Client] Move send. " + chosenMove);
-        communityAnalyzer.expandCommunityWithMove(chosenMove, board.getPlayerPlayingAsId());
-
     }
 
     private BoardField returnBackupRandomMove(Player player, long startTime, long timeLimit) throws TimeLimitExceeded {
@@ -327,10 +314,8 @@ public class Client {
         long startTime = System.currentTimeMillis();
 
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
-            logger.info(
-                    "[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
-            logger.info(
-                    "[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
+            logger.info("[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
+            logger.info("[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
 
             throwBomb(startTime, timeLimit);
         } else {
@@ -340,7 +325,7 @@ public class Client {
     }
 
     private void throwBomb(long startTime, long timeLimit) {
-        BoardField bestBombPosition = bombEngine.search(startTime, timeLimit, timeLimit * 0.1);
+        BoardField bestBombPosition = bombHandler.search(startTime, timeLimit, timeLimit * 0.1);
 
         if (bestBombPosition == null) {
             logger.warning("bestBombPosition is null!");

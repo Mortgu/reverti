@@ -1,11 +1,10 @@
 package de.oth.board;
 
-import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class BoardField {
 
@@ -20,14 +19,14 @@ public class BoardField {
     private int threateningMovesCount = 0;
     private int capturedStonesCount = 0;
     private boolean isPhiMove = false;
-    // Pointer to neighbour fields!
-    // key = {output_dir_1, output_dir_2}
-    private final NeighbourMap<BoardField> neighbours;
-    private final BoardField[] neighbours2;
+
+    private final BoardField[] neighbours;
     private final int[] input;
 
-    private int communityId;
-    private boolean visited;
+    private static int currentCommunityIdentifier = 0;
+    private int communityId = -1;
+
+    private boolean visited, reachable;
 
     public BoardField(int row, int column, char character) {
         this.row = row;
@@ -38,9 +37,9 @@ public class BoardField {
         /* initializes this.character, this.fieldType and this.ownerId */
         setCharacter(character);
 
-        this.neighbours = new NeighbourMap<>();
-        this.neighbours2 = new BoardField[8];
+        this.neighbours = new BoardField[8];
         this.visited = false;
+        this.reachable = false;
     }
 
     public BoardField(BoardField other) {
@@ -62,10 +61,7 @@ public class BoardField {
         this.threateningMovesCount = other.getThreateningMovesCount();
         this.capturedStonesCount = other.getCapturedStonesCount();
 
-        // Initialisiere die NeighbourMap. Die Original verlinkungen bleiben bestehen.
-        // Keine Deep Copy
         this.neighbours = other.neighbours;
-        this.neighbours2 = other.neighbours2;
         this.input = other.input;
 
         this.communityId = other.getCommunityId();
@@ -97,7 +93,7 @@ public class BoardField {
     }
 
     public boolean isAFieldOfAPlayer() {
-        return getOwnerId() > 0;
+        return ownerId > 0;
     }
 
     public boolean isFieldOfPlayer(int player) {
@@ -110,8 +106,7 @@ public class BoardField {
 
     public boolean isEnemyOf(int player) {
         return (Character.isDigit(character) && Character.getNumericValue(character) > 0
-                && Character.getNumericValue(character) != player) ||
-                isFieldType(FieldType.EXPANSION);
+                && Character.getNumericValue(character) != player) || isFieldType(FieldType.EXPANSION);
     }
 
     public boolean isEnemyOf(Player player) {
@@ -119,55 +114,20 @@ public class BoardField {
                 || isFieldType(FieldType.EXPANSION);
     }
 
-    public HashMap<DirectionPair, BoardField> getNeighbours() {
-        return neighbours;
-    }
-
-    public void setNeighbour(int direction, BoardField boardField) {
-        this.neighbours.put(new DirectionPair(direction, direction), boardField);
-    }
-
-    public void setNeighbour(DirectionPair direction, BoardField boardField) {
-        this.neighbours.put(direction, boardField);
-    }
-
-    public BoardField setPhiMove(boolean phiMove) {
+    public void setPhiMove(boolean phiMove) {
         isPhiMove = phiMove;
-        return this;
     }
 
-    public BoardField getNeighbour(int direction) {
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getKey().getOutDir() == direction) {
-                return entry.getValue();
-            }
-        }
-        return null;
+    public BoardField getNeighbour(int outDirection) {
+        return this.neighbours[outDirection];
     }
 
-    /**
-     * Gibt den DirectionPair zurück, der die Richtung zum übergebenen Nachbarfeld
-     * beschreibt.
-     */
-    public DirectionPair getDirectionPair(BoardField neighbour) {
-        // Diese Methode muss weiterhin über die ursprüngliche Map iterieren,
-        // da sie ein BoardField als Eingabe nimmt und das DirectionPair finden muss.
-        for (Map.Entry<DirectionPair, BoardField> entry : neighbours.entrySet()) {
-            if (entry.getValue().equals(neighbour)) {
-                return entry.getKey();
-            }
-        }
-        return null;
+    public void setNeighbour(int outDirection, BoardField neighbour) {
+        this.neighbours[outDirection] = neighbour;
     }
 
-    public DirectionPair getDirectionPair(int outputDir, BoardField neighbour) {
-        for (Map.Entry<DirectionPair, BoardField> entry : this.getNeighbours().entrySet()) {
-            if (entry.getValue().equals(neighbour) && entry.getKey().getOutDir() == outputDir) {
-                return entry.getKey();
-            }
-        }
-
-        return new DirectionPair(outputDir, outputDir);
+    public void setInDirectionForOutDirection(int outDirection, int inDirection) {
+        this.input[outDirection] = inDirection;
     }
 
     public void setCharacter(char character) {
@@ -175,12 +135,44 @@ public class BoardField {
 
         this.fieldType = FieldType.getFieldType(character);
         this.ownerId = Character.isDigit(character) && Character.getNumericValue(character) > 0
-                ? Character.getNumericValue(character)
-                : isFieldType(FieldType.EXPANSION) ? 9 : -1;
+                ? Character.getNumericValue(character) : isFieldType(FieldType.EXPANSION) ? 9 : -1;
+    }
+
+    public void updateCommunity() {
+        if (ownerId != -1) {
+            HashMap<Integer, List<BoardField>> borderingCommunities = Arrays.stream(neighbours).filter(Objects::nonNull)
+                    .filter(k -> k.getCommunityId() != -1)
+                    .collect(Collectors.groupingBy(BoardField::getCommunityId, HashMap::new, Collectors.toList()));
+            if (borderingCommunities.isEmpty()) {
+                currentCommunityIdentifier++;
+                this.communityId = currentCommunityIdentifier;
+            } else if (borderingCommunities.size() == 1) {
+                this.communityId = borderingCommunities.keySet().iterator().next();
+            } else {
+                mergeCommunities(borderingCommunities);
+            }
+        }
+    }
+
+    private void mergeCommunities(HashMap<Integer, List<BoardField>> communities) {
+        if (communities.size() <= 1) return;
+
+        int firstCommunityId = communities.keySet().iterator().next();
+
+        for (Map.Entry<Integer, List<BoardField>> entry : communities.entrySet()) {
+            int currentCommunity = entry.getKey();
+            if (currentCommunity == firstCommunityId) continue;
+
+            List<BoardField> fields = entry.getValue();
+
+            for (BoardField field : fields) field.setCommunityId(firstCommunityId);
+        }
+
+        setCommunityId(firstCommunityId);
     }
 
     public boolean bordersWall(int direction) {
-        BoardField neighbour = getNeighbour(direction);
+        BoardField neighbour = getNeighbours()[direction];
         return neighbour != null && neighbour.isFieldType(FieldType.WALL);
     }
 
@@ -274,6 +266,8 @@ public class BoardField {
 
     public void setCommunityId(int communityId) {
         this.communityId = communityId;
+
+        // updateCommunity();
     }
 
     public boolean isVisited() {
@@ -292,7 +286,15 @@ public class BoardField {
         return input;
     }
 
-    public BoardField[] getNeighbours2() {
-        return neighbours2;
+    public BoardField[] getNeighbours() {
+        return neighbours;
+    }
+
+    public boolean isReachable() {
+        return reachable;
+    }
+
+    public void setReachable(boolean reachable) {
+        this.reachable = reachable;
     }
 }

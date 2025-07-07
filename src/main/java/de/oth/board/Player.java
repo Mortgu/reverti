@@ -14,7 +14,7 @@ public class Player {
 
     public Player(int id) {
         this.id = id;
-        this.disqualified = true;
+        this.disqualified = false;
         this.overrideStoneCount = 0;
         this.bombStoneCount = 0;
         this.bombStrength = 0;

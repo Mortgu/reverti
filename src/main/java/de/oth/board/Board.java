@@ -3,17 +3,12 @@ package de.oth.board;
 import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.game.ZobristHasher;
-import de.oth.game.community.CommunityAnalyzer;
-import de.oth.game.community.CommunityMove;
 import de.oth.utils.BoardUtilities;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import java.util.*;
 import java.util.logging.Logger;
 
 import static de.oth.utils.BoardUtilities.invertDirection;
@@ -25,7 +20,7 @@ import static java.lang.Integer.parseInt;
  */
 public class Board {
 
-    private final Logger logger = Logger.getLogger(Board.class.getName());
+    private final Logger logger = Logger.getLogger("Bob");
 
     private BoardField[][] map;
 
@@ -36,8 +31,6 @@ public class Board {
 
     private int playerPlayingAsId;
     private static ZobristHasher hasher;
-
-    private boolean boardIsFull = false;
 
     public Board(String mapString) {
         try (StringReader stringReader = new StringReader(mapString);
@@ -102,21 +95,15 @@ public class Board {
                     }
 
                     // Linking every field to every next field!
-                    for (int direction = 0; direction < 8; direction++) {
-                        int[] deltaDirection = BoardUtilities.directionToDelta(direction);
+                    for (int outDirection = 0; outDirection < 8; outDirection++) {
+                        int[] deltaDirection = BoardUtilities.directionToDelta(outDirection);
                         int next_row = row + deltaDirection[0], next_column = column + deltaDirection[1];
 
-                        if (inBounds(next_row, next_column)) {
-                            currentField.getInput()[direction] = direction;
-                        }
-
-                        // Macht das Sin?
-                        if (inBounds(next_row, next_column) && (!get(next_row, next_column).isFieldType(FieldType.WALL) || get(next_row, next_column).isFieldType(FieldType.WALL))) {
-                            currentField.setNeighbour(direction, get(next_row, next_column));
-                        }
-
-                        currentField.getNeighbours2()[direction] = get(next_row, next_column);
+                        currentField.setInDirectionForOutDirection(outDirection, outDirection);
+                        currentField.setNeighbour(outDirection, get(next_row, next_column));
                     }
+
+                    // currentField.updateCommunity();
                 }
             }
 
@@ -136,19 +123,15 @@ public class Board {
                 BoardField srcField = get(src_row, src_column);
                 BoardField destField = get(dest_row, dest_column);
 
-                DirectionPair srcDirectionPair = new DirectionPair(src_output, invertDirection(dest_output));
-                DirectionPair destDirectionPair = new DirectionPair(dest_output, invertDirection(src_output));
+                srcField.getNeighbours()[src_output] = destField;
+                destField.getNeighbours()[dest_output] = srcField;
 
-                /* ALT */
-                srcField.setNeighbour(srcDirectionPair, destField);
-                destField.setNeighbour(destDirectionPair, srcField);
+                destField.setInDirectionForOutDirection(dest_output,
+                        BoardUtilities.invertDirection(src_output));
 
-                /* NEU */
-                srcField.getNeighbours2()[src_output] = destField;
-                destField.getNeighbours2()[dest_output] = srcField;
+                srcField.setInDirectionForOutDirection(src_output,
+                        BoardUtilities.invertDirection(dest_output));
 
-                destField.getInput()[dest_output] = BoardUtilities.invertDirection(src_output);
-                srcField.getInput()[src_output] = BoardUtilities.invertDirection(dest_output);
             }
 
             hasher = new ZobristHasher(width, height);
@@ -156,6 +139,30 @@ public class Board {
             System.err.println("[BoardHandler] Failed to read mapString and initialize board!");
             System.out.println(exception.getMessage());
             System.exit(1);
+        }
+
+        for (Player player : players.values()) {
+            for (BoardField position : player.getPositions()) {
+                updateReachability(position);
+            }
+        }
+    }
+
+    private void updateReachability(BoardField position) {
+        Queue<BoardField> queue = new LinkedList<>();
+        queue.offer(position);
+
+        while (!queue.isEmpty()) {
+            BoardField currentField = queue.poll();
+            currentField.setReachable(true);
+
+            for (BoardField neighbour : currentField.getNeighbours()) {
+                if (neighbour == null || neighbour.isReachable() || neighbour.isFieldType(FieldType.WALL)) {
+                    continue;
+                }
+
+                queue.offer(neighbour);
+            }
         }
     }
 
@@ -348,20 +355,17 @@ public class Board {
     }
 
     public Player getNextNotDisqualified(Player player) {
-        int checked = 0;
-        int nextId = (player.getId() % getPlayerCount()) + 1;
-        Player nextPlayer = getPlayer(nextId);
-
-        while (nextPlayer.isDisqualified()) {
-            checked++;
-            if (checked >= getPlayerCount()) {
-                return null;
+        Player currentPlayer = player;
+        Player startPlayer = player;
+        do {
+            int nextId = (currentPlayer.getId() % getPlayerCount()) + 1;
+            currentPlayer = getPlayer(nextId);
+            if (currentPlayer.equals(startPlayer)) {
+                return null; // Alle Spieler sind disqualifiziert
             }
-            nextId = (nextPlayer.getId() % getPlayerCount()) + 1;
-            nextPlayer = getPlayer(nextId);
-        }
+        } while (currentPlayer.isDisqualified());
 
-        return nextPlayer;
+        return currentPlayer;
     }
 
     public HashMap<Integer, Player> getPlayers() {
@@ -395,37 +399,6 @@ public class Board {
         return bombStrength;
     }
 
-
-    /**
-     * Checks if a transition exists for the given row, column, and direction.
-     *
-     * @param row       The row of the field.
-     * @param column    The column of the field.
-     * @param direction The direction to check for a transition.
-     * @return True if a transition exists, false otherwise.
-     */
-    public boolean hasTransition(int row, int column, int direction) {
-        BoardField field = get(row, column);
-        return hasTransition(field, direction);
-    }
-
-    public boolean hasTransition(BoardField field, int direction) {
-        BoardField neighbour = field.getNeighbour(direction);
-
-        if (neighbour == null) return false;
-
-        if (Math.abs(field.getRow() - neighbour.getRow()) > 1)
-            return true;
-
-        if (Math.abs(field.getColumn() - neighbour.getColumn()) > 1)
-            return true;
-
-        DirectionPair directionPair = field.getDirectionPair(direction, neighbour);
-        if (directionPair == null) return false;
-
-        return directionPair.getInDir() != directionPair.getOutDir();
-    }
-
     public long getZobristHash() {
         return hasher.hash(this);
     }
@@ -440,13 +413,5 @@ public class Board {
 
     public void setPlayerPlayingAsId(int playerPlayingAsId) {
         this.playerPlayingAsId = playerPlayingAsId;
-    }
-
-    public boolean isBoardFull() {
-        return boardIsFull;
-    }
-
-    public void setBoardIsFull(boolean boardIsFull) {
-        this.boardIsFull = boardIsFull;
     }
 }

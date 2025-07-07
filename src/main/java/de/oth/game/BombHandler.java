@@ -1,18 +1,14 @@
-package de.oth.game.engine;
+package de.oth.game;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
-import de.oth.board.triggers.utils.DirectionPair;
-import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.move.MoveHandler;
-import de.oth.networking.Move;
 
 import java.util.*;
 import java.util.logging.Logger;
 
-public class BombEngine {
+public class BombHandler {
 
     private final Logger logger = Logger.getLogger("Bob");
 
@@ -20,7 +16,7 @@ public class BombEngine {
 
     double ENEMY_WEIGHT = 10.0, OWN_LOSS_WEIGHT = -5.0;
 
-    public BombEngine(Board board) {
+    public BombHandler(Board board) {
         this.board = board;
     }
 
@@ -86,14 +82,13 @@ public class BombEngine {
             return;
         }
 
-        for (Map.Entry<DirectionPair, BoardField> entry : field.getNeighbours().entrySet()) {
+        for (int i = 0; i < 8; i++) {
             if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
                 return;
             }
 
-            DirectionPair directionPair = entry.getKey();
-            int direction = directionPair.getOutDir();
-            BoardField neighbour = field.getNeighbour(direction);
+            BoardField neighbour = field.getNeighbours()[i];
+            if (neighbour == null) continue;
 
             if (!list.contains(neighbour) && !neighbour.isFieldType(FieldType.WALL)) {
                 list.add(neighbour);
