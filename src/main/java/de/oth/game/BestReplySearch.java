@@ -164,7 +164,7 @@ public class BestReplySearch {
 
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
-            return Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
+            return Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
         }
         statistics.recordNode(false);
 
@@ -194,7 +194,7 @@ public class BestReplySearch {
             if (validMoves.isEmpty()) {
                 Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                 return (nextPlayer != null) ? buildRecursive(depth, nextPlayer, alpha, beta, m)
-                        : Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
+                        : Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
             }
 
             BoardField phiMove = new BoardField(validMoves.get(0));
@@ -217,7 +217,7 @@ public class BestReplySearch {
             if (nextPlayer != null) {
                 return buildRecursive(depth, nextPlayer, alpha, beta, m);
             } else {
-                return Evaluator.getScore(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
+                return Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
             }
         }
 

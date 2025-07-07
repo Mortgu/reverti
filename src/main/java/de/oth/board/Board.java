@@ -8,9 +8,7 @@ import de.oth.utils.BoardUtilities;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import java.util.*;
 import java.util.logging.Logger;
 
 import static de.oth.utils.BoardUtilities.invertDirection;
@@ -141,6 +139,30 @@ public class Board {
             System.err.println("[BoardHandler] Failed to read mapString and initialize board!");
             System.out.println(exception.getMessage());
             System.exit(1);
+        }
+
+        for (Player player : players.values()) {
+            for (BoardField position : player.getPositions()) {
+                updateReachability(position);
+            }
+        }
+    }
+
+    private void updateReachability(BoardField position) {
+        Queue<BoardField> queue = new LinkedList<>();
+        queue.offer(position);
+
+        while (!queue.isEmpty()) {
+            BoardField currentField = queue.poll();
+            currentField.setReachable(true);
+
+            for (BoardField neighbour : currentField.getNeighbours()) {
+                if (neighbour == null || neighbour.isReachable() || neighbour.isFieldType(FieldType.WALL)) {
+                    continue;
+                }
+
+                queue.offer(neighbour);
+            }
         }
     }
 

@@ -10,16 +10,27 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
+import java.util.logging.Logger;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
 import static de.oth.utils.BoardUtilities.invertDeltaDirection;
 
 public class Evaluator {
 
-    private static final int STONE_VALUE = 150;
-    private static final int MOBILITY_WEIGHT = 15;
-    private static final int STABILITY_WEIGHT = 25;
-    private static final int CORNER_VALUE = 100;
+    private static final Logger logger = Logger.getLogger("Bob");
+
+    private static final int EARL_STONE_VALUE = 75,
+            MID_STONE_VALUE = 100, LATE_STONE_VALUE = 175;
+
+    private static final int EARLY_MOBILITY_WEIGHT = 100,
+            MID_MOBILITY_WEIGHT = 65, LATE_MOBILITY_WEIGHT = 20;
+
+    private static final int EARLY_STABILITY_WEIGHT = 25,
+            MID_STABILITY_WEIGHT = 100, LATE_STABILITY_WEIGHT = 75;
+
+    private static final int EARLY_CORNER_VALUE = 100,
+            MID_CORNER_VALUE = 100, LATE_CORNER_VALUE = 125;
+
     private static final int EDGE_VALUE = 30;
     private static final int SPECIAL_STONE_BONUS = 200;
     private static final int BORDERING_SPECIAL_FIELD_PENALTY = -50;
@@ -29,18 +40,20 @@ public class Evaluator {
     public static final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
     public static final int CHOICE_FIELD_BONUS = 250;
 
-    public static int getScore(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
+    public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
+
+        double gamePhase = getGamePhase(board);
 
         if (player.getPositions().isEmpty() || player.isDisqualified())
             return -5000;
 
         int totalScore = 0;
 
-        totalScore += player.getPositions().size() * STONE_VALUE;
-        totalScore += calculateStability(player, moveHandler.getBoard(), startTime, timeLimit) * STABILITY_WEIGHT;
-        totalScore += calculateMobility(player, moveHandler, startTime, timeLimit) * MOBILITY_WEIGHT;
+        totalScore += player.getPositions().size() * getStoneWeight(gamePhase);
+        totalScore += calculateStability(player, moveHandler.getBoard(), gamePhase, startTime, timeLimit);
+        totalScore += calculateMobility(player, moveHandler, startTime, timeLimit) * getMobilityWeight(gamePhase);
 
         // Statische Bewertung
         for (BoardField field : player.getPositions()) {
@@ -50,7 +63,23 @@ public class Evaluator {
         return totalScore;
     }
 
-    private static int calculateStability(Player player, Board board, long startTime, long timeLimit) throws TimeLimitExceeded {
+    private static int getStoneWeight(double gamePhase) {
+        return gamePhase < 0.3 ? EARL_STONE_VALUE : gamePhase < 0.7 ? MID_STONE_VALUE : LATE_STONE_VALUE;
+    }
+
+    private static int getMobilityWeight(double gamePhase) {
+        return gamePhase < 0.3 ? EARLY_MOBILITY_WEIGHT : gamePhase < 0.7 ? MID_MOBILITY_WEIGHT : LATE_MOBILITY_WEIGHT;
+    }
+
+    private static int getStabilityWeight(double gamePhase) {
+        return gamePhase < 0.3 ? EARLY_STABILITY_WEIGHT : gamePhase < 0.7 ? MID_STABILITY_WEIGHT : LATE_STABILITY_WEIGHT;
+    }
+
+    private static int getCornerWeight(double gamePhase) {
+        return gamePhase < 0.3 ? EARLY_CORNER_VALUE : gamePhase < 0.7 ? MID_CORNER_VALUE : LATE_CORNER_VALUE;
+    }
+
+    private static int calculateStability(Player player, Board board, double gamePhase, long startTime, long timeLimit) throws TimeLimitExceeded {
         int stability = 0;
 
         for (BoardField position : player.getPositions()) {
@@ -58,13 +87,13 @@ public class Evaluator {
                 return stability;
             }
 
-            stability += calculateFieldStability(player, position, board, stability, timeLimit);
+            stability += calculateFieldStability(player, position, board, gamePhase, startTime, timeLimit);
         }
 
         return stability;
     }
 
-    private static int calculateFieldStability(Player player, BoardField field, Board board, long startTime, long timeLimit) {
+    private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase, long startTime, long timeLimit) {
         int stability = 0, protectedSides = 0;
 
         for (BoardField neighbor : field.getNeighbours()) {
@@ -74,12 +103,12 @@ public class Evaluator {
         }
 
         if (isCorner(field, board)) {
-            stability += CORNER_VALUE;
+            stability += getCornerWeight(gamePhase);
         } else if (isEdge(field, board)) {
             stability += EDGE_VALUE;
         }
 
-        stability += protectedSides * STABILITY_WEIGHT;
+        stability += protectedSides * getStabilityWeight(gamePhase);
 
         int[] attackability = canBeTaken(player, field, board);
         int canBeTakenFrom = attackability[0];
@@ -231,6 +260,23 @@ public class Evaluator {
         return sortedPlayers.get(0).getId();
     }
 
+    public static double getGamePhase(Board board) {
+        int totalFields = 0;
+
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                BoardField currentField = board.get(row, column);
+
+                if (currentField != null && currentField.isReachable())
+                    totalFields++;
+            }
+        }
+
+        int occupiedFields = board.getPlayers().values().stream()
+                .mapToInt(p -> p.getPositions().size())
+                .sum();
+        return (double) occupiedFields / totalFields;
+    }
 
     public static void evaluateStatic(Board board) {
         for (int row = 0; row < board.getHeight(); row++) {
@@ -270,11 +316,6 @@ public class Evaluator {
                         neighbour.addToStaticScore(-200);
                     }
 
-                    /*if (!board.inBounds(nextRow, nextCol) || neighbour == null || neighbour.isFieldType(FieldType.WALL)) {
-                        protectedSides++;
-                        continue;
-                    }*/
-
                     if (!neighbourInBounds) continue;
 
                     /* Add penalty for bordering special fields */
@@ -287,7 +328,7 @@ public class Evaluator {
                 fieldScore += protectedSides * PROTECTED_SIDE_WEIGHT;
 
                 if (isCorner(board.get(row, column), board)) {
-                    fieldScore += CORNER_VALUE;
+                    fieldScore += getCornerWeight(getGamePhase(board));
                 } else if (isEdge(board.get(row, column), board)) {
                     fieldScore += EDGE_VALUE;
                 }

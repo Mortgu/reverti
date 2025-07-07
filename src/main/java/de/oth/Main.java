@@ -1,5 +1,7 @@
 package de.oth;
 
+import de.oth.board.Board;
+import de.oth.move.CachedMoveHandler;
 import de.oth.networking.Client;
 
 import java.util.logging.ConsoleHandler;
@@ -89,60 +91,33 @@ public class Main {
                 "0\n" +
                 "0 0\n" +
                 "15 15\n" +
-                "1 1 1 1 1 1 1 1 2 1 2 2 1 1 1 \n" +
-                "1 2 2 2 2 2 2 2 2 1 1 2 1 1 2 \n" +
-                "1 1 2 2 1 1 2 1 2 1 1 1 b 1 2 \n" +
-                "1 2 2 2 2 1 1 1 b 1 2 2 1 1 2 \n" +
-                "1 2 2 2 2 1 1 2 2 b 2 2 2 1 2 \n" +
-                "2 2 2 2 1 2 1 2 2 2 2 2 2 1 2 \n" +
-                "2 2 2 1 2 2 2 2 2 2 2 2 b 1 2 \n" +
-                "1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 \n" +
-                "1 2 b 2 b 2 2 2 2 b 2 2 2 2 2 \n" +
-                "2 2 b 2 b 2 2 2 2 1 b 2 2 2 2 \n" +
-                "2 2 b 2 1 2 b 2 2 b 2 2 2 2 2 \n" +
-                "2 2 2 2 1 2 2 2 2 2 2 2 2 2 2 \n" +
-                "1 2 2 2 2 2 2 2 2 2 2 b 2 2 2 \n" +
-                "1 2 1 2 2 1 2 2 c c c 2 2 2 2 \n" +
-                "1 1 1 2 1 1 2 2 2 i 2 2 2 1 2\n" +
-                "0 0 0 <-> 0 14 4\n" +
-                "1 0 0 <-> 1 14 4\n" +
-                "2 0 0 <-> 2 14 4\n" +
-                "3 0 0 <-> 3 14 4\n" +
-                "4 0 0 <-> 4 14 4\n" +
-                "5 0 0 <-> 5 14 4\n" +
-                "6 0 0 <-> 6 14 4\n" +
-                "7 0 0 <-> 7 14 4\n" +
-                "8 0 0 <-> 8 14 4\n" +
-                "9 0 0 <-> 9 14 4\n" +
-                "10 0 0 <-> 10 14 4\n" +
-                "11 0 0 <-> 11 14 4\n" +
-                "12 0 0 <-> 12 14 4\n" +
-                "13 0 0 <-> 13 14 4\n" +
-                "14 0 0 <-> 14 14 4\n" +
-                "0 0 6 <-> 14 0 2\n" +
-                "0 1 6 <-> 14 1 2\n" +
-                "0 2 6 <-> 14 2 2\n" +
-                "0 3 6 <-> 14 3 2\n" +
-                "0 4 6 <-> 14 4 2\n" +
-                "0 5 6 <-> 14 5 2\n" +
-                "0 6 6 <-> 14 6 2\n" +
-                "0 7 6 <-> 14 7 2\n" +
-                "0 8 6 <-> 14 8 2\n" +
-                "0 9 6 <-> 14 9 2\n" +
-                "0 10 6 <-> 14 10 2\n" +
-                "0 11 6 <-> 14 11 2\n" +
-                "0 12 6 <-> 14 12 2\n" +
-                "0 13 6 <-> 14 13 2\n" +
-                "0 14 6 <-> 14 14 2\n";
+                "i i i - i i i i i i i i i i i\n" +
+                "i c c - c c c c c c c c c c i\n" +
+                "- - - - b b b x b b b b b c i\n" +
+                "i c b 2 1 b b x b b 1 2 b c i\n" +
+                "i c b 1 2 b b x b b 2 1 b c i\n" +
+                "i c b b b b b x b b b b b c i\n" +
+                "i c b b b b x x x b b b b c i\n" +
+                "i c x x x x x x x x x x x c i\n" +
+                "i c b b b b x x x b b b b c i\n" +
+                "i c b b b b b x b b b b b c i\n" +
+                "i c b 1 2 b b x b b 2 1 b c i\n" +
+                "i c b 2 1 b b x b b 1 2 b c i\n" +
+                "i c b b b b b x b b b b b c i\n" +
+                "i c c c c c c c c c c c c c i\n" +
+                "i i i i i i i i i i i i i i i\n";
 
         Board board = new Board(mapString);
         board.setPlayerPlayingAsId(2);
 
         CachedMoveHandler moveHandler = new CachedMoveHandler(board);
 
-        long startTime = System.currentTimeMillis();
-        System.out.println(moveHandler.getMoves(board.getPlayerPlayingAs(), System.currentTimeMillis(), 0));
-        System.out.println("duration new: " + (System.currentTimeMillis() - startTime));
+        for (int row = 0; row < board.getHeight(); row++) {
+            for (int column = 0; column < board.getWidth(); column++) {
+                System.out.print("" + board.get(row, column).isReachable() + " ");
+            }
+            System.out.println();
+        }
 
         /*BoardField bestMove = iterativeDeepening.get(timeLimit);
         long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);

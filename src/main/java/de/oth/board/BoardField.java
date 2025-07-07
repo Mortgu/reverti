@@ -26,7 +26,7 @@ public class BoardField {
     private static int currentCommunityIdentifier = 0;
     private int communityId = -1;
 
-    private boolean visited;
+    private boolean visited, reachable;
 
     public BoardField(int row, int column, char character) {
         this.row = row;
@@ -39,6 +39,7 @@ public class BoardField {
 
         this.neighbours = new BoardField[8];
         this.visited = false;
+        this.reachable = false;
     }
 
     public BoardField(BoardField other) {
@@ -287,5 +288,13 @@ public class BoardField {
 
     public BoardField[] getNeighbours() {
         return neighbours;
+    }
+
+    public boolean isReachable() {
+        return reachable;
+    }
+
+    public void setReachable(boolean reachable) {
+        this.reachable = reachable;
     }
 }
