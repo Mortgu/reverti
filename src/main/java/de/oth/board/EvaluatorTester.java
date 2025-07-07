@@ -1,6 +1,6 @@
 package de.oth.board;
 
-import de.oth.game.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceeded;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -39,7 +39,7 @@ public class EvaluatorTester {
         Evaluator.evaluateStatic(board);
 
         board.setPlayerPlayingAsId(1);
-        board.printStaticMap();
+        //board.printStaticMap();
     }
 
 }
