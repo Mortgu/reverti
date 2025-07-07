@@ -259,34 +259,62 @@ public class Evaluator {
      *         from and the number of stones lost.
      */
     public static int[] canBeTaken(Player player, BoardField field, Board board) {
-        int takenFrom = 0;
-        int stones = 0;
+        int takenFrom = 0; // Number of directions the field can be captured from
+        int totalLostStones = 0; // Total number of stones that can be lost
 
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8; i++) { // Iterate over all 8 directions
             BoardField neighbour = field.getNeighbour(i);
-            if (neighbour == null)
-                continue;
-
-            int direction = field.getInput()[i];
-
-            while (neighbour != null && neighbour.getOwnerId() == player.getId() && !neighbour.equals(field)) {
-                BoardField nextNeighbour = neighbour.getNeighbour(direction);
-
-                direction = neighbour.getInput()[direction];
-
-                stones++;
-                neighbour = nextNeighbour;
+            if (neighbour == null || neighbour.isFieldType(FieldType.WALL)) {
+                continue; // Skip if there's no neighbor or it's a wall
             }
 
-            if (neighbour != null && neighbour.getOwnerId() != -1 && neighbour.getOwnerId() != player.getId()) {
-                BoardField invertedNeighbour = field.getNeighbour(BoardUtilities.invertDirection(direction));
+            int stonesInChain = 1; // Start with 1 to count the current field
+            boolean hasEnemyOnOneSide = false;
+            boolean hasEmptyOnOtherSide = false;
 
-                if (invertedNeighbour == null || invertedNeighbour.isFieldState(FieldState.FREE))
-                    takenFrom += 1;
+            // Follow the chain in the current direction
+            BoardField current = neighbour;
+            int direction = field.getInput()[i];
+            while (current != null && current.getOwnerId() == player.getId() && !current.isFieldType(FieldType.WALL)) {
+                stonesInChain++;
+                BoardField nextNeighbour = current.getNeighbour(direction);
+                if (nextNeighbour != null) {
+                    direction = current.getInput()[direction];
+                }
+                current = nextNeighbour;
+            }
+
+            // Check if the chain ends with an enemy field
+            if (current != null && current.getOwnerId() != -1 && current.getOwnerId() != player.getId()) {
+                hasEnemyOnOneSide = true;
+            }
+
+            // Check the opposite direction for an empty field
+            BoardField oppositeNeighbour = field.getNeighbour(BoardUtilities.invertDirection(i));
+            current = oppositeNeighbour;
+            direction = field.getInput()[BoardUtilities.invertDirection(i)];
+            while (current != null && current.getOwnerId() == player.getId() && !current.isFieldType(FieldType.WALL)) {
+                stonesInChain++;
+                BoardField nextNeighbour = current.getNeighbour(direction);
+                if (nextNeighbour != null) {
+                    direction = current.getInput()[direction];
+                }
+                current = nextNeighbour;
+            }
+
+            // Check if the chain ends with an empty field
+            if (current != null && current.isFieldState(FieldState.FREE)) {
+                hasEmptyOnOtherSide = true;
+            }
+
+            // If both conditions are met, update counters
+            if (hasEnemyOnOneSide && hasEmptyOnOtherSide) {
+                takenFrom++;
+                totalLostStones += stonesInChain; // Add the stones in this chain to the total
             }
         }
 
-        return new int[] { takenFrom, stones };
+        return new int[] { takenFrom, totalLostStones };
     }
 
     /**

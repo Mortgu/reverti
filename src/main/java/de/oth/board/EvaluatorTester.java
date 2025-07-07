@@ -20,8 +20,8 @@ public class EvaluatorTester {
                     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
-                    "0 0 0 0 0 - 0 0 0 0 0 0 0 0 0 \n" +
-                    "0 0 0 0 - 1 0 0 0 0 0 0 0 0 0 \n" +
+                    "0 0 0 0 0 2 2 0 0 0 0 0 0 0 0 \n" +
+                    "0 0 0 0 2 1 1 1 0 0 0 0 0 0 0 \n" +
                     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
                     "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \n" +
@@ -39,8 +39,8 @@ public class EvaluatorTester {
         Evaluator.evaluateStatic(board);
 
         board.setPlayerPlayingAsId(1);
-        System.out.println(Evaluator.calculateCapturePotential(board, board.get(6, 5), board.getPlayerPlayingAs(),
-                System.currentTimeMillis(), 100000));
+        System.out.println(Evaluator.canBeTaken(board.getPlayerPlayingAs(), board.get(6, 5), board)[0]);
+        System.out.println(Evaluator.canBeTaken(board.getPlayerPlayingAs(), board.get(6, 5), board)[1]);
 
     }
 
