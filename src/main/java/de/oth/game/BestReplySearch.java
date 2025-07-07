@@ -1,4 +1,4 @@
-package de.oth.game.engine;
+package de.oth.game;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
@@ -7,13 +7,12 @@ import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
-import de.oth.game.*;
 import de.oth.move.CachedMoveHandler;
 
 import java.util.*;
 import java.util.logging.Logger;
 
-public class BestReplySearchEngine {
+public class BestReplySearch {
 
     private final Logger logger = Logger.getLogger("Bob");
 
@@ -32,11 +31,8 @@ public class BestReplySearchEngine {
     private final Map<Integer, BoardField> killerMoveDepth;
     private final Map<String, TranspositionEntry> transpositionTable;
 
-    private final int BONUS_FIELD_BONUS = 50;
-    private final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
-    private final int CHOICE_FIELD_BONUS = 250;
 
-    public BestReplySearchEngine(CachedMoveHandler moveHandler, AlgorithmSettings settings) {
+    public BestReplySearch(CachedMoveHandler moveHandler, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
         this.board = moveHandler.getBoard();
         this.maximizingPlayer = moveHandler.getBoard().getPlayerPlayingAs();
@@ -48,7 +44,7 @@ public class BestReplySearchEngine {
         this.settings = settings;
     }
 
-    public BestReplySearchEngine setTimeLimit(long timeLimit, long startTime) {
+    public BestReplySearch setTimeLimit(long timeLimit, long startTime) {
         this.timeLimit = timeLimit;
         this.startTime = startTime;
         statistics.setStartTime(startTime);
@@ -92,23 +88,19 @@ public class BestReplySearchEngine {
             int result = buildRecursive(depthLimit - 1, nextPlayer, alpha, beta, 0);
 
             if (move.isFieldType(FieldType.BONUS)) {
-                result += BONUS_FIELD_BONUS;
+                result += Evaluator.BONUS_FIELD_BONUS;
             } else if (move.isFieldType(FieldType.CHOICE)) {
-                result += CHOICE_FIELD_BONUS;
+                result += Evaluator.CHOICE_FIELD_BONUS;
             } else if (move.isFieldType(FieldType.INVERSION)) {
                 if (nextPlayer != null) {
                     double score = (double) maximizingPlayer.getPositions().size() / nextPlayer.getPositions().size();
 
                     if (score > 1) {
-                        result += INVERSION_FIELD_PENALTY;
+                        result += Evaluator.INVERSION_FIELD_PENALTY;
                     } else {
-                        result += INVERSION_FIELD_BONUS;
+                        result += Evaluator.INVERSION_FIELD_BONUS;
                     }
                 }
-            }
-
-            if (move.isFieldType(FieldType.BONUS)) {
-                result += BONUS_FIELD_BONUS;
             }
 
             moveHandler.undoMove();

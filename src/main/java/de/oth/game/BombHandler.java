@@ -1,4 +1,4 @@
-package de.oth.game.engine;
+package de.oth.game;
 
 import de.oth.board.Board;
 import de.oth.board.BoardField;
@@ -8,7 +8,7 @@ import de.oth.board.types.FieldType;
 import java.util.*;
 import java.util.logging.Logger;
 
-public class BombEngine {
+public class BombHandler {
 
     private final Logger logger = Logger.getLogger("Bob");
 
@@ -16,7 +16,7 @@ public class BombEngine {
 
     double ENEMY_WEIGHT = 10.0, OWN_LOSS_WEIGHT = -5.0;
 
-    public BombEngine(Board board) {
+    public BombHandler(Board board) {
         this.board = board;
     }
 

@@ -1,7 +1,6 @@
-package de.oth.game.engine;
+package de.oth.game;
 
 import de.oth.board.BoardField;
-import de.oth.game.AlgorithmSettings;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
@@ -27,7 +26,7 @@ public class IterativeDeepening {
         // speichert immer die letzte ausgabe -> reduziert ausgaben auf 1 pro Durchlauf
         String output = null;
 
-        BestReplySearchEngine brs = new BestReplySearchEngine(new CachedMoveHandler(moveHandler), settings);
+        BestReplySearch brs = new BestReplySearch(new CachedMoveHandler(moveHandler), settings);
 
         List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(),
                 startTime, timeLimit);

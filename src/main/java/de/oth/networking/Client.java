@@ -7,8 +7,8 @@ import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
 import de.oth.exceptions.TimeLimitExceeded;
-import de.oth.game.engine.BombEngine;
-import de.oth.game.engine.IterativeDeepening;
+import de.oth.game.BombHandler;
+import de.oth.game.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
@@ -40,7 +40,7 @@ public class Client {
     private CachedMoveHandler moveHandler;
 
     private IterativeDeepening iterativeDeepening;
-    private BombEngine bombEngine;
+    private BombHandler bombHandler;
 
     private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
 
@@ -220,7 +220,7 @@ public class Client {
     public void receiveFirstPhaseEnding() {
         currentPhase = GamePhase.ELIMINATION;
 
-        bombEngine = new BombEngine(board);
+        bombHandler = new BombHandler(board);
     }
 
     public void receiveSecondPhaseEnding() {
@@ -325,7 +325,7 @@ public class Client {
     }
 
     private void throwBomb(long startTime, long timeLimit) {
-        BoardField bestBombPosition = bombEngine.search(startTime, timeLimit, timeLimit * 0.1);
+        BoardField bestBombPosition = bombHandler.search(startTime, timeLimit, timeLimit * 0.1);
 
         if (bestBombPosition == null) {
             logger.warning("bestBombPosition is null!");

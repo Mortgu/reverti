@@ -25,6 +25,10 @@ public class Evaluator {
     private static final int BORDERING_SPECIAL_FIELD_PENALTY = -50;
     private static final int PROTECTED_SIDE_WEIGHT = 50;
 
+    public static final int BONUS_FIELD_BONUS = 50;
+    public static final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
+    public static final int CHOICE_FIELD_BONUS = 250;
+
     public static int getScore(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit) throws TimeLimitExceeded {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
