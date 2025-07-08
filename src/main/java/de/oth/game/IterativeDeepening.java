@@ -65,7 +65,6 @@ public class IterativeDeepening {
                             "currentDepth=%d || lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
                             depth - 1, lastDuration, avgBranchingFactor, estimatedTime, (double) timeLeft,
                             (long) timer.getBuffer());
-                    logger.info(output);
                 }
 
                 double buffer = (timer.getTimeLimit() * 0.15) < 150 ? 150 : (timer.getTimeLimit() * 0.15);
