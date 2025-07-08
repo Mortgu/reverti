@@ -38,7 +38,6 @@ public class Timer {
     }
 
     public void calculateBuffer() {
-
         this.buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
     }
 
@@ -50,8 +49,7 @@ public class Timer {
         return this.startTime;
     }
 
-    public double getBuffer()
-    {
+    public double getBuffer() {
         return this.buffer;
     }
 
