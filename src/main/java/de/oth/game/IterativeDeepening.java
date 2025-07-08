@@ -86,6 +86,7 @@ public class IterativeDeepening {
             } catch (TimeLimitExceeded e) {
                 logger.info(
                         "Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
+                logger.info("error message: " + e.getMessage());
                 return bestMove;
             } catch (ValidMovesEmptyException e) {
                 logger.info("Valid moves seem to be empty, how did that happen? ");
