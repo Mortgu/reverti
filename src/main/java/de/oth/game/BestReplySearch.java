@@ -8,6 +8,7 @@ import de.oth.board.types.FieldType;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
+import de.oth.game.Timer;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -15,14 +16,12 @@ import java.util.logging.Logger;
 public class BestReplySearch {
 
     private final Logger logger = Logger.getLogger("Bob");
+    private Timer timer = Timer.getTimer();
 
     private final CachedMoveHandler moveHandler;
     private final Board board;
 
     private final AlgorithmSettings settings;
-
-    private long timeLimit = 0, startTime = 0;
-    private double buffer = 0;
 
     private final Player maximizingPlayer;
 
@@ -30,7 +29,6 @@ public class BestReplySearch {
 
     private final Map<Integer, BoardField> killerMoveDepth;
     private final Map<String, TranspositionEntry> transpositionTable;
-
 
     public BestReplySearch(CachedMoveHandler moveHandler, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
@@ -44,30 +42,16 @@ public class BestReplySearch {
         this.settings = settings;
     }
 
-    public BestReplySearch setTimeLimit(long timeLimit, long startTime) {
-        this.timeLimit = timeLimit;
-        this.startTime = startTime;
-        statistics.setStartTime(startTime);
-        return this;
-    }
-
-    private void checkTime(int depth) throws TimeLimitExceeded {
-        if (System.currentTimeMillis() - startTime >= timeLimit - buffer) {
-            throw new TimeLimitExceeded("Time limit exceeded at depth " + depth, depth);
-        }
-    }
-
-    public BoardField run(int depthLimit, double buffer) throws TimeLimitExceeded, ValidMovesEmptyException {
-        this.buffer = buffer;
-
+    public BoardField run(int depthLimit) throws TimeLimitExceeded, ValidMovesEmptyException {
         statistics.reset();
-        statistics.setStartTime(startTime);
+        statistics.setStartTime(timer.getStartTime());
 
         killerMoveDepth.clear();
 
-        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer, startTime, timeLimit);
-        checkTime(depthLimit); // Need time check because if moveHandler detects time limit exceeded it returns
+        List<BoardField> validMoves = moveHandler.getMoves(maximizingPlayer);
+        // Need time check because if moveHandler detects time limit exceeded it returns
         // and this throws the error.
+        timer.checkTimeEx("BestReplySearch.run(): TimeLimitExceeded after getting valid moves");
 
         if (validMoves.isEmpty()) {
             throw new ValidMovesEmptyException("[BestReplySearch] ValidMoves is empty! (dept=" + depthLimit + ")",
@@ -80,7 +64,7 @@ public class BestReplySearch {
         int currentBestScore = Integer.MIN_VALUE;
 
         for (BoardField move : validMoves) {
-            checkTime(depthLimit);
+            timer.checkTimeEx("BestReplySearch.run(): TimeLimitExceeded iterating over valid moves");
 
             moveHandler.move(move, maximizingPlayer);
 
@@ -121,7 +105,7 @@ public class BestReplySearch {
                 break;
             }
 
-            checkTime(depthLimit);
+            timer.checkTimeEx("BestReplySearch.run(): TimeLimitExceeded iterating over valid moves");
         }
 
         statistics.setEndTime(System.currentTimeMillis());
@@ -131,8 +115,8 @@ public class BestReplySearch {
     }
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
-        checkTime(depth);
-
+        timer.checkTimeEx(
+                "BestReplySearch.buildRecursive(): TimeLimitExceeded during start of recursion at depth " + depth);
         if (currentPlayer != null && (currentPlayer.isDisqualified())) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
@@ -164,7 +148,7 @@ public class BestReplySearch {
 
         if (depth <= 0 || currentPlayer == null) {
             statistics.recordNode(true);
-            return Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
+            return Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler);
         }
         statistics.recordNode(false);
 
@@ -173,9 +157,11 @@ public class BestReplySearch {
         List<BoardField> validMoves;
 
         if (isMaximizingPlayer) {
-            validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
-            checkTime(depth); // check time is needed because if moveHandler detected time limit exceeded it
-            // returns and this throws the error
+            validMoves = moveHandler.getMoves(currentPlayer);
+            // Need time check because if moveHandler detects time limit exceeded it returns
+            // and this throws the error.
+            timer.checkTimeEx(
+                    "BestReplySearch.buildRecursive(): TimeLimitExceeded after getting valid moves at depth " + depth);
         } else if (m == 1) { // P(s) != maximizer and next player != maximizer -> expand valid moves with phi
             // move
             /*
@@ -188,13 +174,14 @@ public class BestReplySearch {
              * }
              */
 
-            validMoves = moveHandler.getMoves(currentPlayer, startTime, timeLimit);
-            checkTime(depth);
+            validMoves = moveHandler.getMoves(currentPlayer);
+            timer.checkTimeEx(
+                    "BestReplySearch.buildRecursive(): TimeLimitExceeded after getting valid moves at depth " + depth);
 
             if (validMoves.isEmpty()) {
                 Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
                 return (nextPlayer != null) ? buildRecursive(depth, nextPlayer, alpha, beta, m)
-                        : Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
+                        : Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler);
             }
 
             BoardField phiMove = new BoardField(validMoves.get(0));
@@ -203,7 +190,8 @@ public class BestReplySearch {
             validMoves.add(0, phiMove);
         } else { // P(s) != maximizer and m >= 2 -> only phiMove allowed
             BoardField phiMove = new BoardField(0, 0);
-            checkTime(depth);
+            timer.checkTimeEx(
+                    "BestReplySearch.buildRecursive(): TimeLimitExceeded after getting phi move at depth " + depth);
 
             phiMove.setPhiMove(true);
 
@@ -217,12 +205,12 @@ public class BestReplySearch {
             if (nextPlayer != null) {
                 return buildRecursive(depth, nextPlayer, alpha, beta, m);
             } else {
-                return Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler, startTime, timeLimit);
+                return Evaluator.evaluateBoard(maximizingPlayer.getId(), moveHandler);
             }
         }
 
         sortMoves(validMoves, depth, isMaximizingPlayer);
-        checkTime(depth);
+        timer.checkTimeEx("BestReplySearch.buildRecursive(): TimeLimitExceeded after sorting moves at depth " + depth);
 
         int extremEval = isMaximizingPlayer ? Integer.MIN_VALUE : Integer.MAX_VALUE;
         BoardField bestMoveAtNode = null;
@@ -230,7 +218,7 @@ public class BestReplySearch {
 
         for (BoardField move : validMoves) {
             moveHandler.move(move, currentPlayer);
-            checkTime(depth);
+            timer.checkTimeEx("BestReplySearch.buildRecursive(): TimeLimitExceeded after executing move at depth " + depth);
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
 
@@ -340,9 +328,4 @@ public class BestReplySearch {
     public TreeStatistics getStatistics() {
         return statistics;
     }
-
-    public double getBuffer() {
-        return buffer;
-    }
-
 }

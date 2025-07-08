@@ -4,6 +4,7 @@ import de.oth.board.BoardField;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
+import de.oth.game.Timer;
 
 import java.util.List;
 import java.util.logging.Logger;
@@ -11,6 +12,7 @@ import java.util.logging.Logger;
 public class IterativeDeepening {
 
     private final Logger logger = Logger.getLogger("Bob");
+    private Timer timer = Timer.getTimer();
 
     private final AlgorithmSettings settings;
     private final CachedMoveHandler moveHandler;
@@ -22,17 +24,16 @@ public class IterativeDeepening {
         this.settings = settings;
     }
 
-    public BoardField get(long startTime, long timeLimit) {
+    public BoardField get() {
         // speichert immer die letzte ausgabe -> reduziert ausgaben auf 1 pro Durchlauf
         String output = null;
 
         BestReplySearch brs = new BestReplySearch(new CachedMoveHandler(moveHandler), settings);
 
-        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs(),
-                startTime, timeLimit);
+        List<BoardField> validMoves = moveHandler.getMoves(moveHandler.getBoard().getPlayerPlayingAs());
 
-        if ((System.currentTimeMillis() - startTime) > timeLimit) {
-            if (!validMoves.isEmpty()) return validMoves.get(0);
+        if (timer.isTimeOver(20) && !validMoves.isEmpty()) {
+            return validMoves.get(0);
         }
 
         BoardField bestMove = null;
@@ -48,7 +49,7 @@ public class IterativeDeepening {
 
         for (int depth = 1; depth <= MAX_DEPTH; depth++) {
             try {
-                long timeLeft = Math.max(0, timeLimit - (System.currentTimeMillis() - startTime));
+                long timeLeft = timer.getTimeLeft();
 
                 // TODO:
                 double estimatedTime = 200;
@@ -62,26 +63,29 @@ public class IterativeDeepening {
 
                     output = String.format(
                             "currentDepth=%d || lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
-                            depth - 1, lastDuration, avgBranchingFactor, estimatedTime, (double) timeLeft, (long) brs.getBuffer());
+                            depth - 1, lastDuration, avgBranchingFactor, estimatedTime, (double) timeLeft,
+                            (long) timer.getBuffer());
 
                 }
 
-                double buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
+                double buffer = (timer.getTimeLimit() * 0.15) < 150 ? 150 : (timer.getTimeLimit() * 0.15);
+                timer.calculateBuffer();
 
-                if (estimatedTime + buffer >= timeLeft && completedDepths > 0) {
+                if (estimatedTime >= (timeLeft - buffer) && completedDepths > 0) {
                     logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
                             + ", estimated time " + (estimatedTime + buffer));
                     logger.info(!output.isEmpty() ? output : "output is empty, this is odd...");
                     break;
                 }
 
-                bestMove = brs.setTimeLimit(timeLimit, startTime).run(depth, buffer);
+                bestMove = brs.run(depth);
 
                 totalBranchingFactor += brs.getStatistics().getBranchingFactor();
                 completedDepths++;
 
             } catch (TimeLimitExceeded e) {
-                logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
+                logger.info(
+                        "Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
                 return bestMove;
             } catch (ValidMovesEmptyException e) {
                 logger.info("Valid moves seem to be empty, how did that happen? ");

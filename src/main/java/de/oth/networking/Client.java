@@ -11,6 +11,7 @@ import de.oth.game.BombHandler;
 import de.oth.game.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
+import de.oth.game.Timer;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +28,7 @@ public class Client {
     }
 
     private final Logger logger = Logger.getLogger("Bob");
+    private Timer timer = Timer.getTimer();
 
     private Socket socket;
     private OutputStream output;
@@ -244,13 +246,15 @@ public class Client {
      */
     public void sendNormalMove(Message serverMessage) {
         long startTime = System.currentTimeMillis();
+        long timeLimit = serverMessage.getTimeLimit();
+        timer.setStartTime(startTime);
+        timer.setTimeLimit(timeLimit);
 
         int depth = serverMessage.getMaximumSearchDepth();
-        long timeLimit = serverMessage.getTimeLimit();
 
         logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
-        BoardField chosenMove = iterativeDeepening.get(startTime, timeLimit);
+        BoardField chosenMove = iterativeDeepening.get();
 
         moveHandler.getUndoStack().clear();
 
@@ -286,10 +290,8 @@ public class Client {
     }
 
     private BoardField returnBackupRandomMove(Player player, long startTime, long timeLimit) throws TimeLimitExceeded {
-        List<BoardField> randomValidMoves = moveHandler.getMoves(player, 0, 0);
-        if ((System.currentTimeMillis() - startTime) > timeLimit) {
-            throw new TimeLimitExceeded("");
-        }
+        List<BoardField> randomValidMoves = moveHandler.getMoves(player);
+        timer.checkTimeEx("returnBackupRandomMove: TimeLimitExceeded");
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
 
         if (randomValidMoves == null || randomValidMoves.isEmpty() || randomMove == null) {
@@ -310,8 +312,10 @@ public class Client {
      * board
      */
     public void sendBombMove(Message serverMessage) {
-        long timeLimit = serverMessage.getTimeLimit();
         long startTime = System.currentTimeMillis();
+        long timeLimit = serverMessage.getTimeLimit();
+        timer.setStartTime(startTime);
+        timer.setTimeLimit(timeLimit);
 
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
             logger.info("[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");

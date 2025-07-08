@@ -4,6 +4,7 @@ import de.oth.board.*;
 import de.oth.board.types.FieldType;
 import de.oth.board.types.FieldState;
 import de.oth.board.triggers.FieldTrigger;
+import de.oth.game.Timer;
 
 import java.util.logging.Logger;
 
@@ -18,6 +19,7 @@ import java.util.*;
 public class MoveHandler {
 
     private final Logger logger = Logger.getLogger("Bob");
+    private Timer timer = Timer.getTimer();
 
     private final Board board;
 
@@ -57,11 +59,11 @@ public class MoveHandler {
      *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
      *         sich Positionen und id herauslesen!
      */
-    public List<BoardField> getMoves(Player player, long startTime, long timeLimit) {
+    public List<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
-            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - BUFFER_TIME)) {
+            if (timer.isTimeOver(BUFFER_TIME)) {
                 logger.info("(getMoves()): Time limit exceeded!");
                 return new ArrayList<>(moves);
             }
@@ -93,7 +95,7 @@ public class MoveHandler {
         }
 
         if (moves.size() <= 5 && player.hasOverrideStones()) {
-            moves.addAll(getOverrideMoves(player, startTime, timeLimit));
+            moves.addAll(getOverrideMoves(player));
             return new ArrayList<>(moves);
         }
 
@@ -104,11 +106,11 @@ public class MoveHandler {
      * Diese Funktion soll nur alle validen Überschreibstein Züge berechnen. Evt.
      * auch nur einen Zug pro Richtung?
      */
-    public List<BoardField> getOverrideMoves(Player player, long startTime, long timeLimit) {
+    public List<BoardField> getOverrideMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>(board.getPositionsOf(9));
 
         for (BoardField position : player.getPositions()) {
-            if (timeLimit > 0 && (System.currentTimeMillis() - startTime) > (timeLimit - BUFFER_TIME)) {
+            if (timer.isTimeOver(BUFFER_TIME)) {
                 logger.info("(getOverrideMoves()): Time limit exceeded!");
                 return new ArrayList<>(moves);
             }

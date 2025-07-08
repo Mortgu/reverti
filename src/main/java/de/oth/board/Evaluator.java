@@ -11,6 +11,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.logging.Logger;
+import de.oth.game.Timer;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
 import static de.oth.utils.BoardUtilities.invertDeltaDirection;
@@ -24,6 +25,7 @@ import static de.oth.utils.BoardUtilities.invertDeltaDirection;
 public class Evaluator {
 
     private static final Logger logger = Logger.getLogger("Bob");
+    private static Timer timer = Timer.getTimer();
 
     // Constants for scoring based on game phase
     private static final int EARL_STONE_VALUE = 75,
@@ -60,7 +62,7 @@ public class Evaluator {
      * @return The calculated score for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler, long startTime, long timeLimit)
+    public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler)
             throws TimeLimitExceeded {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
@@ -75,8 +77,8 @@ public class Evaluator {
 
         // Add scores based on the number of stones, stability, and mobility
         totalScore += player.getPositions().size() * getStoneWeight(gamePhase);
-        totalScore += calculateStability(player, moveHandler.getBoard(), gamePhase, startTime, timeLimit);
-        totalScore += calculateMobility(player, moveHandler, startTime, timeLimit) * getMobilityWeight(gamePhase);
+        totalScore += calculateStability(player, moveHandler.getBoard(), gamePhase);
+        totalScore += calculateMobility(player, moveHandler) * getMobilityWeight(gamePhase);
 
         // Add static scores for each field owned by the player
         for (BoardField field : player.getPositions()) {
@@ -139,16 +141,16 @@ public class Evaluator {
      * @return The calculated stability score.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    private static int calculateStability(Player player, Board board, double gamePhase, long startTime, long timeLimit)
+    private static int calculateStability(Player player, Board board, double gamePhase)
             throws TimeLimitExceeded {
         int stability = 0;
 
         for (BoardField position : player.getPositions()) {
-            if ((System.currentTimeMillis() - startTime) > (timeLimit - 50)) {
+            if (timer.isTimeOver(50)) {
                 return stability;
             }
 
-            stability += calculateFieldStability(player, position, board, gamePhase, startTime, timeLimit);
+            stability += calculateFieldStability(player, position, board, gamePhase);
         }
 
         return stability;
@@ -165,8 +167,7 @@ public class Evaluator {
      * @param timeLimit The maximum allowed time for evaluation.
      * @return The calculated stability score for the field.
      */
-    private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase,
-            long startTime, long timeLimit) {
+    private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase) {
         int stability = 0, protectedSides = 0;
 
         for (BoardField neighbor : field.getNeighbours()) {
@@ -186,7 +187,7 @@ public class Evaluator {
         if (canBeTakenFrom == 0)
             stability += 500;
 
-        stability += calculateCapturePotential(board, field, player, startTime, timeLimit);
+        stability += calculateCapturePotential(board, field, player);
 
         return stability;
     }
@@ -201,8 +202,7 @@ public class Evaluator {
      * @param timeLimit The maximum allowed time for evaluation.
      * @return The number of fields that can potentially be captured.
      */
-    public static int calculateCapturePotential(Board board, BoardField position, Player player, long startTime,
-            long timeLimit) {
+    public static int calculateCapturePotential(Board board, BoardField position, Player player) {
         boolean[][] visited = new boolean[board.getHeight()][board.getWidth()];
         int count = 0;
 
@@ -213,7 +213,7 @@ public class Evaluator {
         while (!queue.isEmpty()) {
             BoardField currentField = queue.poll();
 
-            if ((System.currentTimeMillis() - startTime) > timeLimit) {
+            if (timer.isTimeOver(50)) {
                 return count;
             }
 
@@ -263,6 +263,9 @@ public class Evaluator {
         int totalLostStones = 0; // Total number of stones that can be lost
 
         for (int i = 0; i < 8; i++) { // Iterate over all 8 directions
+            if (timer.isTimeOver(50)) {
+                return new int[] { takenFrom, totalLostStones };
+            }
             BoardField neighbour = field.getNeighbour(i);
             if (neighbour == null || neighbour.isFieldType(FieldType.WALL)) {
                 continue; // Skip if there's no neighbor or it's a wall
@@ -276,6 +279,9 @@ public class Evaluator {
             BoardField current = neighbour;
             int direction = field.getInput()[i];
             while (current != null && current.getOwnerId() == player.getId() && !current.isFieldType(FieldType.WALL)) {
+                if (timer.isTimeOver(50)) {
+                    return new int[] { takenFrom, totalLostStones };
+                }
                 stonesInChain++;
                 BoardField nextNeighbour = current.getNeighbour(direction);
                 if (nextNeighbour != null) {
@@ -294,6 +300,9 @@ public class Evaluator {
             current = oppositeNeighbour;
             direction = field.getInput()[BoardUtilities.invertDirection(i)];
             while (current != null && current.getOwnerId() == player.getId() && !current.isFieldType(FieldType.WALL)) {
+                if (timer.isTimeOver(50)) {
+                    return new int[] { takenFrom, totalLostStones };
+                }
                 stonesInChain++;
                 BoardField nextNeighbour = current.getNeighbour(direction);
                 if (nextNeighbour != null) {
@@ -327,12 +336,10 @@ public class Evaluator {
      * @return The number of valid moves for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    private static int calculateMobility(Player player, CachedMoveHandler moveHandler, long startTime, long timeLimit)
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler)
             throws TimeLimitExceeded {
-        List<BoardField> validMoves = moveHandler.getMoves(player, startTime, timeLimit);
-        if ((System.currentTimeMillis() - startTime) > timeLimit) {
-            throw new TimeLimitExceeded("[Evaluator] Time limit exceeded");
-        }
+        List<BoardField> validMoves = moveHandler.getMoves(player);
+        timer.checkTimeEx("Evaluator.calculateMobility(): TimeLimitExceeded after getting valid moves");
         return validMoves.size();
     }
 
