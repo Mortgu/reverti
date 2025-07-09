@@ -4,7 +4,6 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.types.FieldType;
-import de.oth.game.Timer;
 
 import java.util.*;
 import java.util.logging.Logger;

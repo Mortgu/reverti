@@ -198,12 +198,12 @@ public class Client {
     }
 
     public void receivePlayerNumber(Message message) {
-        board.setPlayerPlayingAsId(message.getPlayerID());
-
         board = new Board(boardString);
+        board.setPlayerPlayingAsId(message.getPlayerID());
         moveHandler = new CachedMoveHandler(board);
         Evaluator.evaluateStatic(board);
         iterativeDeepening = new IterativeDeepening(moveHandler, algorithmSettings);
+
     }
 
     public void receiveMove(Message message) {
