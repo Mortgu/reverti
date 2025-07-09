@@ -1,6 +1,7 @@
 package de.oth;
 
 import de.oth.board.Board;
+import de.oth.game.AlgorithmSettings;
 import de.oth.move.CachedMoveHandler;
 import de.oth.networking.Client;
 
@@ -22,13 +23,11 @@ public class Main {
      */
 
     public static void main(String[] args) {
+        AlgorithmSettings algorithmSettings = new AlgorithmSettings();
+
         // handle command line arguments
         String IP = "localhost";
         int port = 7777;
-        boolean moveSorting = true;
-        boolean alphaBetaEnabled = true;
-        boolean killerHeuristik = true;
-        boolean brsSort = true;
 
         // LOGGER CONFIG START
         Logger logger = Logger.getLogger("Bob");
@@ -55,25 +54,28 @@ public class Main {
                             port = Integer.parseInt(args[i + 1]);
                             break;
                         case "-n":
-                            moveSorting = false;
+                            algorithmSettings.setMoveSortingEnabled(false);
                             break;
                         case "-ab":
-                            alphaBetaEnabled = false;
+                            algorithmSettings.setPruningEnabled(false);
                             break;
                         case "-q":
                             logger.setLevel(Level.OFF);
                             consoleHandler.setLevel(Level.OFF);
                             break;
                         case "-brs":
-                            brsSort = false;
+                            algorithmSettings.setBrsEnabled(false);
                             break;
                         case "-kh":
-                            killerHeuristik = false;
+                            algorithmSettings.setKillerHeuristikEnabled(false);
                             break;
                         case "-d":
 	                        logger.setLevel(Level.FINER);
                             consoleHandler.setLevel(Level.FINER);
 	                        break;
+                        case "-dp":
+                            algorithmSettings.setPassMovesEnabled(false);
+                            break;
                         default:
                             logger.info("Not a valid parameter!");
                             printHelp();
@@ -83,7 +85,8 @@ public class Main {
             }
         }
 
-        Client client = new Client(moveSorting, alphaBetaEnabled, brsSort, killerHeuristik);
+
+        Client client = new Client(algorithmSettings);
         client.connect(IP, port);
         client.listening();
         //*/
