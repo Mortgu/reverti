@@ -1,6 +1,5 @@
 package de.oth.board;
 
-import de.oth.board.triggers.utils.DirectionPair;
 import de.oth.board.types.FieldType;
 import de.oth.game.ZobristHasher;
 import de.oth.utils.BoardUtilities;
@@ -11,7 +10,6 @@ import java.io.StringReader;
 import java.util.*;
 import java.util.logging.Logger;
 
-import static de.oth.utils.BoardUtilities.invertDirection;
 import static java.lang.Integer.parseInt;
 
 /**

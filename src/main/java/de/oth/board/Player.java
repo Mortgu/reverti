@@ -1,7 +1,6 @@
 package de.oth.board;
 
 import java.util.HashSet;
-import java.util.Objects;
 
 public class Player {
 
