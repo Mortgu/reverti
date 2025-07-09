@@ -170,8 +170,8 @@ public class Client {
 
     public void receiveMove(Message message) {
         switch (currentPhase) {
-            case PLAYING -> receiveNormalMove(message.getMove(board));
-            case ELIMINATION -> receiveBombMove(message.getMove(board));
+            case PLAYING -> receiveNormalMove(message.getMove());
+            case ELIMINATION -> receiveBombMove(message.getMove());
         }
     }
 

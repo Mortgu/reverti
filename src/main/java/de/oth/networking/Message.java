@@ -1,6 +1,5 @@
 package de.oth.networking;
 
-import de.oth.board.Board;
 import de.oth.board.BoardField;
 
 public class Message {
@@ -147,7 +146,7 @@ public class Message {
      * @param board
      * @return
      */
-    public BoardField getMove(Board board) {
+    public BoardField getMove() {
         int column = readIntFromBytes(content, 0, 2);
         int row = readIntFromBytes(content, 2, 2);
         int playerId = byteToUnsigned(content[5]);
