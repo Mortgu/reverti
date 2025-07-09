@@ -60,7 +60,7 @@ public class Client {
             currentPhase = GamePhase.PLAYING;
             running = true;
 
-            Message groupMessage = new Message(Message.MessageType.GROUP_NUMBER).setGroupNumber(3);
+            Message groupMessage = new Message(MessageType.SEND_GROUP_NUMBER).setGroupNumber(3);
             sendMessage(groupMessage);
 
         } catch (IOException e) {
@@ -112,13 +112,13 @@ public class Client {
         Message serverMessage = decodeMessage();
 
         switch (serverMessage.getType()) {
-            case PLAYING_BOARD -> receiveBoard(serverMessage);
-            case PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
-            case MOVE_PROMPT -> sendMoveAnswer(serverMessage);
-            case MOVE -> receiveMove(serverMessage);
-            case DISQUALIFY -> receiveDisqualify(serverMessage);
-            case END_FIRST_PHASE -> receiveFirstPhaseEnding();
-            case END_SECOND_PHASE -> receiveSecondPhaseEnding();
+            case RECEIVE_PLAYING_BOARD -> receiveBoard(serverMessage);
+            case RECEIVE_PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
+            case RECEIVE_MOVE_PROMPT -> sendMoveAnswer(serverMessage);
+            case RECEIVE_MOVE -> receiveMove(serverMessage);
+            case RECEIVE_DISQUALIFICATION -> receiveDisqualify(serverMessage);
+            case RECEIVE_END_FIRST_PHASE -> receiveFirstPhaseEnding();
+            case RECEIVE_END_SECOND_PHASE -> receiveSecondPhaseEnding();
             default -> {
             }
         }
@@ -170,34 +170,33 @@ public class Client {
 
     public void receiveMove(Message message) {
         switch (currentPhase) {
-            case PLAYING -> receiveNormalMove(message.getMove());
-            case ELIMINATION -> receiveBombMove(message.getMove());
+            case PLAYING -> receiveNormalMove(message.getMove(board));
+            case ELIMINATION -> receiveBombMove(message.getMove(board));
         }
     }
 
-    public void receiveNormalMove(Move move) {
-        int row = move.getY(), column = move.getX();
+    public void receiveNormalMove(BoardField move) {
+        BoardField field = board.get(move.getRow(), move.getColumn());
 
         // update playing board with new stone
         // check that sent playerID is NOT OUR OWN playerID
-        if (move.getPlayerID() != board.getPlayerPlayingAsId()) {
-            BoardField field = board.get(row, column);
-
-            field.setMessageContent(move.getSpecialStoneType().getValue());
-            moveHandler.move(field, board.getPlayer(move.getPlayerID()));
+        if (move.getOwnerId() != board.getPlayerPlayingAsId()) {
+            field.setMessageContent(move.getMessageContent());
+            moveHandler.move(field, board.getPlayer(move.getOwnerId()));
         }
     }
 
-    public void receiveBombMove(Move move) {
-        logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
+    public void receiveBombMove(BoardField field) {
+        BoardField move = board.get(field.getRow(), field.getColumn());
 
-        BoardField field = board.get(move.getY(), move.getX());
+        logger.info("[Client] Player " + move.getOwnerId() + " throwing bomb on " + move);
+
         if (field.isAFieldOfAPlayer()) {
             int owner = field.getOwnerId();
             board.getPlayer(owner).removePosition(field);
         }
 
-        moveHandler.throwBomb(board.getBombStrength(), board.get(move.getY(), move.getX()));
+        moveHandler.throwBomb(board.getBombStrength(), move);
     }
 
     public void receiveDisqualify(Message message) {
@@ -273,7 +272,7 @@ public class Client {
         }
 
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht  wird.
-        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+        Message answer = new Message(MessageType.SEND_MOVE_ANSWER);
         answer.setMoveAnswer(chosenMove);
         sendMessage(answer);
 
@@ -344,7 +343,7 @@ public class Client {
             logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
 
             // Sending message to server.
-            Message answer = new Message(Message.MessageType.MOVE_ANSWER);
+            Message answer = new Message(MessageType.SEND_MOVE_ANSWER);
             answer.setMoveAnswer(bestBombPosition);
             sendMessage(answer);
 

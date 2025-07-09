@@ -3,7 +3,7 @@ package de.oth.networking;
 public enum MessageType {
 
     SEND_GROUP_NUMBER(1),
-    RECEIVE_PLAYING_BOARD,
+    RECEIVE_PLAYING_BOARD(777),
     RECEIVE_PLAYER_NUMBER(1),
     RECEIVE_MOVE_PROMPT(5),
     SEND_MOVE_ANSWER(5),
@@ -16,10 +16,6 @@ public enum MessageType {
 
     MessageType(int contentLength) {
         this.contentLength = contentLength;
-    }
-
-    MessageType() {
-        this.contentLength = -1;
     }
 
     public int getContentLength() {

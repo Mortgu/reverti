@@ -1,35 +1,13 @@
 package de.oth.networking;
 
+import de.oth.board.Board;
 import de.oth.board.BoardField;
-import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
-    public enum MessageType {
-        GROUP_NUMBER(1),
-        PLAYING_BOARD(777), // arbitrary value because never used
-        PLAYER_NUMBER(1),
-        MOVE_PROMPT(5),
-        MOVE_ANSWER(5),
-        MOVE(6),
-        DISQUALIFY(1),
-        END_FIRST_PHASE(0),
-        END_SECOND_PHASE(0);
-        // START(777); // initial message type; throw-away type
 
-        private int contentLength;
-
-        MessageType(int contentLength) {
-            this.contentLength = contentLength;
-        }
-
-        public int getContentLength() {
-            return this.contentLength;
-        }
-    }
-
-    private MessageType messageType;
-    private int contentLength; // n bytes
-    private byte[] content;
+    private final MessageType messageType;
+    private final int contentLength;
+    private final byte[] content;
 
     /**
      * Client constructs a message for the sever with full header
@@ -164,28 +142,21 @@ public class Message {
         return byteToUnsigned(content[4]);
     }
 
-    public Move getMove() {
-        int x = readIntFromBytes(content, 0, 2);
-        int y = readIntFromBytes(content, 2, 2);
-        
-        SpecialStoneType specialStone;
+    /**
+     * This function creates a new BoardField Object
+     * @param board
+     * @return
+     */
+    public BoardField getMove(Board board) {
+        int column = readIntFromBytes(content, 0, 2);
+        int row = readIntFromBytes(content, 2, 2);
+        int playerId = byteToUnsigned(content[5]);
 
-        switch (byteToUnsigned(content[4])) {
-            case 0:
-                specialStone = SpecialStoneType.NORMAL;
-                break;
-            case 20:
-                specialStone = SpecialStoneType.BONUS_BOMB;
-                break;
-            case 21:
-                specialStone = SpecialStoneType.BONUS_OVERWRITE;
-                break;
-            default:
-                specialStone = SpecialStoneType.CHOICE;
-                specialStone.setValue(byteToUnsigned(content[4]));
-        }
-        int playerID = byteToUnsigned(content[5]);
-        return new Move(x, y, specialStone, playerID);
+        BoardField field = new BoardField(row, column);
+        field.setMessageContent(byteToUnsigned(content[4]));
+        field.setOwnerId(playerId);
+
+        return field;
     }
 
     public int getDisqualifiedPlayerID() {
@@ -196,17 +167,6 @@ public class Message {
     public Message setGroupNumber(int groupNumber) {
         content[0] = extractByteFromInt(groupNumber, 3);
         return this;
-    }
-
-    public void setMoveAnswer(Move move) {
-        int x = move.getX();
-        int y = move.getY();
-        content[0] = extractByteFromInt(x, 2);
-        content[1] = extractByteFromInt(x, 3);
-        content[2] = extractByteFromInt(y, 2);
-        content[3] = extractByteFromInt(y, 3);
-
-        content[4] = extractByteFromInt(move.getSpecialStoneType().getValue(), 3);
     }
 
     public void setMoveAnswer(BoardField field) {

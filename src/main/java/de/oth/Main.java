@@ -85,91 +85,9 @@ public class Main {
             }
         }
 
-
         Client client = new Client(algorithmSettings);
         client.connect(IP, port);
         client.listening();
-        //*/
-        /*String mapString = "2\n" +
-                "0\n" +
-                "0 0\n" +
-                "15 15\n" +
-                "i i i - i i i i i i i i i i i\n" +
-                "i c c - c c c c c c c c c c i\n" +
-                "- - - - b b b x b b b b b c i\n" +
-                "i c b 2 1 b b x b b 1 2 b c i\n" +
-                "i c b 1 2 b b x b b 2 1 b c i\n" +
-                "i c b b b b b x b b b b b c i\n" +
-                "i c b b b b x x x b b b b c i\n" +
-                "i c x x x x x x x x x x x c i\n" +
-                "i c b b b b x x x b b b b c i\n" +
-                "i c b b b b b x b b b b b c i\n" +
-                "i c b 1 2 b b x b b 2 1 b c i\n" +
-                "i c b 2 1 b b x b b 1 2 b c i\n" +
-                "i c b b b b b x b b b b b c i\n" +
-                "i c c c c c c c c c c c c c i\n" +
-                "i i i i i i i i i i i i i i i\n";
-
-        Board board = new Board(mapString);
-        board.setPlayerPlayingAsId(2);
-
-        CachedMoveHandler moveHandler = new CachedMoveHandler(board);
-
-        for (int row = 0; row < board.getHeight(); row++) {
-            for (int column = 0; column < board.getWidth(); column++) {
-                System.out.print("" + board.get(row, column).isReachable() + " ");
-            }
-            System.out.println();
-        }
-
-        /*BoardField bestMove = iterativeDeepening.get(timeLimit);
-        long timeLeft = timeLimit - (System.currentTimeMillis() - startTime);
-        logger.info("Best move: " + bestMove + ", time left: " + timeLeft + "ms");
-
-        /*BombEngine bombEngine = new BombEngine(board);
-        artificialIntelligence.switchEngine(bombEngine);
-        startTime = System.currentTimeMillis();
-        BoardField bestBomb = artificialIntelligence.bomb(500);
-        logger.info("calculation took: " + (System.currentTimeMillis() - startTime) + "ms");
-        logger.info("result: " + bestBomb);
-
-        moveHandler.throwBomb(board.getBombStrength(), bestBomb);
-
-        board.print();
-
-        /*BoardField move = boardManager.getBoard().get(1, 1);
-        moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
-
-        logger.info("" + boardEvaluator.getScore(player.getId()));
-        boardManager.getBoard().print();
-
-        moveHandler.undoMove();
-
-        move = boardManager.getBoard().get(4, 5);
-        moveHandler.move(move, player, move.getFieldProcessor().getMessageContent());
-
-        logger.info("" + boardEvaluator.getScore(player.getId()));
-        boardManager.getBoard().print();
-
-        moveHandler.undoMove();
-
-        logger.info("" + boardEvaluator.getScore(player.getId()));
-        boardManager.getBoard().print();
-
-        /*long startTime = System.nanoTime();
-        System.out.println("all moves (" + allValidMoves.size() + "): " + allValidMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-
-        startTime = System.nanoTime();
-        HashSet<BoardField> validMoves = moveHandler.getMoves(player);
-        System.out.println("normal moves (" + validMoves.size() + "): " + validMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-
-        startTime = System.nanoTime();
-        HashSet<BoardField> validOverrideMoves = moveHandler.getOverrideMoves(player);
-        System.out.println("Override moves (" + validOverrideMoves.size() + "): " + validOverrideMoves);
-        System.out.println("took: " + (System.nanoTime() - startTime) / 1_000_000.0);
-        //*/
     }
 
     public static void printHelp() {
