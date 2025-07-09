@@ -4,6 +4,7 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 import de.oth.board.types.FieldType;
+import de.oth.game.Timer;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -11,6 +12,7 @@ import java.util.logging.Logger;
 public class BombHandler {
 
     private final Logger logger = Logger.getLogger("Bob");
+    private final Timer timer = Timer.getTimer();
 
     private final Board board;
 
@@ -20,7 +22,7 @@ public class BombHandler {
         this.board = board;
     }
 
-    public BoardField search(long startTime, long timeLimit, double buffer) {
+    public BoardField search() {
         BoardField bestBombPosition = null;
         double bestScore = Double.NEGATIVE_INFINITY;
 
@@ -28,7 +30,7 @@ public class BombHandler {
             for (int column = 0; column < board.getWidth(); column++) {
                 BoardField currentField = board.get(row, column);
 
-                if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
+                if (timer.isTimeOver()) {
                     if (bestBombPosition != null) return bestBombPosition;
                 }
 
@@ -36,7 +38,7 @@ public class BombHandler {
                     continue;
                 }
 
-                double score = calculateBombScore(currentField, startTime, timeLimit, buffer);
+                double score = calculateBombScore(currentField);
 
                 if (score > bestScore) {
                     bestScore = score;
@@ -48,14 +50,14 @@ public class BombHandler {
         return bestBombPosition;
     }
 
-    private double calculateBombScore(BoardField position, long startTime, long timeLimit, double buffer) {
+    private double calculateBombScore(BoardField position) {
         List<BoardField> affectedFields = new ArrayList<>();
-        calculateAffectedFields(board.getBombStrength(), position, affectedFields, startTime, timeLimit, buffer);
+        calculateAffectedFields(board.getBombStrength(), position, affectedFields);
 
         int enemiesDestroyed = 0, ownStonesDestroyed = 0;
 
         for (Player player : board.getPlayers().values()) {
-            if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
+            if (timer.isTimeOver()) {
                 return (enemiesDestroyed * ENEMY_WEIGHT) + (ownStonesDestroyed * OWN_LOSS_WEIGHT);
             }
 
@@ -74,7 +76,7 @@ public class BombHandler {
         return (enemiesDestroyed * ENEMY_WEIGHT) + (ownStonesDestroyed * OWN_LOSS_WEIGHT);
     }
 
-    public void calculateAffectedFields(int strengthRemaining, BoardField field, List<BoardField> list, long startTime, long timeLimit, double buffer) {
+    public void calculateAffectedFields(int strengthRemaining, BoardField field, List<BoardField> list) {
         if (strengthRemaining <= 0) {
             if (!list.contains(field) && !field.isFieldType(FieldType.WALL)) {
                 list.add(field);
@@ -83,7 +85,7 @@ public class BombHandler {
         }
 
         for (int i = 0; i < 8; i++) {
-            if ((System.currentTimeMillis() - startTime) > (timeLimit - buffer)) {
+            if (timer.isTimeOver()) {
                 return;
             }
 
@@ -94,7 +96,7 @@ public class BombHandler {
                 list.add(neighbour);
             }
 
-            calculateAffectedFields(strengthRemaining - 1, neighbour, list, startTime, timeLimit, buffer);
+            calculateAffectedFields(strengthRemaining - 1, neighbour, list);
         }
     }
 }
