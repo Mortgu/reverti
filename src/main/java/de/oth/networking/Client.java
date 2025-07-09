@@ -246,7 +246,7 @@ public class Client {
 
         logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
-        BoardField chosenMove = iterativeDeepening.get();
+        BoardField chosenMove = iterativeDeepening.search();
 
         moveHandler.getUndoStack().clear();
 
@@ -269,6 +269,10 @@ public class Client {
         if (chosenMove.isFieldType(FieldType.CHOICE)) {
             int payload = Evaluator.evaluateChoice(board.getPlayerPlayingAs(), board);
             chosenMove.setMessageContent(payload);
+        }
+
+        if (chosenMove.isFieldType(FieldType.BONUS)) {
+            chosenMove.setMessageContent(21);
         }
 
         // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht  wird.
