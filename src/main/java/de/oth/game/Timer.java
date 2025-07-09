@@ -67,4 +67,8 @@ public class Timer {
         return (System.currentTimeMillis() - startTime >= (timeLimit - bufferTime));
     }
 
+    public boolean isTimeOver() {
+        return (System.currentTimeMillis() - startTime >= (timeLimit - buffer));
+    }
+
 }
