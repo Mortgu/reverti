@@ -25,7 +25,7 @@ import static de.oth.utils.BoardUtilities.invertDeltaDirection;
 public class Evaluator {
 
     private static final Logger logger = Logger.getLogger("Bob");
-    private static Timer timer = Timer.getTimer();
+    private static final Timer timer = Timer.getTimer();
 
     // Constants for scoring based on game phase
     private static final int EARL_STONE_VALUE = 75,
@@ -57,8 +57,6 @@ public class Evaluator {
      *
      * @param playerId    The ID of the player to evaluate.
      * @param moveHandler The CachedMoveHandler containing the current board state.
-     * @param startTime   The start time of the evaluation.
-     * @param timeLimit   The maximum allowed time for evaluation.
      * @return The calculated score for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
@@ -136,8 +134,6 @@ public class Evaluator {
      * @param player    The player whose stability is being calculated.
      * @param board     The current game board.
      * @param gamePhase The current phase of the game.
-     * @param startTime The start time of the evaluation.
-     * @param timeLimit The maximum allowed time for evaluation.
      * @return The calculated stability score.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
@@ -163,8 +159,6 @@ public class Evaluator {
      * @param field     The field to evaluate.
      * @param board     The current game board.
      * @param gamePhase The current phase of the game.
-     * @param startTime The start time of the evaluation.
-     * @param timeLimit The maximum allowed time for evaluation.
      * @return The calculated stability score for the field.
      */
     private static int calculateFieldStability(Player player, BoardField field, Board board, double gamePhase) {
@@ -198,8 +192,6 @@ public class Evaluator {
      * @param board     The current game board.
      * @param position  The starting position for the capture calculation.
      * @param player    The player attempting the capture.
-     * @param startTime The start time of the evaluation.
-     * @param timeLimit The maximum allowed time for evaluation.
      * @return The number of fields that can potentially be captured.
      */
     public static int calculateCapturePotential(Board board, BoardField position, Player player) {
@@ -331,8 +323,6 @@ public class Evaluator {
      *
      * @param player      The player whose mobility is being calculated.
      * @param moveHandler The CachedMoveHandler containing the current board state.
-     * @param startTime   The start time of the evaluation.
-     * @param timeLimit   The maximum allowed time for evaluation.
      * @return The number of valid moves for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */

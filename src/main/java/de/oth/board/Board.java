@@ -103,8 +103,6 @@ public class Board {
                         currentField.setInDirectionForOutDirection(outDirection, outDirection);
                         currentField.setNeighbour(outDirection, get(next_row, next_column));
                     }
-
-                    // currentField.updateCommunity();
                 }
             }
 
