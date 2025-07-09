@@ -11,17 +11,6 @@ import java.util.logging.Logger;
 
 public class Main {
 
-    /*
-     * -h = help
-     * -i = host/ip
-     * -p = port
-     *
-     * -n = disables move sorting
-     * -ab = disables alpha-beta pruning
-     *
-     * -q = quite mode/no console outputs
-     */
-
     public static void main(String[] args) {
         AlgorithmSettings algorithmSettings = new AlgorithmSettings();
 
@@ -87,7 +76,7 @@ public class Main {
 
         Client client = new Client(algorithmSettings);
         client.connect(IP, port);
-        client.listening();
+        client.playReversiXT();
     }
 
     public static void printHelp() {
