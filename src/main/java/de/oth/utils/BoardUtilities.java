@@ -2,6 +2,7 @@ package de.oth.utils;
 
 import de.oth.board.BoardField;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
@@ -75,6 +76,10 @@ public class BoardUtilities {
             default -> "Direction not found.";
         };
     }
+
+    // private String mapDirection(int direction) {
+    //     return mapDirection(directionToDelta(direction));
+    // }
 
     public static int[] invertDeltaDirection(int[] deltaDirection) {
         return Arrays.stream(deltaDirection).map(e -> e * (-1)).toArray();

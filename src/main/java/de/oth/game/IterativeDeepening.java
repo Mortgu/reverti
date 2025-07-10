@@ -4,6 +4,7 @@ import de.oth.board.BoardField;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
+import de.oth.game.Timer;
 
 import java.util.List;
 import java.util.logging.Logger;
@@ -23,7 +24,7 @@ public class IterativeDeepening {
         this.settings = settings;
     }
 
-    public BoardField search() {
+    public BoardField get() {
         // speichert immer die letzte ausgabe -> reduziert ausgaben auf 1 pro Durchlauf
         String output = null;
 
@@ -48,6 +49,9 @@ public class IterativeDeepening {
 
         for (int depth = 1; depth <= MAX_DEPTH; depth++) {
             try {
+                long timeLeft = timer.getTimeLeft();
+
+                // TODO:
                 double estimatedTime = 200;
 
                 if (completedDepths > 0) {
@@ -59,15 +63,16 @@ public class IterativeDeepening {
 
                     output = String.format(
                             "currentDepth=%d || lastDuration=%dms || avgBranching=%.2f || estimatedTime=%.2fms || timeLeft=%.2fms || buffer=%dms ",
-                            depth - 1, lastDuration, avgBranchingFactor, estimatedTime, (double) timer.getTimeLeft(),
+                            depth - 1, lastDuration, avgBranchingFactor, estimatedTime, (double) timeLeft,
                             (long) timer.getBuffer());
                 }
 
+                double buffer = (timer.getTimeLimit() * 0.15) < 150 ? 150 : (timer.getTimeLimit() * 0.15);
                 timer.calculateBuffer();
 
-                if (estimatedTime >= (timer.getTimeLeft() - timer.getBuffer()) && completedDepths > 0) {
-                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timer.getBuffer()
-                            + ", estimated time + buffer " + (estimatedTime + timer.getBuffer()));
+                if (estimatedTime >= (timeLeft - buffer) && completedDepths > 0) {
+                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
+                            + ", estimated time " + (estimatedTime + buffer));
                     logger.info(!output.isEmpty() ? output : "output is empty, this is odd...");
                     break;
                 }
