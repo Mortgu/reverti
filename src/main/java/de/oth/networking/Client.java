@@ -274,6 +274,7 @@ public class Client {
     public void sendNormalMove(Message serverMessage) {
         long startTime = System.currentTimeMillis();
         long timeLimit = serverMessage.getTimeLimit();
+
         timer.setStartTime(startTime);
         timer.setTimeLimit(timeLimit);
 
@@ -303,10 +304,10 @@ public class Client {
         if (chosenMove.isFieldType(FieldType.CHOICE)) {
             int payload = Evaluator.evaluateChoice(board.getPlayerPlayingAs(), board);
             chosenMove.setMessageContent(payload);
-        }
-
-        if (chosenMove.isFieldType(FieldType.BONUS)) {
+        } else if (chosenMove.isFieldType(FieldType.BONUS)) {
             chosenMove.setMessageContent(21);
+        } else {
+            chosenMove.setMessageContent(0);
         }
 
         transmitMove(chosenMove);
