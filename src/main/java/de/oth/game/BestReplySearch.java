@@ -28,7 +28,9 @@ public class BestReplySearch {
     private final TreeStatistics statistics;
 
     private final Map<Integer, BoardField> killerMoveDepth;
-    private final Map<String, TranspositionEntry> transpositionTable;
+    private final Map<TranspositionKey, TranspositionEntry> transpositionTable;
+
+    private static int ttHitCount = 0;
 
     public BestReplySearch(CachedMoveHandler moveHandler, AlgorithmSettings settings) {
         this.moveHandler = moveHandler;
@@ -43,6 +45,8 @@ public class BestReplySearch {
     }
 
     public BoardField run(int depthLimit) throws TimeLimitExceeded, ValidMovesEmptyException {
+        ttHitCount = 0;
+
         statistics.reset();
         statistics.setStartTime(timer.getStartTime());
 
@@ -93,8 +97,8 @@ public class BestReplySearch {
                 currentBestScore = result;
                 bestMove = move;
 
-                String key = board.getZobristHash() + "_" + depthLimit;
-                transpositionTable.put(key, new TranspositionEntry(result, depthLimit,
+                TranspositionKey TTKey = new TranspositionKey(board.getZobristHash(), depthLimit);
+                transpositionTable.put(TTKey, new TranspositionEntry(result, depthLimit,
                         NodeType.EXACT, bestMove));
             }
 
@@ -115,8 +119,7 @@ public class BestReplySearch {
     }
 
     private int buildRecursive(int depth, Player currentPlayer, int alpha, int beta, int m) throws TimeLimitExceeded {
-        timer.checkTimeEx(
-                "BestReplySearch.buildRecursive(): TimeLimitExceeded during start of recursion at depth " + depth);
+        timer.checkTimeEx("BestReplySearch.buildRecursive(): TimeLimitExceeded during start of recursion at depth " + depth);
         if (currentPlayer != null && (currentPlayer.isDisqualified())) {
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
             if (nextPlayer != null) {
@@ -124,11 +127,12 @@ public class BestReplySearch {
             }
         }
 
-        long boardHash = board.getZobristHash();
-        String key = boardHash + "_" + depth;
-        TranspositionEntry ttEntry = transpositionTable.get(key);
+        TranspositionKey TTKey = new TranspositionKey(board.getZobristHash(), depth);
+        TranspositionEntry ttEntry = transpositionTable.get(TTKey);
 
         if (ttEntry != null && ttEntry.depth >= depth) {
+            ttHitCount++;
+
             switch (ttEntry.type) {
                 case EXACT:
                     return ttEntry.value;
@@ -262,7 +266,7 @@ public class BestReplySearch {
             }
         }
 
-        transpositionTable.put(key, new TranspositionEntry(extremEval, depth, nodeType, bestMoveAtNode));
+        transpositionTable.put(TTKey, new TranspositionEntry(extremEval, depth, nodeType, bestMoveAtNode));
 
         if (bestMoveAtNode != null && nodeType == NodeType.EXACT) {
             killerMoveDepth.put(depth, bestMoveAtNode);
@@ -277,8 +281,8 @@ public class BestReplySearch {
         }
 
         // Hole besten Zug aus TT falls verfügbar
-        String key = board.getZobristHash() + "_" + depth;
-        TranspositionEntry ttEntry = transpositionTable.get(key);
+        TranspositionKey TTKey = new TranspositionKey(board.getZobristHash(), depth);
+        TranspositionEntry ttEntry = transpositionTable.get(TTKey);
         BoardField ttBestMove = (ttEntry != null) ? ttEntry.bestMove : null;
 
         moves.sort((a, b) -> {
