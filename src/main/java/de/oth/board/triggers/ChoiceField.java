@@ -6,8 +6,24 @@ import de.oth.board.Player;
 import java.util.HashMap;
 import java.util.HashSet;
 
+/**
+ * Represents a choice field trigger on the board.
+ * When activated, it swaps the positions of the executor and the target player
+ * on the board, effectively exchanging their roles.
+ */
 public class ChoiceField extends FieldTrigger {
 
+    /**
+     * Executes the choice field trigger.
+     * If the executor's ID matches the payload, no action is taken.
+     * Otherwise, the positions of the executor and the target player are swapped.
+     *
+     * @param board   The game board where the trigger is executed.
+     * @param executor The player who activated the trigger.
+     * @param payload  The ID of the target player.
+     * @return A snapshot of the board state before the swap, containing deep copies
+     *         of the positions of both players.
+     */
     @Override
     public HashMap<Integer, HashSet<BoardField>> execute(Board board, Player executor, int payload) {
         if (executor.getId() == payload) {
