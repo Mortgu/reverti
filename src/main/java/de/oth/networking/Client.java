@@ -38,22 +38,16 @@ public class Client {
     private String boardString;
     private boolean running;
 
+    private AlgorithmSettings algorithmSettings;
+
     private Board board;
     private CachedMoveHandler moveHandler;
 
     private IterativeDeepening iterativeDeepening;
     private BombHandler bombHandler;
 
-    private final boolean moveSorting, alphaBetaEnabled, brsSort, killerHeuristik;
-
-    public Client(boolean moveSorting, boolean alphaBetaEnabled, boolean brsSort, boolean killerHeuristik) {
-        this.moveSorting = moveSorting;
-        this.alphaBetaEnabled = alphaBetaEnabled;
-        this.currentPhase = GamePhase.PLAYING;
-        this.running = true;
-
-        this.brsSort = brsSort;
-        this.killerHeuristik = killerHeuristik;
+    public Client(AlgorithmSettings algorithmSettings) {
+        this.algorithmSettings = algorithmSettings;
     }
 
     public void connect(String IP, int port) {
@@ -165,14 +159,15 @@ public class Client {
     }
 
     public void receivePlayerNumber(Message message) {
+        logger.info("" + algorithmSettings);
+
         board = new Board(boardString);
         board.setPlayerPlayingAsId(message.getPlayerID());
 
         moveHandler = new CachedMoveHandler(board);
         Evaluator.evaluateStatic(board);
 
-        iterativeDeepening = new IterativeDeepening(moveHandler,
-                new AlgorithmSettings(alphaBetaEnabled, moveSorting, killerHeuristik, brsSort, true));
+        iterativeDeepening = new IterativeDeepening(moveHandler, algorithmSettings);
     }
 
     public void receiveMove(Message message) {

@@ -51,7 +51,8 @@ public class AlgorithmSettings {
                 "pruningEnabled=" + pruningEnabled +
                 ", moveSortingEnabled=" + moveSortingEnabled +
                 ", killerHeuristikEnabled=" + killerHeuristikEnabled +
-                ", brsDisabled=" + brsEnabled +
+                ", brsEnabled=" + brsEnabled +
+                ", isPassMovesEnabled=" + isPassMovesEnabled +
                 '}';
     }
 
