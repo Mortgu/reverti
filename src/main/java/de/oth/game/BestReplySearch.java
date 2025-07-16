@@ -70,10 +70,12 @@ public class BestReplySearch {
         for (BoardField move : validMoves) {
             timer.checkTimeEx("BestReplySearch.run(): TimeLimitExceeded iterating over valid moves");
 
-            moveHandler.move(move, maximizingPlayer);
+            int flippedStones = moveHandler.move(move, maximizingPlayer);
 
             Player nextPlayer = board.getNextNotDisqualified(maximizingPlayer);
             int result = buildRecursive(depthLimit - 1, nextPlayer, alpha, beta, 0);
+
+            result += flippedStones * Evaluator.FLIPPED_STONE_BONUS;
 
             if (move.isFieldType(FieldType.BONUS)) {
                 result += Evaluator.BONUS_FIELD_BONUS;
@@ -221,7 +223,7 @@ public class BestReplySearch {
         NodeType nodeType = NodeType.UPPER_BOUND;
 
         for (BoardField move : validMoves) {
-            moveHandler.move(move, currentPlayer);
+            int flippedStones = moveHandler.move(move, currentPlayer);
             timer.checkTimeEx("BestReplySearch.buildRecursive(): TimeLimitExceeded after executing move at depth " + depth);
 
             Player nextPlayer = board.getNextNotDisqualified(currentPlayer);
@@ -236,6 +238,24 @@ public class BestReplySearch {
             }
 
             int result = buildRecursive(depth - 1, nextPlayer, alpha, beta, m);
+
+            result += flippedStones * Evaluator.FLIPPED_STONE_BONUS;
+
+            if (move.isFieldType(FieldType.BONUS)) {
+                result += Evaluator.BONUS_FIELD_BONUS;
+            } else if (move.isFieldType(FieldType.CHOICE)) {
+                result += Evaluator.CHOICE_FIELD_BONUS;
+            } else if (move.isFieldType(FieldType.INVERSION)) {
+                if (nextPlayer != null) {
+                    double score = (double) maximizingPlayer.getPositions().size() / nextPlayer.getPositions().size();
+
+                    if (score > 1) {
+                        result += Evaluator.INVERSION_FIELD_PENALTY;
+                    } else {
+                        result += Evaluator.INVERSION_FIELD_BONUS;
+                    }
+                }
+            }
 
             moveHandler.undoMove();
 

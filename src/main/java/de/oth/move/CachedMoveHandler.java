@@ -90,11 +90,13 @@ public class CachedMoveHandler extends MoveHandler {
      * @param player The player making the move.
      */
     @Override
-    public void move(BoardField field, Player player) {
-        super.move(field, player);
+    public int move(BoardField field, Player player) {
+        int flipped = super.move(field, player);
 
         movesCacheDirty = true;
         overrideMovesCacheDirty = true;
+
+        return flipped;
     }
 
     /**

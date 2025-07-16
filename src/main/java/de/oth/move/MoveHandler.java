@@ -238,7 +238,7 @@ public class MoveHandler {
         return new ArrayList<>(moves);
     }
 
-    private HashSet<BoardField> enclose(int player, BoardField start) {
+    public HashSet<BoardField> enclose(int player, BoardField start) {
         HashSet<BoardField> enclosed = new HashSet<>();
 
         for (int i = 0; i < 8; i++) {
@@ -275,16 +275,17 @@ public class MoveHandler {
      *
      * @param field  the '{@link de.oth.board.BoardField BoardField}' to move to
      * @param player the player identifier
+     * @return returns the count of flipped enemies
      */
-    public void move(BoardField field, Player player) {
+    public int move(BoardField field, Player player) {
         if (field == null || player == null)
-            return;
+            return 0;
 
         if (field.isPhiMove()) {
             MoveSnapshot snapshot = new MoveSnapshot(field);
             snapshot.setPhiMove(true);
             undoStack.push(snapshot);
-            return;
+            return 0;
         }
 
         field.setCapturedStonesCount(0);
@@ -346,6 +347,8 @@ public class MoveHandler {
         }
 
         undoStack.push(snapshot);
+
+        return enclosedFields.size();
     }
 
     /**

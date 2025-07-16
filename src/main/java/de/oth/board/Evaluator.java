@@ -4,9 +4,11 @@ import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
+import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
@@ -49,6 +51,9 @@ public class Evaluator {
     public static final int INVERSION_FIELD_BONUS = 200, INVERSION_FIELD_PENALTY = -200;
     public static final int CHOICE_FIELD_BONUS = 250;
 
+    /* Additional Bonus for each flipped stone a move has */
+    public static final int FLIPPED_STONE_BONUS = 100;
+
     private static final int LOOSE_PENALTY = -5000;
 
     /**
@@ -85,6 +90,8 @@ public class Evaluator {
 
         return totalScore;
     }
+
+    
 
     /**
      * Determines the weight of stones based on the game phase.
@@ -326,10 +333,10 @@ public class Evaluator {
      * @return The number of valid moves for the player.
      * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
      */
-    private static int calculateMobility(Player player, CachedMoveHandler moveHandler)
-            throws TimeLimitExceeded {
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler) throws TimeLimitExceeded {
         List<BoardField> validMoves = moveHandler.getMoves(player);
         timer.checkTimeEx("Evaluator.calculateMobility(): TimeLimitExceeded after getting valid moves");
+
         return validMoves.size();
     }
 
