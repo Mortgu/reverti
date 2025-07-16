@@ -435,19 +435,9 @@ public class Evaluator {
     public static double getGamePhase(Board board) {
         int totalFields = board.getHeight() * board.getWidth();
 
-        /*
-         * for (int row = 0; row < board.getHeight(); row++) {
-         * for (int column = 0; column < board.getWidth(); column++) {
-         * BoardField currentField = board.get(row, column);
-         * 
-         * if (currentField != null && currentField.isReachable())
-         * totalFields++;
-         * }
-         * }
-         */
-
         int occupiedFields = board.getPlayers().values().stream()
                 .mapToInt(p -> p.getPositions().size()).sum();
+
         return (double) occupiedFields / totalFields;
     }
 
