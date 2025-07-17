@@ -238,21 +238,22 @@ public class BestReplySearch {
             }
 
             int result = buildRecursive(depth - 1, nextPlayer, alpha, beta, m);
+            int sign = isMaximizingPlayer ? 1 : -1;
 
-            result += flippedStones * Evaluator.FLIPPED_STONE_BONUS;
+            result += sign * flippedStones * Evaluator.FLIPPED_STONE_BONUS;
 
             if (move.isFieldType(FieldType.BONUS)) {
-                result += Evaluator.BONUS_FIELD_BONUS;
+                result += sign * Evaluator.BONUS_FIELD_BONUS;
             } else if (move.isFieldType(FieldType.CHOICE)) {
-                result += Evaluator.CHOICE_FIELD_BONUS;
+                result += sign * Evaluator.CHOICE_FIELD_BONUS;
             } else if (move.isFieldType(FieldType.INVERSION)) {
                 if (nextPlayer != null) {
                     double score = (double) maximizingPlayer.getPositions().size() / nextPlayer.getPositions().size();
 
                     if (score > 1) {
-                        result += Evaluator.INVERSION_FIELD_PENALTY;
+                        result += sign * Evaluator.INVERSION_FIELD_PENALTY;
                     } else {
-                        result += Evaluator.INVERSION_FIELD_BONUS;
+                        result += sign * Evaluator.INVERSION_FIELD_BONUS;
                     }
                 }
             }
