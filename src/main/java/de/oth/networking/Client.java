@@ -363,14 +363,9 @@ public class Client {
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
             logger.info(
                     "[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
-            logger.info(
-                    "[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
-
-            throwBomb(startTime, timeLimit);
-        } else {
-            throwBomb(startTime, timeLimit);
-            board.getPlayerPlayingAs().decreaseBombCount();
         }
+        throwBomb(startTime, timeLimit);
+        board.getPlayerPlayingAs().decreaseBombCount();
     }
 
     private void throwBomb(long startTime, long timeLimit) {
