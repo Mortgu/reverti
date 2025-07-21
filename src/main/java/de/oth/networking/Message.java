@@ -5,16 +5,15 @@ import de.oth.networking.Move.SpecialStoneType;
 
 public class Message {
     public enum MessageType {
-        GROUP_NUMBER(1),
-        PLAYING_BOARD(777), // arbitrary value because never used
-        PLAYER_NUMBER(1),
-        MOVE_PROMPT(5),
-        MOVE_ANSWER(5),
-        MOVE(6),
-        DISQUALIFY(1),
-        END_FIRST_PHASE(0),
-        END_SECOND_PHASE(0);
-        // START(777); // initial message type; throw-away type
+        TX_GROUP_NUMBER(1),
+        RX_PLAYING_BOARD(777), // arbitrary value because never used
+        RX_PLAYER_NUMBER(1),
+        RX_MOVE_PROMPT(5),
+        TX_MOVE_ANSWER(5),
+        RX_MOVE(6),
+        RX_DISQUALIFY(1),
+        RX_END_FIRST_PHASE(0),
+        RX_END_SECOND_PHASE(0);
 
         private int contentLength;
 
@@ -86,6 +85,15 @@ public class Message {
         return (byte) ((num >> 8 * (3 - pos)) & 0x000000FF);
     }
 
+    /**
+     * Constructs an integer from a given byte array starting at index
+     * <code> pos </code>.
+     * 
+     * @param input  any array of type <code> byte </code>
+     * @param pos    the starting index for the <code> input </code> array
+     * @param nBytes number of bytes to read from the <code> input </code> array
+     * @return a 32-bit Integer
+     */
     private int readIntFromBytes(byte[] input, int pos, int nBytes) {
         int result = 0;
         for (int i = pos; i < pos + nBytes; i++) {
@@ -94,22 +102,43 @@ public class Message {
         return result;
     }
 
+    /**
+     * Takes the byte corresponding to the message type and converts it into the
+     * {@link MessageType} enum.
+     * 
+     * @param header byte array containing the message header bytes
+     * @return
+     */
     private MessageType getMessageType(byte[] input) {
         // subtract 1 because enums start at index 0
         return MessageType.values()[byteToUnsigned(input[0]) - 1]; // converts int to MessageType enum
     }
 
+     /**
+     * Takes the 4 bytes corresponding to the message length (excluding the header)
+     * and converts it into an Integer.
+     * 
+     * @param header byte array containing the message header bytes
+     * @return a 32-bit Integer containing the length of the message
+     */
     private int getMessageLength(byte[] input) {
         return readIntFromBytes(input, 1, 4);
     }
 
+     /**
+     * Sets the private <code> content </code> byte-array to the provided <code>
+     * messageContent </code> byte-array.
+     * 
+     * @param messageContent
+     */
     public void setMessageContent(byte[] messageContent) {
         for (int i = 0; i < contentLength; i++) {
             content[i] = messageContent[i];
         }
     }
 
-    // getters
+    // ### GETTERS ##
+
     public MessageType getType() {
         return this.messageType;
     }
@@ -118,6 +147,13 @@ public class Message {
         return this.contentLength;
     }
 
+    /***
+     * Converts the fully specified {@link Message} to a byte array that is ready to
+     * be sent to a server.
+     * 
+     * @return a byte array containing the type of message, length of message as
+     *         well as its content
+     */
     public byte[] toByteArray() {
         byte[] output = new byte[contentLength + 5];
         output[0] = extractByteFromInt(messageType.ordinal() + 1, 3);
@@ -130,6 +166,7 @@ public class Message {
         return output;
     }
 
+    @Override
     public String toString() {
         String output = "";
         for (byte b : this.toByteArray()) {
@@ -138,10 +175,10 @@ public class Message {
         return output;
     }
 
-    // NOTE:
-    // Linux line endings are line feeds LF (0x0A)
-    // Windows line endings are carriage returns + line feeds CRLF (0x0D0A)
-    // TODO: implement windows line endings
+    /**
+     * Takes the message content bytes and appends them to a String which represents the game board.
+     * @return the String containing the game board
+     */
     public String getBoard() {
         String board = "";
 
@@ -155,7 +192,10 @@ public class Message {
         return byteToUnsigned(content[0]);
     }
 
-    // returns 32 bit int as time limit in milliseconds
+     /**
+     * 
+     * @return a 32-bit Integer containing the time limit for the current move in milliseconds
+     */
     public int getTimeLimit() {
         return readIntFromBytes(content, 0, 4);
     }
@@ -164,6 +204,11 @@ public class Message {
         return byteToUnsigned(content[4]);
     }
 
+    /**
+     * Constructs a {@link Move} object from a given message.
+     * 
+     * @return a fully specified {@link Move} object.
+     */
     public Move getMove() {
         int x = readIntFromBytes(content, 0, 2);
         int y = readIntFromBytes(content, 2, 2);
@@ -192,23 +237,16 @@ public class Message {
         return byteToUnsigned(content[0]);
     }
 
-    // setters
+    // ### SETTERS ###
     public Message setGroupNumber(int groupNumber) {
         content[0] = extractByteFromInt(groupNumber, 3);
         return this;
     }
 
-    public void setMoveAnswer(Move move) {
-        int x = move.getX();
-        int y = move.getY();
-        content[0] = extractByteFromInt(x, 2);
-        content[1] = extractByteFromInt(x, 3);
-        content[2] = extractByteFromInt(y, 2);
-        content[3] = extractByteFromInt(y, 3);
-
-        content[4] = extractByteFromInt(move.getSpecialStoneType().getValue(), 3);
-    }
-
+    /**
+     * Converts the calculated move to a byte array that is ready to be sent to the server.
+     * @param field the move to be sent to server
+     */
     public void setMoveAnswer(BoardField field) {
         int x = field.getColumn(), y = field.getRow();
 

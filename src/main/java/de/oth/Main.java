@@ -87,7 +87,7 @@ public class Main {
 
         Client client = new Client(algorithmSettings);
         client.connect(IP, port);
-        client.listening();
+        client.playReversiXT();
     }
 
     public static void printHelp() {
