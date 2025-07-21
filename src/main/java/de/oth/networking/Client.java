@@ -23,8 +23,8 @@ import java.util.logging.Logger;
 public class Client {
 
     public enum GamePhase {
-        PLAYING, // Phase 1 = Playing Phase
-        ELIMINATION, // Phase 2 = Bomb Phase
+        BUILDING,
+        ELIMINATION,
     }
 
     private final Logger logger = Logger.getLogger("Bob");
@@ -50,6 +50,20 @@ public class Client {
         this.algorithmSettings = algorithmSettings;
     }
 
+    private void init() {
+        currentPhase = GamePhase.BUILDING;
+        running = true;
+        transmitGroupNumber(3);
+    }
+
+    /**
+     * Opens a java socket and connects to the specified <code> IP </code> and
+     * <code> port </code>.
+     * 
+     * @param IP   the IP address address to connect to (e.g. localhost,
+     *             192.168.174.77)
+     * @param port
+     */
     public void connect(String IP, int port) {
         try {
             socket = new Socket(IP, port);
@@ -57,11 +71,7 @@ public class Client {
 
             output = socket.getOutputStream();
             input = socket.getInputStream();
-            currentPhase = GamePhase.PLAYING;
-            running = true;
-
-            Message groupMessage = new Message(Message.MessageType.GROUP_NUMBER).setGroupNumber(3);
-            sendMessage(groupMessage);
+            init();
 
         } catch (IOException e) {
             logger.severe("[Client] Failed to connect to server with error: " + e.getMessage());
@@ -69,6 +79,9 @@ public class Client {
         }
     }
 
+    /**
+     * Closes the java socket.
+     */
     public void stop() {
         try {
             socket.close();
@@ -100,25 +113,59 @@ public class Client {
         }
     }
 
-    public void listening() {
+    /**
+     * Converts the {@link} Message to a byte array and sends it via the output
+     * stream.
+     * 
+     * @param message the message to be sent to the connected to the server
+     */
+    public void transmitMessage(Message message) {
+        try {
+            output.write(message.toByteArray());
+        } catch (IOException e) {
+            logger.severe("[Client] Failed to send message to server with error: " + e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    public void transmitMove(BoardField field) {
+        Message moveMessage = new Message(Message.MessageType.TX_MOVE_ANSWER);
+        moveMessage.setMoveAnswer(field);
+        transmitMessage(moveMessage);
+    }
+
+    public void transmitGroupNumber(int groupNumber) {
+        Message groupMessage = new Message(Message.MessageType.TX_GROUP_NUMBER);
+        groupMessage.setGroupNumber(3);
+        transmitMessage(groupMessage);
+    }
+
+    /**
+     * The Main Game Loop of our ReversiXT Client
+     */
+
+    public void playReversiXT() {
         while (running) {
             handleMessage();
         }
         stop();
     }
 
-    // normal game loop
+    /**
+     * Message handler that reacts to all of the received messages and passes
+     * control to the corresponding logic.
+     */
     public void handleMessage() {
         Message serverMessage = decodeMessage();
 
         switch (serverMessage.getType()) {
-            case PLAYING_BOARD -> receiveBoard(serverMessage);
-            case PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
-            case MOVE_PROMPT -> sendMoveAnswer(serverMessage);
-            case MOVE -> receiveMove(serverMessage);
-            case DISQUALIFY -> receiveDisqualify(serverMessage);
-            case END_FIRST_PHASE -> receiveFirstPhaseEnding();
-            case END_SECOND_PHASE -> receiveSecondPhaseEnding();
+            case RX_PLAYING_BOARD -> receiveBoard(serverMessage);
+            case RX_PLAYER_NUMBER -> receivePlayerNumber(serverMessage);
+            case RX_MOVE_PROMPT -> sendMoveAnswer(serverMessage);
+            case RX_MOVE -> receiveMove(serverMessage);
+            case RX_DISQUALIFY -> receiveDisqualify(serverMessage);
+            case RX_END_FIRST_PHASE -> receiveFirstPhaseEnding();
+            case RX_END_SECOND_PHASE -> receiveSecondPhaseEnding();
             default -> {
             }
         }
@@ -151,9 +198,8 @@ public class Client {
         return serverMessage;
     }
 
-    /*
-     * MESSAGE-RECEIVING FUNCTIONS
-     */
+    // ### MESSAGE RX FUNCTIONS ###
+
     public void receiveBoard(Message message) {
         boardString = message.getBoard();
     }
@@ -172,7 +218,7 @@ public class Client {
 
     public void receiveMove(Message message) {
         switch (currentPhase) {
-            case PLAYING -> receiveNormalMove(message.getMove());
+            case BUILDING -> receiveNormalMove(message.getMove());
             case ELIMINATION -> receiveBombMove(message.getMove());
         }
     }
@@ -230,14 +276,16 @@ public class Client {
 
     public void sendMoveAnswer(Message serverMessage) {
         switch (currentPhase) {
-            case PLAYING -> sendNormalMove(serverMessage);
+            case BUILDING -> sendNormalMove(serverMessage);
             case ELIMINATION -> sendBombMove(serverMessage);
         }
     }
 
     /**
-     * Selects a random valid move (for now), sends it to the server and paints the
-     * board
+     * (BUILDING Phase) Sends the best calculated move to the server and places it
+     * on the board locally.
+     * 
+     * @param serverMessage the message from the server containing the move prompt
      */
     public void sendNormalMove(Message serverMessage) {
         long startTime = System.currentTimeMillis();
@@ -274,10 +322,7 @@ public class Client {
             chosenMove.setMessageContent(payload);
         }
 
-        // Es ist wichtig, dass die Message gesendet wird, bevor der Move lokal gemacht  wird.
-        Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-        answer.setMoveAnswer(chosenMove);
-        sendMessage(answer);
+        transmitMove(chosenMove);
 
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
@@ -303,9 +348,12 @@ public class Client {
     }
 
     /**
-     * Selects a random valid bomb (for now), sends it to the server and paints the
-     * board
+     * (ELIMINATION Phase) Sends the best calculated move to the server and placed
+     * it on the board locally.
+     * 
+     * @param serverMessage the message from the server containing the move prompt
      */
+
     public void sendBombMove(Message serverMessage) {
         long startTime = System.currentTimeMillis();
         long timeLimit = serverMessage.getTimeLimit();
@@ -313,14 +361,11 @@ public class Client {
         timer.setTimeLimit(timeLimit);
 
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
-            logger.info("[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
-            logger.info("[Client](sendBombMove): Throwing another bomb even though we think we shouldn't have one, without decreasing bomb count. This is a bug and should happen!!!");
-
-            throwBomb(startTime, timeLimit);
-        } else {
-            throwBomb(startTime, timeLimit);
-            board.getPlayerPlayingAs().decreaseBombCount();
+            logger.info(
+                    "[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
         }
+        throwBomb(startTime, timeLimit);
+        board.getPlayerPlayingAs().decreaseBombCount();
     }
 
     private void throwBomb(long startTime, long timeLimit) {
@@ -346,9 +391,7 @@ public class Client {
             logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
 
             // Sending message to server.
-            Message answer = new Message(Message.MessageType.MOVE_ANSWER);
-            answer.setMoveAnswer(bestBombPosition);
-            sendMessage(answer);
+            transmitMove(bestBombPosition);
 
             // Throwing bomb local
             moveHandler.throwBomb(board.getBombStrength(), bestBombPosition);

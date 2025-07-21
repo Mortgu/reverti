@@ -4,8 +4,6 @@ import de.oth.board.Board;
 import de.oth.board.BoardField;
 import de.oth.board.Player;
 
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 
 /**

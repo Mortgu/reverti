@@ -1,8 +1,6 @@
 package de.oth;
 
-import de.oth.board.Board;
 import de.oth.game.AlgorithmSettings;
-import de.oth.move.CachedMoveHandler;
 import de.oth.networking.Client;
 
 import java.util.logging.ConsoleHandler;
@@ -87,7 +85,7 @@ public class Main {
 
         Client client = new Client(algorithmSettings);
         client.connect(IP, port);
-        client.listening();
+        client.playReversiXT();
     }
 
     public static void printHelp() {
