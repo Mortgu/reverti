@@ -4,7 +4,6 @@ import de.oth.board.BoardField;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
-import de.oth.game.Timer;
 
 import java.util.List;
 import java.util.logging.Logger;

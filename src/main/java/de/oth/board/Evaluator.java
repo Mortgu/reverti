@@ -4,15 +4,12 @@ import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.move.CachedMoveHandler;
-import de.oth.networking.Move;
 import de.oth.utils.BoardUtilities;
 
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
-import java.util.logging.Logger;
 import de.oth.game.Timer;
 
 import static de.oth.utils.BoardUtilities.directionToDelta;
@@ -26,7 +23,6 @@ import static de.oth.utils.BoardUtilities.invertDeltaDirection;
  */
 public class Evaluator {
 
-    private static final Logger logger = Logger.getLogger("Bob");
     private static final Timer timer = Timer.getTimer();
 
     // Constants for scoring based on game phase

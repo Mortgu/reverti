@@ -8,14 +8,11 @@ import de.oth.board.types.FieldType;
 import de.oth.exceptions.TimeLimitExceeded;
 import de.oth.exceptions.ValidMovesEmptyException;
 import de.oth.move.CachedMoveHandler;
-import de.oth.game.Timer;
 
 import java.util.*;
-import java.util.logging.Logger;
 
 public class BestReplySearch {
 
-    private final Logger logger = Logger.getLogger("Bob");
     private Timer timer = Timer.getTimer();
 
     private final CachedMoveHandler moveHandler;

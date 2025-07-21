@@ -6,11 +6,8 @@ import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 
 import java.util.*;
-import java.util.logging.Logger;
 
 public class BombHandler {
-
-    private final Logger logger = Logger.getLogger("Bob");
 
     private final Board board;
 
