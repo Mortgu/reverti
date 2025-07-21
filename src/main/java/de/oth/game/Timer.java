@@ -37,6 +37,11 @@ public class Timer {
         this.buffer = buffer;
     }
 
+    /**
+     * Calculates a time buffer in milliseconds for sending a move to the server in
+     * time.
+     * Based on the value of the current given time limit.
+     */
     public void calculateBuffer() {
         this.buffer = (timeLimit * 0.15) < 150 ? 150 : (timeLimit * 0.15);
     }
@@ -53,18 +58,49 @@ public class Timer {
         return this.buffer;
     }
 
+    /**
+     * Caluclates the time difference between the time limit and elapsed time to get
+     * the time left for the current move.
+     */
     public long getTimeLeft() {
         return Math.max(0, timeLimit - (System.currentTimeMillis() - startTime));
     }
 
+    /**
+     * Checks whether the time (including the buffer) has elapses and throws an
+     * exception if this is the case.
+     * 
+     * @param errorMessage An error message which gets logged when the exception is
+     *                     handled
+     * @throws TimeLimitExceeded
+     */
     public void checkTimeEx(String errorMessage) throws TimeLimitExceeded {
         if (System.currentTimeMillis() - startTime >= (timeLimit - buffer)) {
             throw new TimeLimitExceeded(errorMessage);
         }
     }
 
+    /**
+     * Alternative to {@link #checkTimeEx(String errorMessage)} for gracefully
+     * returning when time is over.
+     * 
+     * @param bufferTime Custom bufferTime if the internally calculated buffer time
+     *                   is too large.
+     * @return boolean to determine whether time is over
+     */
     public boolean isTimeOver(double bufferTime) {
         return (System.currentTimeMillis() - startTime >= (timeLimit - bufferTime));
+    }
+
+    /**
+     * 
+     * Same behaviour as {@link #isTimeOver(double bufferTime)} but using the
+     * internally calculated buffer.
+     * 
+     * @return boolean to determine whether time is over
+     */
+    public boolean isTimeOver() {
+        return (System.currentTimeMillis() - startTime >= (timeLimit - buffer));
     }
 
 }
