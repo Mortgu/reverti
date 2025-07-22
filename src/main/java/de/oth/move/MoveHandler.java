@@ -61,7 +61,7 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             if (timer.isTimeOver(BUFFER_TIME)) {
-                logger.info("[MoveHandler] Time limit exceeded!");
+                //logger.info("[MoveHandler] Time limit exceeded!");
                 return new ArrayList<>(moves);
             }
 
@@ -108,7 +108,7 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             if (timer.isTimeOver(BUFFER_TIME)) {
-                logger.info("[MoveHandler] Time limit exceeded during override move validation!");
+                //logger.info("[MoveHandler] Time limit exceeded during override move validation!");
                 return new ArrayList<>(moves);
             }
 

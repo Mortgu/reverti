@@ -99,9 +99,8 @@ public class IterativeDeepening {
 
                 // Stop the search if the estimated time exceeds the remaining time.
                 if (estimatedTime >= (timeLeft - buffer) && completedDepths > 0) {
-                    logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft
-                            + ", estimated time " + (estimatedTime + buffer));
-                    logger.info(!output.isEmpty() ? output : "output is empty, this is odd...");
+                    //logger.info("Stopping at depth " + (depth - 1) + " due to time constraints. Time left " + timeLeft + ", estimated time " + (estimatedTime + buffer));
+                    //logger.info(!output.isEmpty() ? output : "output is empty, this is odd...");
                     break;
                 }
 
@@ -111,11 +110,11 @@ public class IterativeDeepening {
                 completedDepths++;
 
             } catch (TimeLimitExceededException e) {
-                logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
-                logger.info("error message: " + e.getMessage());
+                //logger.info("Time limit exceeded during minimax build. Returning best move so far. (depth=" + depth + ")");
+                //logger.info("error message: " + e.getMessage());
                 return bestMove;
             } catch (EmptyMovesException e) {
-                logger.info("Valid moves seem to be empty, how did that happen? ");
+                //logger.info("Valid moves seem to be empty, how did that happen? ");
             }
         }
 

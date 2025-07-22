@@ -188,8 +188,6 @@ public class Client {
     }
 
     public void receivePlayerNumber(Message message) {
-        logger.info("" + algorithmSettings);
-
         board = new Board(boardString);
         board.setPlayerPlayingAsId(message.getPlayerID());
 
@@ -220,7 +218,7 @@ public class Client {
     }
 
     public void receiveBombMove(Move move) {
-        logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
+        //logger.info("player " + move.getPlayerID() + " throwing bomb on x,y = " + move.getX() + "," + move.getY());
 
         BoardField field = board.get(move.getY(), move.getX());
         if (field.isAFieldOfAPlayer()) {
@@ -275,20 +273,17 @@ public class Client {
 
         int depth = serverMessage.getMaximumSearchDepth();
 
-        logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
+        //logger.info(String.format("time limit for move is %d ms., depth limit %d\n", timeLimit, depth));
 
         BoardField chosenMove = iterativeDeepening.get();
 
         moveHandler.getUndoStack().clear();
 
         if (chosenMove == null) {
-            logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax="
-                    + chosenMove);
-            logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount()
-                    + ", BombCount: " + board.getPlayerPlayingAs().getBombStoneCount());
-            logger.info("[Client] Trying to make random move...");
+            //logger.info("[Client] This is fatal!! Received move prompt but minimax found no valid move! minimax=" + chosenMove);
+            //logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount() + ", BombCount: " + board.getPlayerPlayingAs().getBombStoneCount());
+            //logger.info("[Client] Trying to make random move...");
 
-            // Backup implementation?
             try {
                 chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
             } catch (TimeLimitExceededException e) {
@@ -305,7 +300,7 @@ public class Client {
 
         moveHandler.move(chosenMove, board.getPlayerPlayingAs());
 
-        logger.info("[Client] Move send. " + chosenMove);
+        //logger.info("[Client] Move send. " + chosenMove);
     }
 
     private BoardField returnBackupRandomMove(Player player) throws TimeLimitExceededException {
@@ -319,9 +314,9 @@ public class Client {
             stop();
         }
 
-        logger.info("[Client] Recalculated valid moves: " + randomValidMoves);
-        logger.info("[Client] Player positions: " + player.getPositions());
-        logger.info("[Client] Calculated random backup move: " + randomMove);
+        //logger.info("[Client] Recalculated valid moves: " + randomValidMoves);
+        //logger.info("[Client] Player positions: " + player.getPositions());
+        //logger.info("[Client] Calculated random backup move: " + randomMove);
 
         return randomMove;
     }
@@ -340,8 +335,7 @@ public class Client {
         timer.setTimeLimit(timeLimit);
 
         if (board.getPlayerPlayingAs().getBombStoneCount() <= 0) {
-            logger.info(
-                    "[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
+           // logger.info("[Client](sendBombMove): Received bomb move request, but there are apparently no bombs left to throw!");
         }
         throwBomb(startTime, timeLimit);
         board.getPlayerPlayingAs().decreaseBombCount();
@@ -367,7 +361,7 @@ public class Client {
         if (bestBombPosition != null) {
             bestBombPosition.setMessageContent(0);
 
-            logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
+            //logger.info("[Client](throwBomb): Throwing bomb on " + bestBombPosition);
 
             // Sending message to server.
             transmitMove(bestBombPosition);
@@ -375,7 +369,7 @@ public class Client {
             // Throwing bomb local
             moveHandler.throwBomb(board.getBombStrength(), bestBombPosition);
         } else {
-            logger.info("[Client](throwBomb): BestBombPosition is null");
+            //logger.info("[Client](throwBomb): BestBombPosition is null");
         }
     }
 }
