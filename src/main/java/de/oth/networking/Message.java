@@ -15,7 +15,7 @@ public class Message {
         RX_END_FIRST_PHASE(0),
         RX_END_SECOND_PHASE(0);
 
-        private int contentLength;
+        private final int contentLength;
 
         MessageType(int contentLength) {
             this.contentLength = contentLength;
@@ -26,9 +26,9 @@ public class Message {
         }
     }
 
-    private MessageType messageType;
-    private int contentLength; // n bytes
-    private byte[] content;
+    private final MessageType messageType;
+    private final int contentLength; // n bytes
+    private final byte[] content;
 
     /**
      * Client constructs a message for the sever with full header
@@ -106,8 +106,7 @@ public class Message {
      * Takes the byte corresponding to the message type and converts it into the
      * {@link MessageType} enum.
      * 
-     * @param header byte array containing the message header bytes
-     * @return
+     * @param input byte array containing the message header bytes
      */
     private MessageType getMessageType(byte[] input) {
         // subtract 1 because enums start at index 0
@@ -118,7 +117,7 @@ public class Message {
      * Takes the 4 bytes corresponding to the message length (excluding the header)
      * and converts it into an Integer.
      * 
-     * @param header byte array containing the message header bytes
+     * @param input byte array containing the message header bytes
      * @return a 32-bit Integer containing the length of the message
      */
     private int getMessageLength(byte[] input) {
@@ -128,8 +127,6 @@ public class Message {
      /**
      * Sets the private <code> content </code> byte-array to the provided <code>
      * messageContent </code> byte-array.
-     * 
-     * @param messageContent
      */
     public void setMessageContent(byte[] messageContent) {
         for (int i = 0; i < contentLength; i++) {
@@ -238,9 +235,8 @@ public class Message {
     }
 
     // ### SETTERS ###
-    public Message setGroupNumber(int groupNumber) {
+    public void setGroupNumber(int groupNumber) {
         content[0] = extractByteFromInt(groupNumber, 3);
-        return this;
     }
 
     /**

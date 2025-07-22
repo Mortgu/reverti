@@ -224,16 +224,8 @@ public class BoardField {
         this.staticScore += value;
     }
 
-    public void setStaticScore(int staticScore) {
-        this.staticScore = staticScore;
-    }
-
     public FieldType getFieldType() {
         return fieldType;
-    }
-
-    private void setFieldType(FieldType fieldType) {
-        this.fieldType = fieldType;
     }
 
     public int getThreateningMovesCount() {
@@ -267,7 +259,7 @@ public class BoardField {
     public void setCommunityId(int communityId) {
         this.communityId = communityId;
 
-        // updateCommunity();
+        //updateCommunity();
     }
 
     public boolean isVisited() {

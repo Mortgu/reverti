@@ -21,6 +21,7 @@ public class AlgorithmSettings {
      * @param brsEnabled             Whether BRS is enabled.
      * @param isPassMovesEnabled     Whether pass moves are enabled.
      */
+
     public AlgorithmSettings(boolean pruningEnabled, boolean moveSortingEnabled, boolean killerHeuristikEnabled, boolean brsEnabled, boolean isPassMovesEnabled) {
         this.pruningEnabled = pruningEnabled;
         this.moveSortingEnabled = moveSortingEnabled;

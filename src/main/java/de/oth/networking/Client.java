@@ -6,7 +6,7 @@ import de.oth.board.Evaluator;
 import de.oth.board.Player;
 import de.oth.board.types.FieldType;
 import de.oth.game.AlgorithmSettings;
-import de.oth.exceptions.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceededException;
 import de.oth.game.BombHandler;
 import de.oth.game.IterativeDeepening;
 import de.oth.move.CachedMoveHandler;
@@ -28,7 +28,7 @@ public class Client {
     }
 
     private final Logger logger = Logger.getLogger("Bob");
-    private Timer timer = Timer.getTimer();
+    private final Timer timer = Timer.getTimer();
 
     private Socket socket;
     private OutputStream output;
@@ -38,7 +38,7 @@ public class Client {
     private String boardString;
     private boolean running;
 
-    private AlgorithmSettings algorithmSettings;
+    private final AlgorithmSettings algorithmSettings;
 
     private Board board;
     private CachedMoveHandler moveHandler;
@@ -89,23 +89,6 @@ public class Client {
             input.close();
 
             logger.info("[Client] Client disconnected successfully!");
-            String mural = "                                                                               \n" + //
-                    "                                                                 .--,-``-.     \n" + //
-                    "  ,----..                                                       /   /     '.   \n" + //
-                    " /   /   \\                                   ,-.----.          / ../        ;  \n" + //
-                    "|   :     :   __  ,-.   ,---.           ,--, \\    /  \\         \\ ``\\  .`-    ' \n" + //
-                    ".   |  ;. / ,' ,'/ /|  '   ,'\\        ,'_ /| |   :    |         \\___\\/   \\   : \n" + //
-                    ".   ; /--`  '  | |' | /   /   |  .--. |  | : |   | .\\ :              \\   :   | \n" + //
-                    ";   | ;  __ |  |   ,'.   ; ,. :,'_ /| :  . | .   : |: |              /  /   /  \n" + //
-                    "|   : |.' .''  :  /  '   | |: :|  ' | |  . . |   |  \\ :              \\  \\   \\  \n" + //
-                    ".   | '_.' :|  | '   '   | .; :|  | ' |  | | |   : .  |          ___ /   :   | \n" + //
-                    "'   ; : \\  |;  : |   |   :    |:  | : ;  ; | :     |`-'         /   /\\   /   : \n" + //
-                    "'   | '/  .'|  , ;    \\   \\  / '  :  `--'   \\:   : :           / ,,/  ',-    . \n" + //
-                    "|   :    /   ---'      `----'  :  ,      .-./|   | :           \\ ''\\        ;  \n" + //
-                    " \\   \\ .'                       `--`----'    `---'.|            \\   \\     .'   \n" + //
-                    "  `---`                                        `---`             `--`-,,-'     \n" + //
-                    "                                                                               ";
-            logger.info(mural);
             System.exit(0);
         } catch (IOException e) {
             logger.severe("[Client] Failed to stop client with error: " + e.getMessage());
@@ -250,9 +233,6 @@ public class Client {
 
     public void receiveDisqualify(Message message) {
         board.getPlayer(message.getPlayerID()).setDisqualified(true);
-        // Dürfen wir nicht, da wir im falle einer rotation die Positionen noch
-        // brauchen!
-        // board.getPlayer(message.getPlayerID()).getPositions().clear();
 
         if (message.getPlayerID() == board.getPlayerPlayingAsId()) {
             logger.info("[Client] We got disqualified! :(");
@@ -307,12 +287,11 @@ public class Client {
             logger.info("[Client] Override stone count: " + board.getPlayerPlayingAs().getOverrideStoneCount()
                     + ", BombCount: " + board.getPlayerPlayingAs().getBombStoneCount());
             logger.info("[Client] Trying to make random move...");
-            // board.print();
 
             // Backup implementation?
             try {
-                chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs(), startTime, timeLimit);
-            } catch (TimeLimitExceeded e) {
+                chosenMove = returnBackupRandomMove(board.getPlayerPlayingAs());
+            } catch (TimeLimitExceededException e) {
                 throw new RuntimeException(e);
             }
         }
@@ -329,7 +308,7 @@ public class Client {
         logger.info("[Client] Move send. " + chosenMove);
     }
 
-    private BoardField returnBackupRandomMove(Player player, long startTime, long timeLimit) throws TimeLimitExceeded {
+    private BoardField returnBackupRandomMove(Player player) throws TimeLimitExceededException {
         List<BoardField> randomValidMoves = moveHandler.getMoves(player);
         timer.checkTimeEx("returnBackupRandomMove: TimeLimitExceeded");
         BoardField randomMove = BoardUtilities.getRandomStone(randomValidMoves);
@@ -397,15 +376,6 @@ public class Client {
             moveHandler.throwBomb(board.getBombStrength(), bestBombPosition);
         } else {
             logger.info("[Client](throwBomb): BestBombPosition is null");
-        }
-    }
-
-    public void sendMessage(Message m) {
-        try {
-            output.write(m.toByteArray());
-        } catch (IOException e) {
-            logger.severe("[Client] Failed to send message to server with error: " + e.getMessage());
-            System.exit(1);
         }
     }
 }

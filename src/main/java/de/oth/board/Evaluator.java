@@ -2,7 +2,7 @@ package de.oth.board;
 
 import de.oth.board.types.FieldState;
 import de.oth.board.types.FieldType;
-import de.oth.exceptions.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceededException;
 import de.oth.move.CachedMoveHandler;
 import de.oth.utils.BoardUtilities;
 
@@ -59,10 +59,10 @@ public class Evaluator {
      * @param playerId    The ID of the player to evaluate.
      * @param moveHandler The CachedMoveHandler containing the current board state.
      * @return The calculated score for the player.
-     * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
+     * @throws TimeLimitExceededException If the evaluation exceeds the time limit.
      */
     public static int evaluateBoard(int playerId, CachedMoveHandler moveHandler)
-            throws TimeLimitExceeded {
+            throws TimeLimitExceededException {
         Board board = moveHandler.getBoard();
         Player player = board.getPlayer(playerId);
 
@@ -138,10 +138,10 @@ public class Evaluator {
      * @param board     The current game board.
      * @param gamePhase The current phase of the game.
      * @return The calculated stability score.
-     * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
+     * @throws TimeLimitExceededException If the evaluation exceeds the time limit.
      */
     private static int calculateStability(Player player, Board board, double gamePhase)
-            throws TimeLimitExceeded {
+            throws TimeLimitExceededException {
         int stability = 0;
 
         for (BoardField position : player.getPositions()) {
@@ -327,9 +327,9 @@ public class Evaluator {
      * @param player      The player whose mobility is being calculated.
      * @param moveHandler The CachedMoveHandler containing the current board state.
      * @return The number of valid moves for the player.
-     * @throws TimeLimitExceeded If the evaluation exceeds the time limit.
+     * @throws TimeLimitExceededException If the evaluation exceeds the time limit.
      */
-    private static int calculateMobility(Player player, CachedMoveHandler moveHandler) throws TimeLimitExceeded {
+    private static int calculateMobility(Player player, CachedMoveHandler moveHandler) throws TimeLimitExceededException {
         List<BoardField> validMoves = moveHandler.getMoves(player);
         timer.checkTimeEx("Evaluator.calculateMobility(): TimeLimitExceeded after getting valid moves");
 

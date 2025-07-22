@@ -1,6 +1,6 @@
 package de.oth.game;
 
-import de.oth.exceptions.TimeLimitExceeded;
+import de.oth.exceptions.TimeLimitExceededException;
 
 public class Timer {
 
@@ -72,11 +72,11 @@ public class Timer {
      * 
      * @param errorMessage An error message which gets logged when the exception is
      *                     handled
-     * @throws TimeLimitExceeded
+     * @throws TimeLimitExceededException
      */
-    public void checkTimeEx(String errorMessage) throws TimeLimitExceeded {
+    public void checkTimeEx(String errorMessage) throws TimeLimitExceededException {
         if (System.currentTimeMillis() - startTime >= (timeLimit - buffer)) {
-            throw new TimeLimitExceeded(errorMessage);
+            throw new TimeLimitExceededException(errorMessage);
         }
     }
 

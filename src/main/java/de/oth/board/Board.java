@@ -18,8 +18,6 @@ import static java.lang.Integer.parseInt;
  */
 public class Board {
 
-    private final Logger logger = Logger.getLogger("Bob");
-
     private BoardField[][] map;
 
     private int width, height;
@@ -101,6 +99,8 @@ public class Board {
                         currentField.setInDirectionForOutDirection(outDirection, outDirection);
                         currentField.setNeighbour(outDirection, get(next_row, next_column));
                     }
+
+                    //currentField.updateCommunity();
                 }
             }
 
@@ -138,32 +138,6 @@ public class Board {
             System.out.println(exception.getMessage());
             System.exit(1);
         }
-
-        /*
-         * for (Player player : players.values()) {
-         * for (BoardField position : player.getPositions()) {
-         * updateReachability(position);
-         * }
-         * }
-         */
-    }
-
-    private void updateReachability(BoardField position) {
-        Queue<BoardField> queue = new LinkedList<>();
-        queue.offer(position);
-
-        while (!queue.isEmpty()) {
-            BoardField currentField = queue.poll();
-            currentField.setReachable(true);
-
-            for (BoardField neighbour : currentField.getNeighbours()) {
-                if (neighbour == null || neighbour.isReachable() || neighbour.isFieldType(FieldType.WALL)) {
-                    continue;
-                }
-
-                queue.offer(neighbour);
-            }
-        }
     }
 
     /**
@@ -196,26 +170,6 @@ public class Board {
     }
 
     /**
-     * Adds a player's position to the board.
-     *
-     * @param player   The player identifier.
-     * @param position The position to add.
-     */
-    public void addPlayerPosition(int player, BoardField position) {
-        this.players.get(player).getPositions().add(position);
-    }
-
-    /**
-     * Removes a player's position from the board.
-     *
-     * @param player   The player identifier.
-     * @param position The position to remove.
-     */
-    public void removePlayerPosition(int player, BoardField position) {
-        this.players.get(player).getPositions().remove(position);
-    }
-
-    /**
      * Gets all positions occupied by a specific player.
      *
      * @param player The player identifier.
@@ -223,21 +177,6 @@ public class Board {
      */
     public HashSet<BoardField> getPositionsOf(int player) {
         return this.players.get(player).getPositions();
-    }
-
-    /**
-     * Prints the board to the console, including player positions and field states.
-     */
-    public void print() {
-        String output = "\n";
-        for (int row = 0; row < map.length; row++) {
-            for (int column = 0; column < map[0].length; column++) {
-                char character = map[row][column].getCharacter();
-                output += character + " ";
-            }
-            output += "\n";
-        }
-        logger.info(output);
     }
 
     /**
@@ -289,19 +228,7 @@ public class Board {
      * @param field The field to update.
      */
     public void set(BoardField field) {
-        // ??? Nicht die übergebene reference setzen, sondern bestehendes feld
-        // aktualisieren
         map[field.getRow()][field.getColumn()].setCharacter(field.getCharacter());
-    }
-
-    /*
-     * public void set(BoardField field) {
-     * map[field.getRow()][field.getColumn()] = field;
-     * }
-     */
-
-    public void set(int row, int column, BoardField field) {
-        map[row][column] = field;
     }
 
     /**
@@ -313,15 +240,6 @@ public class Board {
      */
     public boolean inBounds(int row, int column) {
         return column >= 0 && column < width && row >= 0 && row < height;
-    }
-
-    /**
-     * Gets the board's map of fields.
-     *
-     * @return A 2D array of board fields.
-     */
-    public BoardField[][] getMap() {
-        return map;
     }
 
     /**
@@ -340,14 +258,6 @@ public class Board {
      */
     public int getHeight() {
         return height;
-    }
-
-    public void addPlayer(Player player) {
-        this.players.put(player.getId(), player);
-    }
-
-    public void addPlayer(int playerIdentifier) {
-        addPlayer(new Player(playerIdentifier));
     }
 
     public Player getPlayer(int playerIdentifier) {
@@ -370,15 +280,6 @@ public class Board {
 
     public HashMap<Integer, Player> getPlayers() {
         return players;
-    }
-
-    /**
-     * Not a deep copy
-     *
-     * @param players
-     */
-    public void setPlayers(HashMap<Integer, Player> players) {
-        this.players = players;
     }
 
     /**
@@ -413,17 +314,5 @@ public class Board {
 
     public void setPlayerPlayingAsId(int playerPlayingAsId) {
         this.playerPlayingAsId = playerPlayingAsId;
-    }
-
-    public void printStaticMap() {
-        for (int i = 0; i < height; i++) {
-            for (int z = 0; z < width; z++) {
-                if (get(i, z).isFieldType(FieldType.WALL))
-                    System.out.print("  -  ");
-                else
-                    System.out.printf("%5d ", get(i, z).getStaticScore());
-            }
-            System.out.println("");
-        }
     }
 }

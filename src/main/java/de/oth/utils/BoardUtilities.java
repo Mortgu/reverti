@@ -2,13 +2,11 @@ package de.oth.utils;
 
 import de.oth.board.BoardField;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 
 public class BoardUtilities {
 
-    // [row, column]
     public static int[] directionToDelta(int direction) {
         int delta_column = 0, delta_row = 0;
 
@@ -46,7 +44,6 @@ public class BoardUtilities {
         return new int[]{ delta_row, delta_column };
     }
 
-    // [row, column]
     public static int deltaToDirection(int[] deltaDirection) {
         String deltaDirectionString = Arrays.toString(deltaDirection);
         return switch (deltaDirectionString) {
@@ -61,25 +58,6 @@ public class BoardUtilities {
             default -> -1;
         };
     }
-
-    public static String mapDirection(int[] deltaDirection) {
-        String deltaDirectionString = Arrays.toString(deltaDirection);
-        return switch (deltaDirectionString) {
-            case "[-1, 0]" -> "UP";
-            case "[-1, 1]" -> "UP RIGHT";
-            case "[0, 1]" -> "RIGHT";
-            case "[1, 1]" -> "DOWN RIGHT";
-            case "[1, 0]" -> "DOWN";
-            case "[1, -1]" -> "DOWN LEFT";
-            case "[0, -1]" -> "LEFT";
-            case "[-1, -1]" -> "UP LEFT";
-            default -> "Direction not found.";
-        };
-    }
-
-    // private String mapDirection(int direction) {
-    //     return mapDirection(directionToDelta(direction));
-    // }
 
     public static int[] invertDeltaDirection(int[] deltaDirection) {
         return Arrays.stream(deltaDirection).map(e -> e * (-1)).toArray();

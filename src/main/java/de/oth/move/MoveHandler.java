@@ -19,7 +19,7 @@ import java.util.*;
 public class MoveHandler {
 
     private final Logger logger = Logger.getLogger("Bob");
-    private Timer timer = Timer.getTimer();
+    private final Timer timer = Timer.getTimer();
 
     private final Board board;
 
@@ -54,17 +54,14 @@ public class MoveHandler {
      * Calculates all valid moves for a player based on their current positions.
      *
      * @param player the player object reference
-     * @return a set of valid '{@link de.oth.board.BoardField BoardField}' moves
-     *         <p>
-     *         TODO: Als Argument reicht das Objekt des Spielers. Aus diesem lassen
-     *         sich Positionen und id herauslesen!
+     * @return a list of valid '{@link de.oth.board.BoardField BoardField}' moves
      */
     public List<BoardField> getMoves(Player player) {
         HashSet<BoardField> moves = new HashSet<>();
 
         for (BoardField position : player.getPositions()) {
             if (timer.isTimeOver(BUFFER_TIME)) {
-                logger.info("(getMoves()): Time limit exceeded!");
+                logger.info("[MoveHandler] Time limit exceeded!");
                 return new ArrayList<>(moves);
             }
 
@@ -111,7 +108,7 @@ public class MoveHandler {
 
         for (BoardField position : player.getPositions()) {
             if (timer.isTimeOver(BUFFER_TIME)) {
-                logger.info("(getOverrideMoves()): Time limit exceeded!");
+                logger.info("[MoveHandler] Time limit exceeded during override move validation!");
                 return new ArrayList<>(moves);
             }
 
@@ -150,89 +147,6 @@ public class MoveHandler {
                 moves.add(neighbour);
             }
 
-        }
-
-        return new ArrayList<>(moves);
-    }
-
-    public List<BoardField> getMovesFromPosition(BoardField position, Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
-
-        for (int i = 0; i < 8; i++) {
-            BoardField neighbour = position.getNeighbour(i);
-            if (neighbour == null) continue;
-
-            if (neighbour.isFieldType(FieldType.WALL) || neighbour.isFieldType(FieldType.EMPTY)
-                    || !neighbour.isEnemyOf(player))
-                continue;
-
-            int direction = position.getInput()[i];
-
-            int count = 0;
-            while (neighbour != null && neighbour.isEnemyOf(player) && !neighbour.equals(position)) {
-                BoardField nextNeighbour = neighbour.getNeighbour(direction);
-
-                direction = neighbour.getInput()[direction];
-
-                count++;
-                neighbour = nextNeighbour;
-            }
-
-            if (neighbour != null && neighbour.equals(position)) {
-                continue;
-            }
-
-            if (neighbour != null && count > 0 && neighbour.isFieldState(FieldState.FREE)) {
-                neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-                neighbour.setDynamicScore(20 * count);
-                moves.add(neighbour);
-            }
-        }
-
-        if (moves.isEmpty() && player.hasOverrideStones()) {
-            return getOverrideMovesFromPosition(position, player);
-        }
-
-        return new ArrayList<>(moves);
-    }
-
-    public List<BoardField> getOverrideMovesFromPosition(BoardField position, Player player) {
-        HashSet<BoardField> moves = new HashSet<>();
-
-        for (int i = 0; i < 8; i++) {
-            BoardField neighbour = position.getNeighbour(i);
-            if (neighbour == null) continue;
-
-            if (neighbour.isFieldType(FieldType.WALL) || neighbour.isFieldType(FieldType.EMPTY)
-                    || !neighbour.isEnemyOf(player))
-                continue;
-
-            int direction = position.getInput()[i];
-
-            int count = 1;
-            BoardField nextNeighbour = null;
-            while ((nextNeighbour = neighbour.getNeighbour(direction)) != null && nextNeighbour.isEnemyOf(player)
-                    && !nextNeighbour.equals(position) && !nextNeighbour.equals(neighbour)) {
-                direction = neighbour.getInput()[direction];
-
-                count++;
-                neighbour = nextNeighbour;
-            }
-
-            if (nextNeighbour != null && player.getPositions().contains(nextNeighbour)
-                    && !nextNeighbour.equals(position)) {
-                nextNeighbour.setCapturedStonesCount(nextNeighbour.getCapturedStonesCount() + count + 1);
-                nextNeighbour.setDynamicScore(20 * count + 1);
-                moves.add(nextNeighbour);
-                continue;
-            }
-
-            if (count <= 1)
-                continue;
-
-            neighbour.setCapturedStonesCount(neighbour.getCapturedStonesCount() + count);
-            neighbour.setDynamicScore(20 * count);
-            moves.add(neighbour);
         }
 
         return new ArrayList<>(moves);
